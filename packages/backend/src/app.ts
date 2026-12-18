@@ -7,6 +7,7 @@ import { createApiRoutes } from "./api/routes.ts";
 import type { Database } from "./database/client.ts";
 import { createMcpServer } from "./mcp/server.ts";
 import { createSynchronizer } from "./synchronization/synchronizer.ts";
+import { HOPLA_VERSION } from "./version.ts";
 
 const CLIENT_BUILD_FOLDER = fileURLToPath(new URL("../../client/dist", import.meta.url));
 
@@ -42,7 +43,7 @@ export function createApp(
   });
 
   return createMcpHonoApp()
-    .get("/health", (context) => context.json({ status: "ok" }))
+    .get("/health", (context) => context.json({ status: "ok", version: HOPLA_VERSION }))
     .all("/mcp", (context: Context) =>
       mcpHandler.fetch(context.req.raw, { parsedBody: context.get("parsedBody") }),
     )
