@@ -113,10 +113,10 @@ launchctl kickstart -k gui/$(id -u)/dev.mise.hopla
 
 A new version of the client only needs `pnpm build`, without a restart.
 
-Deploy a new version after pulling it (installs the dependencies, builds the client and restarts the service):
+Update the service to a new version after pulling it (installs the dependencies, builds the client and restarts it):
 
 ```sh
-mise run deploy
+mise run update-service
 ```
 
 Read its logs:
