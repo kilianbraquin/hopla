@@ -146,10 +146,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* The body is all the window shows until the first render: with the color of the sidebar, what surrounds the inset does not change color once the layout is drawn. */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-sidebar text-foreground;
   }
-  /* Without an overscroll, the page never shows the background of the body around the inset, which has another color. */
   html {
     @apply overscroll-none font-sans;
   }

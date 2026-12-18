@@ -23,7 +23,7 @@ What only one feature of the client needs is a rule of `.claude/rules/client`: t
 - Two colors of the theme are a `color-mix` of `neutral-800` and `neutral-700`, which the scale has no step between. They are the only derived colors: do not add another one without asking.
 - The icon of a project takes the color of the project, one of the sixteen `400` colors of `src/components/project-icon.tsx`, named as in `PROJECT_COLORS` of the backend: every hue of Tailwind but red, which is what is destructive.
 - A component uses the tokens of the theme (`bg-muted`, `text-muted-foreground`, `text-destructive`) rather than a step of a Tailwind scale, so that the theme stays the only place that says which color a surface is. The sixteen colors of the projects are the exception.
-- The `theme-color` of `index.html` and the `theme_color` of `public/manifest.webmanifest` are the hexadecimal value of `neutral-900`, the color of the sidebar. The `background_color` of the manifest is the one of `neutral-800`. They are the only hexadecimal values, as neither file reads a CSS variable.
+- The `theme-color` of `index.html`, and the `theme_color` and the `background_color` of `public/manifest.webmanifest`, are the hexadecimal value of `neutral-900`, the color of the sidebar and of the body. They are the only hexadecimal values, as neither file reads a CSS variable.
 
 ## Internationalization
 
