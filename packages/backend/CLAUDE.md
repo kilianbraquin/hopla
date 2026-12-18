@@ -44,6 +44,11 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 - What an integration needs to reach its tool is its connection, a row of `integration_connections` with its value as JSON, and not a setting.
 - A connection holds no secret, as the database is copied to every backup. A secret is kept in the login keychain of macOS, through `packages/backend/src/keychain/passwords.ts`, which gives it to `/usr/bin/security` through its standard input, never as an argument, which `ps` shows to every user of the machine.
 
+## Release archive
+
+- The archive of a release (`mise run archive`) holds `packages/backend/src`, `packages/backend/drizzle`, the client build and the production dependencies, in the layout of the repository, and an installed Hopla runs the backend from it. A file the backend reads at runtime from another folder must be copied by the task: nothing fails without it but the installed application.
+- The archive is built once, on the runner of the CI, and runs on every Mac: a production dependency with a native binary would hold the one of the runner alone.
+
 ## Tests and seed
 
 - Tests live in `packages/backend/tests`, next to `src`, and run on an in-memory database.

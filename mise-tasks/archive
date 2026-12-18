@@ -1,0 +1,23 @@
+#!/bin/sh
+#MISE description="Build the archive of a release: the backend, its production dependencies and the built client"
+set -eu
+
+version=$(node -p 'require("./package.json").version')
+output_folder=dist
+archive_root=$output_folder/hopla
+
+pnpm build
+
+rm -rf "$output_folder"
+mkdir -p "$archive_root/packages/backend"
+cp package.json pnpm-lock.yaml pnpm-workspace.yaml LICENSE THIRD_PARTY_NOTICES.md "$archive_root"
+cp -R packages/backend/package.json packages/backend/src packages/backend/drizzle "$archive_root/packages/backend"
+
+# The lockfile is refused once the folder of the client is there without its package.json: the
+# dependencies are installed before the client build is copied.
+pnpm --dir "$archive_root" install --prod --frozen-lockfile
+
+mkdir "$archive_root/packages/client"
+cp -R packages/client/dist "$archive_root/packages/client/dist"
+
+tar -czf "$output_folder/hopla-$version.tar.gz" -C "$output_folder" hopla

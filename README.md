@@ -183,3 +183,11 @@ Generate a migration after a change to `packages/backend/src/database/schema.ts`
 ```sh
 pnpm --filter @hopla/backend db:generate
 ```
+
+Build the archive that a release ships, `dist/hopla-<version>.tar.gz`:
+
+```sh
+mise run archive
+```
+
+A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attaches the archive to the GitHub release.
