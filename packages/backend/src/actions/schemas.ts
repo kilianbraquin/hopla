@@ -1,0 +1,67 @@
+import { isAbsolute } from "node:path";
+import { z } from "zod";
+import { EXTERNAL_ACTOR_TOOLS, PROJECT_COLORS, TASK_STATUSES } from "../database/schema.ts";
+
+const nonEmptyText = z.string().trim().min(1);
+
+export const actorIdSchema = z
+  .string()
+  .describe("Identifier of the actor making the call, returned by createActorId");
+export const toolSchema = z
+  .enum(EXTERNAL_ACTOR_TOOLS)
+  .describe("Tool that runs the session: claude-code for Claude Code, other for any other tool");
+export const sessionIdSchema = nonEmptyText.describe(
+  "Identifier of the session in the tool, when the tool has one. For Claude Code, the value of the CLAUDE_CODE_SESSION_ID environment variable",
+);
+export const idSchema = z.int().positive();
+export const taskTitleSchema = nonEmptyText.describe("Title of the task: the outcome it aims at");
+export const taskDescriptionSchema = nonEmptyText.describe(
+  "What the task must achieve, in Markdown. The actions to get there go in its subtasks. A task written as Hopla#22 becomes a link that opens it in the application, whereas its address opens a new tab",
+);
+export const subtaskTitleSchema = nonEmptyText.describe(
+  "Title of a subtask: an action that takes the task to its delivery",
+);
+export const projectNameSchema = nonEmptyText;
+// The client cannot read this limit: `DESCRIPTION_MAX_LENGTH_IN_CHARACTERS` repeats it in its
+// `project-description.tsx`.
+const PROJECT_DESCRIPTION_MAX_LENGTH_IN_CHARACTERS = 500;
+export const projectDescriptionSchema = nonEmptyText
+  .max(PROJECT_DESCRIPTION_MAX_LENGTH_IN_CHARACTERS)
+  .describe("What the project covers, in plain text: it tells which tasks belong to the project");
+export const projectColorSchema = z
+  .enum(PROJECT_COLORS)
+  .describe("Color of the icon of the project in the application");
+export const tagNameSchema = nonEmptyText.describe("Name of the tag, which no other tag carries");
+export const statusSchema = z
+  .enum(TASK_STATUSES)
+  .describe(
+    "TODO: not started. IN_PROGRESS: started and able to move forward. WAITING: blocked by something external (a review, an answer, a release). DONE: finished (final status). CANCELED: abandoned (final status).",
+  );
+export const taskSortingSchema = z
+  .enum(["status", "modificationDate", "creationDate", "archivingDate", "title"])
+  .describe(
+    "Order of the tasks. status: in progress, waiting, to do, done, then canceled. modificationDate: most recently modified first. creationDate: most recently created first. archivingDate: most recently archived first, then the active tasks. title: alphabetical, whatever the case and the accents. The tasks a sorting does not tell apart go from the most recently modified.",
+  );
+export const dateTimeSchema = z.iso
+  .datetime({ offset: true })
+  .describe("Date and time formatted as ISO 8601, for example 2026-01-31T08:30:00Z");
+export const urlSchema = z.url();
+export const linkUrlSchema = urlSchema.describe("URL of a link of the task: one of its web pages");
+const TRAILING_SLASHES = /(?<=.)\/+$/;
+
+export const workingDirectoryPathSchema = z
+  .string()
+  .refine(isAbsolute, "the path of a working directory must be absolute")
+  .transform((path) => path.replace(TRAILING_SLASHES, ""));
+export const positionSchema = z
+  .int()
+  .nonnegative()
+  .describe("Position in the list of subtasks of the task, starting at 0");
+export const projectPositionSchema = z
+  .int()
+  .nonnegative()
+  .describe("Position in the list of projects, starting at 0");
+export const tagPositionSchema = z
+  .int()
+  .nonnegative()
+  .describe("Position in the list of tags, starting at 0");

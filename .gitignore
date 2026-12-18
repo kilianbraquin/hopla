@@ -1,0 +1,7 @@
+node_modules/
+data/
+dist/
+.claude/launch.json
+packages/client/project.inlang/cache/
+CLAUDE.local.md
+.DS_Store

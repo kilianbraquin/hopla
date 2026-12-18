@@ -1,0 +1,68 @@
+# Hopla
+
+Personal task tracker: a Hono backend (SQLite, MCP server, read API) and a React client. Commands are in `README.md`.
+
+The conventions of each package are in its own file, `packages/backend/CLAUDE.md` and `packages/client/CLAUDE.md`, which Claude Code loads once it reads a file of that package. Read the one of a package before planning a change to it. What only one feature needs is a rule of `.claude/rules`, loaded with the files of that feature.
+
+## Instruction files
+
+- The `CLAUDE.md` of a package holds what applies to code that is not written yet: a convention, a pattern, a trap that the code around it does not show.
+- What only one feature needs is a rule, `.claude/rules/<package>/<feature>.md`, which Claude Code loads once a file that its `paths` name is read or changed.
+- A rule holds instructions, not the description of its feature: what a change must keep, do or leave out, each with its reason. It tells what several files must keep true and what breaks without a check failing.
+- What the code or a test tells is written in neither: where a component lives, what a route answers, how a screen is laid out, what it shows or leaves out, what a click does. A reason that matters at one place of the code is a comment there.
+- A line records what the user decided or what the code breaks without. What an agent chose on its own to build a request is not a rule: it stays in the code, where the next request changes it.
+- A rule tells the choice of the day, not a law: it keeps an agent from changing on its own what it states. A request of the user that goes against one is followed, after saying what breaks when the rule gives a technical cause.
+- A change that makes a line of an instruction file false corrects it in the same commit. A change that adds what the code tells adds no line.
+- A bullet states one rule, then its reason, in less than 600 characters: a rule that follows three others in one bullet is the one an agent misses, and a bullet is one line for git, which two agents that change it cannot merge.
+- A `CLAUDE.md` stays under 15,000 characters and a rule under 4,000 (`wc -m`): Claude Code cuts a file it loads on demand at 40,000 characters for a model with a 200K context window, and every line of a longer file is followed less.
+- A file that a rule must load with is named by its `paths`, which are relative to the root of the repository: a path that names no file never loads its rule, and a rule without `paths` is loaded in every session. `packages/backend/tests/instruction-rules.test.ts` fails for both, but passes when a file is renamed out of a path with a wildcard that another file still matches: check the `paths` that named a file when renaming or moving it.
+
+## Git
+
+- Never force-push `main`: give the command to run instead.
+
+## Running instances
+
+- The service (LaunchAgent `dev.mise.hopla`) runs the main checkout, not a worktree, on port 2282 with the real database. It keeps the old backend code in memory until restarted, and serves the `packages/client/dist` of the main checkout from disk, so `pnpm build` there alone updates the client: a build in a worktree does not reach it.
+- Never restart, reinstall or stop the service, and never write to its database: give the command to run instead.
+- Development uses `data/hopla.db` and defaults to port 2283 (backend) and 2284 (Vite). These two ports are the user's: several agents work on this project at once, so start your own instance on two other ports, with `<n>` picked at random between 61000 and 61998, and use them for any manual check: `mise exec -- env HOPLA_PORT=<n> HOPLA_CLIENT_PORT=<n+1> pnpm dev`. The variables go after `mise exec --`, which overrides the ones set before it.
+- The development database is disposable: `pnpm --filter @hopla/backend db:reset` deletes it and seeds it again with sample projects and tasks. Run it with the development server stopped, when starting work in a worktree (new or reused) and after any change to the seed or the schema.
+- Environment variables come from `mise.toml`. In a shell without mise activated, run commands through `mise exec --`.
+
+## Vocabulary
+
+A concept has one word, in the backend and in the client. These are the ones a new name reuses, with the ones `packages/backend/CLAUDE.md` defines (actor, integration, setting):
+
+- Archived, active: a task is archived once its status is final, `DONE` or `CANCELED` (`FINAL_TASK_STATUSES` and `ACTIVE_TASK_STATUSES` in the backend, `ARCHIVED_STATUSES` in the client), and active otherwise.
+- Selected: the selected task is the one a view shows without leaving its list, in a dialog over its rows, named by `?task=` in its address.
+- View, listed: a view is a page that lists tasks (`tasks`, `project`, `tag` and `archive`), and every view but the Archive page keeps its own preferences. A task is listed when it is among the rows of a view.
+- Observation, signal, seen: an observation is what an integration last read of a link of a task, one per kind (`LINK_OBSERVATION_KINDS` in the backend: its status and its comments), kept with the value the user last saw. A comment of someone else is unanswered until the user comments after it on the same page. A signal is an observation whose value is not the seen one, and a task is signaled once one of its links has a signal. Marking a task as seen gives its signals their value as the seen one.
+- Task suggestion, ignored: a task suggestion is a page an integration found that could become a task, named by its URL (a Jira issue assigned to the user). It is listed until a task has a link to that page, or until the user ignores it.
+- Inbox, synchronization: the inbox is the page that lists the signaled tasks and the task suggestions. A synchronization reads Jira and GitHub again, and records what it reads as observations and task suggestions.
+- Working directory: a folder of the machine of the user that a new Claude Code session opens in, named by its path. A project has its working directories, in an order of its own, which the `workingDirectoriesByProjectId` setting keeps, and two projects can have the same one.
+- Repository, repository source: a repository is a clone on the machine of the backend that an enabled integration knows, named as that integration names it (`owner/name`) and found by its path. Two clones of one remote repository are two repositories. A repository source is what an integration knows of these clones, Claude Code being the only one for now. A working directory whose path is the one of a repository is named by it.
+- Filters, view filters: the filters of a task list are what its page asks the backend for (`TaskFilters`: its project or its tag, its archived or its active tasks), which the user does not change. Its view filters are what the user narrows its rows to (`ViewFilters` in the client), which the backend applies as the filters by one of several values of `listTasks` (`anyOfStatuses`, `anyOfProjectIds` and `anyOfTagIds`).
+
+## TypeScript
+
+- Exports are named, never default (the Vite config is the exception). A component, a hook and a helper are `function` declarations, not arrow constants.
+- A shape is a `type`, never an `interface`, and nothing is an `enum`, which `erasableSyntaxOnly` refuses: a list of values is an `as const` array.
+- A type the backend already tells is inferred from it, never written again: `z.infer` of a schema in the backend, `InferResponseType` of a route in `src/lib/api.ts`, then `Pick<TaskSummary, "id" | "title">` for what a component needs of it.
+- A condition compares a missing value explicitly (`=== undefined`, `=== null`), as `noUncheckedIndexedAccess` makes every indexed read optional.
+- A constant is in upper snake case and carries its unit (`REFETCH_INTERVAL_IN_MILLISECONDS`).
+- The backend imports a file with its `.ts` extension and a relative path. The client imports with the `@/` alias, without extension.
+- A required environment variable is read with `requireEnvironmentVariable`, which throws when it is missing.
+
+## Tests
+
+- In the backend, write or update tests on your own whenever they are useful (a new action, a behavior change, a bug fix), without waiting to be asked.
+- The client has no tests: do not add any unless asked.
+
+## Tooling
+
+- The checks of a change are `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm knip`, run from the root: run them before reporting a change to the code as done, and say which one was not run.
+- Formatting and lint use OXC (`oxfmt`, `oxlint`), not Prettier or Biome.
+- Knip finds the files, exports and dependencies that nothing uses (`pnpm knip`), once with the tests and the seed and once without them (`--production`), which reports what only a test uses: an export kept for the tests alone is tagged `/** @internal */`. It leaves out the exports of the shadcn components and `src/lib/utils.ts`, the `utils` alias the shadcn CLI writes its imports to.
+- `drizzle-orm` and `drizzle-kit` are pinned to an exact release candidate: do not upgrade them in passing.
+- The three `@dnd-kit` packages of the client are pinned to the same exact version: `@dnd-kit/react` re-exports neither the activation constraints of `@dnd-kit/dom` nor the modifiers of `@dnd-kit/abstract`.
+- Do not add entries to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`: pin an older version instead.

@@ -1,0 +1,59 @@
+import {
+  IconCheck,
+  IconEye,
+  IconFileDiff,
+  IconGitMerge,
+  IconGitPullRequestClosed,
+  IconGitPullRequestDraft,
+  type TablerIcon,
+} from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchGithubPullRequest, type GithubPullRequest } from "@/lib/api";
+import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
+import type { GithubPullRequestPart } from "@/lib/links";
+import { m } from "@/paraglide/messages.js";
+
+const PULL_REQUEST_FRESHNESS_IN_MILLISECONDS = 60_000;
+
+export const GITHUB_PULL_REQUEST_STATUS_LABELS: Record<GithubPullRequest["status"], string> = {
+  draft: m.github_pull_request_draft(),
+  reviewNeeded: m.github_pull_request_review_needed(),
+  changesRequested: m.github_pull_request_changes_requested(),
+  approved: m.github_pull_request_approved(),
+  merged: m.github_pull_request_merged(),
+  closed: m.github_pull_request_closed(),
+};
+
+export const GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES: Record<GithubPullRequest["status"], string> = {
+  draft: "text-muted-foreground",
+  reviewNeeded: "text-status-in-progress",
+  changesRequested: "text-destructive",
+  approved: "text-status-done",
+  merged: "text-status-waiting",
+  closed: "text-destructive",
+};
+
+export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"], TablerIcon> = {
+  draft: IconGitPullRequestDraft,
+  reviewNeeded: IconEye,
+  changesRequested: IconFileDiff,
+  approved: IconCheck,
+  merged: IconGitMerge,
+  closed: IconGitPullRequestClosed,
+};
+
+export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {
+  review: m.github_pull_request_review(),
+  comment: m.github_pull_request_comment(),
+};
+
+export function useGithubPullRequest({ owner, repository, number }: GithubPullRequestReference) {
+  return useQuery({
+    queryKey: ["github-pull-request", owner, repository, number],
+    queryFn: () => fetchGithubPullRequest(owner, repository, number),
+    staleTime: PULL_REQUEST_FRESHNESS_IN_MILLISECONDS,
+    // Each read runs gh and asks GitHub: the polling of the other queries would do it every
+    // few seconds.
+    refetchInterval: false,
+  });
+}

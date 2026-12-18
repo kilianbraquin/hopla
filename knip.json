@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": []
+    },
+    "packages/backend": {
+      "project": ["src/**/*.ts!", "scripts/**/*.ts", "tests/**/*.ts"]
+    },
+    "packages/client": {
+      "entry": ["project.inlang/paraglide.config.ts"]
+    }
+  },
+  "ignoreFiles": ["packages/client/src/lib/utils.ts"],
+  "ignoreIssues": {
+    "packages/client/src/components/ui/**": ["exports"],
+    "packages/client/src/hooks/**": ["exports"]
+  }
+}

@@ -1,0 +1,13 @@
+---
+paths:
+  - "packages/client/src/components/layout/app-sidebar.tsx"
+  - "packages/client/src/components/layout/nav-*.tsx"
+  - "packages/client/src/components/search.tsx"
+  - "packages/client/src/components/task/new-task-dialog.tsx"
+---
+
+# Sidebar and search
+
+- Read no task for the sidebar: a project and a tag show the number of their active tasks, which `/api/projects` and `/api/tags` tell.
+- Close the sidebar before opening a dialog from it below 768 px.
+- Fetch the active tasks alone in the search, with the query a task list uses (`["tasks", { archived: false }]`). An archived task is listed only for a query that is its reference (`#22`, `Hopla#22`) or its id alone, which reads it from the backend.

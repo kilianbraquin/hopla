@@ -1,0 +1,28 @@
+{
+  "name": "hopla",
+  "private": true,
+  "description": "Personal task tracker driven by coding agents through an MCP server",
+  "license": "MIT",
+  "author": "Kilian Braquin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kilianbraquin/hopla.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --recursive --parallel dev",
+    "build": "pnpm --filter @hopla/client build",
+    "test": "pnpm --recursive test",
+    "typecheck": "pnpm --recursive typecheck",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "knip": "pnpm --filter @hopla/client messages:compile && knip && knip --production"
+  },
+  "devDependencies": {
+    "knip": "^6.55.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2"
+  }
+}

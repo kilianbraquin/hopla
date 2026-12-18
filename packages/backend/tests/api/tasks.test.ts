@@ -1,0 +1,327 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { assignTag, createTag } from "../../src/actions/tags.ts";
+import { updateTask } from "../../src/actions/tasks.ts";
+import type { Database } from "../../src/database/client.ts";
+import { actorIdsThatChangedTask } from "../actions/actors-that-changed-task.ts";
+import { TEST_HOST } from "../test-app.ts";
+import { ACTOR_ID, openApiWithSampleTasks, type SampleApi } from "./sample-api.ts";
+
+let app: SampleApi["app"];
+let get: SampleApi["get"];
+let database: Database;
+let invoiceTaskId: number;
+let cleanupTaskId: number;
+let billingProjectId: number;
+
+async function postTask(body: unknown): Promise<Response> {
+  return app.request("/api/tasks", {
+    method: "POST",
+    headers: { host: TEST_HOST, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function patchTask(taskId: number, body: unknown): Promise<Response> {
+  return app.request(`/api/tasks/${taskId}`, {
+    method: "PATCH",
+    headers: { host: TEST_HOST, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function deleteTask(taskId: number): Promise<Response> {
+  return app.request(`/api/tasks/${taskId}`, { method: "DELETE", headers: { host: TEST_HOST } });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-01T09:00:00Z"));
+  ({ app, get, database, invoiceTaskId, cleanupTaskId, billingProjectId } =
+    openApiWithSampleTasks());
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+test("GET /api/tasks lists active or archived tasks, most recently modified first", async () => {
+  const active = await get("/api/tasks?archived=false");
+  const archived = await get("/api/tasks?archived=true");
+
+  expect(active.status).toBe(200);
+  expect(await active.json()).toMatchObject([
+    { id: invoiceTaskId, title: "Fix the invoice export", status: "TODO" },
+    { title: "Write the quarterly report" },
+  ]);
+  expect(await archived.json()).toMatchObject([{ id: cleanupTaskId, status: "DONE" }]);
+});
+
+test("GET /api/tasks filters on a project", async () => {
+  const response = await get(`/api/tasks?archived=false&projectId=${billingProjectId}`);
+
+  expect(await response.json()).toMatchObject([{ id: invoiceTaskId }]);
+});
+
+test("GET /api/tasks answers 404 for a project that does not exist", async () => {
+  const response = await get("/api/tasks?projectId=42");
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: "Project 42 does not exist" });
+});
+
+test("GET /api/tasks filters on a tag and lists each task with its tags", async () => {
+  const bugTagId = createTag(database, { actorId: ACTOR_ID, name: "bug" });
+  assignTag(database, { actorId: ACTOR_ID, taskId: invoiceTaskId, tagId: bugTagId });
+
+  const response = await get(`/api/tasks?tagId=${bugTagId}`);
+
+  expect(await response.json()).toMatchObject([
+    { id: invoiceTaskId, tags: [{ id: bugTagId, name: "bug" }] },
+  ]);
+});
+
+test("GET /api/tasks answers 404 for a tag that does not exist", async () => {
+  const response = await get("/api/tasks?tagId=42");
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: "Tag 42 does not exist" });
+});
+
+test("GET /api/tasks filters on one of several statuses, given once or several times", async () => {
+  const one = await get("/api/tasks?anyOfStatuses=DONE");
+  const several = await get("/api/tasks?anyOfStatuses=DONE&anyOfStatuses=TODO");
+
+  expect(await one.json()).toMatchObject([{ id: cleanupTaskId }]);
+  expect(await several.json()).toMatchObject([
+    { id: cleanupTaskId },
+    { id: invoiceTaskId },
+    { title: "Write the quarterly report" },
+  ]);
+});
+
+test("GET /api/tasks filters on one of several projects, no-project standing for the tasks without one", async () => {
+  const withoutProject = await get("/api/tasks?anyOfProjectIds=no-project");
+  const withOrWithoutProject = await get(
+    `/api/tasks?archived=false&anyOfProjectIds=no-project&anyOfProjectIds=${billingProjectId}`,
+  );
+
+  expect(await withoutProject.json()).toMatchObject([{ title: "Write the quarterly report" }]);
+  expect(await withOrWithoutProject.json()).toMatchObject([
+    { id: invoiceTaskId },
+    { title: "Write the quarterly report" },
+  ]);
+});
+
+test("GET /api/tasks filters on one of several tags, no-tag standing for the tasks without one", async () => {
+  const bugTagId = createTag(database, { actorId: ACTOR_ID, name: "bug" });
+  const urgentTagId = createTag(database, { actorId: ACTOR_ID, name: "urgent" });
+  assignTag(database, { actorId: ACTOR_ID, taskId: invoiceTaskId, tagId: bugTagId });
+  assignTag(database, { actorId: ACTOR_ID, taskId: cleanupTaskId, tagId: urgentTagId });
+
+  const withTags = await get(`/api/tasks?anyOfTagIds=${bugTagId}&anyOfTagIds=${urgentTagId}`);
+  const withoutTag = await get("/api/tasks?anyOfTagIds=no-tag");
+  const withOrWithoutTag = await get(`/api/tasks?anyOfTagIds=no-tag&anyOfTagIds=${bugTagId}`);
+
+  expect(await withTags.json()).toMatchObject([{ id: cleanupTaskId }, { id: invoiceTaskId }]);
+  expect(await withoutTag.json()).toMatchObject([{ title: "Write the quarterly report" }]);
+  expect(await withOrWithoutTag.json()).toMatchObject([
+    { id: invoiceTaskId },
+    { title: "Write the quarterly report" },
+  ]);
+});
+
+test("GET /api/tasks sorts the tasks and keeps the first ones of the sorting", async () => {
+  const response = await get("/api/tasks?sorting=title&limit=2");
+
+  expect(await response.json()).toMatchObject([
+    { title: "Clean up old invoices" },
+    { title: "Fix the invoice export" },
+  ]);
+});
+
+test("GET /api/tasks answers 400 for a sorting, a limit or a value of a filter it does not know", async () => {
+  expect((await get("/api/tasks?sorting=priority")).status).toBe(400);
+  expect((await get("/api/tasks?limit=0")).status).toBe(400);
+  expect((await get("/api/tasks?anyOfStatuses=LATER")).status).toBe(400);
+  expect((await get("/api/tasks?anyOfProjectIds=later")).status).toBe(400);
+  expect((await get("/api/tasks?anyOfTagIds=bug")).status).toBe(400);
+});
+
+test("GET /api/tasks filters on the date of the last modification", async () => {
+  vi.setSystemTime(new Date("2026-11-03T09:00:00Z"));
+  updateTask(database, {
+    actorId: ACTOR_ID,
+    taskId: cleanupTaskId,
+    title: "Clean up all old invoices",
+  });
+
+  const response = await get("/api/tasks?updatedSince=2026-11-02T00:00:00Z");
+
+  expect(await response.json()).toMatchObject([{ id: cleanupTaskId }]);
+});
+
+test("GET /api/tasks lists each task with its project and the count of its subtasks", async () => {
+  const response = await get(`/api/tasks?projectId=${billingProjectId}&archived=false`);
+
+  expect(await response.json()).toMatchObject([
+    {
+      id: invoiceTaskId,
+      project: { id: billingProjectId, name: "billing" },
+      subtaskCount: 0,
+      checkedSubtaskCount: 0,
+    },
+  ]);
+});
+
+test.each([
+  ["an unknown archived value", "archived=maybe"],
+  ["a project name", "projectId=billing"],
+  ["a tag name", "tagId=bug"],
+  ["a date without a time zone", "updatedSince=2026-11-02T00:00:00"],
+])("GET /api/tasks rejects %s", async (_filterForm, query) => {
+  const response = await get(`/api/tasks?${query}`);
+
+  expect(response.status).toBe(400);
+});
+
+test("GET /api/tasks/:id returns the whole task", async () => {
+  const response = await get(`/api/tasks/${invoiceTaskId}`);
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    id: invoiceTaskId,
+    title: "Fix the invoice export",
+    project: { id: billingProjectId, name: "billing" },
+  });
+});
+
+test("GET /api/tasks/:id answers 404 for a task that does not exist", async () => {
+  const response = await get("/api/tasks/42");
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: "Task 42 does not exist" });
+});
+
+test("POST /api/tasks creates a task in the name of the client actor", async () => {
+  const response = await postTask({
+    title: "Send the reminders",
+    status: "IN_PROGRESS",
+    projectId: billingProjectId,
+  });
+
+  expect(response.status).toBe(201);
+  const { id: createdTaskId } = await response.json();
+  const task = await (await get(`/api/tasks/${createdTaskId}`)).json();
+  expect(task).toMatchObject({
+    title: "Send the reminders",
+    status: "IN_PROGRESS",
+    project: { id: billingProjectId, name: "billing" },
+  });
+  expect(actorIdsThatChangedTask(database, createdTaskId)).toEqual(["client"]);
+});
+
+test("POST /api/tasks creates a task from its title alone, to do and without a project", async () => {
+  const response = await postTask({ title: "Send the reminders" });
+
+  expect(response.status).toBe(201);
+  const { id: createdTaskId } = await response.json();
+  const task = await (await get(`/api/tasks/${createdTaskId}`)).json();
+  expect(task).toMatchObject({
+    title: "Send the reminders",
+    description: null,
+    status: "TODO",
+    project: null,
+    tags: [],
+  });
+});
+
+test("POST /api/tasks creates a task with its links", async () => {
+  const response = await postTask({
+    title: "Export the invoices",
+    links: ["https://acme.atlassian.net/browse/APP-9"],
+  });
+
+  expect(response.status).toBe(201);
+  const { id: createdTaskId } = await response.json();
+  const task = await (await get(`/api/tasks/${createdTaskId}`)).json();
+  expect(task.links).toEqual(["https://acme.atlassian.net/browse/APP-9"]);
+});
+
+test("POST /api/tasks answers 404 for a project that does not exist and 400 for an invalid task", async () => {
+  const unknownProject = await postTask({ title: "Send the reminders", projectId: 9999 });
+  const emptyTitle = await postTask({ title: "" });
+  const otherField = await postTask({
+    title: "Send the reminders",
+    description: "Before the end of the month.",
+  });
+
+  expect(unknownProject.status).toBe(404);
+  expect(emptyTitle.status).toBe(400);
+  expect(otherField.status).toBe(400);
+  expect(await (await get("/api/tasks?archived=false")).json()).toHaveLength(2);
+});
+
+test("PATCH /api/tasks/:id changes the status in the name of the client actor", async () => {
+  const response = await patchTask(invoiceTaskId, { status: "WAITING" });
+
+  expect(response.status).toBe(204);
+  const task = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
+  expect(task.status).toBe("WAITING");
+  expect(actorIdsThatChangedTask(database, invoiceTaskId)).toContain("client");
+});
+
+test("PATCH /api/tasks/:id renames the task in the name of the client actor", async () => {
+  const response = await patchTask(invoiceTaskId, { title: "Fix the PDF invoice export" });
+
+  expect(response.status).toBe(204);
+  const task = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
+  expect(task.title).toBe("Fix the PDF invoice export");
+  expect(actorIdsThatChangedTask(database, invoiceTaskId)).toContain("client");
+});
+
+test("PATCH /api/tasks/:id writes and removes the description in the name of the client actor", async () => {
+  const writing = await patchTask(cleanupTaskId, { description: "Remove the unused exports." });
+  const describedTask = await (await get(`/api/tasks/${cleanupTaskId}`)).json();
+  const removing = await patchTask(cleanupTaskId, { description: null });
+  const undescribedTask = await (await get(`/api/tasks/${cleanupTaskId}`)).json();
+
+  expect(writing.status).toBe(204);
+  expect(describedTask.description).toBe("Remove the unused exports.");
+  expect(removing.status).toBe(204);
+  expect(undescribedTask.description).toBeNull();
+  expect(actorIdsThatChangedTask(database, cleanupTaskId)).toContain("client");
+});
+
+test("PATCH /api/tasks/:id records nothing when the status does not change", async () => {
+  const response = await patchTask(invoiceTaskId, { status: "TODO" });
+
+  expect(response.status).toBe(204);
+  expect(actorIdsThatChangedTask(database, invoiceTaskId)).not.toContain("client");
+});
+
+test("PATCH /api/tasks/:id answers 404 for a task that does not exist and 400 for an invalid change", async () => {
+  const unknown = await patchTask(9999, { status: "WAITING" });
+  const otherField = await patchTask(invoiceTaskId, { projectId: billingProjectId });
+  const emptyTitle = await patchTask(invoiceTaskId, { title: "" });
+  const unknownStatus = await patchTask(invoiceTaskId, { status: "ARCHIVED" });
+
+  expect(unknown.status).toBe(404);
+  expect(otherField.status).toBe(400);
+  expect(emptyTitle.status).toBe(400);
+  expect(unknownStatus.status).toBe(400);
+});
+
+test("DELETE /api/tasks/:id deletes the task, which no list returns any longer", async () => {
+  const response = await deleteTask(invoiceTaskId);
+
+  expect(response.status).toBe(204);
+  expect((await get(`/api/tasks/${invoiceTaskId}`)).status).toBe(404);
+  const listedTasks: { id: number }[] = await (await get("/api/tasks")).json();
+  expect(listedTasks.map((task) => task.id)).not.toContain(invoiceTaskId);
+});
+
+test("DELETE /api/tasks/:id answers 404 for a task that does not exist", async () => {
+  const response = await deleteTask(9999);
+
+  expect(response.status).toBe(404);
+});

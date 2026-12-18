@@ -1,0 +1,46 @@
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import type { Database } from "../database/client.ts";
+import { integrationConnections } from "../database/schema.ts";
+import type { IntegrationId } from "./settings.ts";
+
+const JIRA: IntegrationId = "jira";
+
+// Atlassian does not tell the format of a cloud id, which is written in an address.
+export const jiraCloudIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/);
+
+export const jiraConnectionSchema = z.strictObject({
+  site: z.hostname(),
+  email: z.email(),
+  // Held by a connection whose token has scopes, which Jira only takes through the Atlassian API.
+  cloudId: jiraCloudIdSchema.optional(),
+});
+
+export type JiraConnection = z.infer<typeof jiraConnectionSchema>;
+
+export function getJiraConnection(database: Database): JiraConnection | undefined {
+  const storedConnection = database
+    .select()
+    .from(integrationConnections)
+    .where(eq(integrationConnections.integrationId, JIRA))
+    .get();
+  return storedConnection === undefined
+    ? undefined
+    : jiraConnectionSchema.parse(storedConnection.value);
+}
+
+export function updateJiraConnection(
+  database: Database,
+  input: z.input<typeof jiraConnectionSchema>,
+): void {
+  const connection = jiraConnectionSchema.parse(input);
+
+  database
+    .insert(integrationConnections)
+    .values({ integrationId: JIRA, value: connection })
+    .onConflictDoUpdate({
+      target: integrationConnections.integrationId,
+      set: { value: connection },
+    })
+    .run();
+}

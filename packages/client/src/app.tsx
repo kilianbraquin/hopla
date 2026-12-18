@@ -1,0 +1,64 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { AppLayout } from "@/components/layout/app-layout";
+import { PageMessage } from "@/components/layout/page";
+import { Toaster } from "@/components/ui/sonner";
+import { NotFoundError } from "@/lib/api";
+import { ARCHIVE_PAGE } from "@/lib/archive-page";
+import { INBOX_PAGE } from "@/lib/inbox-page";
+import { SETTINGS_PAGE } from "@/lib/settings-page";
+import { TASKS_PAGE } from "@/lib/tasks-page";
+import { ArchivePage } from "@/pages/archive-page";
+import { InboxPage } from "@/pages/inbox-page";
+import { ProjectPage } from "@/pages/project-page";
+import { SettingsPage } from "@/pages/settings-page";
+import { TagPage } from "@/pages/tag-page";
+import { TaskRedirect } from "@/pages/task-redirect";
+import { TasksPage } from "@/pages/tasks-page";
+import { m } from "@/paraglide/messages.js";
+
+const REFETCH_INTERVAL_IN_MILLISECONDS = 15_000;
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
+      // The polling keeps a query fresh: a component that mounts reads it from the cache rather
+      // than asking the backend again.
+      staleTime: REFETCH_INTERVAL_IN_MILLISECONDS,
+      retry: (failureCount, error) => !(error instanceof NotFoundError) && failureCount < 3,
+    },
+  },
+});
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
+            <Route path={INBOX_PAGE.section} element={<InboxPage />} />
+            <Route path={TASKS_PAGE.section} element={<TasksPage />} />
+            <Route path="tasks/:taskId" element={<TaskRedirect />} />
+            <Route path={ARCHIVE_PAGE.section} element={<ArchivePage />} />
+            <Route path="projects/:projectId" element={<ProjectPage />} />
+            <Route path="tags/:tagId" element={<TagPage />} />
+            <Route path={SETTINGS_PAGE.section} element={<SettingsPage />} />
+            <Route
+              path={`${SETTINGS_PAGE.section}/*`}
+              element={<Navigate to={`/${SETTINGS_PAGE.section}`} replace />}
+            />
+            <Route
+              path="*"
+              element={
+                <PageMessage className="text-muted-foreground">{m.page_not_found()}</PageMessage>
+              }
+            />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+      <Toaster theme="dark" />
+    </QueryClientProvider>
+  );
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {},
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": ["packages/client/src/components/ui", "packages/client/src/hooks"],
+  "overrides": [
+    {
+      "files": ["packages/backend/src/links/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": ".*",
+                "allowTypeImports": true,
+                "message": "The client runs this code: it imports types alone, so that nothing it loads needs Node."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

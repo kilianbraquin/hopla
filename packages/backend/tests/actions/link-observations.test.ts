@@ -1,0 +1,473 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { ZodError } from "zod";
+import {
+  listActiveTaskLinks,
+  listSignaledTasks,
+  recordLinkObservations,
+  updateLinkObservationSeenValues,
+  type LinkComments,
+  type LinkStatus,
+} from "../../src/actions/link-observations.ts";
+import { removeLink, updateLink } from "../../src/actions/links.ts";
+import { getTask } from "../../src/actions/task-queries.ts";
+import { createTask, updateTask } from "../../src/actions/tasks.ts";
+import { updateSettings } from "../../src/actions/settings.ts";
+import type { Database } from "../../src/database/client.ts";
+import { openTestDatabase } from "../test-database.ts";
+
+const ACTOR_ID = "agent-00000001";
+const PULL_REQUEST_URL = "https://github.com/acme/app/pull/12";
+const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
+const REVIEW_NEEDED: LinkStatus = { service: "github", status: "reviewNeeded" };
+const APPROVED: LinkStatus = { service: "github", status: "approved" };
+const MERGED: LinkStatus = { service: "github", status: "merged" };
+const IN_REVIEW: LinkStatus = { service: "jira", name: "In review", category: "indeterminate" };
+const DONE: LinkStatus = { service: "jira", name: "Done", category: "done" };
+
+let database: Database;
+let taskId: number;
+
+function linkIdOf(url: string): number {
+  const link = listActiveTaskLinks(database).find((activeTaskLink) => activeTaskLink.url === url);
+  if (link === undefined) {
+    throw new Error(`No active task has the link ${url}`);
+  }
+  return link.id;
+}
+
+function observeStatus(url: string, value: LinkStatus): void {
+  recordLinkObservations(database, {
+    observations: [{ linkId: linkIdOf(url), kind: "status", value }],
+  });
+}
+
+function signaledTaskIds(): number[] {
+  return listSignaledTasks(database).map((task) => task.id);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime("2026-03-01T09:00:00Z");
+  database = openTestDatabase();
+  updateSettings(database, { enabledIntegrations: ["jira", "github"] });
+  taskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Ship the feature",
+    links: [PULL_REQUEST_URL, ISSUE_URL],
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+test("the links of the active tasks are listed without the ones of the archived tasks", () => {
+  createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Shipped last month",
+    status: "DONE",
+    links: ["https://github.com/acme/app/pull/3"],
+  });
+
+  expect(listActiveTaskLinks(database).map((link) => link.url)).toEqual([
+    PULL_REQUEST_URL,
+    ISSUE_URL,
+  ]);
+});
+
+test("a link observed for the first time signals nothing", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a link whose status changed signals its task with the status it had when last seen", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(listSignaledTasks(database)).toMatchObject([
+    {
+      id: taskId,
+      title: "Ship the feature",
+      signals: [
+        {
+          linkId: linkIdOf(PULL_REQUEST_URL),
+          url: PULL_REQUEST_URL,
+          kind: "status",
+          value: APPROVED,
+          seenValue: REVIEW_NEEDED,
+          changedAt: new Date("2026-03-01T10:00:00Z"),
+        },
+      ],
+    },
+  ]);
+});
+
+test("observing the same status again keeps the date of its change", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  vi.setSystemTime("2026-03-01T11:00:00Z");
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(listSignaledTasks(database)[0]?.signals[0]?.changedAt).toEqual(
+    new Date("2026-03-01T10:00:00Z"),
+  );
+});
+
+test("a later change replaces the status of a signal and keeps the one last seen", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  observeStatus(PULL_REQUEST_URL, MERGED);
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { value: MERGED, seenValue: REVIEW_NEEDED },
+  ]);
+});
+
+test("a status that comes back to the one last seen signals nothing", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a task lists the signals of each of its links, the last changed first", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(ISSUE_URL, IN_REVIEW);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+  observeStatus(PULL_REQUEST_URL, MERGED);
+  vi.setSystemTime("2026-03-01T11:00:00Z");
+
+  observeStatus(ISSUE_URL, DONE);
+
+  expect(listSignaledTasks(database)[0]?.signals.map((signal) => signal.url)).toEqual([
+    ISSUE_URL,
+    PULL_REQUEST_URL,
+  ]);
+});
+
+test("the signaled tasks go from the one whose link changed last", () => {
+  const otherTaskUrl = "https://github.com/acme/app/pull/13";
+  const otherTaskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Fix the export",
+    links: [otherTaskUrl],
+  });
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(otherTaskUrl, REVIEW_NEEDED);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+  observeStatus(otherTaskUrl, APPROVED);
+  vi.setSystemTime("2026-03-01T11:00:00Z");
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(signaledTaskIds()).toEqual([taskId, otherTaskId]);
+});
+
+test("a signal seen with its status is no longer listed", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "status", seenValue: APPROVED }],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a signal seen with an earlier status is still listed", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeStatus(PULL_REQUEST_URL, MERGED);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "status", seenValue: APPROVED }],
+  });
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { value: MERGED, seenValue: APPROVED },
+  ]);
+});
+
+test("giving a seen signal the status it had before lists it again", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  const linkId = linkIdOf(PULL_REQUEST_URL);
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId, kind: "status", seenValue: APPROVED }],
+  });
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId, kind: "status", seenValue: REVIEW_NEEDED }],
+  });
+
+  expect(signaledTaskIds()).toEqual([taskId]);
+});
+
+test("seeing a signal does not change its task", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  const { updatedAt } = getTask(database, { taskId });
+  vi.setSystemTime("2026-03-02T09:00:00Z");
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "status", seenValue: APPROVED }],
+  });
+
+  expect(getTask(database, { taskId }).updatedAt).toEqual(updatedAt);
+});
+
+test("an archived task is no longer signaled", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, MERGED);
+
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a link whose URL is replaced loses what was observed of the previous one", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  const nextPullRequestUrl = "https://github.com/acme/app/pull/13";
+
+  updateLink(database, {
+    actorId: ACTOR_ID,
+    taskId,
+    url: PULL_REQUEST_URL,
+    newUrl: nextPullRequestUrl,
+  });
+  observeStatus(nextPullRequestUrl, MERGED);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a removed link takes its signal with it", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  removeLink(database, { actorId: ACTOR_ID, taskId, url: PULL_REQUEST_URL });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("the observation of a link removed in the meantime is left out", () => {
+  const linkId = linkIdOf(PULL_REQUEST_URL);
+  removeLink(database, { actorId: ACTOR_ID, taskId, url: PULL_REQUEST_URL });
+
+  recordLinkObservations(database, {
+    observations: [{ linkId, kind: "status", value: APPROVED }],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a disabled integration signals nothing of what it observed", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeStatus(ISSUE_URL, IN_REVIEW);
+  observeStatus(ISSUE_URL, DONE);
+
+  updateSettings(database, { enabledIntegrations: ["jira"] });
+
+  expect(listSignaledTasks(database)[0]?.signals.map((signal) => signal.url)).toEqual([ISSUE_URL]);
+});
+
+test("the same status with its fields in another order is not a change", () => {
+  observeStatus(ISSUE_URL, { service: "jira", name: "In review", category: "indeterminate" });
+
+  observeStatus(ISSUE_URL, { category: "indeterminate", name: "In review", service: "jira" });
+  expect(listSignaledTasks(database)).toEqual([]);
+
+  observeStatus(ISSUE_URL, DONE);
+  updateLinkObservationSeenValues(database, {
+    observations: [
+      {
+        linkId: linkIdOf(ISSUE_URL),
+        kind: "status",
+        seenValue: { category: "done", service: "jira", name: "Done" },
+      },
+    ],
+  });
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+const NO_UNANSWERED_COMMENT: LinkComments = { service: "github", latestUnansweredCommentAt: null };
+
+function commentedAt(date: string): LinkComments {
+  return { service: "github", latestUnansweredCommentAt: date };
+}
+
+function observeComments(url: string, value: LinkComments): void {
+  recordLinkObservations(database, {
+    observations: [{ linkId: linkIdOf(url), kind: "comments", value }],
+  });
+}
+
+test("the comments of a link observed for the first time signal nothing", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a comment written after the one last seen signals its task", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T09:30:00.000Z"));
+
+  expect(listSignaledTasks(database)).toMatchObject([
+    {
+      id: taskId,
+      signals: [
+        {
+          linkId: linkIdOf(PULL_REQUEST_URL),
+          kind: "comments",
+          value: commentedAt("2026-03-01T09:30:00.000Z"),
+          seenValue: NO_UNANSWERED_COMMENT,
+          changedAt: new Date("2026-03-01T10:00:00Z"),
+        },
+      ],
+    },
+  ]);
+});
+
+test("a later comment keeps the comments last seen", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:30:00.000Z"));
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    {
+      value: commentedAt("2026-03-01T08:30:00.000Z"),
+      seenValue: commentedAt("2026-02-27T15:00:00.000Z"),
+    },
+  ]);
+});
+
+test("comments the user answered are seen at once", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a deleted comment that leaves only comments already seen is seen at once", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-26T15:00:00.000Z"));
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a deleted comment that leaves a comment not seen yet keeps its signal", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:30:00.000Z"));
+
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    {
+      value: commentedAt("2026-03-01T08:00:00.000Z"),
+      seenValue: commentedAt("2026-02-27T15:00:00.000Z"),
+    },
+  ]);
+});
+
+test("a link signals its status and its comments apart", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "status", seenValue: APPROVED }],
+  });
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([{ kind: "comments" }]);
+});
+
+test("a signal seen with its comments is no longer listed", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateLinkObservationSeenValues(database, {
+    observations: [
+      {
+        linkId: linkIdOf(PULL_REQUEST_URL),
+        kind: "comments",
+        seenValue: commentedAt("2026-03-01T08:00:00.000Z"),
+      },
+    ],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("comments seen with a comment written after their latest one are not listed", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [
+      {
+        linkId: linkIdOf(PULL_REQUEST_URL),
+        kind: "comments",
+        seenValue: commentedAt("2026-03-01T08:00:00.000Z"),
+      },
+    ],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("giving answered comments the ones seen before does not list them again", () => {
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-02-27T15:00:00.000Z"));
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+  updateLinkObservationSeenValues(database, {
+    observations: [
+      {
+        linkId: linkIdOf(PULL_REQUEST_URL),
+        kind: "comments",
+        seenValue: commentedAt("2026-03-01T08:00:00.000Z"),
+      },
+    ],
+  });
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [
+      {
+        linkId: linkIdOf(PULL_REQUEST_URL),
+        kind: "comments",
+        seenValue: commentedAt("2026-02-27T15:00:00.000Z"),
+      },
+    ],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a seen value of another kind is refused and changes nothing", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  expect(() =>
+    updateLinkObservationSeenValues(database, {
+      observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "comments", seenValue: APPROVED }],
+    }),
+  ).toThrow(ZodError);
+  expect(signaledTaskIds()).toEqual([taskId]);
+});

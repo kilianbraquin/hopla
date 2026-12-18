@@ -1,0 +1,31 @@
+import type { TablerIcon } from "@tabler/icons-react";
+import type { Signal } from "@/lib/api";
+import {
+  GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
+  GITHUB_PULL_REQUEST_STATUS_ICONS,
+  GITHUB_PULL_REQUEST_STATUS_LABELS,
+} from "@/lib/github-pull-requests";
+import { JIRA_STATUS_CATEGORY_CLASS_NAMES, JIRA_STATUS_CATEGORY_ICONS } from "@/lib/jira-issues";
+
+type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
+
+export function describeLinkStatus(status: LinkStatus): {
+  label: string;
+  className: string;
+  Icon: TablerIcon;
+} {
+  switch (status.service) {
+    case "github":
+      return {
+        label: GITHUB_PULL_REQUEST_STATUS_LABELS[status.status],
+        className: GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[status.status],
+        Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status.status],
+      };
+    case "jira":
+      return {
+        label: status.name,
+        className: JIRA_STATUS_CATEGORY_CLASS_NAMES[status.category],
+        Icon: JIRA_STATUS_CATEGORY_ICONS[status.category],
+      };
+  }
+}

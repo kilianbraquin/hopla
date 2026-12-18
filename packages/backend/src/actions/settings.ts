@@ -1,0 +1,99 @@
+import { z } from "zod";
+import type { Database, Transaction } from "../database/client.ts";
+import { settings } from "../database/schema.ts";
+import { requireProject } from "./lookups.ts";
+import { idSchema, taskSortingSchema, workingDirectoryPathSchema } from "./schemas.ts";
+
+const INTEGRATION_IDS = ["claude-code", "jira", "github"] as const;
+
+export const integrationIdSchema = z.enum(INTEGRATION_IDS);
+
+const taskDisplaySchema = z.strictObject({
+  sorting: taskSortingSchema.exclude(["archivingDate"]),
+});
+
+function areDistinct(values: string[]): boolean {
+  return new Set(values).size === values.length;
+}
+
+const settingsSchema = z.strictObject({
+  enabledIntegrations: z.array(integrationIdSchema),
+  newSessionPrompt: z
+    .string()
+    .refine((prompt) => prompt.trim() !== "", "the prompt of a new session cannot be blank"),
+  workingDirectoriesByProjectId: z.record(
+    idSchema,
+    z
+      .array(workingDirectoryPathSchema)
+      .refine(areDistinct, "the working directories of a project must be distinct"),
+  ),
+  taskDisplays: z.strictObject({
+    tasks: taskDisplaySchema,
+    project: taskDisplaySchema,
+    tag: taskDisplaySchema,
+  }),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+export type IntegrationId = (typeof INTEGRATION_IDS)[number];
+
+const DEFAULT_SETTINGS: Settings = {
+  enabledIntegrations: [],
+  newSessionPrompt: "{task}: ",
+  workingDirectoriesByProjectId: {},
+  taskDisplays: {
+    tasks: { sorting: "creationDate" },
+    project: { sorting: "creationDate" },
+    tag: { sorting: "creationDate" },
+  },
+};
+
+export function getSettings(database: Database | Transaction): Settings {
+  const storedSettings = Object.fromEntries(
+    database
+      .select()
+      .from(settings)
+      .all()
+      .map(({ key, value }) => [key, value]),
+  );
+  return settingsSchema.parse({ ...DEFAULT_SETTINGS, ...storedSettings });
+}
+
+function writeSettings(transaction: Transaction, changedSettings: Partial<Settings>): void {
+  for (const [key, value] of Object.entries(changedSettings)) {
+    if (value === undefined) {
+      continue;
+    }
+    transaction
+      .insert(settings)
+      .values({ key, value })
+      .onConflictDoUpdate({ target: settings.key, set: { value } })
+      .run();
+  }
+}
+
+export function removeProjectWorkingDirectories(transaction: Transaction, projectId: number): void {
+  const { [projectId]: removedWorkingDirectories, ...workingDirectoriesByProjectId } =
+    getSettings(transaction).workingDirectoriesByProjectId;
+  if (removedWorkingDirectories === undefined) {
+    return;
+  }
+
+  writeSettings(transaction, { workingDirectoriesByProjectId });
+}
+
+export const updateSettingsInput = settingsSchema.partial();
+
+export function updateSettings(
+  database: Database,
+  input: z.input<typeof updateSettingsInput>,
+): void {
+  const changedSettings = updateSettingsInput.parse(input);
+
+  database.transaction((transaction) => {
+    for (const projectId of Object.keys(changedSettings.workingDirectoriesByProjectId ?? {})) {
+      requireProject(transaction, Number(projectId));
+    }
+    writeSettings(transaction, changedSettings);
+  });
+}

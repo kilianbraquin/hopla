@@ -1,0 +1,186 @@
+# Hopla
+
+Personal task tracker driven by coding agents through an MCP server, with a web client to read and change the tasks. The data stays in a local SQLite file.
+
+![The tasks of a project in the web client](docs/project.jpg)
+
+![A task with its subtasks and its links](docs/task.jpg)
+
+## What Hopla is
+
+- A task has a status, subtasks, links, a project and tags. A coding agent finds, creates and updates the tasks through the MCP server while it works, and the web client shows the same tasks to read and change them by hand.
+- Hopla does not decide how the agent tracks the work: the instructions of the agent do, and a prompt of the MCP server helps to write them (see [Claude Code](#claude-code)).
+- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task or a project. Jira and GitHub read the status and the comments of the links of a task, list what changed in an inbox, and suggest the Jira issues assigned to you as tasks.
+
+## What Hopla is not
+
+- A tool for a team: it has one user, on one machine, without account or authentication.
+- A hosted service: the backend listens on `127.0.0.1` only and must never be exposed on a network (see [SECURITY.md](SECURITY.md)).
+- A cross-platform application: it runs on macOS only, as it uses the login keychain and a LaunchAgent.
+
+## Requirements
+
+- macOS
+- [mise](https://mise.jdx.dev), which installs Node and pnpm
+- The [`gh` CLI](https://cli.github.com), signed in, for the GitHub integration
+- The Claude desktop application, for the `claude://` links that open a Claude Code session
+- A Jira API token, for the Jira integration
+
+## Installation
+
+Clone the repository where the service will run from:
+
+```sh
+git clone https://github.com/kilianbraquin/hopla.git
+cd hopla
+```
+
+Trust the mise configuration of the repository, then install Node and pnpm:
+
+```sh
+mise trust
+mise install
+```
+
+Install the dependencies and build the client:
+
+```sh
+pnpm install
+pnpm build
+```
+
+Install and start the service, a macOS LaunchAgent that serves the application on `http://127.0.0.1:2282`:
+
+```sh
+mise bootstrap macos launchd-agents apply
+```
+
+Check that it answers, then open `http://127.0.0.1:2282` in a browser:
+
+```sh
+curl http://127.0.0.1:2282/health
+```
+
+## Claude Code
+
+Declare the MCP server of the service for every project:
+
+```sh
+claude mcp add --transport http --scope user hopla http://127.0.0.1:2282/mcp
+```
+
+Hopla does not decide when your agent tracks a piece of work, what it writes in a task or who archives it: these are your workflow, which lives in the instructions of your agent. To choose it, run the prompt of the server in a new session:
+
+```
+/mcp__hopla__setup-workflow
+```
+
+The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Run it again to revise them, or edit the file by hand.
+
+Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task or a project.
+
+## Service
+
+The service is a macOS LaunchAgent declared in `mise.toml`. It runs the backend from this checkout on `http://127.0.0.1:2282`, starts at login and restarts after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
+
+The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
+
+The service runs with the `PATH` of its declaration, the shims of mise then the folders of the system, where the GitHub integration looks for the `gh` CLI.
+
+The API token of the Jira integration is kept in the login keychain of macOS (an item named `hopla:jira:<site>`), not in the database, so that no backup holds it: a database that was restored or moved to another machine asks for the token again in the settings.
+
+Apply its declaration again after a change to it in `mise.toml`:
+
+```sh
+mise bootstrap macos launchd-agents apply
+```
+
+Check its state:
+
+```sh
+mise bootstrap macos launchd-agents status
+```
+
+```sh
+curl http://127.0.0.1:2282/health
+```
+
+Restart it to pick up a new version of the backend:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/dev.mise.hopla
+```
+
+A new version of the client only needs `pnpm build`, without a restart.
+
+Deploy a new version after pulling it (installs the dependencies, builds the client and restarts the service):
+
+```sh
+mise run deploy
+```
+
+Read its logs:
+
+```sh
+tail -f ~/Library/Logs/hopla.log ~/Library/Logs/hopla.err.log
+```
+
+## Known limits
+
+- The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
+- The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
+- Nothing was tested outside macOS.
+
+## Contributing
+
+Issues are welcome: a bug, a question or an idea. Pull requests are not expected: Hopla is a personal tool, and I may not review or merge them.
+
+## Security
+
+Hopla is a local application without authentication. [SECURITY.md](SECURITY.md) tells what it protects against and how to report a vulnerability.
+
+## License
+
+Hopla is under the [MIT license](LICENSE). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) holds the notices of the work of others that the repository copies.
+
+One dependency is not open source: `@anthropic-ai/claude-agent-sdk` is under the commercial terms of Anthropic. The backend loads it only while the Claude Code integration is enabled.
+
+GitHub, Jira, Confluence, Slack, Figma and Claude are trademarks of their owners, and their logos are shown only to name the service of a link or of an integration. Hopla is affiliated with none of them.
+
+## Development
+
+Development needs the tools and the dependencies of the [installation](#installation), not the service.
+
+Start the development backend on `http://127.0.0.1:2283`, with its own database in `data/hopla.db` and its backups in `data/backups`, and the client on `http://localhost:2284`:
+
+```sh
+pnpm dev
+```
+
+Start a second instance next to it, from another worktree, on other ports:
+
+```sh
+mise exec -- env HOPLA_PORT=61283 HOPLA_CLIENT_PORT=61284 pnpm dev
+```
+
+Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists:
+
+```sh
+pnpm --filter @hopla/backend db:seed
+```
+
+Run the checks:
+
+```sh
+pnpm test
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm knip
+```
+
+Generate a migration after a change to `packages/backend/src/database/schema.ts`:
+
+```sh
+pnpm --filter @hopla/backend db:generate
+```

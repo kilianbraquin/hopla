@@ -1,0 +1,152 @@
+import { and, asc, desc, eq, gte, inArray, isNull, notInArray, or, type SQL } from "drizzle-orm";
+import { z } from "zod";
+import type { Database, Transaction } from "../database/client.ts";
+import { actors, subtasks, taskActors, tasks, taskTags } from "../database/schema.ts";
+import { isTaskActive, isTaskArchived } from "./conditions.ts";
+import { TaskNotFoundError } from "./errors.ts";
+import { requireProject, requireTag, requireTask } from "./lookups.ts";
+import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
+import { selectTaskSummaries } from "./task-summaries.ts";
+
+export const getTaskInput = z.strictObject({ taskId: idSchema });
+
+export function getTask(database: Database, input: z.input<typeof getTaskInput>) {
+  const { taskId } = getTaskInput.parse(input);
+
+  return database.transaction((transaction) => {
+    const [task] = selectTaskSummaries(transaction, eq(tasks.id, taskId));
+    if (task === undefined) {
+      throw new TaskNotFoundError(taskId);
+    }
+    const { description } = requireTask(transaction, taskId);
+
+    const taskSubtasks = transaction
+      .select({
+        id: subtasks.id,
+        title: subtasks.title,
+        checked: subtasks.checked,
+        position: subtasks.position,
+      })
+      .from(subtasks)
+      .where(eq(subtasks.taskId, taskId))
+      .orderBy(asc(subtasks.position))
+      .all();
+
+    const actorsOfTask = transaction
+      .select({
+        id: actors.id,
+        tool: actors.tool,
+        sessionId: actors.sessionId,
+        hasChangedTask: taskActors.hasChangedTask,
+        lastActivityAt: taskActors.lastActivityAt,
+      })
+      .from(taskActors)
+      .innerJoin(actors, eq(actors.id, taskActors.actorId))
+      .where(eq(taskActors.taskId, taskId))
+      .orderBy(desc(taskActors.lastActivityAt))
+      .all();
+
+    return { ...task, description, subtasks: taskSubtasks, actors: actorsOfTask };
+  });
+}
+
+function carriesOneOfTags(transaction: Transaction, tagIds: number[]): SQL {
+  return inArray(
+    tasks.id,
+    transaction
+      .select({ taskId: taskTags.taskId })
+      .from(taskTags)
+      .where(inArray(taskTags.tagId, tagIds)),
+  );
+}
+
+function carriesNoTag(transaction: Transaction): SQL {
+  return notInArray(tasks.id, transaction.select({ taskId: taskTags.taskId }).from(taskTags));
+}
+
+export const listTasksInput = z.strictObject({
+  archived: z.boolean().optional(),
+  projectId: idSchema.optional(),
+  tagId: idSchema.optional(),
+  updatedSince: dateTimeSchema.optional(),
+  anyOfStatuses: z
+    .array(statusSchema)
+    .optional()
+    .describe('Statuses: keeps the tasks that have one of them, for example ["TODO", "WAITING"]'),
+  anyOfProjectIds: z
+    .array(idSchema.nullable())
+    .optional()
+    .describe(
+      "Ids of projects, from listProjects, or null for the tasks without a project: keeps the tasks that match one of them, for example [3, null] for the tasks of project 3 and the tasks without a project",
+    ),
+  anyOfTagIds: z
+    .array(idSchema.nullable())
+    .optional()
+    .describe(
+      "Ids of tags, from listTags, or null for the tasks without a tag: keeps the tasks that match one of them, for example [3, null] for the tasks that carry tag 3 and the tasks without a tag",
+    ),
+  sorting: taskSortingSchema.default("modificationDate"),
+  limit: z
+    .int()
+    .positive()
+    .optional()
+    .describe("Maximum number of tasks returned, keeping the first ones of the sorting"),
+});
+
+export function listTasks(database: Database, input: z.input<typeof listTasksInput>) {
+  const {
+    archived,
+    projectId,
+    tagId,
+    updatedSince,
+    anyOfStatuses = [],
+    anyOfProjectIds = [],
+    anyOfTagIds = [],
+    sorting,
+    limit,
+  } = listTasksInput.parse(input);
+
+  return database.transaction((transaction) => {
+    const conditions: (SQL | undefined)[] = [];
+    if (archived === true) {
+      conditions.push(isTaskArchived);
+    }
+    if (archived === false) {
+      conditions.push(isTaskActive);
+    }
+    if (projectId !== undefined) {
+      requireProject(transaction, projectId);
+      conditions.push(eq(tasks.projectId, projectId));
+    }
+    if (tagId !== undefined) {
+      requireTag(transaction, tagId);
+      conditions.push(carriesOneOfTags(transaction, [tagId]));
+    }
+    if (updatedSince !== undefined) {
+      conditions.push(gte(tasks.updatedAt, new Date(updatedSince)));
+    }
+    if (anyOfStatuses.length > 0) {
+      conditions.push(inArray(tasks.status, anyOfStatuses));
+    }
+    if (anyOfProjectIds.length > 0) {
+      const projectIds = anyOfProjectIds.filter((projectId) => projectId !== null);
+      conditions.push(
+        or(
+          projectIds.length > 0 ? inArray(tasks.projectId, projectIds) : undefined,
+          anyOfProjectIds.includes(null) ? isNull(tasks.projectId) : undefined,
+        ),
+      );
+    }
+    if (anyOfTagIds.length > 0) {
+      const tagIds = anyOfTagIds.filter((tagId) => tagId !== null);
+      conditions.push(
+        or(
+          tagIds.length > 0 ? carriesOneOfTags(transaction, tagIds) : undefined,
+          anyOfTagIds.includes(null) ? carriesNoTag(transaction) : undefined,
+        ),
+      );
+    }
+
+    return selectTaskSummaries(transaction, and(...conditions), { sorting, limit });
+  });
+}
