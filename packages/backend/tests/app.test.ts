@@ -2,17 +2,18 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import rootPackage from "../../../package.json" with { type: "json" };
 import { createApp } from "../src/app.ts";
 import { TEST_HOST } from "./test-app.ts";
 import { openTestDatabase } from "./test-database.ts";
 
-test("GET /health responds with an ok status", async () => {
+test("GET /health responds with an ok status and the version of the root package", async () => {
   const app = createApp(openTestDatabase());
 
   const response = await app.request("/health", { headers: { host: TEST_HOST } });
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({ status: "ok", version: rootPackage.version });
 });
 
 let clientBuildFolder: string;
