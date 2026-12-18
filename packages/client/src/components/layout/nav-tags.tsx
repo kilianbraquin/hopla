@@ -49,7 +49,12 @@ export function NavTags() {
       <SidebarGroupLabel>{m.label_tags()}</SidebarGroupLabel>
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarGroupAction aria-label={m.tag_create()} onClick={() => setIsNewTagOpen(true)}>
+          {/* The offset centers the icon under the one of the new task button. */}
+          <SidebarGroupAction
+            className="right-4"
+            aria-label={m.tag_create()}
+            onClick={() => setIsNewTagOpen(true)}
+          >
             <IconPlus aria-hidden />
           </SidebarGroupAction>
         </TooltipTrigger>
@@ -65,7 +70,7 @@ export function NavTags() {
               <SidebarMenuButton
                 asChild
                 isActive={String(tag.id) === tagId}
-                className="group-has-data-[sidebar=menu-badge]/menu-item:pr-8"
+                className="group-has-data-[sidebar=menu-badge]/menu-item:pr-9"
               >
                 <Link to={`/tags/${tag.id}`} onClick={() => setOpenMobile(false)}>
                   <TagIcon className="text-muted-foreground" />
@@ -73,7 +78,8 @@ export function NavTags() {
                 </Link>
               </SidebarMenuButton>
               {tag.activeTaskCount > 0 && (
-                <SidebarMenuBadge className="text-muted-foreground">
+                // The counts end where the icon of the group action does, whatever their number of digits.
+                <SidebarMenuBadge className="right-2 justify-end text-muted-foreground">
                   {tag.activeTaskCount}
                 </SidebarMenuBadge>
               )}

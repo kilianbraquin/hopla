@@ -59,7 +59,9 @@ export function NavProjects() {
       <SidebarGroupLabel>{m.label_projects()}</SidebarGroupLabel>
       <Tooltip>
         <TooltipTrigger asChild>
+          {/* The offset centers the icon under the one of the new task button. */}
           <SidebarGroupAction
+            className="right-4"
             aria-label={m.project_create()}
             onClick={() => setIsNewProjectOpen(true)}
           >
@@ -78,7 +80,7 @@ export function NavProjects() {
               <SidebarMenuButton
                 asChild
                 isActive={isActiveProject(project)}
-                className="group-has-data-[sidebar=menu-badge]/menu-item:pr-8"
+                className="group-has-data-[sidebar=menu-badge]/menu-item:pr-9"
               >
                 <Link to={`/projects/${project.id}`} onClick={() => setOpenMobile(false)}>
                   <ProjectIcon project={project} />
@@ -86,7 +88,8 @@ export function NavProjects() {
                 </Link>
               </SidebarMenuButton>
               {project.activeTaskCount > 0 && (
-                <SidebarMenuBadge className="text-muted-foreground">
+                // The counts end where the icon of the group action does, whatever their number of digits.
+                <SidebarMenuBadge className="right-2 justify-end text-muted-foreground">
                   {project.activeTaskCount}
                 </SidebarMenuBadge>
               )}

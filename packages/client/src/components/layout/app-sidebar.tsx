@@ -34,7 +34,7 @@ export function AppSidebar({
       <div className="h-titlebar shrink-0" />
       <SidebarHeader>
         {/* The margin puts the logo above the icons of the menus. */}
-        <HoplaLogo role="img" aria-label="Hopla" className="mt-3 mb-1 ml-2 h-7 w-auto self-start" />
+        <HoplaLogo role="img" aria-label="Hopla" className="my-2 ml-2 h-7 w-auto self-start" />
         <div className="flex gap-2">
           <NavSearch onSearchOpen={onSearchOpen} />
           <NavNewTask onNewTaskOpen={onNewTaskOpen} />
