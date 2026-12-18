@@ -21,6 +21,12 @@ The conventions of each package are in its own file, `packages/backend/CLAUDE.md
 
 - Never force-push `main`: give the command to run instead.
 - A commit message follows Conventional Commits, without a scope or a body: `<type>: <description>`, the description in the imperative, in lower case and without a final period (`fix: show the sidebar navigation once its data are loaded`). The type is the one the diff tells, not the one of the request, and the most significant one when a commit has several.
+- The type and the description of a commit are published: release-please reads the commits of `main`, raises the patch for a `fix`, the minor for a `feat` and the major for a `!` or a `BREAKING CHANGE` footer, and lists every `feat` and `fix` in `CHANGELOG.md` and in the notes of the release. A breaking change is the user's to declare: never write a `!` or that footer without being asked.
+
+## Releases
+
+- A release is the merge of the pull request `chore: release <version>` that release-please keeps open on `main`: the `release` job of `.github/workflows/ci.yml` then creates the tag and the GitHub release, and its `archive` job attaches the archive. Never create a tag or a GitHub release by hand: release-please reads the last released version from `.release-please-manifest.json`, and looks for its tag to know where the next changelog starts.
+- release-please writes the `version` of the root `package.json`, `CHANGELOG.md` and `.release-please-manifest.json`: never change them in another commit, and keep the last two out of the formatter (`.oxfmtrc.json`), as a `format:check` that fails on the commit of a release keeps the `release` job from creating its tag.
 
 ## Running instances
 

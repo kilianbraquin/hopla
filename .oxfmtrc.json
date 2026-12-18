@@ -1,4 +1,9 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["packages/backend/drizzle", ".claude"]
+  "ignorePatterns": [
+    "packages/backend/drizzle",
+    ".claude",
+    "CHANGELOG.md",
+    ".release-please-manifest.json"
+  ]
 }
