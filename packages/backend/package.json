@@ -23,7 +23,6 @@
     "db:reset": "rm -f \"${HOPLA_DATABASE_PATH:?HOPLA_DATABASE_PATH is not set}\" && node scripts/seed.ts"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "0.3.341",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.9.1",
     "@modelcontextprotocol/hono": "^2.0.2",

@@ -128,6 +128,7 @@ tail -f ~/Library/Logs/hopla.log ~/Library/Logs/hopla.err.log
 ## Known limits
 
 - The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
+- The Claude Code integration reads the title of a session in its file of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
 - The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
 - Nothing was tested outside macOS.
 
@@ -142,8 +143,6 @@ Hopla is a local application without authentication. [SECURITY.md](SECURITY.md) 
 ## License
 
 Hopla is under the [MIT license](LICENSE). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) holds the notices of the work of others that the repository copies.
-
-One dependency is not open source: `@anthropic-ai/claude-agent-sdk` is under the commercial terms of Anthropic. The backend loads it only while the Claude Code integration is enabled.
 
 GitHub, Jira, Confluence, Slack, Figma and Claude are trademarks of their owners, and their logos are shown only to name the service of a link or of an integration. Hopla is affiliated with none of them.
 
