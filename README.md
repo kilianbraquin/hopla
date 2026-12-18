@@ -128,7 +128,7 @@ tail -f ~/Library/Logs/hopla.log ~/Library/Logs/hopla.err.log
 ## Known limits
 
 - The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
-- The Claude Code integration reads the title of a session in its file of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
+- The Claude Code integration reads the title of a session in its files of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
 - The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
 - Nothing was tested outside macOS.
 
