@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PageColumn } from "@/components/layout/page";
 import { PageHeader, PageTitle } from "@/components/layout/page-header";
 import { ClaudeCodeIntegration } from "@/components/settings/settings-claude-code";
+import { CodingAgentSetup } from "@/components/settings/settings-coding-agent";
 import { GithubIntegration } from "@/components/settings/settings-github";
 import { JiraIntegration } from "@/components/settings/settings-jira";
 import { LanguageSetting } from "@/components/settings/settings-language";
@@ -45,6 +46,12 @@ export function SettingsPage() {
             <LanguageSetting />
             <TaskSortingSetting />
           </div>
+        </SettingsSection>
+        <SettingsSection
+          title={m.settings_coding_agent()}
+          description={m.settings_coding_agent_description()}
+        >
+          <CodingAgentSetup />
         </SettingsSection>
         <SettingsSection
           title={m.settings_integrations()}

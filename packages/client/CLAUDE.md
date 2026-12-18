@@ -1,6 +1,6 @@
 # Hopla client
 
-What only one feature of the client needs is a rule of `.claude/rules/client`: the inbox, the sidebar and the search, the projects and the tags, the settings, the sessions of Claude Code, the sorted lists, the task list and its view filters, the dialog of a task, its content and its links, and the icons drawn by hand.
+What only one feature of the client needs is a rule of `.claude/rules/client`: the inbox, the sidebar and the search, the projects and the tags, the settings, the sessions of Claude Code, the sorted lists, the task list and its view filters, the dialog of a task, its content and its links, the getting started guide, and the icons drawn by hand.
 
 ## Structure
 

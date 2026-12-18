@@ -106,6 +106,7 @@ function ViewTaskRows({
   taskGroups,
   error,
   viewFilters,
+  emptyView,
   onRowsEndReached,
 }: {
   view: TaskListView;
@@ -113,6 +114,7 @@ function ViewTaskRows({
   taskGroups: TaskGroup[] | undefined;
   error: Error | null;
   viewFilters: ViewFilters | undefined;
+  emptyView: ReactNode;
   onRowsEndReached: (() => void) | undefined;
 }) {
   if (error instanceof NotFoundError) {
@@ -133,13 +135,7 @@ function ViewTaskRows({
         description={m.task_list_no_match_description()}
       />
     ) : (
-      <EmptyTaskList
-        icon={TASKS_PAGE.icon}
-        title={m.task_list_empty_title()}
-        description={
-          view === "archive" ? m.archive_empty_description() : m.task_list_empty_description()
-        }
-      />
+      emptyView
     );
   }
   if (taskGroups === undefined) {
@@ -177,11 +173,13 @@ function ViewTasks({
   filters,
   sorting,
   viewFilters,
+  emptyView,
 }: {
   view: TaskListView;
   filters: TaskFilters;
   sorting: TaskListQuery["sorting"];
   viewFilters: ViewFilters | undefined;
+  emptyView: ReactNode;
 }) {
   // The Archive page alone lists tasks that pile up, so it shows them a page at a time.
   const isPaginated = view === "archive";
@@ -220,6 +218,7 @@ function ViewTasks({
         taskGroups={taskGroups}
         error={error}
         viewFilters={viewFilters}
+        emptyView={emptyView}
         onRowsEndReached={showMoreTasks}
       />
       {/* The dialog stays while the rows give way to an empty state, as when its task was the last one of the view. */}
@@ -263,15 +262,28 @@ export function TaskList({
   title,
   description,
   headerActions,
+  guide,
 }: {
   view: TaskListView;
   filters: TaskFilters;
   title: ReactNode;
   description?: ReactNode;
   headerActions?: ReactNode;
+  guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const filterControls = useViewFilterControls(filters);
+  // A guide tells how the tasks get here, which is what an empty view would say under it.
+  const emptyView =
+    guide === undefined ? (
+      <EmptyTaskList
+        icon={TASKS_PAGE.icon}
+        title={m.task_list_empty_title()}
+        description={
+          view === "archive" ? m.archive_empty_description() : m.task_list_empty_description()
+        }
+      />
+    ) : null;
 
   return (
     <PageColumn>
@@ -292,6 +304,7 @@ export function TaskList({
         </div>
         {filterControls !== undefined && <TaskFilterChips controls={filterControls} />}
       </div>
+      {guide !== undefined && <div className="mb-6">{guide}</div>}
       {/* The rows of a view stay while it loads other view filters, another sorting or more tasks: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}
@@ -299,6 +312,7 @@ export function TaskList({
         filters={filters}
         sorting={view === "archive" ? "archivingDate" : taskDisplays?.[view].sorting}
         viewFilters={filterControls?.viewFilters}
+        emptyView={emptyView}
       />
     </PageColumn>
   );

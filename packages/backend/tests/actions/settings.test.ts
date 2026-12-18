@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "creationDate" },
     tag: { sorting: "creationDate" },
   },
+  isGettingStartedGuideHidden: false,
 };
 
 let database: Database;
@@ -70,6 +71,12 @@ test("the display of a view cannot sort its tasks by archiving date", () => {
       taskDisplays: { ...DEFAULT_SETTINGS.taskDisplays, tasks: { sorting: "archivingDate" } },
     } as object),
   ).toThrow(ZodError);
+});
+
+test("the getting started guide is hidden once the setting says so", () => {
+  updateSettings(database, { isGettingStartedGuideHidden: true });
+
+  expect(getSettings(database).isGettingStartedGuideHidden).toBe(true);
 });
 
 test("an update without a setting changes nothing", () => {

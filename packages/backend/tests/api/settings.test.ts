@@ -35,6 +35,7 @@ test("GET /api/settings returns every setting, changed or not", async () => {
       project: { sorting: "creationDate" },
       tag: { sorting: "creationDate" },
     },
+    isGettingStartedGuideHidden: false,
   });
 });
 

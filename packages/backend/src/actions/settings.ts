@@ -32,6 +32,7 @@ const settingsSchema = z.strictObject({
     project: taskDisplaySchema,
     tag: taskDisplaySchema,
   }),
+  isGettingStartedGuideHidden: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -46,6 +47,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "creationDate" },
     tag: { sorting: "creationDate" },
   },
+  isGettingStartedGuideHidden: false,
 };
 
 export function getSettings(database: Database | Transaction): Settings {
