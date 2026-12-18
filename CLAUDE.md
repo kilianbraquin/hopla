@@ -20,6 +20,7 @@ The conventions of each package are in its own file, `packages/backend/CLAUDE.md
 ## Git
 
 - Never force-push `main`: give the command to run instead.
+- A commit message follows Conventional Commits, without a scope or a body: `<type>: <description>`, the description in the imperative, in lower case and without a final period (`fix: show the sidebar navigation once its data are loaded`). The type is the one the diff tells, not the one of the request, and the most significant one when a commit has several.
 
 ## Running instances
 
