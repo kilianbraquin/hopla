@@ -8,7 +8,7 @@ HOPLA_BACKUP_FOLDER = "{{config_root}}/data/backups"
 HOPLA_PORT = "2283"
 HOPLA_CLIENT_PORT = "2284"
 
-[tasks.deploy]
+[tasks.update-service]
 description = "Install the dependencies, build the client and restart the service"
 run = [
   "pnpm install --frozen-lockfile",
