@@ -5,6 +5,7 @@ import { createApp } from "./app.ts";
 import { backUpDatabase, backUpDatabaseBeforeMigration } from "./database/backup.ts";
 import { listPendingMigrationNames, openDatabase } from "./database/client.ts";
 import { requireBackendPort, requireEnvironmentVariable } from "./environment.ts";
+import { isTestedNodeVersion, TESTED_NODE_MAJOR } from "./node-version.ts";
 import { createSynchronizer } from "./synchronization/synchronizer.ts";
 
 export const BACKEND_HOSTNAME = "127.0.0.1";
@@ -12,6 +13,15 @@ const BACKUP_INTERVAL_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const SYNCHRONIZATION_INTERVAL_IN_MILLISECONDS = 5 * 60 * 1000;
 
 export async function startBackend(): Promise<void> {
+  // `node:sqlite`, a release candidate, can change with a major of Node. Another major is not
+  // refused: Homebrew chooses the one an installed Hopla runs on, and a refusal would stop it
+  // for everyone at the next major.
+  if (!isTestedNodeVersion(process.versions.node)) {
+    console.warn(
+      `Hopla is tested on Node ${TESTED_NODE_MAJOR}, not on Node ${process.versions.node}`,
+    );
+  }
+
   const databasePath = requireEnvironmentVariable("HOPLA_DATABASE_PATH");
   const backupFolder = requireEnvironmentVariable("HOPLA_BACKUP_FOLDER");
   const port = requireBackendPort();
