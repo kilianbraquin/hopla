@@ -283,9 +283,7 @@ export function updateLinkObservationSeenValues(
       // An inbox read before the last synchronization gives comments later than the stored ones.
       transaction
         .update(linkObservations)
-        .set({
-          seenValue: isWorthSignaling(values) ? values.seenValue : values.value,
-        })
+        .set({ seenValue: isWorthSignaling(values) ? values.seenValue : values.value })
         .where(isObservation)
         .run();
     }

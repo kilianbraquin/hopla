@@ -15,7 +15,7 @@ const API_PULL_REQUEST: GithubPullRequestReference = {
 };
 const VIEWER = { login: "ada" };
 const NO_COMMENT = { comments: { nodes: [] }, reviews: { nodes: [] } };
-const NO_CHECK = { commits: { nodes: [{ commit: { statusCheckRollup: null } }] } };
+const NO_CHECK = { statusCheckRollup: null };
 const APPROVED_ANSWER = {
   state: "OPEN",
   isDraft: false,
@@ -210,15 +210,7 @@ function answerWithChecks(state: string, checksState: string | null): typeof fet
       pullRequest: {
         ...APPROVED_ANSWER,
         state,
-        commits: {
-          nodes: [
-            {
-              commit: {
-                statusCheckRollup: checksState === null ? null : { state: checksState },
-              },
-            },
-          ],
-        },
+        statusCheckRollup: checksState === null ? null : { state: checksState },
       },
     },
   });
@@ -236,7 +228,7 @@ async function readChecksState(
   return reading.status === "found" ? reading.pullRequestObservations[0]?.checksState : undefined;
 }
 
-test("the checks of the last commit of an open pull request pass, run or fail", async () => {
+test("the checks of an open pull request pass, run or fail", async () => {
   expect(await readChecksState("OPEN", "SUCCESS")).toBe("passing");
   expect(await readChecksState("OPEN", "PENDING")).toBe("pending");
   expect(await readChecksState("OPEN", "EXPECTED")).toBe("pending");

@@ -42,9 +42,7 @@ function pullRequestObservationsQuery(pullRequestCount: number): string {
             reviews(last: ${COMMENT_COUNT_PER_PULL_REQUEST}) {
               nodes { author { __typename login } state submittedAt }
             }
-            commits(last: 1) {
-              nodes { commit { statusCheckRollup { state } } }
-            }
+            statusCheckRollup { state }
           }
         }`,
     )
@@ -72,18 +70,10 @@ const pullRequestObservationAnswerSchema = pullRequestStatusAnswerSchema.extend(
   }),
   // GitHub types the reviews of a pull request as optional.
   reviews: z.object({ nodes: z.array(reviewAnswerSchema) }).nullable(),
-  // The rollup of a commit without any check is null.
-  commits: z.object({
-    nodes: z.array(
-      z.object({
-        commit: z.object({
-          statusCheckRollup: z
-            .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
-            .nullable(),
-        }),
-      }),
-    ),
-  }),
+  // The checks of the head of a pull request, null without any check.
+  statusCheckRollup: z
+    .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
+    .nullable(),
 });
 
 type PullRequestObservationAnswer = z.infer<typeof pullRequestObservationAnswerSchema>;
@@ -154,9 +144,13 @@ const CHECKS_STATES = {
 } as const satisfies Record<string, GithubChecksState>;
 
 // The checks of a merged or a closed pull request block nothing.
-function checksStateOf({ state, commits }: PullRequestObservationAnswer): GithubChecksState | null {
-  const rollup = commits.nodes.at(-1)?.commit.statusCheckRollup ?? null;
-  return state !== "OPEN" || rollup === null ? null : CHECKS_STATES[rollup.state];
+function checksStateOf({
+  state,
+  statusCheckRollup,
+}: PullRequestObservationAnswer): GithubChecksState | null {
+  return state !== "OPEN" || statusCheckRollup === null
+    ? null
+    : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export type GithubPullRequestObservationsReading =
