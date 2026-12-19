@@ -79,20 +79,15 @@ export function IntegrationCard({
           }}
           aria-label={m.integration_enable({ name })}
         />
-        {isEnabled ? (
-          <Button asChild variant="ghost" size="icon-sm">
-            <Link
-              to={isUnfolded ? SETTINGS_INTEGRATIONS_URL : integrationSettingsUrl(id)}
-              aria-expanded={isUnfolded}
-              aria-label={m.integration_options({ name })}
-            >
-              <IconChevronDown className={cn(isUnfolded && "rotate-180")} aria-hidden />
-            </Link>
-          </Button>
-        ) : (
-          // Keeps the switch of a disabled integration aligned with the other ones.
-          <span className="size-8" aria-hidden />
-        )}
+        <Button asChild variant="ghost" size="icon-sm" className={cn(!isEnabled && "invisible")}>
+          <Link
+            to={isUnfolded ? SETTINGS_INTEGRATIONS_URL : integrationSettingsUrl(id)}
+            aria-expanded={isUnfolded}
+            aria-label={m.integration_options({ name })}
+          >
+            <IconChevronDown className={cn(isUnfolded && "rotate-180")} aria-hidden />
+          </Link>
+        </Button>
       </ItemActions>
       {isUnfolded && children}
     </Item>

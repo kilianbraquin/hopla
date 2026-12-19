@@ -10,19 +10,6 @@ import { VersionInformation } from "@/components/settings/settings-version";
 import { ItemGroup } from "@/components/ui/item";
 import { SETTINGS_PAGE, SETTINGS_SECTIONS } from "@/lib/settings-page";
 
-type SettingsSection = (typeof SETTINGS_SECTIONS)[keyof typeof SETTINGS_SECTIONS];
-
-function SectionTab({ section }: { section: SettingsSection }) {
-  return (
-    <NavLink
-      to={section.path}
-      className="rounded-t-sm border-b-2 border-transparent pb-2 font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
-    >
-      {section.title}
-    </NavLink>
-  );
-}
-
 export function SettingsPage() {
   return (
     <PageColumn>
@@ -31,9 +18,15 @@ export function SettingsPage() {
       </PageHeader>
       <nav aria-label={SETTINGS_PAGE.title} className="mb-5 border-b">
         <div className="-mb-px flex gap-5 overflow-x-auto">
-          <SectionTab section={SETTINGS_SECTIONS.general} />
-          <SectionTab section={SETTINGS_SECTIONS.codingAgent} />
-          <SectionTab section={SETTINGS_SECTIONS.integrations} />
+          {Object.values(SETTINGS_SECTIONS).map((section) => (
+            <NavLink
+              key={section.path}
+              to={section.path}
+              className="rounded-t-sm border-b-2 border-transparent pb-2 font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
+            >
+              {section.title}
+            </NavLink>
+          ))}
         </div>
       </nav>
       <Outlet />
