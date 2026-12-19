@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0 (2026-12-19)
+
+
+### Features
+
+* add an open command that opens the client ([38b37b1](https://github.com/kilianbraquin/hopla/commit/38b37b1b20f6c460fe0d3efb977bfc88459298b9))
+* guide a new user through the setup of their coding agent ([689b099](https://github.com/kilianbraquin/hopla/commit/689b099b5f4872db70f6d50ab64243286e19f1f0))
+* return the version from /health ([fcf2d8c](https://github.com/kilianbraquin/hopla/commit/fcf2d8c5a463f04d776194bdf9952c2956499537))
+* warn when the backend starts on an untested major of node ([c5c8c2f](https://github.com/kilianbraquin/hopla/commit/c5c8c2f853a0e986995c0c9692357a00317b3ec2))
+
+
+### Bug Fixes
+
+* align the add buttons, the counts and the logo of the sidebar ([c20af61](https://github.com/kilianbraquin/hopla/commit/c20af61370ddde52259e76efdedfb7bf0390c0c9))
+* give the body the background of the sidebar ([25a6379](https://github.com/kilianbraquin/hopla/commit/25a6379e918568df4c8e9adfec1c8328e88c219a))
+* read the title of a claude code session in the order of its sdk ([3fd016b](https://github.com/kilianbraquin/hopla/commit/3fd016bd5167ac119f6a105434b293cc46ce85c6))
+* show the sidebar navigation once its data are loaded ([ae70515](https://github.com/kilianbraquin/hopla/commit/ae70515ad0f491a80c9789468e8e6be0e75bc622))
