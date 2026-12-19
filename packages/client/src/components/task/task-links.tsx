@@ -86,7 +86,9 @@ function SignaledLinkLabel({ children }: { children: string }) {
       <span className="min-w-0 flex-1 truncate font-semibold">{children}</span>
       {/* Brighter than the primary color of the count of the inbox, which is too dark for a dot
           this small to stand out. */}
-      <span className="size-2 shrink-0 rounded-full bg-sidebar-primary" />
+      <span className="size-2 shrink-0 rounded-full bg-sidebar-primary">
+        <span className="sr-only">{m.link_signaled()}</span>
+      </span>
     </>
   );
 }
@@ -160,30 +162,36 @@ function LinkBadges({ children }: { children: ReactNode }) {
   );
 }
 
+// The background is translucent, so that a badge still shows on the highlight of its row.
+function LinkBadge({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <Badge variant="secondary" className={cn("max-w-full bg-foreground/10", className)}>
+      {children}
+    </Badge>
+  );
+}
+
 function LinkStatusBadge({ status }: { status: LinkStatus }) {
   const { label, className, Icon } = describeLinkStatus(status);
   return (
-    <Badge variant="secondary">
+    <LinkBadge>
       <Icon className={className} aria-hidden />
-      {label}
-    </Badge>
+      {/* A project of Jira names its own statuses, which can be longer than the row. */}
+      <span className="min-w-0 truncate">{label}</span>
+    </LinkBadge>
   );
 }
 
 function UnavailableLinkBadge() {
-  return (
-    <Badge variant="secondary" className="text-muted-foreground">
-      {m.link_unavailable()}
-    </Badge>
-  );
+  return <LinkBadge className="text-muted-foreground">{m.link_unavailable()}</LinkBadge>;
 }
 
 function NewCommentBadge() {
   return (
-    <Badge variant="secondary">
+    <LinkBadge>
       <IconMessageCircle aria-hidden />
       {m.label_new_comment()}
-    </Badge>
+    </LinkBadge>
   );
 }
 
@@ -276,10 +284,7 @@ function ReadLinkRow({
   page: ReadLinkPage | null;
   signals: Signal[];
 } & ComponentProps<"a">) {
-  const statusSignal = signals.find((signal) => signal.kind === "status");
   const hasNewComment = signals.some((signal) => signal.kind === "comments");
-  // A link whose page cannot be read still tells the status that was last read of it.
-  const status = page?.status ?? statusSignal?.value;
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
       <LinkServiceIcon service={service} />
@@ -295,8 +300,8 @@ function ReadLinkRow({
       )}
       <LinkBadges>
         {isPending && <LinkStatusBadgeSkeleton />}
-        {!isPending && status === undefined && <UnavailableLinkBadge />}
-        {!isPending && status !== undefined && <LinkStatusBadge status={status} />}
+        {!isPending && page === null && <UnavailableLinkBadge />}
+        {!isPending && page !== null && <LinkStatusBadge status={page.status} />}
         {hasNewComment && <NewCommentBadge />}
       </LinkBadges>
     </LinkRow>

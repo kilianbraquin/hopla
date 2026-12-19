@@ -164,6 +164,7 @@
   "link_copy_failed": "The link could not be copied",
   "link_delete_failed": "The link could not be deleted",
   "link_unavailable": "Unavailable",
+  "link_signaled": "Unread",
   "jira_issue_assignee": "Assignee",
   "jira_issue_unassigned": "Unassigned",
   "jira_issue_priority": "Priority",
