@@ -1,35 +1,28 @@
-import { cn } from "cn";
+import { LinkBadge } from "@/components/task/task-link-badge";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import type { Signal } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
 import { describeLinkStatus } from "@/lib/link-statuses";
 import { m } from "@/paraglide/messages.js";
 
-function describeSignal(signal: Signal): { label: string; className: string } {
+function labelSignal(signal: Signal): string {
   switch (signal.kind) {
     case "status":
-      return describeLinkStatus(signal.value);
+      return describeLinkStatus(signal.value).label;
     case "comments":
-      return { label: m.label_new_comment(), className: "text-foreground" };
+      return m.label_new_comment();
   }
 }
 
 export function InboxSignalBadge({ signal }: { signal: Signal }) {
-  const { Icon } = LINK_SERVICES[signal.value.service];
-  const { label, className } = describeSignal(signal);
-
+  const { Icon, iconClassName } = LINK_SERVICES[signal.value.service];
   return (
     <LinkPreview url={signal.url}>
-      <span
-        className={cn(
-          // The background is the color of the text, so that a badge keeps one color.
-          "mr-1 inline-flex items-center gap-1 rounded-full bg-current/15 px-1.5 align-[-1px] text-[11px] leading-4 font-medium",
-          className,
-        )}
-      >
-        <Icon className="size-3 shrink-0" aria-hidden />
-        {label}
-      </span>
+      <LinkBadge className="mr-1 align-[-1px]">
+        <Icon className={iconClassName} aria-hidden />
+        {/* A project of Jira names its own statuses, which can be longer than the row. */}
+        <span className="min-w-0 truncate">{labelSignal(signal)}</span>
+      </LinkBadge>
     </LinkPreview>
   );
 }

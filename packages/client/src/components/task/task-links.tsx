@@ -15,10 +15,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
+import { LinkBadge } from "@/components/task/task-link-badge";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -159,15 +159,6 @@ function LinkBadges({ children }: { children: ReactNode }) {
     <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "mt-1 flex flex-wrap gap-1")}>
       {children}
     </span>
-  );
-}
-
-// The background is translucent, so that a badge still shows on the highlight of its row.
-function LinkBadge({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <Badge variant="secondary" className={cn("max-w-full bg-foreground/10", className)}>
-      {children}
-    </Badge>
   );
 }
 
