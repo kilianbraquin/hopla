@@ -16,6 +16,8 @@ The conventions of each package are in its own file, `packages/backend/CLAUDE.md
 - A bullet states one rule, then its reason, in less than 600 characters: a rule that follows three others in one bullet is the one an agent misses, and a bullet is one line for git, which two agents that change it cannot merge.
 - A `CLAUDE.md` stays under 15,000 characters and a rule under 4,000 (`wc -m`): Claude Code cuts a file it loads on demand at 40,000 characters for a model with a 200K context window, and every line of a longer file is followed less.
 - A file that a rule must load with is named by its `paths`, which are relative to the root of the repository: a path that names no file never loads its rule, and a rule without `paths` is loaded in every session. `packages/backend/tests/instruction-rules.test.ts` fails for both, but passes when a file is renamed out of a path with a wildcard that another file still matches: check the `paths` that named a file when renaming or moving it.
+- `REVIEW.md` holds what changes a code review alone: the severity of what it reports, what it always checks and what it leaves out. A convention is written in a `CLAUDE.md` or a rule, never in `REVIEW.md` alone, which the agent that writes the code does not read.
+- A review reads `REVIEW.md` from the `main` of `origin`, never from the change it reviews: a line added to it applies once it is merged.
 
 ## Git
 
@@ -53,6 +55,11 @@ A concept has one word, in the backend and in the client. These are the ones a n
 - Repository, repository source: a repository is a clone on the machine of the backend that an enabled integration knows, named as that integration names it (`owner/name`) and found by its path. Two clones of one remote repository are two repositories. A repository source is what an integration knows of these clones, Claude Code being the only one for now. A working directory whose path is the one of a repository is named by it.
 - Filters, view filters: the filters of a task list are what its page asks the backend for (`TaskFilters`: its project or its tag, its archived or its active tasks), which the user does not change. Its view filters are what the user narrows its rows to (`ViewFilters` in the client), which the backend applies as the filters by one of several values of `listTasks` (`anyOfStatuses`, `anyOfProjectIds` and `anyOfTagIds`).
 
+## Integrations
+
+- Hopla is a to-do application that works with every integration disabled: creating, listing, changing and archiving a task need none, and what an integration adds (a card, a menu item, a signal) is shown only while it is enabled.
+- An integration imports nothing from another one: each is enabled, disabled and removed alone.
+
 ## TypeScript
 
 - Exports are named, never default (the Vite config is the exception). A component, a hook and a helper are `function` declarations, not arrow constants.
@@ -62,6 +69,7 @@ A concept has one word, in the backend and in the client. These are the ones a n
 - A constant is in upper snake case and carries its unit (`REFETCH_INTERVAL_IN_MILLISECONDS`).
 - The backend imports a file with its `.ts` extension and a relative path. The client imports with the `@/` alias, without extension.
 - A required environment variable is read with `requireEnvironmentVariable`, which throws when it is missing.
+- A comment tells why, never what the code does: what would need such a comment is extracted into a variable or a function whose name tells it (Extract Variable, Extract Function).
 
 ## Tests
 
