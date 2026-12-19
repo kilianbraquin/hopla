@@ -76,7 +76,9 @@ beforeEach(() => {
   apiToken = "secret-token";
   pullRequestObservationsReading = {
     status: "found",
-    pullRequestObservations: [{ status: "reviewNeeded", latestUnansweredCommentAt: null }],
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: null },
+    ],
   };
   issueObservationsReading = {
     status: "found",
@@ -127,7 +129,9 @@ test("a status that changed between two synchronizations signals its task", asyn
 
   pullRequestObservationsReading = {
     status: "found",
-    pullRequestObservations: [{ status: "approved", latestUnansweredCommentAt: null }],
+    pullRequestObservations: [
+      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+    ],
   };
   issueObservationsReading = {
     status: "found",
@@ -146,7 +150,9 @@ test("a pull request or an issue that cannot be seen keeps the status it had", a
   await synchronizer.synchronize();
   pullRequestObservationsReading = {
     status: "found",
-    pullRequestObservations: [{ status: "approved", latestUnansweredCommentAt: null }],
+    pullRequestObservations: [
+      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+    ],
   };
   await synchronizer.synchronize();
 
@@ -336,7 +342,9 @@ test("a status that changed while its task was archived signals the task once it
   expect(signaledStatuses()).toEqual([]);
   pullRequestObservationsReading = {
     status: "found",
-    pullRequestObservations: [{ status: "merged", latestUnansweredCommentAt: null }],
+    pullRequestObservations: [
+      { status: "merged", latestUnansweredCommentAt: null, checksState: null },
+    ],
   };
   vi.setSystemTime("2026-03-09T09:00:00Z");
   await synchronizer.synchronize();
@@ -358,7 +366,11 @@ test("a comment written between two synchronizations signals its task", async ()
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: "2026-03-01T09:30:00.000Z" },
+      {
+        status: "reviewNeeded",
+        latestUnansweredCommentAt: "2026-03-01T09:30:00.000Z",
+        checksState: null,
+      },
     ],
   };
   vi.setSystemTime("2026-03-01T10:00:00Z");
@@ -372,6 +384,62 @@ test("a comment written between two synchronizations signals its task", async ()
       seenValue: { service: "github", latestUnansweredCommentAt: null },
     },
   ]);
+});
+
+test("checks that fail between two synchronizations signal their task", async () => {
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+    ],
+  };
+  const synchronizer = createTestSynchronizer();
+  await synchronizer.synchronize();
+
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "failing" },
+    ],
+  };
+  await synchronizer.synchronize();
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    {
+      url: PULL_REQUEST_URL,
+      kind: "checks",
+      value: { service: "github", state: "failing" },
+      seenValue: { service: "github", state: "passing" },
+    },
+  ]);
+});
+
+test("checks still running between two synchronizations keep the state they finished in last", async () => {
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+    ],
+  };
+  const synchronizer = createTestSynchronizer();
+  await synchronizer.synchronize();
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: null },
+    ],
+  };
+  await synchronizer.synchronize();
+
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+    ],
+  };
+  await synchronizer.synchronize();
+
+  expect(listSignaledTasks(database)).toEqual([]);
 });
 
 test("a comment written on an issue between two synchronizations signals its task", async () => {

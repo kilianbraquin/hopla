@@ -4,23 +4,31 @@ import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
-type SignalIntegrationId = keyof Settings["enabledSignalKinds"];
-type SignalKind = Settings["enabledSignalKinds"][SignalIntegrationId][number];
+type EnabledSignalKinds = Settings["enabledSignalKinds"];
+type SignalIntegrationId = keyof EnabledSignalKinds;
+type SignalKind = EnabledSignalKinds[SignalIntegrationId][number];
 
-const SIGNAL_KINDS: { kind: SignalKind; label: string }[] = [
-  { kind: "status", label: m.integration_inbox_signal_status() },
-  { kind: "comments", label: m.integration_inbox_signal_comments() },
-];
+const SIGNAL_KIND_LABELS: Record<SignalKind, string> = {
+  status: m.integration_inbox_signal_status(),
+  comments: m.integration_inbox_signal_comments(),
+  checks: m.integration_inbox_signal_checks(),
+};
+
+// Jira tells no state of a continuous integration.
+const SIGNAL_KINDS_BY_INTEGRATION_ID: EnabledSignalKinds = {
+  jira: ["status", "comments"],
+  github: ["status", "comments", "checks"],
+};
 
 function SignalSwitches({
   integrationId,
   enabledSignalKinds,
 }: {
   integrationId: SignalIntegrationId;
-  enabledSignalKinds: Settings["enabledSignalKinds"];
+  enabledSignalKinds: EnabledSignalKinds;
 }) {
   const updateSettings = useUpdateSettings();
-  const enabledKinds = enabledSignalKinds[integrationId];
+  const enabledKinds: SignalKind[] = enabledSignalKinds[integrationId];
 
   function saveEnabledKinds(kinds: SignalKind[]) {
     updateSettings.mutate({
@@ -31,9 +39,9 @@ function SignalSwitches({
   return (
     <ItemFooter className="flex-col items-stretch gap-2.5 border-t pt-3.5">
       <span className="text-muted-foreground">{m.integration_inbox_signals()}</span>
-      {SIGNAL_KINDS.map(({ kind, label }) => (
+      {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
         <label key={kind} className="flex items-center justify-between gap-2">
-          {label}
+          {SIGNAL_KIND_LABELS[kind]}
           <Switch
             checked={enabledKinds.includes(kind)}
             onCheckedChange={(isNowEnabled) =>

@@ -4,6 +4,7 @@ import {
   type GithubPullRequestReference,
 } from "@hopla/backend/link-addresses";
 import {
+  type TablerIcon,
   IconCheck,
   IconCopy,
   IconMessageCircle,
@@ -37,7 +38,12 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
+import {
+  describeGithubChecks,
+  GITHUB_PULL_REQUEST_PART_LABELS,
+  type GithubChecksState,
+  useGithubPullRequest,
+} from "@/lib/github-pull-requests";
 import { useMarkTasksSeen } from "@/lib/inbox";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { useLinkPage } from "@/lib/link-pages";
@@ -159,14 +165,25 @@ function LinkBadges({ children }: { children: ReactNode }) {
   );
 }
 
-function LinkStatusBadge({ status }: { status: LinkStatus }) {
-  const { label, className, Icon } = describeLinkStatus(status);
+function DescribedLinkBadge({
+  label,
+  className,
+  Icon,
+}: {
+  label: string;
+  className: string;
+  Icon: TablerIcon;
+}) {
   return (
     <LinkBadge>
       <Icon className={className} aria-hidden />
       <LinkBadgeLabel>{label}</LinkBadgeLabel>
     </LinkBadge>
   );
+}
+
+function LinkStatusBadge({ status }: { status: LinkStatus }) {
+  return <DescribedLinkBadge {...describeLinkStatus(status)} />;
 }
 
 function UnavailableLinkBadge() {
@@ -180,6 +197,10 @@ function NewCommentBadge() {
       {m.label_new_comment()}
     </LinkBadge>
   );
+}
+
+function ChecksBadge({ state }: { state: GithubChecksState }) {
+  return <DescribedLinkBadge {...describeGithubChecks(state)} />;
 }
 
 export function MarkTaskSeenButton({ signaledTask }: { signaledTask: SignaledTask }) {
@@ -272,6 +293,7 @@ function ReadLinkRow({
   signals: Signal[];
 } & ComponentProps<"a">) {
   const hasNewComment = signals.some((signal) => signal.kind === "comments");
+  const checksSignal = signals.find((signal) => signal.kind === "checks");
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
       <LinkServiceIcon service={service} />
@@ -290,6 +312,7 @@ function ReadLinkRow({
         {!isPending && page === null && <UnavailableLinkBadge />}
         {!isPending && page !== null && <LinkStatusBadge status={page.status} />}
         {hasNewComment && <NewCommentBadge />}
+        {checksSignal !== undefined && <ChecksBadge state={checksSignal.value.state} />}
       </LinkBadges>
     </LinkRow>
   );

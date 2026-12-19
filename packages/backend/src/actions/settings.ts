@@ -12,7 +12,12 @@ const taskDisplaySchema = z.strictObject({
   sorting: taskSortingSchema.exclude(["archivingDate"]),
 });
 
-const signalKindsSchema = z.array(z.enum(LINK_OBSERVATION_KINDS));
+const signalKindSchema = z.enum(LINK_OBSERVATION_KINDS);
+
+// Jira tells no state of a continuous integration.
+const jiraSignalKindSchema = signalKindSchema.exclude(["checks"]);
+
+const githubSignalKindSchema = signalKindSchema;
 
 function areDistinct(values: string[]): boolean {
   return new Set(values).size === values.length;
@@ -20,7 +25,10 @@ function areDistinct(values: string[]): boolean {
 
 const settingsSchema = z.strictObject({
   enabledIntegrations: z.array(integrationIdSchema),
-  enabledSignalKinds: z.strictObject({ jira: signalKindsSchema, github: signalKindsSchema }),
+  enabledSignalKinds: z.strictObject({
+    jira: z.array(jiraSignalKindSchema),
+    github: z.array(githubSignalKindSchema),
+  }),
   newSessionPrompt: z
     .string()
     .refine((prompt) => prompt.trim() !== "", "the prompt of a new session cannot be blank"),
@@ -43,7 +51,10 @@ export type IntegrationId = (typeof INTEGRATION_IDS)[number];
 
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
-  enabledSignalKinds: { jira: [...LINK_OBSERVATION_KINDS], github: [...LINK_OBSERVATION_KINDS] },
+  enabledSignalKinds: {
+    jira: [...jiraSignalKindSchema.options],
+    github: [...githubSignalKindSchema.options],
+  },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {

@@ -42,6 +42,7 @@ function pullRequestObservationsQuery(pullRequestCount: number): string {
             reviews(last: ${COMMENT_COUNT_PER_PULL_REQUEST}) {
               nodes { author { __typename login } state submittedAt }
             }
+            statusCheckRollup { state }
           }
         }`,
     )
@@ -69,7 +70,13 @@ const pullRequestObservationAnswerSchema = pullRequestStatusAnswerSchema.extend(
   }),
   // GitHub types the reviews of a pull request as optional.
   reviews: z.object({ nodes: z.array(reviewAnswerSchema) }).nullable(),
+  // The checks of the head of a pull request, null without any check.
+  statusCheckRollup: z
+    .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
+    .nullable(),
 });
+
+type PullRequestObservationAnswer = z.infer<typeof pullRequestObservationAnswerSchema>;
 
 // GitHub answers the pull requests it finds next to the errors of the ones the token is not
 // allowed to see, each of these with a null in its place.
@@ -79,9 +86,13 @@ const pullRequestObservationsAnswerSchema = z.object({
     .catchall(z.object({ pullRequest: pullRequestObservationAnswerSchema.nullable() }).nullable()),
 });
 
+type GithubChecksState = "passing" | "failing";
+
 type GithubPullRequestObservation = {
   status: GithubPullRequestStatus;
   latestUnansweredCommentAt: string | null;
+  // Null while the checks run, and for a pull request without any check, merged or closed.
+  checksState: GithubChecksState | null;
 };
 
 // GitHub refuses a review that comments or requests changes without a comment, and an approval
@@ -102,7 +113,7 @@ function isBot(author: CommentAuthorAnswer): boolean {
 
 // A comment or a review of the account of the token answers every comment written before it.
 function latestUnansweredCommentAtOf(
-  { comments, reviews }: z.infer<typeof pullRequestObservationAnswerSchema>,
+  { comments, reviews }: PullRequestObservationAnswer,
   viewerLogin: string,
 ): string | null {
   const latestComment = [
@@ -122,6 +133,26 @@ function latestUnansweredCommentAtOf(
     return null;
   }
   return new Date(latestComment.writtenAt).toISOString();
+}
+
+// Checks still running tell nothing yet: the state they finished in last is the one kept.
+const CHECKS_STATES = {
+  SUCCESS: "passing",
+  PENDING: null,
+  // A required check that has not reported yet.
+  EXPECTED: null,
+  FAILURE: "failing",
+  ERROR: "failing",
+} as const satisfies Record<string, GithubChecksState | null>;
+
+// The checks of a merged or a closed pull request block nothing.
+function checksStateOf({
+  state,
+  statusCheckRollup,
+}: PullRequestObservationAnswer): GithubChecksState | null {
+  return state !== "OPEN" || statusCheckRollup === null
+    ? null
+    : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export type GithubPullRequestObservationsReading =
@@ -181,6 +212,7 @@ export async function readPullRequestObservations(
                 pullRequestAnswer,
                 data.viewer.login,
               ),
+              checksState: checksStateOf(pullRequestAnswer),
             },
       );
     }

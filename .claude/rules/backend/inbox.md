@@ -9,7 +9,7 @@ paths:
 # Inbox: observations, signals and task suggestions
 
 - Record a link observed for the first time as seen, so that a link just added signals nothing.
-- Record as seen a new value that tells nothing the user has not seen (`isStatusOrUnseenComment`): a status always tells something, and comments only a comment written after the one last seen, so that a deleted comment or one the user answered signals nothing.
+- Record as seen a new value that tells nothing the user has not seen (`isWorthSignaling`): a status always tells something, and comments only a comment written after the one last seen, so that a deleted comment or one the user answered signals nothing.
 - Keep whether a suggestion is ignored when `replaceTaskSuggestions` makes it again, and delete one that is no longer made, so that it is listed again if it comes back.
 - Leave out of `listTaskSuggestions` the suggestions a task has a link to, archived or not, whatever the address that link names the page by (`canonicalAddressOf` in `links/addresses.ts`).
 - Leave out what a disabled integration stored without deleting it: its signals and its suggestions are listed again once it is enabled.
