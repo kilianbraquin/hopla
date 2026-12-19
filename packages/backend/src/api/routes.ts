@@ -13,6 +13,7 @@ import { createSettingsRoutes } from "./settings-routes.ts";
 import { createSubtaskRoutes } from "./subtask-routes.ts";
 import { createTagRoutes } from "./tag-routes.ts";
 import { createTaskRoutes } from "./task-routes.ts";
+import { createVersionRoutes } from "./version-routes.ts";
 
 export function createApiRoutes(database: Database, synchronizer = createSynchronizer(database)) {
   return new Hono()
@@ -24,6 +25,7 @@ export function createApiRoutes(database: Database, synchronizer = createSynchro
     .route("/", createLinkPageRoutes())
     .route("/", createSettingsRoutes(database))
     .route("/", createRepositoryRoutes(database))
+    .route("/", createVersionRoutes())
     .route("/", createClaudeCodeRoutes(database))
     .route("/", createJiraRoutes(database))
     .route("/", createGithubRoutes(database))

@@ -7,6 +7,7 @@ import { GithubIntegration } from "@/components/settings/settings-github";
 import { JiraIntegration } from "@/components/settings/settings-jira";
 import { LanguageSetting } from "@/components/settings/settings-language";
 import { TaskSortingSetting } from "@/components/settings/settings-task-sorting";
+import { VersionInformation } from "@/components/settings/settings-version";
 import { ItemGroup } from "@/components/ui/item";
 import { SETTINGS_PAGE } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
@@ -45,6 +46,7 @@ export function SettingsPage() {
           <div className="flex flex-col gap-2.5">
             <LanguageSetting />
             <TaskSortingSetting />
+            <VersionInformation />
           </div>
         </SettingsSection>
         <SettingsSection

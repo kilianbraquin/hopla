@@ -384,6 +384,14 @@ export async function fetchSettings(): Promise<Settings> {
   return response.json();
 }
 
+export async function fetchVersion(): Promise<string> {
+  const response = await client.version.$get();
+  if (!response.ok) {
+    throw new Error(`Reading the version failed with status ${response.status}`);
+  }
+  return (await response.json()).version;
+}
+
 export async function updateSettings(changedSettings: Partial<Settings>): Promise<void> {
   const response = await client.settings.$patch({ json: changedSettings });
   if (response.status !== 204) {
