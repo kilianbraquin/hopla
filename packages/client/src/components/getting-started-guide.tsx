@@ -13,7 +13,7 @@ import {
   MCP_SERVER_URL,
   SETUP_WORKFLOW_PROMPT_NAME,
 } from "@/lib/coding-agent-setup";
-import { SETTINGS_PAGE } from "@/lib/settings-page";
+import { SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
 import { useUpdateSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
@@ -107,7 +107,7 @@ export function GettingStartedGuide() {
         >
           <ButtonGroup className="mt-2 rounded-md bg-input/30 ring-1 ring-border ring-inset">
             <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2.5">
-              <Link to={`/${SETTINGS_PAGE.section}`}>
+              <Link to={SETTINGS_INTEGRATIONS_URL}>
                 <IconSettings aria-hidden />
                 {m.getting_started_settings_open()}
               </Link>
