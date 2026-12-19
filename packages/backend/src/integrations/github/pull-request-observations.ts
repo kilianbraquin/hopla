@@ -9,8 +9,6 @@ import {
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
-const UNAUTHORIZED = 401;
-
 // A query that asks for too many pull requests is refused for what it costs.
 const PULL_REQUEST_COUNT_PER_REQUEST = 50;
 
@@ -179,28 +177,21 @@ export async function readPullRequestObservations(
         [`number${index}`, number],
       ]),
     );
-    const response = await requestGithub(
+    const observationsReading = await requestGithub(
       tokenReading.token,
-      "/graphql",
       {
-        method: "POST",
+        path: "/graphql",
         body: { query: pullRequestObservationsQuery(requestedReferences.length), variables },
+        description: `the reading of ${requestedReferences.length} pull requests`,
+        answerSchema: pullRequestObservationsAnswerSchema,
       },
       fetchFromGithub,
     );
-    if (response === "unreachable") {
-      return { status: "unreachable" };
-    }
-    if (response.status === UNAUTHORIZED) {
-      return { status: "refused" };
-    }
-    if (!response.ok) {
-      throw new Error(
-        `GitHub answered the reading of ${requestedReferences.length} pull requests with status ${response.status}`,
-      );
+    if (observationsReading.status !== "answered") {
+      return observationsReading;
     }
 
-    const { data } = pullRequestObservationsAnswerSchema.parse(await response.json());
+    const { data } = observationsReading.answer;
     for (const index of requestedReferences.keys()) {
       const pullRequestAnswer = data[pullRequestAlias(index)]?.pullRequest ?? null;
       pullRequestObservations.push(

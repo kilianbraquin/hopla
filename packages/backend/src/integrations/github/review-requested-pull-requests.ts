@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { requestGithub } from "./requests.ts";
+import { type GithubAnswer, requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
-
-const UNAUTHORIZED = 401;
 
 // GitHub returns no more results than this to one page of a search.
 const PULL_REQUEST_COUNT_PER_PAGE = 100;
@@ -35,10 +33,32 @@ const reviewRequestedPullRequestsAnswerSchema = z.object({
 
 type ReviewRequestedPullRequest = z.infer<typeof reviewRequestedPullRequestAnswerSchema>;
 
+type ReviewRequestedPullRequestsAnswer = z.infer<typeof reviewRequestedPullRequestsAnswerSchema>;
+
 export type GithubReviewRequestedPullRequestsReading =
   // The pull requests come in the order they were created, the oldest first.
   | { status: "found"; pullRequests: ReviewRequestedPullRequest[] }
   | { status: "cliMissing" | "signedOut" | "refused" | "unreachable" };
+
+async function requestSearchPage(
+  token: string,
+  cursor: string | null,
+  fetchFromGithub: typeof fetch,
+): Promise<GithubAnswer<ReviewRequestedPullRequestsAnswer>> {
+  return requestGithub(
+    token,
+    {
+      path: "/graphql",
+      body: {
+        query: REVIEW_REQUESTED_PULL_REQUESTS_QUERY,
+        variables: { search: REVIEW_REQUESTED_PULL_REQUESTS_SEARCH, after: cursor },
+      },
+      description: "the search of the pull requests to review",
+      answerSchema: reviewRequestedPullRequestsAnswerSchema,
+    },
+    fetchFromGithub,
+  );
+}
 
 export async function readReviewRequestedPullRequests(
   readToken: typeof readGhToken = readGhToken,
@@ -52,31 +72,12 @@ export async function readReviewRequestedPullRequests(
   const pullRequests: ReviewRequestedPullRequest[] = [];
   let cursor: string | null = null;
   do {
-    const response = await requestGithub(
-      tokenReading.token,
-      "/graphql",
-      {
-        method: "POST",
-        body: {
-          query: REVIEW_REQUESTED_PULL_REQUESTS_QUERY,
-          variables: { search: REVIEW_REQUESTED_PULL_REQUESTS_SEARCH, after: cursor },
-        },
-      },
-      fetchFromGithub,
-    );
-    if (response === "unreachable") {
-      return { status: "unreachable" };
-    }
-    if (response.status === UNAUTHORIZED) {
-      return { status: "refused" };
-    }
-    if (!response.ok) {
-      throw new Error(
-        `GitHub answered the search of the pull requests to review with status ${response.status}`,
-      );
+    const searchReading = await requestSearchPage(tokenReading.token, cursor, fetchFromGithub);
+    if (searchReading.status !== "answered") {
+      return searchReading;
     }
 
-    const { search } = reviewRequestedPullRequestsAnswerSchema.parse(await response.json()).data;
+    const { search } = searchReading.answer.data;
     for (const pullRequest of search.nodes) {
       if (pullRequest !== null) {
         pullRequests.push(pullRequest);

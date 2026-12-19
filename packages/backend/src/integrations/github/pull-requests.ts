@@ -2,7 +2,6 @@ import { z } from "zod";
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
-const UNAUTHORIZED = 401;
 const GITHUB_OWNER = /^[A-Za-z0-9-]+$/;
 const GITHUB_REPOSITORY = /^[A-Za-z0-9._-]+$/;
 
@@ -122,26 +121,21 @@ export async function readPullRequest(
     return { status: tokenReading.status };
   }
 
-  const response = await requestGithub(
+  const repositoryReading = await requestGithub(
     tokenReading.token,
-    "/graphql",
-    { method: "POST", body: { query: PULL_REQUEST_QUERY, variables: reference } },
+    {
+      path: "/graphql",
+      body: { query: PULL_REQUEST_QUERY, variables: reference },
+      description: `the reading of pull request ${reference.owner}/${reference.repository}#${reference.number}`,
+      answerSchema: repositoryAnswerSchema,
+    },
     fetchFromGithub,
   );
-  if (response === "unreachable") {
-    return { status: "unreachable" };
-  }
-  if (response.status === UNAUTHORIZED) {
-    return { status: "refused" };
-  }
-  if (!response.ok) {
-    throw new Error(
-      `GitHub answered the reading of pull request ${reference.owner}/${reference.repository}#${reference.number} with status ${response.status}`,
-    );
+  if (repositoryReading.status !== "answered") {
+    return repositoryReading;
   }
 
-  const { data } = repositoryAnswerSchema.parse(await response.json());
-  const pullRequestAnswer = data.repository?.pullRequest ?? null;
+  const pullRequestAnswer = repositoryReading.answer.data.repository?.pullRequest ?? null;
   if (pullRequestAnswer === null) {
     return { status: "notFound" };
   }
