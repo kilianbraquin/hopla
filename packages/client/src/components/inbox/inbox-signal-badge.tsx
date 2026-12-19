@@ -1,4 +1,4 @@
-import { LinkBadge } from "@/components/task/task-link-badge";
+import { LinkBadge, LinkBadgeLabel } from "@/components/task/task-link-badge";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import type { Signal } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
@@ -20,8 +20,7 @@ export function InboxSignalBadge({ signal }: { signal: Signal }) {
     <LinkPreview url={signal.url}>
       <LinkBadge className="mr-1 align-[-1px]">
         <Icon className={iconClassName} aria-hidden />
-        {/* A project of Jira names its own statuses, which can be longer than the row. */}
-        <span className="min-w-0 truncate">{labelSignal(signal)}</span>
+        <LinkBadgeLabel>{labelSignal(signal)}</LinkBadgeLabel>
       </LinkBadge>
     </LinkPreview>
   );

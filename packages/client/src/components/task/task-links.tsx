@@ -15,7 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
-import { LinkBadge } from "@/components/task/task-link-badge";
+import { LinkBadge, LinkBadgeLabel } from "@/components/task/task-link-badge";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
@@ -167,8 +167,7 @@ function LinkStatusBadge({ status }: { status: LinkStatus }) {
   return (
     <LinkBadge>
       <Icon className={className} aria-hidden />
-      {/* A project of Jira names its own statuses, which can be longer than the row. */}
-      <span className="min-w-0 truncate">{label}</span>
+      <LinkBadgeLabel>{label}</LinkBadgeLabel>
     </LinkBadge>
   );
 }
