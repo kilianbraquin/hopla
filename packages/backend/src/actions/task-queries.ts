@@ -1,8 +1,21 @@
-import { and, asc, desc, eq, gte, inArray, isNull, notInArray, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  like,
+  notInArray,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { actors, subtasks, taskActors, tasks, taskTags } from "../database/schema.ts";
-import { isTaskActive, isTaskArchived } from "./conditions.ts";
+import { actors, links, subtasks, taskActors, tasks, taskTags } from "../database/schema.ts";
+import { findGithubPullRequest } from "../links/addresses.ts";
+import { inJsonArray, isTaskActive, isTaskArchived } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
@@ -64,6 +77,20 @@ function carriesNoTag(transaction: Transaction): SQL {
   return notInArray(tasks.id, transaction.select({ taskId: taskTags.taskId }).from(taskTags));
 }
 
+// Parsing the address of every link, archived tasks included, takes longer than reading them: only
+// a link whose path holds the pull segment, then its number, can lead to it, with an empty segment
+// between them or not.
+function hasPullRequestLink(transaction: Transaction, pullRequestNumber: number): SQL {
+  const taskIds = transaction
+    .select({ taskId: links.taskId, url: links.url })
+    .from(links)
+    .where(like(links.url, `%/pull/%${pullRequestNumber}%`))
+    .all()
+    .filter((link) => findGithubPullRequest(link.url)?.number === pullRequestNumber)
+    .map((link) => link.taskId);
+  return inJsonArray(tasks.id, taskIds);
+}
+
 export const listTasksInput = z.strictObject({
   archived: z.boolean().optional(),
   projectId: idSchema.optional(),
@@ -85,6 +112,11 @@ export const listTasksInput = z.strictObject({
     .describe(
       "Ids of tags, from listTags, or null for the tasks without a tag: keeps the tasks that match one of them, for example [3, null] for the tasks that carry tag 3 and the tasks without a tag",
     ),
+  pullRequestNumber: idSchema
+    .optional()
+    .describe(
+      "Number of a GitHub pull request: keeps the tasks with a link to a pull request of that number, in any repository",
+    ),
   sorting: taskSortingSchema.default("modificationDate"),
   limit: z
     .int()
@@ -102,6 +134,7 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     anyOfStatuses = [],
     anyOfProjectIds = [],
     anyOfTagIds = [],
+    pullRequestNumber,
     sorting,
     limit,
   } = listTasksInput.parse(input);
@@ -145,6 +178,9 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
           anyOfTagIds.includes(null) ? carriesNoTag(transaction) : undefined,
         ),
       );
+    }
+    if (pullRequestNumber !== undefined) {
+      conditions.push(hasPullRequestLink(transaction, pullRequestNumber));
     }
 
     return selectTaskSummaries(transaction, and(...conditions), { sorting, limit });

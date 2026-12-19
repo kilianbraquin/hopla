@@ -62,6 +62,7 @@ export type TaskListQuery = TaskFilters & {
   anyOfStatuses?: TaskStatus[];
   anyOfProjectIds?: (number | null)[];
   anyOfTagIds?: (number | null)[];
+  pullRequestNumber?: number;
   sorting?: InferRequestType<typeof client.tasks.$get>["query"]["sorting"];
   limit?: number;
 };
@@ -86,6 +87,7 @@ export async function fetchTasks({
   anyOfStatuses,
   anyOfProjectIds,
   anyOfTagIds,
+  pullRequestNumber,
   sorting,
   limit,
 }: TaskListQuery): Promise<TaskSummary[]> {
@@ -101,6 +103,7 @@ export async function fetchTasks({
       anyOfTagIds: anyOfTagIds?.map((anyOfTagId) =>
         anyOfTagId === null ? WITHOUT_TAG_QUERY_VALUE : String(anyOfTagId),
       ),
+      pullRequestNumber: pullRequestNumber === undefined ? undefined : String(pullRequestNumber),
       sorting,
       limit: limit === undefined ? undefined : String(limit),
     },

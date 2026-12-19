@@ -85,7 +85,7 @@ export const taskTools: ToolRegistration[] = [
   }),
   defineTool({
     name: "listTasks",
-    description: `List tasks, most recently modified first unless a sorting is given, without their description (read one with getTask), ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), and anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag).`,
+    description: `List tasks, most recently modified first unless a sorting is given, without their description (read one with getTask), ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag), and pullRequestNumber (tasks with a link to a GitHub pull request of that number, in any repository).`,
     inputSchema: listTasksToolInput,
     annotations: READ_ONLY,
     run: (database, input) => listTasks(database, input).map(toAgentTaskSummary),
