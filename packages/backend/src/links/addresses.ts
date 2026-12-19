@@ -38,11 +38,11 @@ export function canonicalAddressOf(url: string): string {
     return `https://${new URL(url).hostname}/browse/${issueKey}`;
   }
   const pullRequest = findGithubPullRequest(url);
-  if (pullRequest === null) {
-    return url;
+  if (pullRequest !== null) {
+    const { owner, repository, number } = pullRequest;
+    return `https://${GITHUB_HOST}/${owner}/${repository}/pull/${number}`.toLowerCase();
   }
-  const { owner, repository, number } = pullRequest;
-  return `https://${GITHUB_HOST}/${owner}/${repository}/pull/${number}`.toLowerCase();
+  return url;
 }
 
 // Every address of the page of a Jira issue contains its key, and every address of the page of a
@@ -55,7 +55,10 @@ export function sharedAddressPartOf(url: string): string {
     return issueKey;
   }
   const pullRequest = findGithubPullRequest(url);
-  return pullRequest === null ? url : pullRequest.repository;
+  if (pullRequest !== null) {
+    return pullRequest.repository;
+  }
+  return url;
 }
 
 export function findGithubPullRequest(url: string): GithubPullRequestReference | null {
