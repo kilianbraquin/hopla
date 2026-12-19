@@ -219,6 +219,8 @@
   "settings_mcp_server_description": "Déclarez-le dans votre agent de code pour qu'il lise et modifie vos tâches :",
   "settings_workflow": "Workflow",
   "settings_workflow_description": "Choisissez quand et comment votre agent suit votre travail : lancez le prompt {prompt} dans une nouvelle session, il vous pose quelques questions",
+  "settings_project_descriptions": "Descriptions des projets",
+  "settings_project_descriptions_description": "Ce que votre agent lit pour choisir le projet d'une tâche",
   "settings_integrations": "Intégrations",
   "settings_integrations_description": "Fonctionnalités liées à des outils tiers",
   "integration_enable": "Activer {name}",

@@ -219,6 +219,8 @@
   "settings_mcp_server_description": "Declare it in your coding agent so that it reads and changes your tasks:",
   "settings_workflow": "Workflow",
   "settings_workflow_description": "Choose when and how your agent tracks your work: run the {prompt} prompt in a new session, it asks you a few questions",
+  "settings_project_descriptions": "Project descriptions",
+  "settings_project_descriptions_description": "What your agent reads to choose the project of a task",
   "settings_integrations": "Integrations",
   "settings_integrations_description": "Features tied to third-party tools",
   "integration_enable": "Enable {name}",
