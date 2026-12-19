@@ -164,7 +164,7 @@
   "link_copy_failed": "Le lien n'a pas pu être copié",
   "link_delete_failed": "Le lien n'a pas pu être supprimé",
   "link_unavailable": "Indisponible",
-  "label_unread": "Non lu",
+  "label_unread": "À lire",
   "jira_issue_assignee": "Assigné",
   "jira_issue_unassigned": "Non assigné",
   "jira_issue_priority": "Priorité",
