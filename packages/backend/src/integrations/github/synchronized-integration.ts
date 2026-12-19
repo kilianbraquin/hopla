@@ -21,8 +21,8 @@ export function createSynchronizedGithub(
   return {
     integrationId: "github",
     async read(activeTaskLinks) {
-      // Without gh in its PATH, a reading of the token starts a login shell that rewrites the PATH
-      // gh is looked for in: two readings in parallel would race on it.
+      // A reading of the token starts gh, and a login shell when gh is missing from the PATH of the
+      // backend: both reads share one.
       const tokenReading = await reads.readGhToken();
       if (tokenReading.status !== "found") {
         return { status: tokenReading.status };

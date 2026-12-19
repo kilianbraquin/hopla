@@ -61,6 +61,21 @@ test("a machine without gh in the PATH of the login shell either has no CLI", as
   expect(reading).toEqual({ status: "cliMissing" });
 });
 
+test("readings that miss gh at the same time start a single search in the login shell", async () => {
+  let loginShellPathSearchCount = 0;
+  async function searchInLoginShellPath(): Promise<void> {
+    loginShellPathSearchCount += 1;
+  }
+
+  await Promise.all([
+    readGhToken(failWithCode("ENOENT"), searchInLoginShellPath),
+    readGhToken(failWithCode("ENOENT"), searchInLoginShellPath),
+  ]);
+  await readGhToken(failWithCode("ENOENT"), searchInLoginShellPath);
+
+  expect(loginShellPathSearchCount).toBe(2);
+});
+
 test("a gh that holds no token for github.com is signed out", async () => {
   expect(await readGhToken(failWithCode(1))).toEqual({ status: "signedOut" });
 });

@@ -26,6 +26,17 @@ async function searchGhInLoginShellPath(): Promise<void> {
   ghSearchPath = await readLoginShellPath();
 }
 
+// Each search starts an interactive login shell and rewrites the PATH gh is looked for in: a
+// reading that misses gh while a search runs waits for that one.
+let runningLoginShellPathSearch: Promise<void> | undefined;
+
+function searchOneAtATime(searchInLoginShellPath: () => Promise<void>): Promise<void> {
+  runningLoginShellPathSearch ??= searchInLoginShellPath().finally(() => {
+    runningLoginShellPathSearch = undefined;
+  });
+  return runningLoginShellPathSearch;
+}
+
 // A child process that could not start or that failed rejects with an error that holds the
 // code of the system error or the exit code.
 function failureCodeOf(error: unknown): unknown {
@@ -59,6 +70,6 @@ export async function readGhToken(
   }
   // The service of Homebrew has the folders of Homebrew and of the system alone in its PATH: a
   // gh installed another way (mise, nix) is in the one a shell of the user builds.
-  await searchInLoginShellPath();
+  await searchOneAtATime(searchInLoginShellPath);
   return askGhForToken(runGh);
 }
