@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/kilianbraquin/hopla/compare/v1.3.0...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* choose which signals the inbox shows ([#16](https://github.com/kilianbraquin/hopla/issues/16)) ([8bef4b9](https://github.com/kilianbraquin/hopla/commit/8bef4b9c6febb8cf1c01392a928171b1d318d904))
+* mark the signaled tasks in the rows of the task lists ([#13](https://github.com/kilianbraquin/hopla/issues/13)) ([cd66dcc](https://github.com/kilianbraquin/hopla/commit/cd66dcc2774a36abe2c17678490e0cdf11aa9c0a))
+* show the version of Hopla in the settings ([#19](https://github.com/kilianbraquin/hopla/issues/19)) ([38b516f](https://github.com/kilianbraquin/hopla/commit/38b516f4e90d160bd14a98307fb227c2f86f289e))
+
+
+### Bug Fixes
+
+* reword the title of the inbox signals in the settings ([#18](https://github.com/kilianbraquin/hopla/issues/18)) ([93d39f0](https://github.com/kilianbraquin/hopla/commit/93d39f0cc8cd5127a2237200ef5eb1392875ed69))
+* rewrite the interface texts in plain language ([#17](https://github.com/kilianbraquin/hopla/issues/17)) ([308c4b9](https://github.com/kilianbraquin/hopla/commit/308c4b90a53287c44aff6dcac893aff80ca40ac0))
+
 ## [1.3.0](https://github.com/kilianbraquin/hopla/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 
