@@ -1,7 +1,7 @@
 import { IconSettings, IconX } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ClaudeCodeCommand, CopyableCode } from "@/components/copyable-code";
+import { ClaudeCodeCommand, InlineCopyableCode } from "@/components/copyable-code";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { NEW_TASK_HOTKEY } from "@/components/task/new-task-dialog";
 import { Button } from "@/components/ui/button";
@@ -74,9 +74,12 @@ export function GettingStartedGuide() {
         <GuideStep
           number={1}
           title={m.getting_started_agent()}
-          description={m.getting_started_agent_description()}
+          description={
+            <>
+              {m.getting_started_agent_description()} <InlineCopyableCode code={MCP_SERVER_URL} />
+            </>
+          }
         >
-          <CopyableCode code={MCP_SERVER_URL} className="mt-2" />
           <ClaudeCodeCommand command={CLAUDE_CODE_MCP_SERVER_COMMAND} className="mt-2" />
         </GuideStep>
         <GuideStep
