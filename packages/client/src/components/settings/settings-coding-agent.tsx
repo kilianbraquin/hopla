@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ClaudeCodeCommand, CopyableCode } from "@/components/copyable-code";
+import { ClaudeCodeCommand, InlineCopyableCode } from "@/components/copyable-code";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import {
   CLAUDE_CODE_MCP_SERVER_COMMAND,
@@ -15,7 +15,7 @@ function SetupItem({
   children,
 }: {
   title: string;
-  description: string;
+  description: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -32,8 +32,14 @@ function SetupItem({
 export function CodingAgentSetup() {
   return (
     <ItemGroup className="gap-2.5">
-      <SetupItem title={m.settings_mcp_server()} description={m.settings_mcp_server_description()}>
-        <CopyableCode code={MCP_SERVER_URL} className="basis-full" />
+      <SetupItem
+        title={m.settings_mcp_server()}
+        description={
+          <>
+            {m.settings_mcp_server_description()} <InlineCopyableCode code={MCP_SERVER_URL} />
+          </>
+        }
+      >
         <ClaudeCodeCommand command={CLAUDE_CODE_MCP_SERVER_COMMAND} className="basis-full" />
       </SetupItem>
       <SetupItem
