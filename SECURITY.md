@@ -9,6 +9,7 @@ Hopla is a local application for one user. It has no account and no authenticati
 - Any program that runs on the machine as the user can reach the backend, read the database file and its backups. Hopla does not protect against it.
 - The database holds no secret. The API token of the Jira integration is kept in the login keychain of macOS. The GitHub integration stores no token: it asks the `gh` CLI for the one of its session (`gh auth token`) each time it needs one.
 - The Jira and GitHub integrations only read: Hopla sends no request that changes anything on either service. For GitHub, this comes from the code of Hopla and not from the token, which keeps every right of the `gh` session. A Jira API token can be limited to the `read:jira-user` and `read:jira-work` scopes, the only ones Hopla needs.
+- The GitHub integration starts the login shell of the user to read its `PATH` when the service does not find the `gh` CLI in its own: the startup files of that shell run as they do in a terminal.
 - The backend reads the page of a link to show its title, and refuses the addresses of a private network.
 - The MCP server gives a coding agent the same rights as the web client. What an agent reads in a task (a title, a description, the page of a link) is data written by others, which can try to instruct it.
 

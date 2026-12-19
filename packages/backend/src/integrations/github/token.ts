@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { GITHUB_HOST } from "../../links/addresses.ts";
+import { readLoginShellPath } from "../../login-shell/path.ts";
 
 const ANSWER_DEADLINE_IN_MILLISECONDS = 10_000;
 const MISSING_EXECUTABLE = "ENOENT";
@@ -12,8 +13,18 @@ export type GhTokenReading =
 
 type RunGh = (commandArguments: string[]) => Promise<{ stdout: string }>;
 
+// The PATH that gh is looked for in: the one of the backend until gh is missing from it.
+let ghSearchPath = process.env.PATH;
+
 const runGhExecutable: RunGh = (commandArguments) =>
-  promisify(execFile)("gh", commandArguments, { timeout: ANSWER_DEADLINE_IN_MILLISECONDS });
+  promisify(execFile)("gh", commandArguments, {
+    timeout: ANSWER_DEADLINE_IN_MILLISECONDS,
+    env: { ...process.env, PATH: ghSearchPath },
+  });
+
+async function searchGhInLoginShellPath(): Promise<void> {
+  ghSearchPath = await readLoginShellPath();
+}
 
 // A child process that could not start or that failed rejects with an error that holds the
 // code of the system error or the exit code.
@@ -21,7 +32,7 @@ function failureCodeOf(error: unknown): unknown {
   return error instanceof Error && "code" in error ? error.code : undefined;
 }
 
-export async function readGhToken(runGh: RunGh = runGhExecutable): Promise<GhTokenReading> {
+async function askGhForToken(runGh: RunGh): Promise<GhTokenReading> {
   try {
     const { stdout } = await runGh(["auth", "token", "--hostname", GITHUB_HOST]);
     return { status: "found", token: stdout.trim() };
@@ -36,4 +47,18 @@ export async function readGhToken(runGh: RunGh = runGhExecutable): Promise<GhTok
     }
     throw error;
   }
+}
+
+export async function readGhToken(
+  runGh: RunGh = runGhExecutable,
+  searchInLoginShellPath: () => Promise<void> = searchGhInLoginShellPath,
+): Promise<GhTokenReading> {
+  const reading = await askGhForToken(runGh);
+  if (reading.status !== "cliMissing") {
+    return reading;
+  }
+  // The service of Homebrew has the folders of Homebrew and of the system alone in its PATH: a
+  // gh installed another way (mise, nix) is in the one a shell of the user builds.
+  await searchInLoginShellPath();
+  return askGhForToken(runGh);
 }
