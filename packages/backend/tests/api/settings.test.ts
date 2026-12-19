@@ -28,6 +28,7 @@ test("GET /api/settings returns every setting, changed or not", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({
     enabledIntegrations: [],
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments"] },
     newSessionPrompt: "Resume {task}",
     workingDirectoriesByProjectId: {},
     taskDisplays: {

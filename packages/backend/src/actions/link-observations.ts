@@ -4,7 +4,7 @@ import type { Database } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema } from "./schemas.ts";
-import { getSettings } from "./settings.ts";
+import { getSettings, type Settings } from "./settings.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
 const linkStatusSchema = z.discriminatedUnion("service", [
@@ -75,6 +75,16 @@ function isStatusOrUnseenComment(values: ObservationValues): boolean {
         values.seenValue.latestUnansweredCommentAt,
       );
   }
+}
+
+function isSignalEnabled(
+  { enabledIntegrations, enabledSignalKinds }: Settings,
+  signal: Pick<ObservationValues, "kind" | "value">,
+): boolean {
+  return (
+    enabledIntegrations.includes(signal.value.service) &&
+    enabledSignalKinds[signal.value.service].includes(signal.kind)
+  );
 }
 
 export function listActiveTaskLinks(database: Database) {
@@ -165,7 +175,7 @@ export function recordLinkObservations(
 
 export function listSignaledTasks(database: Database) {
   return database.transaction((transaction) => {
-    const { enabledIntegrations } = getSettings(transaction);
+    const settings = getSettings(transaction);
     const signals = transaction
       .select({
         taskId: links.taskId,
@@ -186,8 +196,7 @@ export function listSignaledTasks(database: Database) {
         taskId,
         signal: { ...signal, ...observationValuesSchema.parse({ kind, value, seenValue }) },
       }))
-      // A disabled integration signals nothing, even what it observed before.
-      .filter(({ signal }) => enabledIntegrations.includes(signal.value.service));
+      .filter(({ signal }) => isSignalEnabled(settings, signal));
 
     const signalsByTaskId = Map.groupBy(signals, ({ taskId }) => taskId);
     const signaledTaskIds = [...signalsByTaskId.keys()];

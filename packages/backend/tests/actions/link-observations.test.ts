@@ -11,7 +11,7 @@ import {
 import { removeLink, updateLink } from "../../src/actions/links.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
-import { updateSettings } from "../../src/actions/settings.ts";
+import { type Settings, updateSettings } from "../../src/actions/settings.ts";
 import type { Database } from "../../src/database/client.ts";
 import { openTestDatabase } from "../test-database.ts";
 
@@ -299,6 +299,10 @@ test("the same status with its fields in another order is not a change", () => {
   expect(listSignaledTasks(database)).toEqual([]);
 });
 
+const GITHUB_STATUS_ONLY = {
+  enabledSignalKinds: { jira: ["status", "comments"], github: ["status"] },
+} satisfies Partial<Settings>;
+
 const NO_UNANSWERED_COMMENT: LinkComments = { service: "github", latestUnansweredCommentAt: null };
 
 function commentedAt(date: string): LinkComments {
@@ -383,6 +387,38 @@ test("a deleted comment that leaves a comment not seen yet keeps its signal", ()
       seenValue: commentedAt("2026-02-27T15:00:00.000Z"),
     },
   ]);
+});
+
+test("a kind of signal that is not enabled for its integration signals nothing", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, GITHUB_STATUS_ONLY);
+
+  expect(listSignaledTasks(database)[0]?.signals.map((signal) => signal.kind)).toEqual(["status"]);
+});
+
+test("a task whose only signals are of a kind that is not enabled is not signaled", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, GITHUB_STATUS_ONLY);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a kind of signal that is enabled again lists what it observed meanwhile", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  updateSettings(database, GITHUB_STATUS_ONLY);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, {
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments"] },
+  });
+
+  expect(signaledTaskIds()).toEqual([taskId]);
 });
 
 test("a link signals its status and its comments apart", () => {

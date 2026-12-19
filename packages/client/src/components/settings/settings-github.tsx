@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { InboxSignalsOption } from "@/components/settings/settings-inbox-signals";
 import { IntegrationCard } from "@/components/settings/settings-integration-card";
 import { Button } from "@/components/ui/button";
 import { ItemFooter } from "@/components/ui/item";
@@ -77,6 +78,7 @@ export function GithubIntegration() {
   return (
     <IntegrationCard id="github" name="GitHub" icon={GithubIcon}>
       <GithubConnectionOption />
+      <InboxSignalsOption integrationId="github" />
     </IntegrationCard>
   );
 }

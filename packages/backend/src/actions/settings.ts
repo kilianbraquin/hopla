@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { settings } from "../database/schema.ts";
+import { LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
 import { requireProject } from "./lookups.ts";
 import { idSchema, taskSortingSchema, workingDirectoryPathSchema } from "./schemas.ts";
 
@@ -12,12 +12,15 @@ const taskDisplaySchema = z.strictObject({
   sorting: taskSortingSchema.exclude(["archivingDate"]),
 });
 
+const signalKindsSchema = z.array(z.enum(LINK_OBSERVATION_KINDS));
+
 function areDistinct(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
 
 const settingsSchema = z.strictObject({
   enabledIntegrations: z.array(integrationIdSchema),
+  enabledSignalKinds: z.strictObject({ jira: signalKindsSchema, github: signalKindsSchema }),
   newSessionPrompt: z
     .string()
     .refine((prompt) => prompt.trim() !== "", "the prompt of a new session cannot be blank"),
@@ -40,6 +43,7 @@ export type IntegrationId = (typeof INTEGRATION_IDS)[number];
 
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
+  enabledSignalKinds: { jira: [...LINK_OBSERVATION_KINDS], github: [...LINK_OBSERVATION_KINDS] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
