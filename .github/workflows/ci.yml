@@ -20,6 +20,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm knip
+      # A release is published before its archive is built: a task that fails is found here first.
+      - run: mise run archive
 
   release:
     if: github.event_name == 'push'
