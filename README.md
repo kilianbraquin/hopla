@@ -21,44 +21,33 @@ Personal task tracker driven by coding agents through an MCP server, with a web 
 ## Requirements
 
 - macOS
-- [mise](https://mise.jdx.dev), which installs Node and pnpm
-- The [`gh` CLI](https://cli.github.com), signed in, for the GitHub integration
+- [Homebrew](https://brew.sh), which installs Hopla and the Node it runs on
+- The [`gh` CLI](https://cli.github.com), installed with Homebrew and signed in, for the GitHub integration
 - The Claude desktop application, for the `claude://` links that open a Claude Code session
 - A Jira API token, for the Jira integration
 
 ## Installation
 
-Clone the repository where the service will run from:
+Install Hopla with the full name of its formula, which is what makes Homebrew trust a formula that is not one of its own:
 
 ```sh
-git clone https://github.com/kilianbraquin/hopla.git
-cd hopla
+brew install kilianbraquin/tap/hopla
 ```
 
-Trust the mise configuration of the repository, then install Node and pnpm:
+Start the service, a macOS LaunchAgent that serves the application on `http://127.0.0.1:2282`:
 
 ```sh
-mise trust
-mise install
+brew services start hopla
 ```
 
-Install the dependencies and build the client:
-
-```sh
-pnpm install
-pnpm build
-```
-
-Install and start the service, a macOS LaunchAgent that serves the application on `http://127.0.0.1:2282`:
-
-```sh
-mise bootstrap macos launchd-agents apply
-```
-
-Check that it answers, then open `http://127.0.0.1:2282` in a browser:
+Check that it answers, then open it in a browser:
 
 ```sh
 curl http://127.0.0.1:2282/health
+```
+
+```sh
+hopla open
 ```
 
 ## Claude Code
@@ -81,55 +70,41 @@ Every integration is disabled in a new database: enable Claude Code in the setti
 
 ## Service
 
-The service is a macOS LaunchAgent declared in `mise.toml`. It runs the backend from this checkout on `http://127.0.0.1:2282`, starts at login and restarts after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
+The service is a macOS LaunchAgent that the formula of Homebrew declares. It runs the backend of the installed release on `http://127.0.0.1:2282`, starts at login and restarts after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
 
 The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
 
-The service runs with the `PATH` of its declaration, the shims of mise then the folders of the system, where the GitHub integration looks for the `gh` CLI.
+The service runs with the `PATH` of its declaration, the folders of Homebrew then the ones of the system, where the GitHub integration looks for the `gh` CLI: it does not find a `gh` that was installed another way.
 
 The API token of the Jira integration is kept in the login keychain of macOS (an item named `hopla:jira:<site>`), not in the database, so that no backup holds it: a database that was restored or moved to another machine asks for the token again in the settings.
-
-Apply its declaration again after a change to it in `mise.toml`:
-
-```sh
-mise bootstrap macos launchd-agents apply
-```
 
 Check its state:
 
 ```sh
-mise bootstrap macos launchd-agents status
+brew services info hopla
 ```
 
 ```sh
 curl http://127.0.0.1:2282/health
 ```
 
-Restart it to pick up a new version of the backend:
+Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
 
 ```sh
-launchctl kickstart -k gui/$(id -u)/dev.mise.hopla
-```
-
-A new version of the client only needs `pnpm build`, without a restart.
-
-Update the service to a new version after pulling it (installs the dependencies, builds the client and restarts it):
-
-```sh
-mise run update-service
+brew upgrade hopla
+brew services restart hopla
 ```
 
 Read its logs:
 
 ```sh
-tail -f ~/Library/Logs/hopla.log ~/Library/Logs/hopla.err.log
+tail -f "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err.log"
 ```
 
 ## Known limits
 
 - The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
 - The Claude Code integration reads the title of a session in its files of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
-- The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
 - Nothing was tested outside macOS.
 
 ## Contributing
@@ -148,7 +123,35 @@ GitHub, Jira, Confluence, Slack, Figma and Claude are trademarks of their owners
 
 ## Development
 
-Development needs the tools and the dependencies of the [installation](#installation), not the service.
+Development needs [mise](https://mise.jdx.dev), which installs Node and pnpm, not the service.
+
+Clone the repository:
+
+```sh
+git clone https://github.com/kilianbraquin/hopla.git
+cd hopla
+```
+
+Trust the mise configuration of the repository, then install Node and pnpm:
+
+```sh
+mise trust
+mise install
+```
+
+Install the dependencies:
+
+```sh
+pnpm install
+```
+
+The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
+
+Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists, which the first start of the backend creates:
+
+```sh
+pnpm --filter @hopla/backend db:seed
+```
 
 Start the development backend on `http://127.0.0.1:2283`, with its own database in `data/hopla.db` and its backups in `data/backups`, and the client on `http://localhost:2284`:
 
@@ -156,16 +159,12 @@ Start the development backend on `http://127.0.0.1:2283`, with its own database 
 pnpm dev
 ```
 
+In a shell of the repository, mise sets `HOPLA_PORT` to the port of the development backend: `hopla open` opens that one there, not the service.
+
 Start a second instance next to it, from another worktree, on other ports:
 
 ```sh
 mise exec -- env HOPLA_PORT=61283 HOPLA_CLIENT_PORT=61284 pnpm dev
-```
-
-Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists:
-
-```sh
-pnpm --filter @hopla/backend db:seed
 ```
 
 Run the checks:
@@ -191,3 +190,50 @@ mise run archive
 ```
 
 A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attaches the archive to the GitHub release.
+
+Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it: update its `url` and its `sha256`, the digest that the release gives for the archive.
+
+### Service from a checkout
+
+The service can run from a checkout instead of a release, as a LaunchAgent declared in `mise.toml`. It takes the port and the database of the service of Homebrew: stop that one first with `brew services stop hopla`.
+
+Build the client, then install and start the service:
+
+```sh
+pnpm build
+mise bootstrap macos launchd-agents apply
+```
+
+It runs with the `PATH` of its declaration, the shims of mise then the folders of the system, where the GitHub integration looks for the `gh` CLI.
+
+Apply its declaration again after a change to it in `mise.toml`:
+
+```sh
+mise bootstrap macos launchd-agents apply
+```
+
+Check its state:
+
+```sh
+mise bootstrap macos launchd-agents status
+```
+
+Restart it to pick up a new version of the backend:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/dev.mise.hopla
+```
+
+A new version of the client only needs `pnpm build`, without a restart.
+
+Update the service to a new version after pulling it (installs the dependencies, builds the client and restarts it):
+
+```sh
+mise run update-service
+```
+
+Read its logs:
+
+```sh
+tail -f ~/Library/Logs/hopla.log ~/Library/Logs/hopla.err.log
+```
