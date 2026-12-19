@@ -2,16 +2,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageMessage } from "@/components/layout/page";
+import { CodingAgentSetup } from "@/components/settings/settings-coding-agent";
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { SETTINGS_PAGE } from "@/lib/settings-page";
+import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
 import { InboxPage } from "@/pages/inbox-page";
 import { ProjectPage } from "@/pages/project-page";
-import { SettingsPage } from "@/pages/settings-page";
+import { GeneralSettings, IntegrationSettings, SettingsPage } from "@/pages/settings-page";
 import { TagPage } from "@/pages/tag-page";
 import { TaskRedirect } from "@/pages/task-redirect";
 import { TasksPage } from "@/pages/tasks-page";
@@ -44,11 +45,16 @@ export function App() {
             <Route path={ARCHIVE_PAGE.section} element={<ArchivePage />} />
             <Route path="projects/:projectId" element={<ProjectPage />} />
             <Route path="tags/:tagId" element={<TagPage />} />
-            <Route path={SETTINGS_PAGE.section} element={<SettingsPage />} />
-            <Route
-              path={`${SETTINGS_PAGE.section}/*`}
-              element={<Navigate to={`/${SETTINGS_PAGE.section}`} replace />}
-            />
+            <Route path={SETTINGS_PAGE.section} element={<SettingsPage />}>
+              <Route index element={<Navigate to={SETTINGS_TABS.general.section} replace />} />
+              <Route path={SETTINGS_TABS.general.section} element={<GeneralSettings />} />
+              <Route path={SETTINGS_TABS.codingAgent.section} element={<CodingAgentSetup />} />
+              <Route
+                path={`${SETTINGS_TABS.integrations.section}/:integrationId?`}
+                element={<IntegrationSettings />}
+              />
+              <Route path="*" element={<Navigate to={`/${SETTINGS_PAGE.section}`} replace />} />
+            </Route>
             <Route
               path="*"
               element={

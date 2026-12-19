@@ -22,7 +22,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
 import { useIsIntegrationEnabled } from "@/lib/settings";
-import { SETTINGS_PAGE } from "@/lib/settings-page";
+import { integrationSettingsUrl } from "@/lib/settings-page";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
@@ -109,7 +109,7 @@ function AppMenu({
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to={`/${SETTINGS_PAGE.section}`}>
+          <Link to={integrationSettingsUrl("claude-code")}>
             <IconPencil aria-hidden />
             {m.working_directories_edit()}
           </Link>
