@@ -2,9 +2,18 @@ import { findGithubPullRequest } from "../../links/addresses.ts";
 import type { LinkObservation } from "../../actions/link-observations.ts";
 import type { SynchronizedIntegration } from "../synchronized-integration.ts";
 import { readPullRequestObservations } from "./pull-request-observations.ts";
+import { readReviewRequestedPullRequests } from "./review-requested-pull-requests.ts";
+
+type GithubSynchronizationReads = {
+  readPullRequestObservations: typeof readPullRequestObservations;
+  readReviewRequestedPullRequests: typeof readReviewRequestedPullRequests;
+};
 
 export function createSynchronizedGithub(
-  readObservations: typeof readPullRequestObservations = readPullRequestObservations,
+  reads: GithubSynchronizationReads = {
+    readPullRequestObservations,
+    readReviewRequestedPullRequests,
+  },
 ): SynchronizedIntegration<"github", "cliMissing" | "signedOut" | "refused" | "unreachable"> {
   return {
     integrationId: "github",
@@ -13,15 +22,21 @@ export function createSynchronizedGithub(
         const reference = findGithubPullRequest(url);
         return reference === null ? [] : [{ linkId: id, reference }];
       });
-      const reading = await readObservations(pullRequestLinks.map(({ reference }) => reference));
-      if (reading.status !== "found") {
-        return reading;
+      const [observationsReading, reviewRequestedPullRequestsReading] = await Promise.all([
+        reads.readPullRequestObservations(pullRequestLinks.map(({ reference }) => reference)),
+        reads.readReviewRequestedPullRequests(),
+      ]);
+      if (observationsReading.status !== "found") {
+        return observationsReading;
+      }
+      if (reviewRequestedPullRequestsReading.status !== "found") {
+        return reviewRequestedPullRequestsReading;
       }
 
       return {
         status: "found",
         linkObservations: pullRequestLinks.flatMap(({ linkId }, index) => {
-          const observation = reading.pullRequestObservations[index] ?? null;
+          const observation = observationsReading.pullRequestObservations[index] ?? null;
           if (observation === null) {
             return [];
           }
@@ -37,7 +52,7 @@ export function createSynchronizedGithub(
             ...checksObservations,
           ];
         }),
-        taskSuggestions: [],
+        taskSuggestions: reviewRequestedPullRequestsReading.pullRequests,
       };
     },
   };

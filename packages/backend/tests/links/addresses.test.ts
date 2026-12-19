@@ -3,6 +3,7 @@ import {
   canonicalAddressOf,
   findGithubPullRequest,
   findJiraIssueKey,
+  sharedAddressPartOf,
 } from "../../src/links/addresses.ts";
 
 test.each([
@@ -40,11 +41,29 @@ test("canonicalAddressOf keeps the site of an issue, where the same key names an
 });
 
 test.each([
+  "https://github.com/acme/web/pull/12/files",
   "https://github.com/acme/web/pull/12?diff=split",
+  "https://github.com/Acme/Web/pull/12#issuecomment-42",
+  "https://github.com:443/acme/web/pull/12",
+  "https://github.com/acme//web/pull/12",
+])("canonicalAddressOf gives %s the one address of the page of its pull request", (url) => {
+  expect(canonicalAddressOf(url)).toBe("https://github.com/acme/web/pull/12");
+});
+
+test.each([
+  "https://github.com/acme/web/issues/12",
   "https://acme.atlassian.net/wiki/spaces/APP/pages/7/Roadmap",
   "https://acme.atlassian.net/browse/roadmap?tab=1",
 ])("canonicalAddressOf leaves %s as it is", (url) => {
   expect(canonicalAddressOf(url)).toBe(url);
+});
+
+test.each([
+  ["https://acme.atlassian.net/jira/browse/app-7", "APP-7"],
+  ["https://github.com/Acme/Web/pull/12/files", "Web"],
+  ["https://github.com/acme/web/issues/12", "https://github.com/acme/web/issues/12"],
+])("sharedAddressPartOf gives %s the part every address of its page holds", (url, part) => {
+  expect(sharedAddressPartOf(url)).toBe(part);
 });
 
 test.each([

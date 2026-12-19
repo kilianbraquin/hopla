@@ -10,7 +10,7 @@ Personal task tracker driven by coding agents through an MCP server, with a web 
 
 - A task has a status, subtasks, links, a project and tags. A coding agent finds, creates and updates the tasks through the MCP server while it works, and the web client shows the same tasks to read and change them by hand.
 - Hopla does not decide how the agent tracks the work: the instructions of the agent do, and a prompt of the MCP server helps to write them (see [Claude Code](#claude-code)).
-- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task or a project. Jira and GitHub read the status and the comments of the links of a task, list what changed in an inbox, and suggest the Jira issues assigned to you as tasks.
+- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task or a project. Jira and GitHub read the status and the comments of the links of a task, list what changed in an inbox, and suggest as tasks the Jira issues assigned to you and the pull requests you are asked to review.
 
 ## What Hopla is not
 

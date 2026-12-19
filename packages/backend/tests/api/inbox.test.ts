@@ -70,7 +70,10 @@ beforeEach(() => {
   routes = createInboxRoutes(
     database,
     createSynchronizer(database, [
-      createSynchronizedGithub(async () => pullRequestObservationsReading),
+      createSynchronizedGithub({
+        readPullRequestObservations: async () => pullRequestObservationsReading,
+        readReviewRequestedPullRequests: async () => ({ status: "found", pullRequests: [] }),
+      }),
       createSynchronizedJira({
         readApiToken: async () => undefined,
         readIssueObservations: async () => ({ status: "found", issueObservations: [] }),

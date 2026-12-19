@@ -21,6 +21,7 @@ import {
   linkChecksChanges,
   linkCommentsChanges,
   linkStatusChanges,
+  reviewRequestedPullRequests,
 } from "./seed-data/inbox.ts";
 import { marketingSite } from "./seed-data/marketing-site.ts";
 import { mobileApp } from "./seed-data/mobile-app.ts";
@@ -248,6 +249,10 @@ function seedInbox(database: Database) {
       url: `${JIRA_TICKETS}/${key}`,
       title: summary,
     })),
+  });
+  replaceTaskSuggestions(database, {
+    integrationId: "github",
+    suggestions: reviewRequestedPullRequests,
   });
 }
 

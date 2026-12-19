@@ -7,6 +7,7 @@ import { createTask, updateTask } from "../src/actions/tasks.ts";
 import type { Database } from "../src/database/client.ts";
 import type { GithubPullRequestObservationsReading } from "../src/integrations/github/pull-request-observations.ts";
 import type { GithubPullRequestReference } from "../src/integrations/github/pull-requests.ts";
+import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
 import type { JiraIssueObservationsReading } from "../src/integrations/jira/issue-observations.ts";
 import type { IssueStatus, JiraAssignedIssuesReading } from "../src/integrations/jira/issues.ts";
 import { createSynchronizedGithub } from "../src/integrations/github/synchronized-integration.ts";
@@ -17,6 +18,10 @@ import { openTestDatabase } from "./test-database.ts";
 
 const ACTOR_ID = "agent-00000001";
 const PULL_REQUEST_URL = "https://github.com/acme/web/pull/12";
+const EXPORT_ROUTE_PULL_REQUEST = {
+  url: "https://github.com/acme/api/pull/87",
+  title: "Add the export route",
+};
 const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
 const OTHER_SITE_ISSUE_URL = "https://other.atlassian.net/browse/APP-7";
 
@@ -24,6 +29,7 @@ let database: Database;
 let taskId: number;
 let apiToken: string | undefined;
 let pullRequestObservationsReading: GithubPullRequestObservationsReading;
+let reviewRequestedPullRequestsReading: GithubReviewRequestedPullRequestsReading;
 let issueObservationsReading: JiraIssueObservationsReading;
 let assignedIssuesReading: JiraAssignedIssuesReading;
 let readPullRequestReferences: GithubPullRequestReference[][];
@@ -32,9 +38,12 @@ let issueReadingCredentials: JiraCredentials[];
 
 function createTestSynchronizer() {
   return createSynchronizer(database, [
-    createSynchronizedGithub(async (references) => {
-      readPullRequestReferences.push(references);
-      return pullRequestObservationsReading;
+    createSynchronizedGithub({
+      readPullRequestObservations: async (references) => {
+        readPullRequestReferences.push(references);
+        return pullRequestObservationsReading;
+      },
+      readReviewRequestedPullRequests: async () => reviewRequestedPullRequestsReading,
     }),
     createSynchronizedJira({
       readApiToken: async () => apiToken,
@@ -84,6 +93,7 @@ beforeEach(() => {
     status: "found",
     issueObservations: [observedIssue("APP-7", { name: "In review", category: "indeterminate" })],
   };
+  reviewRequestedPullRequestsReading = { status: "found", pullRequests: [] };
   assignedIssuesReading = { status: "found", issues: [] };
   readPullRequestReferences = [];
   readIssueKeys = [];
@@ -185,6 +195,19 @@ test("the issues assigned to the account become the suggestions of Jira", async 
   ]);
 });
 
+test("the pull requests whose review is asked of the account become the suggestions of GitHub", async () => {
+  reviewRequestedPullRequestsReading = {
+    status: "found",
+    pullRequests: [{ url: PULL_REQUEST_URL, title: "Ship the feature" }, EXPORT_ROUTE_PULL_REQUEST],
+  };
+
+  await createTestSynchronizer().synchronize();
+
+  expect(listTaskSuggestions(database)).toEqual([
+    { ...EXPORT_ROUTE_PULL_REQUEST, integrationId: "github" },
+  ]);
+});
+
 test("a synchronization tells when it finished and what came of each enabled integration", async () => {
   const synchronizer = createTestSynchronizer();
   expect(synchronizer.getLastSynchronization()).toBeNull();
@@ -213,6 +236,10 @@ test("a disabled integration is neither read nor told", async () => {
 
 test("a reading that fails is told and changes nothing", async () => {
   const synchronizer = createTestSynchronizer();
+  reviewRequestedPullRequestsReading = {
+    status: "found",
+    pullRequests: [EXPORT_ROUTE_PULL_REQUEST],
+  };
   assignedIssuesReading = {
     status: "found",
     issues: [{ key: "APP-9", summary: "Export the invoices" }],
@@ -232,7 +259,24 @@ test("a reading that fails is told and changes nothing", async () => {
     jira: "unreachable",
   });
   expect(signaledStatuses()).toEqual([]);
-  expect(listTaskSuggestions(database)).toHaveLength(1);
+  expect(listTaskSuggestions(database)).toHaveLength(2);
+});
+
+test("GitHub records nothing when the search of the pull requests to review fails", async () => {
+  const synchronizer = createTestSynchronizer();
+  await synchronizer.synchronize();
+
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+    ],
+  };
+  reviewRequestedPullRequestsReading = { status: "refused" };
+  await synchronizer.synchronize();
+
+  expect(synchronizer.getLastSynchronization()).toMatchObject({ github: "refused" });
+  expect(signaledStatuses()).toEqual([]);
 });
 
 test("Jira is not read without a connection or without its API token", async () => {
@@ -256,8 +300,11 @@ test("an integration that fails unexpectedly is logged and does not stop the oth
   const logError = vi.spyOn(console, "error").mockImplementation(() => {});
   const failure = new Error("GitHub answered with status 502");
   const synchronizer = createSynchronizer(database, [
-    createSynchronizedGithub(async () => {
-      throw failure;
+    createSynchronizedGithub({
+      readPullRequestObservations: async () => {
+        throw failure;
+      },
+      readReviewRequestedPullRequests: async () => reviewRequestedPullRequestsReading,
     }),
     createSynchronizedJira({
       readApiToken: async () => apiToken,

@@ -284,7 +284,7 @@
   "inbox_integration_check": "Vérifier la connexion",
   "inbox_integration_unreachable": "Impossible de joindre {name}",
   "inbox_empty": "Rien à traiter",
-  "inbox_empty_description": "Les nouveautés de vos tickets et pull requests s'afficheront ici, comme les tickets qui vous sont assignés",
+  "inbox_empty_description": "Les nouveautés de vos tickets et pull requests s'afficheront ici, comme les tickets qui vous sont assignés et les pull requests à relire",
   "inbox_unavailable": "Suivez ici vos tickets Jira et vos pull requests GitHub",
   "inbox_enable_integrations": "Activer Jira ou GitHub",
   "inbox_load_failed": "Impossible de charger la page À traiter"
