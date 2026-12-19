@@ -15,10 +15,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
+import { LinkBadge, LinkBadgeLabel } from "@/components/task/task-link-badge";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -162,22 +162,12 @@ function LinkBadges({ children }: { children: ReactNode }) {
   );
 }
 
-// The background is translucent, so that a badge still shows on the highlight of its row.
-function LinkBadge({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <Badge variant="secondary" className={cn("max-w-full bg-foreground/10", className)}>
-      {children}
-    </Badge>
-  );
-}
-
 function LinkStatusBadge({ status }: { status: LinkStatus }) {
   const { label, className, Icon } = describeLinkStatus(status);
   return (
     <LinkBadge>
       <Icon className={className} aria-hidden />
-      {/* A project of Jira names its own statuses, which can be longer than the row. */}
-      <span className="min-w-0 truncate">{label}</span>
+      <LinkBadgeLabel>{label}</LinkBadgeLabel>
     </LinkBadge>
   );
 }
