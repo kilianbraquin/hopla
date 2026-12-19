@@ -19,6 +19,7 @@ import { LinkBadge, LinkBadgeLabel } from "@/components/task/task-link-badge";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
+import { SignalDot } from "@/components/task/task-signal-dot";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -84,11 +85,7 @@ function SignaledLinkLabel({ children }: { children: string }) {
   return (
     <>
       <span className="min-w-0 flex-1 truncate font-semibold">{children}</span>
-      {/* Brighter than the primary color of the count of the inbox, which is too dark for a dot
-          this small to stand out. */}
-      <span className="size-2 shrink-0 rounded-full bg-sidebar-primary">
-        <span className="sr-only">{m.link_signaled()}</span>
-      </span>
+      <SignalDot />
     </>
   );
 }
