@@ -21,12 +21,14 @@ The conventions of each package are in its own file, `packages/backend/CLAUDE.md
 
 - Never force-push `main`: give the command to run instead.
 - A commit message follows Conventional Commits, without a scope or a body: `<type>: <description>`, the description in the imperative, in lower case and without a final period (`fix: show the sidebar navigation once its data are loaded`). The type is the one the diff tells, not the one of the request, and the most significant one when a commit has several.
-- The type and the description of a commit are published: release-please reads the commits of `main`, raises the patch for a `fix`, the minor for a `feat` and the major for a `!` or a `BREAKING CHANGE` footer, and lists every `feat` and `fix` in `CHANGELOG.md` and in the notes of the release. A breaking change is the user's to declare: never write a `!` or that footer without being asked.
+- Give a commit the type and the description that its release shows: release-please reads the commits of `main`, raises the patch for a `fix` and the minor for a `feat`, and lists the description of both in `CHANGELOG.md` and in the notes of the release.
+- Never write a `!` or a `BREAKING CHANGE` footer without being asked: release-please raises the major for either, and a breaking change is the user's to declare.
 
 ## Releases
 
-- A release is the merge of the pull request `chore: release <version>` that release-please keeps open on `main`: the `release` job of `.github/workflows/ci.yml` then creates the tag and the GitHub release, and its `archive` job attaches the archive. Never create a tag or a GitHub release by hand: release-please reads the last released version from `.release-please-manifest.json`, and looks for its tag to know where the next changelog starts.
-- release-please writes the `version` of the root `package.json`, `CHANGELOG.md` and `.release-please-manifest.json`: never change them in another commit, and keep the last two out of the formatter (`.oxfmtrc.json`), as a `format:check` that fails on the commit of a release keeps the `release` job from creating its tag.
+- Never create a tag or a GitHub release by hand: a release is the merge of the pull request `chore: release <version>` that release-please keeps open on `main`, after which the `release` job of `.github/workflows/ci.yml` creates both, and release-please looks for the tag of the last release to know where the next changelog starts.
+- Never change the `version` of the root `package.json`, `CHANGELOG.md` or `.release-please-manifest.json` by hand: release-please writes them in the pull request of a release, and reads the last released version from the manifest.
+- Keep `CHANGELOG.md` and `.release-please-manifest.json` out of the formatter (`.oxfmtrc.json`): release-please does not write them as `oxfmt` does, and a `format:check` that fails on the commit of a release keeps the `release` job from creating its tag.
 
 ## Running instances
 
@@ -70,7 +72,7 @@ A concept has one word, in the backend and in the client. These are the ones a n
 - The checks of a change are `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm knip`, run from the root: run them before reporting a change to the code as done, and say which one was not run.
 - Formatting and lint use OXC (`oxfmt`, `oxlint`), not Prettier or Biome.
 - Knip finds the files, exports and dependencies that nothing uses (`pnpm knip`), once with the tests and the seed and once without them (`--production`), which reports what only a test uses: an export kept for the tests alone is tagged `/** @internal */`. It leaves out the exports of the shadcn components and `src/lib/utils.ts`, the `utils` alias the shadcn CLI writes its imports to.
-- The actions of `.github/workflows` are locked to a commit in `.github/workflows/actions.lock`, which `gh actions-lock` writes (the `github/gh-actions-lock` extension): run it after adding or changing a `uses`, and never edit the file by hand, as GitHub refuses to run a locked workflow that uses an action the file does not hold, which no local check tells.
+- Run `gh actions-lock` (the `github/gh-actions-lock` extension) after adding or changing a `uses` of `.github/workflows`: it locks each action to a commit in `.github/workflows/actions.lock`, a file never edited by hand, and GitHub refuses to run a locked workflow that uses an action the file does not hold, which no local check tells.
 - `drizzle-orm` and `drizzle-kit` are pinned to an exact release candidate: do not upgrade them in passing.
 - The three `@dnd-kit` packages of the client are pinned to the same exact version: `@dnd-kit/react` re-exports neither the activation constraints of `@dnd-kit/dom` nor the modifiers of `@dnd-kit/abstract`.
 - Do not add entries to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`: pin an older version instead.
