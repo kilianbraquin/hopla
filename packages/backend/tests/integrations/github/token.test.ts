@@ -19,8 +19,46 @@ test("readGhToken asks gh for its token of github.com", async () => {
   expect(reading).toEqual({ status: "found", token: "gho_token" });
 });
 
-test("a machine without gh has no CLI", async () => {
-  expect(await readGhToken(failWithCode("ENOENT"))).toEqual({ status: "cliMissing" });
+test("a gh found in the PATH of the backend is not looked for in the one of the login shell", async () => {
+  let loginShellPathSearchCount = 0;
+
+  await readGhToken(
+    async () => ({ stdout: "gho_token\n" }),
+    async () => {
+      loginShellPathSearchCount += 1;
+    },
+  );
+
+  expect(loginShellPathSearchCount).toBe(0);
+});
+
+test("a gh missing from the PATH of the backend is looked for in the one of the login shell", async () => {
+  let isSearchedInLoginShellPath = false;
+
+  const reading = await readGhToken(
+    async () => {
+      if (!isSearchedInLoginShellPath) {
+        return failWithCode("ENOENT")();
+      }
+      return { stdout: "gho_token\n" };
+    },
+    async () => {
+      isSearchedInLoginShellPath = true;
+    },
+  );
+
+  expect(reading).toEqual({ status: "found", token: "gho_token" });
+});
+
+test("a machine without gh in the PATH of the login shell either has no CLI", async () => {
+  let loginShellPathSearchCount = 0;
+
+  const reading = await readGhToken(failWithCode("ENOENT"), async () => {
+    loginShellPathSearchCount += 1;
+  });
+
+  expect(loginShellPathSearchCount).toBe(1);
+  expect(reading).toEqual({ status: "cliMissing" });
 });
 
 test("a gh that holds no token for github.com is signed out", async () => {

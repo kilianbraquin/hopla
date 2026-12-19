@@ -22,7 +22,7 @@ Personal task tracker driven by coding agents through an MCP server, with a web 
 
 - macOS
 - [Homebrew](https://brew.sh), which installs Hopla and the Node it runs on
-- The [`gh` CLI](https://cli.github.com), installed with Homebrew and signed in, for the GitHub integration
+- The [`gh` CLI](https://cli.github.com), signed in, for the GitHub integration
 - The Claude desktop application, for the `claude://` links that open a Claude Code session
 - A Jira API token, for the Jira integration
 
@@ -74,7 +74,7 @@ The service is a macOS LaunchAgent that the formula of Homebrew declares. It run
 
 The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
 
-The service runs with the `PATH` of its declaration, the folders of Homebrew then the ones of the system, where the GitHub integration looks for the `gh` CLI: it does not find a `gh` that was installed another way.
+The service runs with the `PATH` of its declaration, the folders of Homebrew then the ones of the system, where the GitHub integration looks for the `gh` CLI first. A `gh` that was installed another way (with mise, with nix or by hand) is found through the `PATH` of your login shell, which the service starts as an interactive one to read it.
 
 The API token of the Jira integration is kept in the login keychain of macOS (an item named `hopla:jira:<site>`), not in the database, so that no backup holds it: a database that was restored or moved to another machine asks for the token again in the settings.
 
