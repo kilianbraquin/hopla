@@ -35,7 +35,7 @@ export function LinkCardProperties({ children }: { children: ReactNode }) {
   );
 }
 
-export function LinkCardProperty({ label, children }: { label: string; children: ReactNode }) {
+export function LinkCardProperty({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <>
       <dt className="flex h-6 items-center text-muted-foreground">{label}</dt>
@@ -57,13 +57,32 @@ export function LinkCardStatus({ className, children }: { className: string; chi
   );
 }
 
+// Each skeleton is as tall as the line it stands for, so that the card keeps its layout once
+// its page is read.
 export function LinkCardSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-busy>
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-5 w-full" />
-      <Skeleton className="mt-2 h-24 w-full" />
+    <div aria-busy>
+      <div className="flex h-4 items-center">
+        <Skeleton className="h-3 w-28" />
+      </div>
+      <div className="mt-1.5 flex h-5 items-center">
+        <Skeleton className="h-3.5 w-full" />
+      </div>
+      <LinkCardProperties>
+        <LinkCardPropertySkeleton valueClassName="h-5 w-20 rounded-sm" />
+        <LinkCardPropertySkeleton valueClassName="h-3 w-28" />
+        <LinkCardPropertySkeleton valueClassName="h-3 w-24" />
+        <LinkCardPropertySkeleton valueClassName="h-3 w-16" />
+      </LinkCardProperties>
     </div>
+  );
+}
+
+function LinkCardPropertySkeleton({ valueClassName }: { valueClassName: string }) {
+  return (
+    <LinkCardProperty label={<Skeleton className="h-3 w-12" />}>
+      <Skeleton className={valueClassName} />
+    </LinkCardProperty>
   );
 }
 
