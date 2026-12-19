@@ -15,17 +15,20 @@ const API_PULL_REQUEST: GithubPullRequestReference = {
 };
 const VIEWER = { login: "ada" };
 const NO_COMMENT = { comments: { nodes: [] }, reviews: { nodes: [] } };
+const NO_CHECK = { statusCheckRollup: null };
 const APPROVED_ANSWER = {
   state: "OPEN",
   isDraft: false,
   reviewDecision: "APPROVED",
   ...NO_COMMENT,
+  ...NO_CHECK,
 };
 const MERGED_ANSWER = {
   state: "MERGED",
   isDraft: false,
   reviewDecision: "APPROVED",
   ...NO_COMMENT,
+  ...NO_CHECK,
 };
 
 async function readFoundToken(): Promise<GhTokenReading> {
@@ -116,8 +119,8 @@ test("the observations follow the pull requests they were asked for", async () =
   expect(reading).toEqual({
     status: "found",
     pullRequestObservations: [
-      { status: "approved", latestUnansweredCommentAt: null },
-      { status: "merged", latestUnansweredCommentAt: null },
+      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+      { status: "merged", latestUnansweredCommentAt: null, checksState: null },
     ],
   });
 });
@@ -140,7 +143,11 @@ test("a pull request or a repository the token cannot see has no observation", a
 
   expect(reading).toEqual({
     status: "found",
-    pullRequestObservations: [{ status: "approved", latestUnansweredCommentAt: null }, null, null],
+    pullRequestObservations: [
+      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+      null,
+      null,
+    ],
   });
 });
 
@@ -195,6 +202,50 @@ test("no pull request asks GitHub nothing but tells what comes of the token", as
     await readPullRequestObservations([], async () => ({ status: "signedOut" }), countRequest),
   ).toEqual({ status: "signedOut" });
   expect(requestCount).toBe(0);
+});
+
+function answerWithChecks(state: string, checksState: string | null): typeof fetch {
+  return answerWithData({
+    pullRequest0: {
+      pullRequest: {
+        ...APPROVED_ANSWER,
+        state,
+        statusCheckRollup: checksState === null ? null : { state: checksState },
+      },
+    },
+  });
+}
+
+async function readChecksState(
+  state: string,
+  checksState: string | null,
+): Promise<string | null | undefined> {
+  const reading = await readPullRequestObservations(
+    [WEB_PULL_REQUEST],
+    readFoundToken,
+    answerWithChecks(state, checksState),
+  );
+  return reading.status === "found" ? reading.pullRequestObservations[0]?.checksState : undefined;
+}
+
+test("the checks of an open pull request pass or fail once they finished", async () => {
+  expect(await readChecksState("OPEN", "SUCCESS")).toBe("passing");
+  expect(await readChecksState("OPEN", "FAILURE")).toBe("failing");
+  expect(await readChecksState("OPEN", "ERROR")).toBe("failing");
+});
+
+test("checks still running have no state yet", async () => {
+  expect(await readChecksState("OPEN", "PENDING")).toBeNull();
+  expect(await readChecksState("OPEN", "EXPECTED")).toBeNull();
+});
+
+test("a pull request without any check has no state of its checks", async () => {
+  expect(await readChecksState("OPEN", null)).toBeNull();
+});
+
+test("the checks of a merged or a closed pull request have no state", async () => {
+  expect(await readChecksState("MERGED", "FAILURE")).toBeNull();
+  expect(await readChecksState("CLOSED", "FAILURE")).toBeNull();
 });
 
 test("the latest comment of someone else is unanswered", async () => {

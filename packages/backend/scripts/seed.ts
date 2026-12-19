@@ -16,7 +16,12 @@ import { replaceTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import { openDatabase, type Database } from "../src/database/client.ts";
 import { backOffice } from "./seed-data/back-office.ts";
-import { assignedIssues, linkCommentsChanges, linkStatusChanges } from "./seed-data/inbox.ts";
+import {
+  assignedIssues,
+  linkChecksChanges,
+  linkCommentsChanges,
+  linkStatusChanges,
+} from "./seed-data/inbox.ts";
 import { marketingSite } from "./seed-data/marketing-site.ts";
 import { mobileApp } from "./seed-data/mobile-app.ts";
 import { tasksWithoutProject } from "./seed-data/no-project.ts";
@@ -228,6 +233,13 @@ function seedInbox(database: Database) {
       recordLinkObservations(database, {
         observations: [{ linkId, kind: "comments", value: { service, latestUnansweredCommentAt } }],
       });
+    }
+  }
+  for (const { url, seenChecks, checks, changedHoursAgo } of linkChecksChanges) {
+    const linkId = findSeededLinkId(url);
+    for (const value of [seenChecks, checks]) {
+      mock.timers.setTime(seedTimeBefore(changedHoursAgo));
+      recordLinkObservations(database, { observations: [{ linkId, kind: "checks", value }] });
     }
   }
   replaceTaskSuggestions(database, {

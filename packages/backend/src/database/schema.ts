@@ -65,7 +65,7 @@ export const links = sqliteTable(
   (table) => [unique("links_task_id_url_unique").on(table.taskId, table.url)],
 );
 
-export const LINK_OBSERVATION_KINDS = ["status", "comments"] as const;
+export const LINK_OBSERVATION_KINDS = ["status", "comments", "checks"] as const;
 
 export const linkObservations = sqliteTable(
   "link_observations",

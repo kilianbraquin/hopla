@@ -31,13 +31,27 @@ const linkCommentsSchema = z.strictObject({
 /** @internal */
 export type LinkComments = z.infer<typeof linkCommentsSchema>;
 
+// The state the checks of a pull request finished in last: checks still running tell nothing yet.
+const linkChecksSchema = z.strictObject({
+  service: z.literal("github"),
+  state: z.enum(["passing", "failing"]),
+});
+
+/** @internal */
+export type LinkChecks = z.infer<typeof linkChecksSchema>;
+
 const linkObservationKindSchema = z.enum(LINK_OBSERVATION_KINDS);
 
-const linkObservationValueSchema = z.union([linkStatusSchema, linkCommentsSchema]);
+const linkObservationValueSchema = z.union([
+  linkStatusSchema,
+  linkCommentsSchema,
+  linkChecksSchema,
+]);
 
 const LINK_OBSERVATION_VALUE_SCHEMAS = {
   status: linkStatusSchema,
   comments: linkCommentsSchema,
+  checks: linkChecksSchema,
 } satisfies Record<z.infer<typeof linkObservationKindSchema>, z.ZodType>;
 
 const observationValuesSchema = z.discriminatedUnion("kind", [
@@ -50,6 +64,11 @@ const observationValuesSchema = z.discriminatedUnion("kind", [
     kind: z.literal("comments"),
     value: linkCommentsSchema,
     seenValue: linkCommentsSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("checks"),
+    value: linkChecksSchema,
+    seenValue: linkChecksSchema,
   }),
 ]);
 
@@ -65,9 +84,10 @@ function isLaterDate(date: string | null, otherDate: string | null): boolean {
 
 // A value that tells nothing the user has not seen is seen at once: a deleted or an answered
 // comment does not signal its link.
-function isStatusOrUnseenComment(values: ObservationValues): boolean {
+function isWorthSignaling(values: ObservationValues): boolean {
   switch (values.kind) {
     case "status":
+    case "checks":
       return true;
     case "comments":
       return isLaterDate(
@@ -83,7 +103,7 @@ function isSignalEnabled(
 ): boolean {
   return (
     enabledIntegrations.includes(signal.value.service) &&
-    enabledSignalKinds[signal.value.service].includes(signal.kind)
+    enabledSignalKinds[signal.value.service].some((kind) => kind === signal.kind)
   );
 }
 
@@ -102,6 +122,7 @@ export const recordLinkObservationsInput = z.strictObject({
     z.discriminatedUnion("kind", [
       z.strictObject({ linkId: idSchema, kind: z.literal("status"), value: linkStatusSchema }),
       z.strictObject({ linkId: idSchema, kind: z.literal("comments"), value: linkCommentsSchema }),
+      z.strictObject({ linkId: idSchema, kind: z.literal("checks"), value: linkChecksSchema }),
     ]),
   ),
 });
@@ -164,7 +185,7 @@ export function recordLinkObservations(
         .update(linkObservations)
         .set({
           value,
-          seenValue: isStatusOrUnseenComment(values) ? values.seenValue : value,
+          seenValue: isWorthSignaling(values) ? values.seenValue : value,
           changedAt: observedAt,
         })
         .where(isObservation)
@@ -261,7 +282,7 @@ export function updateLinkObservationSeenValues(
       // An inbox read before the last synchronization gives comments later than the stored ones.
       transaction
         .update(linkObservations)
-        .set({ seenValue: isStatusOrUnseenComment(values) ? values.seenValue : values.value })
+        .set({ seenValue: isWorthSignaling(values) ? values.seenValue : values.value })
         .where(isObservation)
         .run();
     }
