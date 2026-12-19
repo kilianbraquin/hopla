@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { type GithubAnswer, requestGithub } from "./requests.ts";
-import { readGhToken } from "./token.ts";
 
 // GitHub returns no more results than this to one page of a search.
 const PULL_REQUEST_COUNT_PER_PAGE = 100;
@@ -38,7 +37,7 @@ type ReviewRequestedPullRequestsAnswer = z.infer<typeof reviewRequestedPullReque
 export type GithubReviewRequestedPullRequestsReading =
   // The pull requests come in the order they were created, the oldest first.
   | { status: "found"; pullRequests: ReviewRequestedPullRequest[] }
-  | { status: "cliMissing" | "signedOut" | "refused" | "unreachable" };
+  | { status: "refused" | "unreachable" };
 
 async function requestSearchPage(
   token: string,
@@ -61,18 +60,13 @@ async function requestSearchPage(
 }
 
 export async function readReviewRequestedPullRequests(
-  readToken: typeof readGhToken = readGhToken,
+  token: string,
   fetchFromGithub: typeof fetch = fetch,
 ): Promise<GithubReviewRequestedPullRequestsReading> {
-  const tokenReading = await readToken();
-  if (tokenReading.status !== "found") {
-    return { status: tokenReading.status };
-  }
-
   const pullRequests: ReviewRequestedPullRequest[] = [];
   let cursor: string | null = null;
   do {
-    const searchReading = await requestSearchPage(tokenReading.token, cursor, fetchFromGithub);
+    const searchReading = await requestSearchPage(token, cursor, fetchFromGithub);
     if (searchReading.status !== "answered") {
       return searchReading;
     }

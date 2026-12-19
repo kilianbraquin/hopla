@@ -7,7 +7,6 @@ import {
   statusOf,
 } from "./pull-requests.ts";
 import { requestGithub } from "./requests.ts";
-import { readGhToken } from "./token.ts";
 
 // A query that asks for too many pull requests is refused for what it costs.
 const PULL_REQUEST_COUNT_PER_REQUEST = 50;
@@ -156,18 +155,13 @@ function checksStateOf({
 export type GithubPullRequestObservationsReading =
   // The observations follow the references, with a null for a pull request the token cannot see.
   | { status: "found"; pullRequestObservations: (GithubPullRequestObservation | null)[] }
-  | { status: "cliMissing" | "signedOut" | "refused" | "unreachable" };
+  | { status: "refused" | "unreachable" };
 
 export async function readPullRequestObservations(
+  token: string,
   references: GithubPullRequestReference[],
-  readToken: typeof readGhToken = readGhToken,
   fetchFromGithub: typeof fetch = fetch,
 ): Promise<GithubPullRequestObservationsReading> {
-  const tokenReading = await readToken();
-  if (tokenReading.status !== "found") {
-    return { status: tokenReading.status };
-  }
-
   const pullRequestObservations: (GithubPullRequestObservation | null)[] = [];
   for (const requestedReferences of sliceInGroups(references, PULL_REQUEST_COUNT_PER_REQUEST)) {
     const variables = Object.fromEntries(
@@ -178,7 +172,7 @@ export async function readPullRequestObservations(
       ]),
     );
     const observationsReading = await requestGithub(
-      tokenReading.token,
+      token,
       {
         path: "/graphql",
         body: { query: pullRequestObservationsQuery(requestedReferences.length), variables },

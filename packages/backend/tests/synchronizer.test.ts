@@ -8,6 +8,7 @@ import type { Database } from "../src/database/client.ts";
 import type { GithubPullRequestObservationsReading } from "../src/integrations/github/pull-request-observations.ts";
 import type { GithubPullRequestReference } from "../src/integrations/github/pull-requests.ts";
 import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
+import type { GhTokenReading } from "../src/integrations/github/token.ts";
 import type { JiraIssueObservationsReading } from "../src/integrations/jira/issue-observations.ts";
 import type { IssueStatus, JiraAssignedIssuesReading } from "../src/integrations/jira/issues.ts";
 import { createSynchronizedGithub } from "../src/integrations/github/synchronized-integration.ts";
@@ -28,6 +29,9 @@ const OTHER_SITE_ISSUE_URL = "https://other.atlassian.net/browse/APP-7";
 let database: Database;
 let taskId: number;
 let apiToken: string | undefined;
+let ghTokenReading: GhTokenReading;
+let ghTokenReadingCount: number;
+let githubReadingTokens: string[];
 let pullRequestObservationsReading: GithubPullRequestObservationsReading;
 let reviewRequestedPullRequestsReading: GithubReviewRequestedPullRequestsReading;
 let issueObservationsReading: JiraIssueObservationsReading;
@@ -39,11 +43,19 @@ let issueReadingCredentials: JiraCredentials[];
 function createTestSynchronizer() {
   return createSynchronizer(database, [
     createSynchronizedGithub({
-      readPullRequestObservations: async (references) => {
+      readGhToken: async () => {
+        ghTokenReadingCount += 1;
+        return ghTokenReading;
+      },
+      readPullRequestObservations: async (token, references) => {
+        githubReadingTokens.push(token);
         readPullRequestReferences.push(references);
         return pullRequestObservationsReading;
       },
-      readReviewRequestedPullRequests: async () => reviewRequestedPullRequestsReading,
+      readReviewRequestedPullRequests: async (token) => {
+        githubReadingTokens.push(token);
+        return reviewRequestedPullRequestsReading;
+      },
     }),
     createSynchronizedJira({
       readApiToken: async () => apiToken,
@@ -83,6 +95,9 @@ beforeEach(() => {
     links: [PULL_REQUEST_URL, ISSUE_URL, OTHER_SITE_ISSUE_URL, "https://www.figma.com/design/a/b"],
   });
   apiToken = "secret-token";
+  ghTokenReading = { status: "found", token: "gho_token" };
+  ghTokenReadingCount = 0;
+  githubReadingTokens = [];
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
@@ -117,6 +132,13 @@ test("a synchronization reads the pull requests and the issues of the connected 
 
   expect(readPullRequestReferences).toEqual([[{ owner: "acme", repository: "web", number: 12 }]]);
   expect(readIssueKeys).toEqual([["APP-7"]]);
+});
+
+test("a synchronization reads GitHub with one token of gh", async () => {
+  await createTestSynchronizer().synchronize();
+
+  expect(ghTokenReadingCount).toBe(1);
+  expect(githubReadingTokens).toEqual(["gho_token", "gho_token"]);
 });
 
 test("a synchronization reads Jira with the cloud id of its connection", async () => {
@@ -246,7 +268,7 @@ test("a reading that fails is told and changes nothing", async () => {
   };
   await synchronizer.synchronize();
 
-  pullRequestObservationsReading = { status: "signedOut" };
+  ghTokenReading = { status: "signedOut" };
   issueObservationsReading = {
     status: "found",
     issueObservations: [observedIssue("APP-7", { name: "Done", category: "done" })],
@@ -258,6 +280,7 @@ test("a reading that fails is told and changes nothing", async () => {
     github: "signedOut",
     jira: "unreachable",
   });
+  expect(readPullRequestReferences).toHaveLength(1);
   expect(signaledStatuses()).toEqual([]);
   expect(listTaskSuggestions(database)).toHaveLength(2);
 });
@@ -301,6 +324,7 @@ test("an integration that fails unexpectedly is logged and does not stop the oth
   const failure = new Error("GitHub answered with status 502");
   const synchronizer = createSynchronizer(database, [
     createSynchronizedGithub({
+      readGhToken: async () => ghTokenReading,
       readPullRequestObservations: async () => {
         throw failure;
       },

@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { readPullRequestObservations } from "../../../src/integrations/github/pull-request-observations.ts";
 import type { GithubPullRequestReference } from "../../../src/integrations/github/pull-requests.ts";
-import type { GhTokenReading } from "../../../src/integrations/github/token.ts";
 
 const WEB_PULL_REQUEST: GithubPullRequestReference = {
   owner: "acme",
@@ -13,6 +12,7 @@ const API_PULL_REQUEST: GithubPullRequestReference = {
   repository: "api",
   number: 87,
 };
+const TOKEN = "gho_token";
 const VIEWER = { login: "ada" };
 const NO_COMMENT = { comments: { nodes: [] }, reviews: { nodes: [] } };
 const NO_CHECK = { statusCheckRollup: null };
@@ -30,10 +30,6 @@ const MERGED_ANSWER = {
   ...NO_COMMENT,
   ...NO_CHECK,
 };
-
-async function readFoundToken(): Promise<GhTokenReading> {
-  return { status: "found", token: "gho_token" };
-}
 
 function answerWithData(data: Record<string, unknown>): typeof fetch {
   return async () => Response.json({ data: { viewer: VIEWER, ...data } });
@@ -60,8 +56,8 @@ async function readLatestUnansweredCommentAt(
   reviews: { nodes: unknown[] } | null,
 ): Promise<string | null | undefined> {
   const reading = await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST],
-    readFoundToken,
     answerWithData({ pullRequest0: { pullRequest: { ...APPROVED_ANSWER, comments, reviews } } }),
   );
   return reading.status === "found"
@@ -73,8 +69,8 @@ test("readPullRequestObservations asks GitHub for every pull request in one requ
   const requests: Request[] = [];
 
   await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST, API_PULL_REQUEST],
-    readFoundToken,
     async (input, init) => {
       requests.push(new Request(input, init));
       return Response.json({
@@ -108,8 +104,8 @@ test("readPullRequestObservations asks GitHub for every pull request in one requ
 
 test("the observations follow the pull requests they were asked for", async () => {
   const reading = await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST, API_PULL_REQUEST],
-    readFoundToken,
     answerWithData({
       pullRequest1: { pullRequest: MERGED_ANSWER },
       pullRequest0: { pullRequest: APPROVED_ANSWER },
@@ -127,8 +123,8 @@ test("the observations follow the pull requests they were asked for", async () =
 
 test("a pull request or a repository the token cannot see has no observation", async () => {
   const reading = await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST, API_PULL_REQUEST, { owner: "acme", repository: "web", number: 9999 }],
-    readFoundToken,
     async () =>
       Response.json({
         data: {
@@ -159,48 +155,41 @@ test("more pull requests than a request takes are asked for in several requests"
   }));
   const requestedPullRequestCounts: number[] = [];
 
-  const reading = await readPullRequestObservations(
-    references,
-    readFoundToken,
-    async (_input, init) => {
-      const { variables } = JSON.parse(String(init?.body)) as {
-        variables: Record<string, unknown>;
-      };
-      const pullRequestCount = Object.keys(variables).length / 3;
-      requestedPullRequestCounts.push(pullRequestCount);
-      return Response.json({
-        data: {
-          viewer: VIEWER,
-          ...Object.fromEntries(
-            Array.from({ length: pullRequestCount }, (_, index) => [
-              `pullRequest${index}`,
-              { pullRequest: APPROVED_ANSWER },
-            ]),
-          ),
-        },
-      });
-    },
-  );
+  const reading = await readPullRequestObservations(TOKEN, references, async (_input, init) => {
+    const { variables } = JSON.parse(String(init?.body)) as {
+      variables: Record<string, unknown>;
+    };
+    const pullRequestCount = Object.keys(variables).length / 3;
+    requestedPullRequestCounts.push(pullRequestCount);
+    return Response.json({
+      data: {
+        viewer: VIEWER,
+        ...Object.fromEntries(
+          Array.from({ length: pullRequestCount }, (_, index) => [
+            `pullRequest${index}`,
+            { pullRequest: APPROVED_ANSWER },
+          ]),
+        ),
+      },
+    });
+  });
 
   expect(requestedPullRequestCounts).toEqual([50, 1]);
   expect(reading).toMatchObject({ status: "found" });
   expect(reading.status === "found" && reading.pullRequestObservations).toHaveLength(51);
 });
 
-test("no pull request asks GitHub nothing but tells what comes of the token", async () => {
+test("no pull request asks GitHub nothing", async () => {
   let requestCount = 0;
   async function countRequest(): Promise<Response> {
     requestCount += 1;
     return Response.json({ data: {} });
   }
 
-  expect(await readPullRequestObservations([], readFoundToken, countRequest)).toEqual({
+  expect(await readPullRequestObservations(TOKEN, [], countRequest)).toEqual({
     status: "found",
     pullRequestObservations: [],
   });
-  expect(
-    await readPullRequestObservations([], async () => ({ status: "signedOut" }), countRequest),
-  ).toEqual({ status: "signedOut" });
   expect(requestCount).toBe(0);
 });
 
@@ -221,8 +210,8 @@ async function readChecksState(
   checksState: string | null,
 ): Promise<string | null | undefined> {
   const reading = await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST],
-    readFoundToken,
     answerWithChecks(state, checksState),
   );
   return reading.status === "found" ? reading.pullRequestObservations[0]?.checksState : undefined;
@@ -343,7 +332,7 @@ test("a pull request without a comment has no unanswered comment", async () => {
 test("the comments and the reviews are asked for with the account of the token", async () => {
   let query = "";
 
-  await readPullRequestObservations([WEB_PULL_REQUEST], readFoundToken, async (_input, init) => {
+  await readPullRequestObservations(TOKEN, [WEB_PULL_REQUEST], async (_input, init) => {
     query = String((JSON.parse(String(init?.body)) as { query: unknown }).query);
     return Response.json({
       data: { viewer: VIEWER, pullRequest0: { pullRequest: APPROVED_ANSWER } },
@@ -358,8 +347,8 @@ test("the comments and the reviews are asked for with the account of the token",
 
 test("a token GitHub refuses is refused", async () => {
   const reading = await readPullRequestObservations(
+    TOKEN,
     [WEB_PULL_REQUEST],
-    readFoundToken,
     async () => new Response(null, { status: 401 }),
   );
 
@@ -367,13 +356,9 @@ test("a token GitHub refuses is refused", async () => {
 });
 
 test("GitHub out of reach is unreachable", async () => {
-  const reading = await readPullRequestObservations(
-    [WEB_PULL_REQUEST],
-    readFoundToken,
-    async () => {
-      throw new TypeError("fetch failed");
-    },
-  );
+  const reading = await readPullRequestObservations(TOKEN, [WEB_PULL_REQUEST], async () => {
+    throw new TypeError("fetch failed");
+  });
 
   expect(reading).toEqual({ status: "unreachable" });
 });
@@ -381,8 +366,8 @@ test("GitHub out of reach is unreachable", async () => {
 test("an answer GitHub gives with another status fails", async () => {
   await expect(
     readPullRequestObservations(
+      TOKEN,
       [WEB_PULL_REQUEST],
-      readFoundToken,
       async () => new Response(null, { status: 502 }),
     ),
   ).rejects.toThrow("with status 502");
