@@ -21,6 +21,17 @@ export function InboxSignalsOption({ integrationId }: { integrationId: SignalInt
   }
   const enabledKinds = enabledSignalKinds[integrationId];
 
+  const toggleKind = (kind: SignalKind, isNowEnabled: boolean): void => {
+    updateSettings.mutate({
+      enabledSignalKinds: {
+        ...enabledSignalKinds,
+        [integrationId]: isNowEnabled
+          ? [...enabledKinds, kind]
+          : enabledKinds.filter((enabledKind) => enabledKind !== kind),
+      },
+    });
+  };
+
   return (
     <ItemFooter className="flex-col items-stretch gap-2.5 border-t pt-3.5">
       <span className="text-muted-foreground">{m.integration_inbox_signals()}</span>
@@ -29,16 +40,7 @@ export function InboxSignalsOption({ integrationId }: { integrationId: SignalInt
           {label}
           <Switch
             checked={enabledKinds.includes(kind)}
-            onCheckedChange={(isNowEnabled) =>
-              updateSettings.mutate({
-                enabledSignalKinds: {
-                  ...enabledSignalKinds,
-                  [integrationId]: isNowEnabled
-                    ? [...enabledKinds, kind]
-                    : enabledKinds.filter((enabledKind) => enabledKind !== kind),
-                },
-              })
-            }
+            onCheckedChange={(isNowEnabled) => toggleKind(kind, isNowEnabled)}
           />
         </label>
       ))}
