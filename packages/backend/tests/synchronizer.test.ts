@@ -414,6 +414,34 @@ test("checks that fail between two synchronizations signal their task", async ()
   ]);
 });
 
+test("checks still running between two synchronizations keep the state they finished in last", async () => {
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+    ],
+  };
+  const synchronizer = createTestSynchronizer();
+  await synchronizer.synchronize();
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: null },
+    ],
+  };
+  await synchronizer.synchronize();
+
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+    ],
+  };
+  await synchronizer.synchronize();
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
 test("a comment written on an issue between two synchronizations signals its task", async () => {
   const synchronizer = createTestSynchronizer();
   await synchronizer.synchronize();

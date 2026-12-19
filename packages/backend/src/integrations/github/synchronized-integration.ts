@@ -1,4 +1,5 @@
 import { findGithubPullRequest } from "../../links/addresses.ts";
+import type { LinkObservation } from "../../actions/link-observations.ts";
 import type { SynchronizedIntegration } from "../synchronized-integration.ts";
 import { readPullRequestObservations } from "./pull-request-observations.ts";
 
@@ -25,10 +26,15 @@ export function createSynchronizedGithub(
             return [];
           }
           const { status, latestUnansweredCommentAt, checksState } = observation;
+          // Without finished checks, the state they finished in last is kept.
+          const checksObservations: LinkObservation[] =
+            checksState === null
+              ? []
+              : [{ linkId, kind: "checks", value: { service: "github", state: checksState } }];
           return [
             { linkId, kind: "status", value: { service: "github", status } },
             { linkId, kind: "comments", value: { service: "github", latestUnansweredCommentAt } },
-            { linkId, kind: "checks", value: { service: "github", state: checksState } },
+            ...checksObservations,
           ];
         }),
         taskSuggestions: [],

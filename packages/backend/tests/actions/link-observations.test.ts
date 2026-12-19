@@ -498,9 +498,7 @@ test("giving answered comments the ones seen before does not list them again", (
 });
 
 const PASSING: LinkChecks = { service: "github", state: "passing" };
-const PENDING: LinkChecks = { service: "github", state: "pending" };
 const FAILING: LinkChecks = { service: "github", state: "failing" };
-const NO_CHECK: LinkChecks = { service: "github", state: null };
 
 function observeChecks(url: string, value: LinkChecks): void {
   recordLinkObservations(database, {
@@ -540,33 +538,41 @@ test("checks that pass after a failure the user saw signal their task", () => {
   ]);
 });
 
-test("checks that start again are seen at once", () => {
+test("checks that pass again before their failure was seen signal nothing", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
   observeChecks(PULL_REQUEST_URL, FAILING);
 
-  observeChecks(PULL_REQUEST_URL, PENDING);
+  observeChecks(PULL_REQUEST_URL, PASSING);
 
   expect(listSignaledTasks(database)).toEqual([]);
 });
 
-test("checks that pass once they ran again signal their task", () => {
+test("checks seen with their state are no longer listed", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
-  observeChecks(PULL_REQUEST_URL, PENDING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
 
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("checks seen with a state they no longer have are still listed", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
+  });
+  observeChecks(PULL_REQUEST_URL, PASSING);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
+  });
 
   expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
-    { kind: "checks", value: PASSING, seenValue: PENDING },
+    { kind: "checks", value: PASSING, seenValue: FAILING },
   ]);
-});
-
-test("checks a pull request no longer has are seen at once", () => {
-  observeChecks(PULL_REQUEST_URL, PASSING);
-  observeChecks(PULL_REQUEST_URL, FAILING);
-
-  observeChecks(PULL_REQUEST_URL, NO_CHECK);
-
-  expect(listSignaledTasks(database)).toEqual([]);
 });
 
 test("the checks of a link signal nothing while their kind is not enabled", () => {

@@ -1,9 +1,7 @@
 import {
   IconCheck,
   IconCircleCheck,
-  IconCircleDashed,
   IconCircleX,
-  IconClock,
   IconEye,
   IconFileDiff,
   IconGitMerge,
@@ -60,20 +58,8 @@ export function describeGithubChecks(state: GithubChecksState): {
         className: "text-status-done",
         Icon: IconCircleCheck,
       };
-    case "pending":
-      return {
-        label: m.github_checks_pending(),
-        className: "text-status-in-progress",
-        Icon: IconClock,
-      };
     case "failing":
       return { label: m.github_checks_failing(), className: "text-destructive", Icon: IconCircleX };
-    case null:
-      return {
-        label: m.github_checks_none(),
-        className: "text-muted-foreground",
-        Icon: IconCircleDashed,
-      };
   }
 }
 

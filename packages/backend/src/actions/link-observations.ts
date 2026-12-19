@@ -31,10 +31,10 @@ const linkCommentsSchema = z.strictObject({
 /** @internal */
 export type LinkComments = z.infer<typeof linkCommentsSchema>;
 
+// The state the checks of a pull request finished in last: checks still running tell nothing yet.
 const linkChecksSchema = z.strictObject({
   service: z.literal("github"),
-  // Null when the pull request has no check, or is merged or closed, where a failure blocks nothing.
-  state: z.enum(["passing", "pending", "failing"]).nullable(),
+  state: z.enum(["passing", "failing"]),
 });
 
 /** @internal */
@@ -83,18 +83,17 @@ function isLaterDate(date: string | null, otherDate: string | null): boolean {
 }
 
 // A value that tells nothing the user has not seen is seen at once: a deleted or an answered
-// comment does not signal its link, nor checks that start again after each push.
+// comment does not signal its link.
 function isWorthSignaling(values: ObservationValues): boolean {
   switch (values.kind) {
     case "status":
+    case "checks":
       return true;
     case "comments":
       return isLaterDate(
         values.value.latestUnansweredCommentAt,
         values.seenValue.latestUnansweredCommentAt,
       );
-    case "checks":
-      return values.value.state === "passing" || values.value.state === "failing";
   }
 }
 

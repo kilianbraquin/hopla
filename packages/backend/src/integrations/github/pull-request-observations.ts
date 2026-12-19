@@ -86,11 +86,12 @@ const pullRequestObservationsAnswerSchema = z.object({
     .catchall(z.object({ pullRequest: pullRequestObservationAnswerSchema.nullable() }).nullable()),
 });
 
-type GithubChecksState = "passing" | "pending" | "failing";
+type GithubChecksState = "passing" | "failing";
 
 type GithubPullRequestObservation = {
   status: GithubPullRequestStatus;
   latestUnansweredCommentAt: string | null;
+  // Null while the checks run, and for a pull request without any check, merged or closed.
   checksState: GithubChecksState | null;
 };
 
@@ -134,14 +135,15 @@ function latestUnansweredCommentAtOf(
   return new Date(latestComment.writtenAt).toISOString();
 }
 
+// Checks still running tell nothing yet: the state they finished in last is the one kept.
 const CHECKS_STATES = {
   SUCCESS: "passing",
-  PENDING: "pending",
+  PENDING: null,
   // A required check that has not reported yet.
-  EXPECTED: "pending",
+  EXPECTED: null,
   FAILURE: "failing",
   ERROR: "failing",
-} as const satisfies Record<string, GithubChecksState>;
+} as const satisfies Record<string, GithubChecksState | null>;
 
 // The checks of a merged or a closed pull request block nothing.
 function checksStateOf({

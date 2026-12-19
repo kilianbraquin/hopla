@@ -228,12 +228,15 @@ async function readChecksState(
   return reading.status === "found" ? reading.pullRequestObservations[0]?.checksState : undefined;
 }
 
-test("the checks of an open pull request pass, run or fail", async () => {
+test("the checks of an open pull request pass or fail once they finished", async () => {
   expect(await readChecksState("OPEN", "SUCCESS")).toBe("passing");
-  expect(await readChecksState("OPEN", "PENDING")).toBe("pending");
-  expect(await readChecksState("OPEN", "EXPECTED")).toBe("pending");
   expect(await readChecksState("OPEN", "FAILURE")).toBe("failing");
   expect(await readChecksState("OPEN", "ERROR")).toBe("failing");
+});
+
+test("checks still running have no state yet", async () => {
+  expect(await readChecksState("OPEN", "PENDING")).toBeNull();
+  expect(await readChecksState("OPEN", "EXPECTED")).toBeNull();
 });
 
 test("a pull request without any check has no state of its checks", async () => {
