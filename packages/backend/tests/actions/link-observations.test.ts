@@ -385,6 +385,44 @@ test("a deleted comment that leaves a comment not seen yet keeps its signal", ()
   ]);
 });
 
+test("a kind of signal that is not enabled for its integration signals nothing", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, {
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status"] },
+  });
+
+  expect(listSignaledTasks(database)[0]?.signals.map((signal) => signal.kind)).toEqual(["status"]);
+});
+
+test("a task whose only signals are of a kind that is not enabled is not signaled", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, {
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status"] },
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a kind of signal that is enabled again lists what it observed meanwhile", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  updateSettings(database, {
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status"] },
+  });
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T08:00:00.000Z"));
+
+  updateSettings(database, {
+    enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments"] },
+  });
+
+  expect(signaledTaskIds()).toEqual([taskId]);
+});
+
 test("a link signals its status and its comments apart", () => {
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
   observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);

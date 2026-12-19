@@ -165,7 +165,7 @@ export function recordLinkObservations(
 
 export function listSignaledTasks(database: Database) {
   return database.transaction((transaction) => {
-    const { enabledIntegrations } = getSettings(transaction);
+    const { enabledIntegrations, enabledSignalKinds } = getSettings(transaction);
     const signals = transaction
       .select({
         taskId: links.taskId,
@@ -186,8 +186,12 @@ export function listSignaledTasks(database: Database) {
         taskId,
         signal: { ...signal, ...observationValuesSchema.parse({ kind, value, seenValue }) },
       }))
-      // A disabled integration signals nothing, even what it observed before.
-      .filter(({ signal }) => enabledIntegrations.includes(signal.value.service));
+      // A disabled integration or kind of signal signals nothing, even what it observed before.
+      .filter(
+        ({ signal }) =>
+          enabledIntegrations.includes(signal.value.service) &&
+          enabledSignalKinds[signal.value.service].includes(signal.kind),
+      );
 
     const signalsByTaskId = Map.groupBy(signals, ({ taskId }) => taskId);
     const signaledTaskIds = [...signalsByTaskId.keys()];

@@ -9,6 +9,7 @@ import { openTestDatabase } from "../test-database.ts";
 
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
+  enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments"] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -110,6 +111,19 @@ test("an unknown integration is refused", () => {
   expect(() => updateSettings(database, { enabledIntegrations: ["linear"] } as object)).toThrow(
     ZodError,
   );
+  expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
+});
+
+test("the enabled signal kinds are stored for both integrations at once", () => {
+  updateSettings(database, { enabledSignalKinds: { jira: ["status"], github: [] } });
+
+  expect(getSettings(database).enabledSignalKinds).toEqual({ jira: ["status"], github: [] });
+});
+
+test("an unknown signal kind is refused", () => {
+  expect(() =>
+    updateSettings(database, { enabledSignalKinds: { jira: ["labels"], github: [] } } as object),
+  ).toThrow(ZodError);
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 
