@@ -10,14 +10,13 @@ import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { SETTINGS_INTEGRATIONS_URL, integrationSettingsUrl } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
-export function ConnectionFailureIndicator() {
-  const label = m.integration_connection_failed();
+export function ConnectionFailureIndicator({ failure }: { failure: string }) {
   return (
     <span
       className="size-2 shrink-0 rounded-full bg-destructive"
       role="img"
-      aria-label={label}
-      title={label}
+      aria-label={failure}
+      title={failure}
     />
   );
 }
@@ -69,7 +68,7 @@ export function IntegrationCard({
                 : enabledIntegrations.filter((integrationId) => integrationId !== id),
             });
             if (isNowEnabled) {
-              void navigate(integrationSettingsUrl(id));
+              void navigate(integrationSettingsUrl(id), { replace: unfoldedIntegrationId === id });
             }
           }}
           aria-label={m.integration_enable({ name })}

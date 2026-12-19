@@ -3,18 +3,25 @@ import {
   ConnectionFailureIndicator,
   IntegrationCard,
 } from "@/components/settings/settings-integration-card";
-import { JiraConnectionOption } from "@/components/settings/settings-jira-connection";
+import {
+  JiraConnectionOption,
+  STORED_CONNECTION_FAILURES,
+} from "@/components/settings/settings-jira-connection";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { useJiraConnection } from "@/lib/jira-connection";
+import { m } from "@/paraglide/messages.js";
 
 function JiraConnectionFailureIndicator() {
   const { data: connection, error } = useJiraConnection();
-  const hasFailed =
-    error !== null ||
-    (connection !== undefined && connection !== null && connection.status !== "connected");
 
-  return hasFailed ? <ConnectionFailureIndicator /> : null;
+  if (error !== null) {
+    return <ConnectionFailureIndicator failure={m.integration_jira_connection_load_failed()} />;
+  }
+  if (connection === undefined || connection === null || connection.status === "connected") {
+    return null;
+  }
+  return <ConnectionFailureIndicator failure={STORED_CONNECTION_FAILURES[connection.status]} />;
 }
 
 export function JiraIntegration() {

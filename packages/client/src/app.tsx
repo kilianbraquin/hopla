@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { SETTINGS_PAGE, SETTINGS_SECTIONS } from "@/lib/settings-page";
+import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
 import { InboxPage } from "@/pages/inbox-page";
@@ -46,11 +46,11 @@ export function App() {
             <Route path="projects/:projectId" element={<ProjectPage />} />
             <Route path="tags/:tagId" element={<TagPage />} />
             <Route path={SETTINGS_PAGE.section} element={<SettingsPage />}>
-              <Route index element={<Navigate to={SETTINGS_SECTIONS.general.path} replace />} />
-              <Route path={SETTINGS_SECTIONS.general.path} element={<GeneralSettings />} />
-              <Route path={SETTINGS_SECTIONS.codingAgent.path} element={<CodingAgentSetup />} />
+              <Route index element={<Navigate to={SETTINGS_TABS.general.section} replace />} />
+              <Route path={SETTINGS_TABS.general.section} element={<GeneralSettings />} />
+              <Route path={SETTINGS_TABS.codingAgent.section} element={<CodingAgentSetup />} />
               <Route
-                path={`${SETTINGS_SECTIONS.integrations.path}/:integrationId?`}
+                path={`${SETTINGS_TABS.integrations.section}/:integrationId?`}
                 element={<IntegrationSettings />}
               />
               <Route path="*" element={<Navigate to={`/${SETTINGS_PAGE.section}`} replace />} />

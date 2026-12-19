@@ -8,7 +8,7 @@ import { LanguageSetting } from "@/components/settings/settings-language";
 import { TaskSortingSetting } from "@/components/settings/settings-task-sorting";
 import { VersionInformation } from "@/components/settings/settings-version";
 import { ItemGroup } from "@/components/ui/item";
-import { SETTINGS_PAGE, SETTINGS_SECTIONS } from "@/lib/settings-page";
+import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 
 export function SettingsPage() {
   return (
@@ -18,13 +18,13 @@ export function SettingsPage() {
       </PageHeader>
       <nav aria-label={SETTINGS_PAGE.title} className="mb-5 border-b">
         <div className="-mb-px flex gap-5 overflow-x-auto">
-          {Object.values(SETTINGS_SECTIONS).map((section) => (
+          {Object.values(SETTINGS_TABS).map((tab) => (
             <NavLink
-              key={section.path}
-              to={section.path}
+              key={tab.section}
+              to={tab.section}
               className="rounded-t-sm border-b-2 border-transparent pb-2 font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
             >
-              {section.title}
+              {tab.title}
             </NavLink>
           ))}
         </div>

@@ -32,7 +32,10 @@ const SAVE_FAILURES: Record<JiraConnectionSaveFailure, string> = {
   unreachable: m.integration_jira_site_unreachable(),
 };
 
-const STORED_CONNECTION_FAILURES: Record<Exclude<JiraConnectionStatus, "connected">, string> = {
+export const STORED_CONNECTION_FAILURES: Record<
+  Exclude<JiraConnectionStatus, "connected">,
+  string
+> = {
   apiTokenMissing: m.integration_jira_connection_api_token_missing(),
   refused: m.integration_jira_connection_refused(),
   unreachable: m.integration_jira_site_unreachable(),

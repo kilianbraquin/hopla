@@ -79,10 +79,14 @@ function GithubConnectionOption() {
 
 function GithubConnectionFailureIndicator() {
   const { data: connection, error } = useGithubConnection();
-  const hasFailed =
-    error !== null || (connection !== undefined && connection.status !== "connected");
 
-  return hasFailed ? <ConnectionFailureIndicator /> : null;
+  if (error !== null) {
+    return <ConnectionFailureIndicator failure={m.integration_github_connection_load_failed()} />;
+  }
+  if (connection === undefined || connection.status === "connected") {
+    return null;
+  }
+  return <ConnectionFailureIndicator failure={CONNECTION_FAILURES[connection.status]} />;
 }
 
 export function GithubIntegration() {

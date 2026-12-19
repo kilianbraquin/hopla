@@ -8,22 +8,22 @@ export const SETTINGS_PAGE = {
   icon: <IconSettings />,
 };
 
-export const SETTINGS_SECTIONS = {
+export const SETTINGS_TABS = {
   general: {
-    path: "general",
+    section: "general",
     title: m.settings_general(),
   },
   codingAgent: {
-    path: "coding-agent",
+    section: "coding-agent",
     title: m.settings_coding_agent(),
   },
   integrations: {
-    path: "integrations",
+    section: "integrations",
     title: m.settings_integrations(),
   },
 };
 
-export const SETTINGS_INTEGRATIONS_URL = `/${SETTINGS_PAGE.section}/${SETTINGS_SECTIONS.integrations.path}`;
+export const SETTINGS_INTEGRATIONS_URL = `/${SETTINGS_PAGE.section}/${SETTINGS_TABS.integrations.section}`;
 
 export function integrationSettingsUrl(integrationId: IntegrationId): string {
   return `${SETTINGS_INTEGRATIONS_URL}/${integrationId}`;

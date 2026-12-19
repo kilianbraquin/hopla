@@ -20,6 +20,7 @@ import {
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
 import { useSettings } from "@/lib/settings";
+import { SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
 export function InboxPage() {
@@ -35,7 +36,9 @@ export function InboxPage() {
       <PageMessage className="text-muted-foreground">
         {m.inbox_unavailable()}
         {" · "}
-        <InboxSettingsLink>{m.inbox_enable_integrations()}</InboxSettingsLink>
+        <InboxSettingsLink to={SETTINGS_INTEGRATIONS_URL}>
+          {m.inbox_enable_integrations()}
+        </InboxSettingsLink>
       </PageMessage>
     );
   }

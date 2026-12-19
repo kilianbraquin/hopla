@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { synchronizeInbox, type Synchronization } from "@/lib/api";
 import { formatElapsedTimeAgo } from "@/lib/format";
 import { LINK_SERVICES } from "@/lib/link-services";
+import { integrationSettingsUrl } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
 const SYNCHRONIZED_SERVICES = ["jira", "github"] as const;
@@ -99,7 +100,9 @@ export function InboxSynchronizationFailures({
             <span className="min-w-0 leading-5">
               {m.inbox_integration_not_synchronized({ name: LINK_SERVICES[service].name })}
               {" · "}
-              <InboxSettingsLink>{m.inbox_integration_check()}</InboxSettingsLink>
+              <InboxSettingsLink to={integrationSettingsUrl(service)}>
+                {m.inbox_integration_check()}
+              </InboxSettingsLink>
             </span>
           </li>
         ),
