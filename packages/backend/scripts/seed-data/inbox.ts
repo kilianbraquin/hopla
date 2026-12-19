@@ -1,4 +1,4 @@
-import type { LinkComments, LinkStatus } from "../../src/actions/link-observations.ts";
+import type { LinkChecks, LinkComments, LinkStatus } from "../../src/actions/link-observations.ts";
 
 export type SeedLinkStatusChange = {
   url: string;
@@ -78,6 +78,28 @@ export const linkCommentsChanges: SeedLinkCommentsChange[] = [
     service: "jira",
     seenCommentHoursAgo: 72,
     commentHoursAgo: 50,
+  },
+];
+
+export type SeedLinkChecksChange = {
+  url: string;
+  seenChecks: LinkChecks;
+  checks: LinkChecks;
+  changedHoursAgo: number;
+};
+
+export const linkChecksChanges: SeedLinkChecksChange[] = [
+  {
+    url: "https://github.com/hopla-demo/storefront/pull/2197",
+    seenChecks: { service: "github", state: "passing" },
+    checks: { service: "github", state: "failing" },
+    changedHoursAgo: 0.8,
+  },
+  {
+    url: "https://github.com/hopla-demo/mobile-app/pull/857",
+    seenChecks: { service: "github", state: "failing" },
+    checks: { service: "github", state: "passing" },
+    changedHoursAgo: 5,
   },
 ];
 

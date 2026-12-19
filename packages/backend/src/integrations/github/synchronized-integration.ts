@@ -24,10 +24,11 @@ export function createSynchronizedGithub(
           if (observation === null) {
             return [];
           }
-          const { status, latestUnansweredCommentAt } = observation;
+          const { status, latestUnansweredCommentAt, checksState } = observation;
           return [
             { linkId, kind: "status", value: { service: "github", status } },
             { linkId, kind: "comments", value: { service: "github", latestUnansweredCommentAt } },
+            { linkId, kind: "checks", value: { service: "github", state: checksState } },
           ];
         }),
         taskSuggestions: [],
