@@ -70,6 +70,7 @@ A concept has one word, in the backend and in the client. These are the ones a n
 - The checks of a change are `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm knip`, run from the root: run them before reporting a change to the code as done, and say which one was not run.
 - Formatting and lint use OXC (`oxfmt`, `oxlint`), not Prettier or Biome.
 - Knip finds the files, exports and dependencies that nothing uses (`pnpm knip`), once with the tests and the seed and once without them (`--production`), which reports what only a test uses: an export kept for the tests alone is tagged `/** @internal */`. It leaves out the exports of the shadcn components and `src/lib/utils.ts`, the `utils` alias the shadcn CLI writes its imports to.
+- The actions of `.github/workflows` are locked to a commit in `.github/workflows/actions.lock`, which `gh actions-lock` writes (the `github/gh-actions-lock` extension): run it after adding or changing a `uses`, and never edit the file by hand, as GitHub refuses to run a locked workflow that uses an action the file does not hold, which no local check tells.
 - `drizzle-orm` and `drizzle-kit` are pinned to an exact release candidate: do not upgrade them in passing.
 - The three `@dnd-kit` packages of the client are pinned to the same exact version: `@dnd-kit/react` re-exports neither the activation constraints of `@dnd-kit/dom` nor the modifiers of `@dnd-kit/abstract`.
 - Do not add entries to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`: pin an older version instead.
