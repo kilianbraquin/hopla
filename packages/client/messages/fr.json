@@ -214,6 +214,7 @@
   "settings_language_french": "Français",
   "settings_version": "Version",
   "settings_version_description": "La version de Hopla en cours d'exécution",
+  "settings_version_load_failed": "Impossible de charger la version",
   "settings_sorting": "Tri",
   "settings_sorting_description": "L'ordre des tâches sur chaque page",
   "settings_update_failed": "Impossible d'enregistrer le réglage",

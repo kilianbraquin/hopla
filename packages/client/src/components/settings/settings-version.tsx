@@ -1,11 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
-import { useVersion } from "@/lib/version";
+import { versionQueryOptions } from "@/lib/version";
 import { m } from "@/paraglide/messages.js";
 
-export function VersionSetting() {
-  const version = useVersion();
+export function VersionInformation() {
+  const { data: version, isError } = useQuery(versionQueryOptions);
 
-  if (version === undefined) {
+  if (version === undefined && !isError) {
     return null;
   }
 
@@ -16,7 +17,11 @@ export function VersionSetting() {
         <ItemDescription>{m.settings_version_description()}</ItemDescription>
       </ItemContent>
       <ItemActions>
-        <span className="font-mono text-muted-foreground">{version}</span>
+        {version === undefined ? (
+          <span className="text-destructive">{m.settings_version_load_failed()}</span>
+        ) : (
+          <span className="font-mono text-muted-foreground">{version}</span>
+        )}
       </ItemActions>
     </Item>
   );
