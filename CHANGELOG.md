@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/kilianbraquin/hopla/compare/v1.2.0...v1.3.0) (2026-12-19)
+
+
+### Features
+
+* edit the description of the projects from the settings ([#12](https://github.com/kilianbraquin/hopla/issues/12)) ([03b0075](https://github.com/kilianbraquin/hopla/commit/03b0075bd83af006940e6ff156699a678f91d23d))
+* show the signals of the inbox with the same badge as the links of a task ([#11](https://github.com/kilianbraquin/hopla/issues/11)) ([0218658](https://github.com/kilianbraquin/hopla/commit/0218658bb16287c21c250e7805e51789f0373b57))
+* show the status and the signals of a link as badges under its summary ([#9](https://github.com/kilianbraquin/hopla/issues/9)) ([6e2f122](https://github.com/kilianbraquin/hopla/commit/6e2f12204fe89959e534c89f0dec4d2db62e12b3))
+
 ## [1.2.0](https://github.com/kilianbraquin/hopla/compare/v1.1.0...v1.2.0) (2026-12-19)
 
 
