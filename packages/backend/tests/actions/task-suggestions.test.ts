@@ -15,6 +15,8 @@ const EXPORT_ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
 const LOGIN_ISSUE_URL = "https://acme.atlassian.net/browse/APP-8";
 const EXPORT_SUGGESTION = { url: EXPORT_ISSUE_URL, title: "Export the invoices" };
 const LOGIN_SUGGESTION = { url: LOGIN_ISSUE_URL, title: "Fix the login redirect" };
+const EXPORT_PULL_REQUEST_URL = "https://github.com/acme/app/pull/12";
+const EXPORT_PULL_REQUEST_SUGGESTION = { url: EXPORT_PULL_REQUEST_URL, title: "Add the export" };
 
 let database: Database;
 
@@ -53,16 +55,15 @@ test("a suggestion that is no longer made is removed", () => {
 });
 
 test("an integration that suggests nothing removes its suggestions alone", () => {
-  const pullRequestUrl = "https://github.com/acme/app/pull/12";
   replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
   replaceTaskSuggestions(database, {
     integrationId: "github",
-    suggestions: [{ url: pullRequestUrl, title: "Add the export" }],
+    suggestions: [EXPORT_PULL_REQUEST_SUGGESTION],
   });
 
   replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [] });
 
-  expect(suggestedUrls()).toEqual([pullRequestUrl]);
+  expect(suggestedUrls()).toEqual([EXPORT_PULL_REQUEST_URL]);
 });
 
 test("a suggestion made again takes its new title", () => {
@@ -106,10 +107,9 @@ test.each([
   "https://github.com/acme/app/pull/12/files",
   "https://github.com/Acme/App/pull/12#discussion_r42",
 ])("a suggestion is not listed once a task has the link %s to its pull request", (linkUrl) => {
-  const pullRequestUrl = "https://github.com/acme/app/pull/12";
   replaceTaskSuggestions(database, {
     integrationId: "github",
-    suggestions: [{ url: pullRequestUrl, title: "Add the export" }],
+    suggestions: [EXPORT_PULL_REQUEST_SUGGESTION],
   });
 
   createTask(database, { actorId: ACTOR_ID, title: "Review the export", links: [linkUrl] });
@@ -118,10 +118,9 @@ test.each([
 });
 
 test("a link to another pull request whose number starts the same keeps the suggestion listed", () => {
-  const pullRequestUrl = "https://github.com/acme/app/pull/12";
   replaceTaskSuggestions(database, {
     integrationId: "github",
-    suggestions: [{ url: pullRequestUrl, title: "Add the export" }],
+    suggestions: [EXPORT_PULL_REQUEST_SUGGESTION],
   });
 
   createTask(database, {
@@ -130,7 +129,7 @@ test("a link to another pull request whose number starts the same keeps the sugg
     links: ["https://github.com/acme/app/pull/123"],
   });
 
-  expect(suggestedUrls()).toEqual([pullRequestUrl]);
+  expect(suggestedUrls()).toEqual([EXPORT_PULL_REQUEST_URL]);
 });
 
 test("a link to the same issue key of another site keeps the suggestion listed", () => {

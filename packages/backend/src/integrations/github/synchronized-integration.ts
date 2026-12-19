@@ -22,13 +22,13 @@ export function createSynchronizedGithub(
         const reference = findGithubPullRequest(url);
         return reference === null ? [] : [{ linkId: id, reference }];
       });
-      const observationsReading = await reads.readPullRequestObservations(
-        pullRequestLinks.map(({ reference }) => reference),
-      );
+      const [observationsReading, reviewRequestsReading] = await Promise.all([
+        reads.readPullRequestObservations(pullRequestLinks.map(({ reference }) => reference)),
+        reads.readReviewRequestedPullRequests(),
+      ]);
       if (observationsReading.status !== "found") {
         return observationsReading;
       }
-      const reviewRequestsReading = await reads.readReviewRequestedPullRequests();
       if (reviewRequestsReading.status !== "found") {
         return reviewRequestsReading;
       }

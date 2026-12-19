@@ -18,6 +18,10 @@ import { openTestDatabase } from "./test-database.ts";
 
 const ACTOR_ID = "agent-00000001";
 const PULL_REQUEST_URL = "https://github.com/acme/web/pull/12";
+const EXPORT_ROUTE_PULL_REQUEST = {
+  url: "https://github.com/acme/api/pull/87",
+  title: "Add the export route",
+};
 const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
 const OTHER_SITE_ISSUE_URL = "https://other.atlassian.net/browse/APP-7";
 
@@ -194,20 +198,13 @@ test("the issues assigned to the account become the suggestions of Jira", async 
 test("the pull requests whose review is asked of the account become the suggestions of GitHub", async () => {
   reviewRequestedPullRequestsReading = {
     status: "found",
-    pullRequests: [
-      { url: PULL_REQUEST_URL, title: "Ship the feature" },
-      { url: "https://github.com/acme/api/pull/87", title: "Add the export route" },
-    ],
+    pullRequests: [{ url: PULL_REQUEST_URL, title: "Ship the feature" }, EXPORT_ROUTE_PULL_REQUEST],
   };
 
   await createTestSynchronizer().synchronize();
 
   expect(listTaskSuggestions(database)).toEqual([
-    {
-      url: "https://github.com/acme/api/pull/87",
-      integrationId: "github",
-      title: "Add the export route",
-    },
+    { ...EXPORT_ROUTE_PULL_REQUEST, integrationId: "github" },
   ]);
 });
 
@@ -241,7 +238,7 @@ test("a reading that fails is told and changes nothing", async () => {
   const synchronizer = createTestSynchronizer();
   reviewRequestedPullRequestsReading = {
     status: "found",
-    pullRequests: [{ url: "https://github.com/acme/api/pull/87", title: "Add the export route" }],
+    pullRequests: [EXPORT_ROUTE_PULL_REQUEST],
   };
   assignedIssuesReading = {
     status: "found",

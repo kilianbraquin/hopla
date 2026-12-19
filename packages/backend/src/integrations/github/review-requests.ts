@@ -19,19 +19,21 @@ const REVIEW_REQUESTED_PULL_REQUESTS_QUERY = `query ($search: String!, $after: S
   }
 }`;
 
+const reviewRequestedPullRequestAnswerSchema = z.object({ url: z.url(), title: z.string() });
+
 // GitHub answers the pull requests it finds next to the errors of the ones the token is not
 // allowed to see, such as those of an organization that requires single sign-on, each of these
 // with a null in its place.
 const reviewRequestedPullRequestsAnswerSchema = z.object({
   data: z.object({
     search: z.object({
-      nodes: z.array(z.object({ url: z.url(), title: z.string() }).nullable()),
+      nodes: z.array(reviewRequestedPullRequestAnswerSchema.nullable()),
       pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }),
     }),
   }),
 });
 
-type ReviewRequestedPullRequest = { url: string; title: string };
+type ReviewRequestedPullRequest = z.infer<typeof reviewRequestedPullRequestAnswerSchema>;
 
 export type GithubReviewRequestedPullRequestsReading =
   // The pull requests come in the order they were created, the oldest first.
