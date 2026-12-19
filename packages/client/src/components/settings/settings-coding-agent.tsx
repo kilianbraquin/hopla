@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ClaudeCodeCommand, InlineCopyableCode } from "@/components/copyable-code";
+import { ProjectDescriptionsSetting } from "@/components/settings/settings-project-descriptions";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import {
   CLAUDE_CODE_MCP_SERVER_COMMAND,
@@ -48,6 +49,7 @@ export function CodingAgentSetup() {
       >
         <ClaudeCodeCommand command={CLAUDE_CODE_SETUP_WORKFLOW_COMMAND} className="basis-full" />
       </SetupItem>
+      <ProjectDescriptionsSetting />
     </ItemGroup>
   );
 }

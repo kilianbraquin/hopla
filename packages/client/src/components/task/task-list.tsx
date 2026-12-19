@@ -1,6 +1,5 @@
 import { IconFilterOff } from "@tabler/icons-react";
 import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader } from "@/components/layout/page-header";
@@ -260,14 +259,12 @@ export function TaskList({
   view,
   filters,
   title,
-  description,
   headerActions,
   guide,
 }: {
   view: TaskListView;
   filters: TaskFilters;
   title: ReactNode;
-  description?: ReactNode;
   headerActions?: ReactNode;
   guide?: ReactNode;
 }) {
@@ -288,20 +285,16 @@ export function TaskList({
   return (
     <PageColumn>
       <div className="mb-6 flex flex-col gap-3">
-        {/* The rows stand closer to a description than to a header or to the chips. */}
-        <div className={cn("flex flex-col gap-2", description !== undefined && "last:-mb-2")}>
-          <PageHeader>
-            {title}
-            <PageActions>
-              {headerActions}
-              {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
-              {view !== "archive" && taskDisplays !== undefined && (
-                <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
-              )}
-            </PageActions>
-          </PageHeader>
-          {description}
-        </div>
+        <PageHeader>
+          {title}
+          <PageActions>
+            {headerActions}
+            {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
+            {view !== "archive" && taskDisplays !== undefined && (
+              <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
+            )}
+          </PageActions>
+        </PageHeader>
         {filterControls !== undefined && <TaskFilterChips controls={filterControls} />}
       </div>
       {guide !== undefined && <div className="mb-6">{guide}</div>}
