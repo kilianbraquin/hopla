@@ -38,38 +38,8 @@ test.each(["cliMissing", "signedOut"] as const)(
   },
 );
 
-test("a token that GitHub does not accept is refused", async () => {
+test("checkConnection tells the failure of its request", async () => {
   expect(await checkConnection(readFoundToken, answerWithStatus(401))).toEqual({
     status: "refused",
   });
-});
-
-test("a GitHub that cannot be reached is unreachable", async () => {
-  const connection = await checkConnection(readFoundToken, async () => {
-    throw new TypeError("fetch failed");
-  });
-
-  expect(connection).toEqual({ status: "unreachable" });
-});
-
-test("a GitHub that does not answer in time is unreachable", async () => {
-  const connection = await checkConnection(readFoundToken, async () => {
-    throw new DOMException("The operation timed out", "TimeoutError");
-  });
-
-  expect(connection).toEqual({ status: "unreachable" });
-});
-
-test("an answer that says nothing about the connection fails", async () => {
-  await expect(checkConnection(readFoundToken, answerWithStatus(500))).rejects.toThrow(
-    "GitHub answered the connection check with status 500",
-  );
-});
-
-test("a failure that is not of the network is not taken for an unreachable GitHub", async () => {
-  await expect(
-    checkConnection(readFoundToken, async () => {
-      throw new Error("unexpected");
-    }),
-  ).rejects.toThrow("unexpected");
 });

@@ -7,9 +7,6 @@ import {
   statusOf,
 } from "./pull-requests.ts";
 import { requestGithub } from "./requests.ts";
-import { readGhToken } from "./token.ts";
-
-const UNAUTHORIZED = 401;
 
 // A query that asks for too many pull requests is refused for what it costs.
 const PULL_REQUEST_COUNT_PER_REQUEST = 50;
@@ -158,18 +155,13 @@ function checksStateOf({
 export type GithubPullRequestObservationsReading =
   // The observations follow the references, with a null for a pull request the token cannot see.
   | { status: "found"; pullRequestObservations: (GithubPullRequestObservation | null)[] }
-  | { status: "cliMissing" | "signedOut" | "refused" | "unreachable" };
+  | { status: "refused" | "unreachable" };
 
 export async function readPullRequestObservations(
+  token: string,
   references: GithubPullRequestReference[],
-  readToken: typeof readGhToken = readGhToken,
   fetchFromGithub: typeof fetch = fetch,
 ): Promise<GithubPullRequestObservationsReading> {
-  const tokenReading = await readToken();
-  if (tokenReading.status !== "found") {
-    return { status: tokenReading.status };
-  }
-
   const pullRequestObservations: (GithubPullRequestObservation | null)[] = [];
   for (const requestedReferences of sliceInGroups(references, PULL_REQUEST_COUNT_PER_REQUEST)) {
     const variables = Object.fromEntries(
@@ -179,28 +171,22 @@ export async function readPullRequestObservations(
         [`number${index}`, number],
       ]),
     );
-    const response = await requestGithub(
-      tokenReading.token,
-      "/graphql",
+    const observationsReading = await requestGithub(
+      token,
       {
         method: "POST",
+        path: "/graphql",
         body: { query: pullRequestObservationsQuery(requestedReferences.length), variables },
+        description: `the reading of ${requestedReferences.length} pull requests`,
+        answerSchema: pullRequestObservationsAnswerSchema,
       },
       fetchFromGithub,
     );
-    if (response === "unreachable") {
-      return { status: "unreachable" };
-    }
-    if (response.status === UNAUTHORIZED) {
-      return { status: "refused" };
-    }
-    if (!response.ok) {
-      throw new Error(
-        `GitHub answered the reading of ${requestedReferences.length} pull requests with status ${response.status}`,
-      );
+    if (observationsReading.status !== "found") {
+      return observationsReading;
     }
 
-    const { data } = pullRequestObservationsAnswerSchema.parse(await response.json());
+    const { data } = observationsReading.answer;
     for (const index of requestedReferences.keys()) {
       const pullRequestAnswer = data[pullRequestAlias(index)]?.pullRequest ?? null;
       pullRequestObservations.push(

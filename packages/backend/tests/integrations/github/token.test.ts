@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readGhToken } from "../../../src/integrations/github/token.ts";
+import { readGhToken, searchOneAtATime } from "../../../src/integrations/github/token.ts";
 
 function failWithCode(code: string | number | null): () => Promise<never> {
   return async () => {
@@ -59,6 +59,21 @@ test("a machine without gh in the PATH of the login shell either has no CLI", as
 
   expect(loginShellPathSearchCount).toBe(1);
   expect(reading).toEqual({ status: "cliMissing" });
+});
+
+test("readings that miss gh at the same time start a single search in the login shell", async () => {
+  let loginShellPathSearchCount = 0;
+  const searchInLoginShellPath = searchOneAtATime(async () => {
+    loginShellPathSearchCount += 1;
+  });
+
+  await Promise.all([
+    readGhToken(failWithCode("ENOENT"), searchInLoginShellPath),
+    readGhToken(failWithCode("ENOENT"), searchInLoginShellPath),
+  ]);
+  await readGhToken(failWithCode("ENOENT"), searchInLoginShellPath);
+
+  expect(loginShellPathSearchCount).toBe(2);
 });
 
 test("a gh that holds no token for github.com is signed out", async () => {

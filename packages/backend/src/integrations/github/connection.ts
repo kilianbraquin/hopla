@@ -3,8 +3,6 @@ import { GITHUB_HOST } from "../../links/addresses.ts";
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
-const UNAUTHORIZED = 401;
-
 const userAnswerSchema = z.object({ login: z.string() });
 
 export type GithubConnection =
@@ -20,21 +18,18 @@ export async function checkConnection(
     return { status: tokenReading.status };
   }
 
-  const response = await requestGithub(
+  const userReading = await requestGithub(
     tokenReading.token,
-    "/user",
-    { method: "GET" },
+    {
+      method: "GET",
+      path: "/user",
+      description: "the connection check",
+      answerSchema: userAnswerSchema,
+    },
     fetchFromGithub,
   );
-  if (response === "unreachable") {
-    return { status: "unreachable" };
+  if (userReading.status !== "found") {
+    return userReading;
   }
-  if (response.status === UNAUTHORIZED) {
-    return { status: "refused" };
-  }
-  if (!response.ok) {
-    throw new Error(`GitHub answered the connection check with status ${response.status}`);
-  }
-  const { login } = userAnswerSchema.parse(await response.json());
-  return { status: "connected", host: GITHUB_HOST, login };
+  return { status: "connected", host: GITHUB_HOST, login: userReading.answer.login };
 }

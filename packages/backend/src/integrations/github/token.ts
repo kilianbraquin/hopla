@@ -26,6 +26,21 @@ async function searchGhInLoginShellPath(): Promise<void> {
   ghSearchPath = await readLoginShellPath();
 }
 
+// Each search starts an interactive login shell and rewrites the PATH gh is looked for in: a
+// reading that misses gh while a search runs waits for that one.
+/** @internal */
+export function searchOneAtATime(search: () => Promise<void>): () => Promise<void> {
+  let runningSearch: Promise<void> | undefined;
+  return () => {
+    runningSearch ??= search().finally(() => {
+      runningSearch = undefined;
+    });
+    return runningSearch;
+  };
+}
+
+const searchGhInLoginShellPathOneAtATime = searchOneAtATime(searchGhInLoginShellPath);
+
 // A child process that could not start or that failed rejects with an error that holds the
 // code of the system error or the exit code.
 function failureCodeOf(error: unknown): unknown {
@@ -51,7 +66,7 @@ async function askGhForToken(runGh: RunGh): Promise<GhTokenReading> {
 
 export async function readGhToken(
   runGh: RunGh = runGhExecutable,
-  searchInLoginShellPath: () => Promise<void> = searchGhInLoginShellPath,
+  searchInLoginShellPath: () => Promise<void> = searchGhInLoginShellPathOneAtATime,
 ): Promise<GhTokenReading> {
   const reading = await askGhForToken(runGh);
   if (reading.status !== "cliMissing") {
