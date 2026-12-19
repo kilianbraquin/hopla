@@ -79,7 +79,7 @@ function isStatusOrUnseenComment(values: ObservationValues): boolean {
 
 function isSignalEnabled(
   { enabledIntegrations, enabledSignalKinds }: Settings,
-  signal: { kind: ObservationValues["kind"]; value: Pick<LinkComments, "service"> },
+  signal: Pick<ObservationValues, "kind" | "value">,
 ): boolean {
   return (
     enabledIntegrations.includes(signal.value.service) &&
