@@ -20,12 +20,12 @@ function DescriptionField({
   description,
   onSave,
   onClose,
-  onLeaveFromKeyboard,
+  onCloseFromKeyboard,
 }: {
   description: string;
   onSave: (description: string) => void;
   onClose: () => void;
-  onLeaveFromKeyboard: () => void;
+  onCloseFromKeyboard: () => void;
 }) {
   const [draft, setDraft] = useState(description);
 
@@ -55,13 +55,13 @@ function DescriptionField({
         }}
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-            onLeaveFromKeyboard();
+            onCloseFromKeyboard();
             event.currentTarget.blur();
           }
           if (event.key === "Escape") {
             // The blur must find the saved description, which it does not save again.
             flushSync(() => setDraft(description));
-            onLeaveFromKeyboard();
+            onCloseFromKeyboard();
             event.currentTarget.blur();
           }
         }}
@@ -78,9 +78,9 @@ function DescriptionField({
 function ProjectDescription({ project }: { project: Pick<Project, "id" | "description"> }) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
-  // A field left from the keyboard gives its focus back to the button that takes its place, where
-  // a click or a tab already moved the focus elsewhere.
-  const [isFieldLeftFromKeyboard, setIsFieldLeftFromKeyboard] = useState(false);
+  // Closing the field removes it, and its focus with it. After ⌘↵ or Escape, the button that
+  // replaces the field takes the focus. After a click or a tab, the focus is already elsewhere.
+  const [isFieldClosedFromKeyboard, setIsFieldClosedFromKeyboard] = useState(false);
   const save = useMutation({
     mutationFn: (newDescription: string | null) =>
       updateProject(project.id, { description: newDescription }),
@@ -95,14 +95,14 @@ function ProjectDescription({ project }: { project: Pick<Project, "id" | "descri
         description={description ?? ""}
         onSave={(newDescription) => save.mutate(newDescription === "" ? null : newDescription)}
         onClose={() => setIsEditing(false)}
-        onLeaveFromKeyboard={() => setIsFieldLeftFromKeyboard(true)}
+        onCloseFromKeyboard={() => setIsFieldClosedFromKeyboard(true)}
       />
     );
   }
   return (
     <button
       type="button"
-      autoFocus={isFieldLeftFromKeyboard}
+      autoFocus={isFieldClosedFromKeyboard}
       className={cn(
         DESCRIPTION_CLASS_NAME,
         "text-left outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -111,7 +111,7 @@ function ProjectDescription({ project }: { project: Pick<Project, "id" | "descri
           : "text-muted-foreground",
       )}
       onClick={() => {
-        setIsFieldLeftFromKeyboard(false);
+        setIsFieldClosedFromKeyboard(false);
         setIsEditing(true);
       }}
     >
