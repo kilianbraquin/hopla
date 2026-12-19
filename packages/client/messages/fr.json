@@ -253,7 +253,7 @@
   "integration_github_connection_load_failed": "Impossible de charger la connexion à GitHub",
   "integration_github_connection_check": "Vérifier à nouveau",
   "integration_github_unreachable": "Impossible de joindre GitHub",
-  "integration_inbox_signals": "Affichés dans À traiter",
+  "integration_inbox_signals": "Afficher sur la page À traiter",
   "integration_inbox_signal_status": "Changements de statut",
   "integration_inbox_signal_comments": "Commentaires sans réponse",
   "page_inbox": "À traiter",
