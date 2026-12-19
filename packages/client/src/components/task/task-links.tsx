@@ -223,16 +223,14 @@ export function MarkTaskSeenButton({ signaledTask }: { signaledTask: SignaledTas
 // A row is highlighted with the default color of a skeleton, which would hide it.
 const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
 
+// The skeleton has a line of its own: with its maximum width as the item of the row, it would fit
+// next to the label and squeeze it, instead of wrapping under it.
 function LinkSecondaryTextSkeleton() {
   return (
     // As tall as the line of text it stands for, so that the row keeps its height once it is read.
-    <Skeleton
-      className={cn(
-        LINK_LINE_UNDER_LABEL_CLASS_NAME,
-        "my-0.5 h-3 max-w-56",
-        LINK_SKELETON_CLASS_NAME,
-      )}
-    />
+    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "py-0.5")}>
+      <Skeleton className={cn("h-3 max-w-56", LINK_SKELETON_CLASS_NAME)} />
+    </span>
   );
 }
 
