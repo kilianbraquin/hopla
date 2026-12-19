@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/kilianbraquin/hopla/compare/v1.1.0...v1.2.0) (2026-12-19)
+
+
+### Features
+
+* show the address of the MCP server as inline code to copy in the setup of an agent ([#7](https://github.com/kilianbraquin/hopla/issues/7)) ([dd5d4ff](https://github.com/kilianbraquin/hopla/commit/dd5d4ff557b5b9a5d687f96b5625757c9458609e))
+
 ## [1.1.0](https://github.com/kilianbraquin/hopla/compare/v1.0.0...v1.1.0) (2026-12-19)
 
 
