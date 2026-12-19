@@ -88,7 +88,7 @@ brew services info hopla
 curl http://127.0.0.1:2282/health
 ```
 
-Update Hopla to a new release, then restart the service to run it:
+Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
 
 ```sh
 brew upgrade hopla
@@ -105,7 +105,6 @@ tail -f "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err
 
 - The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
 - The Claude Code integration reads the title of a session in its files of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
-- The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
 - Nothing was tested outside macOS.
 
 ## Contributing
@@ -146,22 +145,26 @@ Install the dependencies:
 pnpm install
 ```
 
+The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
+
+Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists, which the first start of the backend creates:
+
+```sh
+pnpm --filter @hopla/backend db:seed
+```
+
 Start the development backend on `http://127.0.0.1:2283`, with its own database in `data/hopla.db` and its backups in `data/backups`, and the client on `http://localhost:2284`:
 
 ```sh
 pnpm dev
 ```
 
+In a shell of the repository, mise sets `HOPLA_PORT` to the port of the development backend: `hopla open` opens that one there, not the service.
+
 Start a second instance next to it, from another worktree, on other ports:
 
 ```sh
 mise exec -- env HOPLA_PORT=61283 HOPLA_CLIENT_PORT=61284 pnpm dev
-```
-
-Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists:
-
-```sh
-pnpm --filter @hopla/backend db:seed
 ```
 
 Run the checks:
@@ -187,6 +190,8 @@ mise run archive
 ```
 
 A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attaches the archive to the GitHub release.
+
+Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it: update its `url` and its `sha256`, the digest that the release gives for the archive.
 
 ### Service from a checkout
 
