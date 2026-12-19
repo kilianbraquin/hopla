@@ -16,7 +16,7 @@ function TagPageTitle({ tag }: { tag: Pick<Tag, "id" | "name"> }) {
     mutationFn: (name: string) => renameTag(tag.id, name),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
-      toast.error(error instanceof DuplicateTagError ? m.tag_duplicate() : m.tag_edit_failed()),
+      toast.error(error instanceof DuplicateTagError ? m.tag_duplicate() : m.tag_rename_failed()),
   });
   return (
     <EditablePageTitle

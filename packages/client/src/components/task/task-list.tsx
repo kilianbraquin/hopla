@@ -85,6 +85,13 @@ function renderArchivingDateAndProject(task: TaskSummary) {
 
 const TASK_COUNT_PER_PAGE = 100;
 
+const EMPTY_VIEW_DESCRIPTIONS: Record<TaskListView, string> = {
+  tasks: m.task_list_empty_description(),
+  project: m.project_empty_description(),
+  tag: m.tag_empty_description(),
+  archive: m.archive_empty_description(),
+};
+
 function TaskRowsEnd({ onReached }: { onReached: () => void }) {
   function observeEnd(end: HTMLDivElement) {
     const observer = new IntersectionObserver((entries) => {
@@ -276,9 +283,7 @@ export function TaskList({
       <EmptyTaskList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
-        description={
-          view === "archive" ? m.archive_empty_description() : m.task_list_empty_description()
-        }
+        description={EMPTY_VIEW_DESCRIPTIONS[view]}
       />
     ) : null;
 
