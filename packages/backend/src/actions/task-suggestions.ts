@@ -2,7 +2,7 @@ import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { links, taskSuggestions } from "../database/schema.ts";
-import { canonicalAddressOf, jiraIssueKeyOrUrl } from "../links/addresses.ts";
+import { canonicalAddressOf, sharedAddressPartOf } from "../links/addresses.ts";
 import { urlSchema } from "./schemas.ts";
 import { getSettings, integrationIdSchema } from "./settings.ts";
 
@@ -41,14 +41,14 @@ export function replaceTaskSuggestions(
 }
 
 // Parsing the address of every link, archived tasks included, takes longer than reading them: only
-// a link that contains the Jira issue key or the URL of one of them can lead to its page.
+// a link that contains the part every address of the page of one of them shares can lead to it.
 function selectLinkedCanonicalAddresses(transaction: Transaction, urls: string[]): Set<string> {
   // An empty pattern would match every link.
   if (urls.length === 0) {
     return new Set();
   }
-  const anyIssueKeyOrUrl = new RegExp(
-    urls.map((url) => RegExp.escape(jiraIssueKeyOrUrl(url))).join("|"),
+  const anySharedAddressPart = new RegExp(
+    urls.map((url) => RegExp.escape(sharedAddressPartOf(url))).join("|"),
     "i",
   );
   return new Set(
@@ -56,7 +56,7 @@ function selectLinkedCanonicalAddresses(transaction: Transaction, urls: string[]
       .select({ url: links.url })
       .from(links)
       .all()
-      .filter((link) => anyIssueKeyOrUrl.test(link.url))
+      .filter((link) => anySharedAddressPart.test(link.url))
       .map((link) => canonicalAddressOf(link.url)),
   );
 }

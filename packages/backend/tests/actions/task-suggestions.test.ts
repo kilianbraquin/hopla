@@ -102,6 +102,37 @@ test.each([
   expect(suggestedUrls()).toEqual([LOGIN_ISSUE_URL]);
 });
 
+test.each([
+  "https://github.com/acme/app/pull/12/files",
+  "https://github.com/Acme/App/pull/12#discussion_r42",
+])("a suggestion is not listed once a task has the link %s to its pull request", (linkUrl) => {
+  const pullRequestUrl = "https://github.com/acme/app/pull/12";
+  replaceTaskSuggestions(database, {
+    integrationId: "github",
+    suggestions: [{ url: pullRequestUrl, title: "Add the export" }],
+  });
+
+  createTask(database, { actorId: ACTOR_ID, title: "Review the export", links: [linkUrl] });
+
+  expect(suggestedUrls()).toEqual([]);
+});
+
+test("a link to another pull request whose number starts the same keeps the suggestion listed", () => {
+  const pullRequestUrl = "https://github.com/acme/app/pull/12";
+  replaceTaskSuggestions(database, {
+    integrationId: "github",
+    suggestions: [{ url: pullRequestUrl, title: "Add the export" }],
+  });
+
+  createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Review the login",
+    links: ["https://github.com/acme/app/pull/123"],
+  });
+
+  expect(suggestedUrls()).toEqual([pullRequestUrl]);
+});
+
 test("a link to the same issue key of another site keeps the suggestion listed", () => {
   replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
 

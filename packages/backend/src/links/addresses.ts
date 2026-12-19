@@ -28,18 +28,33 @@ export function findJiraIssueKey(url: string): string | null {
   return issueKey !== undefined && JIRA_ISSUE_KEY.test(issueKey) ? issueKey.toUpperCase() : null;
 }
 
-// Several addresses lead to the page of a Jira issue: its key in either case, under /jira or
-// not, with a query or a hash. This is the one address they share, and any other address is
-// its own.
-export function canonicalAddressOf(url: string): string {
-  const issueKey = findJiraIssueKey(url);
-  return issueKey === null ? url : `https://${new URL(url).hostname}/browse/${issueKey}`;
+function pullRequestPathOf({ owner, repository, number }: GithubPullRequestReference): string {
+  return `${GITHUB_HOST}/${owner}/${repository}/pull/${number}`;
 }
 
-// Every address of the page of a Jira issue contains its key, whatever its case, and any other page
-// has its URL as its one address: a link that contains neither does not lead to the page of the URL.
-export function jiraIssueKeyOrUrl(url: string): string {
-  return findJiraIssueKey(url) ?? url;
+// Several addresses lead to the page of a Jira issue: its key in either case, under /jira or
+// not, with a query or a hash. Several lead to the page of a pull request too: its owner and its
+// repository in either case, with a tab, a query or a hash. This is the one address they share,
+// and any other address is its own.
+export function canonicalAddressOf(url: string): string {
+  const issueKey = findJiraIssueKey(url);
+  if (issueKey !== null) {
+    return `https://${new URL(url).hostname}/browse/${issueKey}`;
+  }
+  const pullRequest = findGithubPullRequest(url);
+  return pullRequest === null ? url : `https://${pullRequestPathOf(pullRequest)}`.toLowerCase();
+}
+
+// Every address of the page of a Jira issue contains its key, and every address of the page of a
+// pull request its path, whatever their case. Any other page has its URL as its one address: a link
+// that contains none of them does not lead to the page of the URL.
+export function sharedAddressPartOf(url: string): string {
+  const issueKey = findJiraIssueKey(url);
+  if (issueKey !== null) {
+    return issueKey;
+  }
+  const pullRequest = findGithubPullRequest(url);
+  return pullRequest === null ? url : pullRequestPathOf(pullRequest);
 }
 
 export function findGithubPullRequest(url: string): GithubPullRequestReference | null {
