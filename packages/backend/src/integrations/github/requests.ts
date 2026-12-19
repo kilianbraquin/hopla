@@ -5,34 +5,34 @@ import { GITHUB_HOST } from "../../links/addresses.ts";
 const ANSWER_DEADLINE_IN_MILLISECONDS = 10_000;
 const UNAUTHORIZED = 401;
 
-type GithubRequest<AnswerSchema extends z.ZodType> = {
+type GithubRequest<AnswerSchema extends z.ZodType> = (
+  | { method: "GET" }
+  | { method: "POST"; body: unknown }
+) & {
   path: string;
-  // A request with a body is sent as a POST, any other as a GET.
-  body?: unknown;
   // What the request does, in the error thrown for a status it does not expect.
   description: string;
   answerSchema: AnswerSchema;
 };
 
-export type GithubAnswer<Answer> =
-  | { status: "answered"; answer: Answer }
+export type GithubReading<Answer> =
+  | { status: "found"; answer: Answer }
   | { status: "refused" | "unreachable" };
 
 async function sendToGithub(
   token: string,
-  path: string,
-  body: unknown,
+  request: GithubRequest<z.ZodType>,
   fetchFromGithub: typeof fetch,
 ): Promise<Response | "unreachable"> {
   try {
-    return await fetchFromGithub(`https://api.${GITHUB_HOST}${path}`, {
-      method: body === undefined ? "GET" : "POST",
+    return await fetchFromGithub(`https://api.${GITHUB_HOST}${request.path}`, {
+      method: request.method,
       headers: {
         authorization: `Bearer ${token}`,
         accept: "application/vnd.github+json",
-        ...(body !== undefined && { "content-type": "application/json" }),
+        ...(request.method === "POST" && { "content-type": "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: request.method === "POST" ? JSON.stringify(request.body) : undefined,
       signal: AbortSignal.timeout(ANSWER_DEADLINE_IN_MILLISECONDS),
     });
   } catch (error) {
@@ -45,10 +45,10 @@ async function sendToGithub(
 
 export async function requestGithub<AnswerSchema extends z.ZodType>(
   token: string,
-  { path, body, description, answerSchema }: GithubRequest<AnswerSchema>,
+  request: GithubRequest<AnswerSchema>,
   fetchFromGithub: typeof fetch,
-): Promise<GithubAnswer<z.infer<AnswerSchema>>> {
-  const response = await sendToGithub(token, path, body, fetchFromGithub);
+): Promise<GithubReading<z.infer<AnswerSchema>>> {
+  const response = await sendToGithub(token, request, fetchFromGithub);
   if (response === "unreachable") {
     return { status: "unreachable" };
   }
@@ -56,7 +56,7 @@ export async function requestGithub<AnswerSchema extends z.ZodType>(
     return { status: "refused" };
   }
   if (!response.ok) {
-    throw new Error(`GitHub answered ${description} with status ${response.status}`);
+    throw new Error(`GitHub answered ${request.description} with status ${response.status}`);
   }
-  return { status: "answered", answer: answerSchema.parse(await response.json()) };
+  return { status: "found", answer: request.answerSchema.parse(await response.json()) };
 }

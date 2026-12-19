@@ -124,6 +124,7 @@ export async function readPullRequest(
   const repositoryReading = await requestGithub(
     tokenReading.token,
     {
+      method: "POST",
       path: "/graphql",
       body: { query: PULL_REQUEST_QUERY, variables: reference },
       description: `the reading of pull request ${reference.owner}/${reference.repository}#${reference.number}`,
@@ -131,7 +132,7 @@ export async function readPullRequest(
     },
     fetchFromGithub,
   );
-  if (repositoryReading.status !== "answered") {
+  if (repositoryReading.status !== "found") {
     return repositoryReading;
   }
 

@@ -174,6 +174,7 @@ export async function readPullRequestObservations(
     const observationsReading = await requestGithub(
       token,
       {
+        method: "POST",
         path: "/graphql",
         body: { query: pullRequestObservationsQuery(requestedReferences.length), variables },
         description: `the reading of ${requestedReferences.length} pull requests`,
@@ -181,7 +182,7 @@ export async function readPullRequestObservations(
       },
       fetchFromGithub,
     );
-    if (observationsReading.status !== "answered") {
+    if (observationsReading.status !== "found") {
       return observationsReading;
     }
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type GithubAnswer, requestGithub } from "./requests.ts";
+import { type GithubReading, requestGithub } from "./requests.ts";
 
 // GitHub returns no more results than this to one page of a search.
 const PULL_REQUEST_COUNT_PER_PAGE = 100;
@@ -43,10 +43,11 @@ async function requestSearchPage(
   token: string,
   cursor: string | null,
   fetchFromGithub: typeof fetch,
-): Promise<GithubAnswer<ReviewRequestedPullRequestsAnswer>> {
+): Promise<GithubReading<ReviewRequestedPullRequestsAnswer>> {
   return requestGithub(
     token,
     {
+      method: "POST",
       path: "/graphql",
       body: {
         query: REVIEW_REQUESTED_PULL_REQUESTS_QUERY,
@@ -67,7 +68,7 @@ export async function readReviewRequestedPullRequests(
   let cursor: string | null = null;
   do {
     const searchReading = await requestSearchPage(token, cursor, fetchFromGithub);
-    if (searchReading.status !== "answered") {
+    if (searchReading.status !== "found") {
       return searchReading;
     }
 

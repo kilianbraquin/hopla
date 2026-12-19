@@ -20,10 +20,15 @@ export async function checkConnection(
 
   const userReading = await requestGithub(
     tokenReading.token,
-    { path: "/user", description: "the connection check", answerSchema: userAnswerSchema },
+    {
+      method: "GET",
+      path: "/user",
+      description: "the connection check",
+      answerSchema: userAnswerSchema,
+    },
     fetchFromGithub,
   );
-  if (userReading.status !== "answered") {
+  if (userReading.status !== "found") {
     return userReading;
   }
   return { status: "connected", host: GITHUB_HOST, login: userReading.answer.login };

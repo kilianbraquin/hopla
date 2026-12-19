@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readGhToken } from "../../../src/integrations/github/token.ts";
+import { readGhToken, searchOneAtATime } from "../../../src/integrations/github/token.ts";
 
 function failWithCode(code: string | number | null): () => Promise<never> {
   return async () => {
@@ -63,9 +63,9 @@ test("a machine without gh in the PATH of the login shell either has no CLI", as
 
 test("readings that miss gh at the same time start a single search in the login shell", async () => {
   let loginShellPathSearchCount = 0;
-  async function searchInLoginShellPath(): Promise<void> {
+  const searchInLoginShellPath = searchOneAtATime(async () => {
     loginShellPathSearchCount += 1;
-  }
+  });
 
   await Promise.all([
     readGhToken(failWithCode("ENOENT"), searchInLoginShellPath),

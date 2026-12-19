@@ -4,6 +4,7 @@ import { requestGithub } from "../../../src/integrations/github/requests.ts";
 
 const TOKEN = "gho_token";
 const USER_REQUEST = {
+  method: "GET" as const,
   path: "/user",
   description: "the connection check",
   answerSchema: z.object({ login: z.string() }),
@@ -13,7 +14,7 @@ function answerWithStatus(status: number): typeof fetch {
   return async () => new Response(null, { status });
 }
 
-test("requestGithub sends a request without a body as a GET with the token", async () => {
+test("requestGithub sends a GET with the token", async () => {
   const requests: Request[] = [];
 
   const reading = await requestGithub(TOKEN, USER_REQUEST, async (input, init) => {
@@ -21,7 +22,7 @@ test("requestGithub sends a request without a body as a GET with the token", asy
     return Response.json({ login: "ada", id: 12 });
   });
 
-  expect(reading).toEqual({ status: "answered", answer: { login: "ada" } });
+  expect(reading).toEqual({ status: "found", answer: { login: "ada" } });
   expect(requests).toHaveLength(1);
   expect(requests[0]?.method).toBe("GET");
   expect(requests[0]?.url).toBe("https://api.github.com/user");
@@ -29,12 +30,13 @@ test("requestGithub sends a request without a body as a GET with the token", asy
   expect(requests[0]?.headers.get("accept")).toBe("application/vnd.github+json");
 });
 
-test("requestGithub sends a request with a body as a POST of JSON", async () => {
+test("requestGithub sends the body of a POST as JSON", async () => {
   const requests: Request[] = [];
 
   await requestGithub(
     TOKEN,
     {
+      method: "POST",
       path: "/graphql",
       body: { query: "query { viewer { login } }" },
       description: "the reading of the viewer",
