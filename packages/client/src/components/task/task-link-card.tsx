@@ -57,8 +57,8 @@ export function LinkCardStatus({ className, children }: { className: string; chi
   );
 }
 
-// Each skeleton is as tall as the line it stands for, so that the card keeps its layout once
-// its page is read.
+// Each skeleton is as tall as the line it stands for: a card with a title on one line and four
+// properties keeps its layout once its page is read.
 export function LinkCardSkeleton() {
   return (
     <div aria-busy>
