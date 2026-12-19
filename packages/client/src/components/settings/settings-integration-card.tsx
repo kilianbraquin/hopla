@@ -63,18 +63,13 @@ export function IntegrationCard({
         <Switch
           checked={isEnabled}
           onCheckedChange={(isNowEnabled) => {
-            if (isNowEnabled) {
-              updateSettings.mutate({ enabledIntegrations: [...enabledIntegrations, id] });
-              void navigate(integrationSettingsUrl(id));
-              return;
-            }
             updateSettings.mutate({
-              enabledIntegrations: enabledIntegrations.filter(
-                (integrationId) => integrationId !== id,
-              ),
+              enabledIntegrations: isNowEnabled
+                ? [...enabledIntegrations, id]
+                : enabledIntegrations.filter((integrationId) => integrationId !== id),
             });
-            if (isUnfolded) {
-              void navigate(SETTINGS_INTEGRATIONS_URL);
+            if (isNowEnabled) {
+              void navigate(integrationSettingsUrl(id));
             }
           }}
           aria-label={m.integration_enable({ name })}
