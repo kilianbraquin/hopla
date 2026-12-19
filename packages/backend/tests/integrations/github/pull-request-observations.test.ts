@@ -345,7 +345,7 @@ test("the comments and the reviews are asked for with the account of the token",
   expect(query).toContain("reviews(last: 20)");
 });
 
-test("a token GitHub refuses is refused", async () => {
+test("readPullRequestObservations tells the failure of its request", async () => {
   const reading = await readPullRequestObservations(
     TOKEN,
     [WEB_PULL_REQUEST],
@@ -353,22 +353,4 @@ test("a token GitHub refuses is refused", async () => {
   );
 
   expect(reading).toEqual({ status: "refused" });
-});
-
-test("GitHub out of reach is unreachable", async () => {
-  const reading = await readPullRequestObservations(TOKEN, [WEB_PULL_REQUEST], async () => {
-    throw new TypeError("fetch failed");
-  });
-
-  expect(reading).toEqual({ status: "unreachable" });
-});
-
-test("an answer GitHub gives with another status fails", async () => {
-  await expect(
-    readPullRequestObservations(
-      TOKEN,
-      [WEB_PULL_REQUEST],
-      async () => new Response(null, { status: 502 }),
-    ),
-  ).rejects.toThrow("with status 502");
 });

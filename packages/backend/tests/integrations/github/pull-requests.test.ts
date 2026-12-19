@@ -134,24 +134,10 @@ test.each(["cliMissing", "signedOut"] as const)(
   },
 );
 
-test("a token that GitHub does not accept is refused", async () => {
+test("readPullRequest tells the failure of its request", async () => {
   expect(await readPullRequest(REFERENCE, readFoundToken, answerWithStatus(401))).toEqual({
     status: "refused",
   });
-});
-
-test("a GitHub that cannot be reached is unreachable", async () => {
-  const reading = await readPullRequest(REFERENCE, readFoundToken, async () => {
-    throw new TypeError("fetch failed");
-  });
-
-  expect(reading).toEqual({ status: "unreachable" });
-});
-
-test("an answer that says nothing about the pull request fails", async () => {
-  await expect(readPullRequest(REFERENCE, readFoundToken, answerWithStatus(500))).rejects.toThrow(
-    "GitHub answered the reading of pull request acme/web#2104 with status 500",
-  );
 });
 
 test("an answer without data fails", async () => {

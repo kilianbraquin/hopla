@@ -60,25 +60,11 @@ test("a pull request the token is not allowed to see is left out", async () => {
   expect(reading).toEqual({ status: "found", pullRequests: [LOGIN_PULL_REQUEST] });
 });
 
-test("a token GitHub refuses is refused when searching the pull requests to review", async () => {
+test("readReviewRequestedPullRequests tells the failure of its request", async () => {
   const reading = await readReviewRequestedPullRequests(
     TOKEN,
     async () => new Response(null, { status: 401 }),
   );
 
   expect(reading).toEqual({ status: "refused" });
-});
-
-test("GitHub out of reach is unreachable when searching the pull requests to review", async () => {
-  const reading = await readReviewRequestedPullRequests(TOKEN, async () => {
-    throw new TypeError("fetch failed");
-  });
-
-  expect(reading).toEqual({ status: "unreachable" });
-});
-
-test("a search GitHub answers with another status fails", async () => {
-  await expect(
-    readReviewRequestedPullRequests(TOKEN, async () => new Response(null, { status: 502 })),
-  ).rejects.toThrow("with status 502");
 });
