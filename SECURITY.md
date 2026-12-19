@@ -14,7 +14,7 @@ Hopla is a local application for one user. It has no account and no authenticati
 
 ## Supported versions
 
-Only the latest commit of `main` gets security fixes.
+Only the latest release and the latest commit of `main` get security fixes.
 
 ## Reporting a vulnerability
 
