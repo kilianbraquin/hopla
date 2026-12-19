@@ -1,5 +1,9 @@
 import {
   IconCheck,
+  IconCircleCheck,
+  IconCircleDashed,
+  IconCircleX,
+  IconClock,
   IconEye,
   IconFileDiff,
   IconGitMerge,
@@ -8,7 +12,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchGithubPullRequest, type GithubPullRequest } from "@/lib/api";
+import { fetchGithubPullRequest, type GithubPullRequest, type Signal } from "@/lib/api";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import type { GithubPullRequestPart } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
@@ -41,6 +45,37 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   merged: IconGitMerge,
   closed: IconGitPullRequestClosed,
 };
+
+type GithubChecksState = Extract<Signal, { kind: "checks" }>["value"]["state"];
+
+export function describeGithubChecks(state: GithubChecksState): {
+  label: string;
+  className: string;
+  Icon: TablerIcon;
+} {
+  switch (state) {
+    case "passing":
+      return {
+        label: m.github_checks_passing(),
+        className: "text-status-done",
+        Icon: IconCircleCheck,
+      };
+    case "pending":
+      return {
+        label: m.github_checks_pending(),
+        className: "text-status-in-progress",
+        Icon: IconClock,
+      };
+    case "failing":
+      return { label: m.github_checks_failing(), className: "text-destructive", Icon: IconCircleX };
+    case null:
+      return {
+        label: m.github_checks_none(),
+        className: "text-muted-foreground",
+        Icon: IconCircleDashed,
+      };
+  }
+}
 
 export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {
   review: m.github_pull_request_review(),

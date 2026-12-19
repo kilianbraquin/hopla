@@ -37,7 +37,11 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
+import {
+  describeGithubChecks,
+  GITHUB_PULL_REQUEST_PART_LABELS,
+  useGithubPullRequest,
+} from "@/lib/github-pull-requests";
 import { useMarkTasksSeen } from "@/lib/inbox";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { useLinkPage } from "@/lib/link-pages";
@@ -182,6 +186,22 @@ function NewCommentBadge() {
   );
 }
 
+type ChecksSignal = Extract<Signal, { kind: "checks" }>;
+
+function isChecksSignal(signal: Signal): signal is ChecksSignal {
+  return signal.kind === "checks";
+}
+
+function ChecksBadge({ state }: { state: ChecksSignal["value"]["state"] }) {
+  const { label, className, Icon } = describeGithubChecks(state);
+  return (
+    <LinkBadge>
+      <Icon className={className} aria-hidden />
+      {label}
+    </LinkBadge>
+  );
+}
+
 export function MarkTaskSeenButton({ signaledTask }: { signaledTask: SignaledTask }) {
   const markSeen = useMarkTasksSeen();
   return (
@@ -272,6 +292,7 @@ function ReadLinkRow({
   signals: Signal[];
 } & ComponentProps<"a">) {
   const hasNewComment = signals.some((signal) => signal.kind === "comments");
+  const checksSignal = signals.find(isChecksSignal);
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
       <LinkServiceIcon service={service} />
@@ -290,6 +311,7 @@ function ReadLinkRow({
         {!isPending && page === null && <UnavailableLinkBadge />}
         {!isPending && page !== null && <LinkStatusBadge status={page.status} />}
         {hasNewComment && <NewCommentBadge />}
+        {checksSignal !== undefined && <ChecksBadge state={checksSignal.value.state} />}
       </LinkBadges>
     </LinkRow>
   );
