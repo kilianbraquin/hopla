@@ -10,3 +10,5 @@ paths:
 
 - Keep a line of a title 20px tall and a row of one line 32px, so that the status icons fall on whole pixels.
 - Keep in each group the order its tasks are fetched in: the backend sorts them.
+- Mark a signaled task with the signal dot and a medium title, not with the badges of the inbox: a row tells that its task has signals, and the inbox and the dialog tell which ones.
+- Keep the title of a signaled task medium, not semibold like a signaled link of the dialog: a semibold title is wider and wraps sooner on a narrow screen, and its row would change height once the task is seen.
