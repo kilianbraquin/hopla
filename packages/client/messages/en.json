@@ -284,7 +284,7 @@
   "inbox_integration_check": "Check the connection",
   "inbox_integration_unreachable": "Couldn't reach {name}",
   "inbox_empty": "You're all caught up",
-  "inbox_empty_description": "New activity on your tickets and pull requests will show up here, along with the tickets assigned to you",
+  "inbox_empty_description": "New activity on your tickets and pull requests will show up here, along with the tickets assigned to you and the pull requests you are asked to review",
   "inbox_unavailable": "Follow your Jira tickets and GitHub pull requests here",
   "inbox_enable_integrations": "Enable Jira or GitHub",
   "inbox_load_failed": "Couldn't load the inbox"
