@@ -18,6 +18,9 @@ const clientPort = Number(requireEnvironmentVariable("HOPLA_CLIENT_PORT"));
 
 export default defineConfig({
   plugins: [paraglideVitePlugin({ project: "./project.inlang" }), react(), tailwindcss(), svgr()],
+  build: {
+    license: true,
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

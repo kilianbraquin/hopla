@@ -142,7 +142,7 @@ Hopla is a local application without authentication. [SECURITY.md](SECURITY.md) 
 
 ## License
 
-Hopla is under the [MIT license](LICENSE). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) holds the notices of the work of others that the repository copies.
+Hopla is under the [MIT license](LICENSE). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) holds the notices of the work of others that the repository copies or that a release ships.
 
 GitHub, Jira, Confluence, Slack, Figma and Claude are trademarks of their owners, and their logos are shown only to name the service of a link or of an integration. Hopla is affiliated with none of them.
 
