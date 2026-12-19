@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
-import { updateTask } from "../../src/actions/tasks.ts";
+import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
 import { actorIdsThatChangedTask } from "../actions/actors-that-changed-task.ts";
 import { TEST_HOST } from "../test-app.ts";
@@ -130,6 +130,18 @@ test("GET /api/tasks filters on one of several tags, no-tag standing for the tas
   ]);
 });
 
+test("GET /api/tasks filters on the number of a pull request", async () => {
+  const releaseTaskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Release the website",
+    links: ["https://github.com/acme/website/pull/12"],
+  });
+
+  const response = await get("/api/tasks?pullRequestNumber=12");
+
+  expect(await response.json()).toMatchObject([{ id: releaseTaskId }]);
+});
+
 test("GET /api/tasks sorts the tasks and keeps the first ones of the sorting", async () => {
   const response = await get("/api/tasks?sorting=title&limit=2");
 
@@ -145,6 +157,8 @@ test("GET /api/tasks answers 400 for a sorting, a limit or a value of a filter i
   expect((await get("/api/tasks?anyOfStatuses=LATER")).status).toBe(400);
   expect((await get("/api/tasks?anyOfProjectIds=later")).status).toBe(400);
   expect((await get("/api/tasks?anyOfTagIds=bug")).status).toBe(400);
+  expect((await get("/api/tasks?pullRequestNumber=0")).status).toBe(400);
+  expect((await get("/api/tasks?pullRequestNumber=abc")).status).toBe(400);
 });
 
 test("GET /api/tasks filters on the date of the last modification", async () => {
