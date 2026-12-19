@@ -1,5 +1,5 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import Fuse, { type IFuseOptions } from "fuse.js";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -107,10 +107,10 @@ function searchPages(pages: SearchablePage[], query: string): SearchablePage[] {
   return fuse.search(query).map((result) => result.item);
 }
 
-const TASK_ID = /^\d+$/;
+const NUMBER = /^\d+$/;
 
-function parseTaskId(text: string): number | null {
-  return TASK_ID.test(text) ? Number(text) : null;
+function parseNumber(text: string): number | null {
+  return NUMBER.test(text) ? Number(text) : null;
 }
 
 function searchTasks(fuse: Fuse<TaskSummary>, query: string): TaskSummary[] {
@@ -119,8 +119,8 @@ function searchTasks(fuse: Fuse<TaskSummary>, query: string): TaskSummary[] {
 
 type ListedTask = Pick<TaskSummary, "id" | "title" | "status" | "project">;
 
-// The backend refuses any other id, which no task has.
-function canBeTaskId(value: number): boolean {
+// The backend refuses any other id or number of a pull request, which nothing has.
+function isPositiveSafeInteger(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
 }
 
@@ -131,7 +131,7 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
   const isMissingFromActiveTasks =
     activeTasks !== undefined &&
     namedTaskId !== null &&
-    canBeTaskId(namedTaskId) &&
+    isPositiveSafeInteger(namedTaskId) &&
     activeTask === undefined;
   const {
     data: readTask,
@@ -145,6 +145,18 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
     isNamedTaskLoading: isLoading,
     hasNamedTaskLoadFailed: error !== null && !(error instanceof NotFoundError),
   };
+}
+
+// A merged pull request archives its task, which the active tasks leave out.
+function usePullRequestTasks(pullRequestNumber: number | null) {
+  return useQuery({
+    queryKey: ["tasks", { pullRequestNumber }],
+    queryFn: pullRequestNumber === null ? skipToken : () => fetchTasks({ pullRequestNumber }),
+  });
+}
+
+function keepFirstOfEachTask(tasks: ListedTask[]): ListedTask[] {
+  return tasks.filter((task, index) => tasks.findIndex(({ id }) => id === task.id) === index);
 }
 
 function SearchItem({
@@ -179,24 +191,37 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   const trimmedQuery = query.trim();
   const isSearching = trimmedQuery !== "";
   const referencedTaskId = parseTaskReference(trimmedQuery);
-  const namedTaskId = referencedTaskId ?? parseTaskId(trimmedQuery);
+  const queriedNumber = parseNumber(trimmedQuery);
+  const namedTaskId = referencedTaskId ?? queriedNumber;
   const { namedTask, isNamedTaskLoading, hasNamedTaskLoadFailed } = useNamedTask(
     activeTasks,
     namedTaskId,
   );
-  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed;
+  const {
+    data: pullRequestTasks = [],
+    error: pullRequestTasksError,
+    isLoading: arePullRequestTasksLoading,
+  } = usePullRequestTasks(
+    queriedNumber !== null && isPositiveSafeInteger(queriedNumber) ? queriedNumber : null,
+  );
+  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed || pullRequestTasksError !== null;
   const areListedTasksKnown =
-    activeTasks !== undefined && !isNamedTaskLoading && !hasNamedTaskLoadFailed;
+    activeTasks !== undefined &&
+    !isNamedTaskLoading &&
+    !hasNamedTaskLoadFailed &&
+    !arePullRequestTasksLoading &&
+    pullRequestTasksError === null;
 
   function listTasks(): ListedTask[] {
     if (!isSearching) {
       return (activeTasks ?? []).slice(0, LISTED_TASK_COUNT);
     }
     const matchingTasks = referencedTaskId === null ? searchTasks(fuse, trimmedQuery) : [];
-    if (namedTask === undefined) {
-      return matchingTasks;
-    }
-    return [namedTask, ...matchingTasks.filter((task) => task.id !== namedTask.id)];
+    return keepFirstOfEachTask([
+      ...(namedTask === undefined ? [] : [namedTask]),
+      ...pullRequestTasks,
+      ...matchingTasks,
+    ]).slice(0, LISTED_TASK_COUNT);
   }
   const listedTasks = listTasks();
   const matchingPageGroups = isSearching
