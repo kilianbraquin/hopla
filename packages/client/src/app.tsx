@@ -49,7 +49,10 @@ export function App() {
               <Route index element={<Navigate to={SETTINGS_SECTIONS.general.path} replace />} />
               <Route path={SETTINGS_SECTIONS.general.path} element={<GeneralSettings />} />
               <Route path={SETTINGS_SECTIONS.codingAgent.path} element={<CodingAgentSetup />} />
-              <Route path={SETTINGS_SECTIONS.integrations.path} element={<IntegrationSettings />} />
+              <Route
+                path={`${SETTINGS_SECTIONS.integrations.path}/:integrationId?`}
+                element={<IntegrationSettings />}
+              />
               <Route path="*" element={<Navigate to={`/${SETTINGS_PAGE.section}`} replace />} />
             </Route>
             <Route

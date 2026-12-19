@@ -1,4 +1,5 @@
 import { IconSettings } from "@tabler/icons-react";
+import type { IntegrationId } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
 export const SETTINGS_PAGE = {
@@ -23,3 +24,7 @@ export const SETTINGS_SECTIONS = {
 };
 
 export const SETTINGS_INTEGRATIONS_URL = `/${SETTINGS_PAGE.section}/${SETTINGS_SECTIONS.integrations.path}`;
+
+export function integrationSettingsUrl(integrationId: IntegrationId): string {
+  return `${SETTINGS_INTEGRATIONS_URL}/${integrationId}`;
+}

@@ -1,6 +1,9 @@
 import { cn } from "cn";
 import { InboxSignalsOption } from "@/components/settings/settings-inbox-signals";
-import { IntegrationCard } from "@/components/settings/settings-integration-card";
+import {
+  ConnectionFailureIndicator,
+  IntegrationCard,
+} from "@/components/settings/settings-integration-card";
 import { Button } from "@/components/ui/button";
 import { ItemFooter } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,9 +77,22 @@ function GithubConnectionOption() {
   );
 }
 
+function GithubConnectionFailureIndicator() {
+  const { data: connection, error } = useGithubConnection();
+  const hasFailed =
+    error !== null || (connection !== undefined && connection.status !== "connected");
+
+  return hasFailed ? <ConnectionFailureIndicator /> : null;
+}
+
 export function GithubIntegration() {
   return (
-    <IntegrationCard id="github" name="GitHub" icon={GithubIcon}>
+    <IntegrationCard
+      id="github"
+      name="GitHub"
+      icon={GithubIcon}
+      connectionFailureIndicator={<GithubConnectionFailureIndicator />}
+    >
       <GithubConnectionOption />
       <InboxSignalsOption integrationId="github" />
     </IntegrationCard>

@@ -228,6 +228,8 @@
   "settings_project_descriptions_description": "Elles aident votre agent à choisir le bon projet pour chaque tâche",
   "settings_integrations": "Intégrations",
   "integration_enable": "Activer {name}",
+  "integration_options": "Options de {name}",
+  "integration_connection_failed": "Connexion en échec",
   "integration_claude_code_new_session_prompt": "Prompt des nouvelles sessions",
   "integration_claude_code_new_session_prompt_description": "Prérempli à l'ouverture d'une session depuis une tâche, où {placeholder} est remplacé par sa référence",
   "integration_claude_code_new_session_prompt_edit": "Modifier le prompt des nouvelles sessions",
