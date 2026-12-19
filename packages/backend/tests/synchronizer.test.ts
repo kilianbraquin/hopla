@@ -7,7 +7,7 @@ import { createTask, updateTask } from "../src/actions/tasks.ts";
 import type { Database } from "../src/database/client.ts";
 import type { GithubPullRequestObservationsReading } from "../src/integrations/github/pull-request-observations.ts";
 import type { GithubPullRequestReference } from "../src/integrations/github/pull-requests.ts";
-import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requests.ts";
+import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
 import type { JiraIssueObservationsReading } from "../src/integrations/jira/issue-observations.ts";
 import type { IssueStatus, JiraAssignedIssuesReading } from "../src/integrations/jira/issues.ts";
 import { createSynchronizedGithub } from "../src/integrations/github/synchronized-integration.ts";

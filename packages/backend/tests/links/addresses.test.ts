@@ -44,6 +44,8 @@ test.each([
   "https://github.com/acme/web/pull/12/files",
   "https://github.com/acme/web/pull/12?diff=split",
   "https://github.com/Acme/Web/pull/12#issuecomment-42",
+  "https://github.com:443/acme/web/pull/12",
+  "https://github.com/acme//web/pull/12",
 ])("canonicalAddressOf gives %s the one address of the page of its pull request", (url) => {
   expect(canonicalAddressOf(url)).toBe("https://github.com/acme/web/pull/12");
 });
@@ -58,7 +60,7 @@ test.each([
 
 test.each([
   ["https://acme.atlassian.net/jira/browse/app-7", "APP-7"],
-  ["https://github.com/Acme/Web/pull/12/files", "github.com/Acme/Web/pull/12"],
+  ["https://github.com/Acme/Web/pull/12/files", "Web"],
   ["https://github.com/acme/web/issues/12", "https://github.com/acme/web/issues/12"],
 ])("sharedAddressPartOf gives %s the part every address of its page holds", (url, part) => {
   expect(sharedAddressPartOf(url)).toBe(part);

@@ -106,6 +106,8 @@ test.each([
 test.each([
   "https://github.com/acme/app/pull/12/files",
   "https://github.com/Acme/App/pull/12#discussion_r42",
+  "https://github.com:443/acme/app/pull/12",
+  "https://github.com/acme//app/pull/12",
 ])("a suggestion is not listed once a task has the link %s to its pull request", (linkUrl) => {
   replaceTaskSuggestions(database, {
     integrationId: "github",

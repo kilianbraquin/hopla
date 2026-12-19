@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readReviewRequestedPullRequests } from "../../../src/integrations/github/review-requests.ts";
+import { readReviewRequestedPullRequests } from "../../../src/integrations/github/review-requested-pull-requests.ts";
 import type { GhTokenReading } from "../../../src/integrations/github/token.ts";
 
 const EXPORT_PULL_REQUEST = { url: "https://github.com/acme/web/pull/12", title: "Add the export" };

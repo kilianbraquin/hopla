@@ -109,7 +109,7 @@ export const assignedIssues: { key: string; summary: string }[] = [
   { key: "SHOP-1483", summary: "Keep the cart of a customer across devices" },
 ];
 
-export const reviewRequestedPullRequests: { url: string; title: string }[] = [
+export const reviewRequestedPullRequests = [
   {
     url: "https://github.com/hopla-demo/storefront/pull/2214",
     title: "Lazy load the images of the product gallery",

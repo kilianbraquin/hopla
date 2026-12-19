@@ -2,7 +2,7 @@ import { findGithubPullRequest } from "../../links/addresses.ts";
 import type { LinkObservation } from "../../actions/link-observations.ts";
 import type { SynchronizedIntegration } from "../synchronized-integration.ts";
 import { readPullRequestObservations } from "./pull-request-observations.ts";
-import { readReviewRequestedPullRequests } from "./review-requests.ts";
+import { readReviewRequestedPullRequests } from "./review-requested-pull-requests.ts";
 
 type GithubSynchronizationReads = {
   readPullRequestObservations: typeof readPullRequestObservations;
@@ -22,15 +22,15 @@ export function createSynchronizedGithub(
         const reference = findGithubPullRequest(url);
         return reference === null ? [] : [{ linkId: id, reference }];
       });
-      const [observationsReading, reviewRequestsReading] = await Promise.all([
+      const [observationsReading, reviewRequestedPullRequestsReading] = await Promise.all([
         reads.readPullRequestObservations(pullRequestLinks.map(({ reference }) => reference)),
         reads.readReviewRequestedPullRequests(),
       ]);
       if (observationsReading.status !== "found") {
         return observationsReading;
       }
-      if (reviewRequestsReading.status !== "found") {
-        return reviewRequestsReading;
+      if (reviewRequestedPullRequestsReading.status !== "found") {
+        return reviewRequestedPullRequestsReading;
       }
 
       return {
@@ -52,7 +52,7 @@ export function createSynchronizedGithub(
             ...checksObservations,
           ];
         }),
-        taskSuggestions: reviewRequestsReading.pullRequests,
+        taskSuggestions: reviewRequestedPullRequestsReading.pullRequests,
       };
     },
   };
