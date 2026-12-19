@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.4.0](https://github.com/kilianbraquin/hopla/compare/v1.3.0...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* choose which signals the inbox shows ([#16](https://github.com/kilianbraquin/hopla/issues/16)) ([8bef4b9](https://github.com/kilianbraquin/hopla/commit/8bef4b9c6febb8cf1c01392a928171b1d318d904))
+* list the tasks of a pull request when the search is its number ([#25](https://github.com/kilianbraquin/hopla/issues/25)) ([36ebaff](https://github.com/kilianbraquin/hopla/commit/36ebaff88ef9213419550a6ff1b6bf462b60770c))
+* mark the signaled tasks in the rows of the task lists ([#13](https://github.com/kilianbraquin/hopla/issues/13)) ([cd66dcc](https://github.com/kilianbraquin/hopla/commit/cd66dcc2774a36abe2c17678490e0cdf11aa9c0a))
+* show one section of the settings at a time ([#26](https://github.com/kilianbraquin/hopla/issues/26)) ([a204fd2](https://github.com/kilianbraquin/hopla/commit/a204fd281d409ff6e8ab12b8de3978bcc52e9c99))
+* show the version of Hopla in the settings ([#19](https://github.com/kilianbraquin/hopla/issues/19)) ([38b516f](https://github.com/kilianbraquin/hopla/commit/38b516f4e90d160bd14a98307fb227c2f86f289e))
+* signal the checks of a pull request in the inbox ([#20](https://github.com/kilianbraquin/hopla/issues/20)) ([cc3c0f8](https://github.com/kilianbraquin/hopla/commit/cc3c0f871a594d71794eba3476fbc0362577bd9d))
+* suggest the pull requests whose review is asked of you ([#21](https://github.com/kilianbraquin/hopla/issues/21)) ([c9de4d6](https://github.com/kilianbraquin/hopla/commit/c9de4d610392aaba8c88a2ae06d54442595798e5))
+
+
+### Bug Fixes
+
+* read the gh token once per synchronization and share its login shell search ([#23](https://github.com/kilianbraquin/hopla/issues/23)) ([0134a12](https://github.com/kilianbraquin/hopla/commit/0134a12b206187d7ef490cbb2f1e27446f6d518a))
+* reword the title of the inbox signals in the settings ([#18](https://github.com/kilianbraquin/hopla/issues/18)) ([93d39f0](https://github.com/kilianbraquin/hopla/commit/93d39f0cc8cd5127a2237200ef5eb1392875ed69))
+* rewrite the interface texts in plain language ([#17](https://github.com/kilianbraquin/hopla/issues/17)) ([308c4b9](https://github.com/kilianbraquin/hopla/commit/308c4b90a53287c44aff6dcac893aff80ca40ac0))
+* show the loading github and jira links with the layout of the loaded ones ([#27](https://github.com/kilianbraquin/hopla/issues/27)) ([b3fd9d0](https://github.com/kilianbraquin/hopla/commit/b3fd9d0471d4fafa6b573d2732317a4deaec8f23))
+
 ## [1.3.0](https://github.com/kilianbraquin/hopla/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 
