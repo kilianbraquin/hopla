@@ -7,20 +7,3 @@ HOPLA_DATABASE_PATH = "{{config_root}}/data/hopla.db"
 HOPLA_BACKUP_FOLDER = "{{config_root}}/data/backups"
 HOPLA_PORT = "2283"
 HOPLA_CLIENT_PORT = "2284"
-
-[tasks.update-service]
-description = "Install the dependencies, build the client and restart the service"
-run = [
-  "pnpm install --frozen-lockfile",
-  "pnpm build",
-  "launchctl kickstart -k gui/$(id -u)/dev.mise.hopla",
-]
-
-[bootstrap.macos.launchd.agents.hopla]
-program = "{{config_root}}/bin/hopla"
-working_directory = "{{config_root}}/packages/backend"
-run_at_load = true
-keep_alive_on_failure = true
-environment = { HOPLA_DATABASE_PATH = "{{env.HOME}}/Library/Application Support/Hopla/hopla.db", HOPLA_BACKUP_FOLDER = "{{env.HOME}}/Library/Application Support/Hopla/backups", HOPLA_PORT = "2282", PATH = "{{env.HOME}}/.local/share/mise/shims:/usr/bin:/bin:/usr/sbin:/sbin" }
-stdout_path = "~/Library/Logs/hopla.log"
-stderr_path = "~/Library/Logs/hopla.err.log"
