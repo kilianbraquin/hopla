@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/kilianbraquin/hopla/compare/v1.0.0...v1.1.0) (2026-12-19)
+
+
+### Features
+
+* find the gh CLI through the PATH of the login shell ([#5](https://github.com/kilianbraquin/hopla/issues/5)) ([9b97bdb](https://github.com/kilianbraquin/hopla/commit/9b97bdb76dd47f88c51d292865614a348757af31))
+
 ## 1.0.0 (2026-12-19)
 
 
