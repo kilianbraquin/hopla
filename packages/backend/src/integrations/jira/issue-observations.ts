@@ -1,12 +1,7 @@
 import { z } from "zod";
 import { sliceInGroups } from "../item-groups.ts";
-import {
-  ISSUE_COUNT_PER_REQUEST,
-  type IssueStatus,
-  isRefusal,
-  statusAnswerSchema,
-} from "./issues.ts";
-import { type JiraCredentials, postToJira, requestJira } from "./requests.ts";
+import { ISSUE_COUNT_PER_REQUEST, type IssueStatus, statusAnswerSchema } from "./issues.ts";
+import { type JiraCredentials, type JiraReading, requestJira } from "./requests.ts";
 
 type IssueReadingFailure = { status: "refused" | "unreachable" };
 
@@ -57,18 +52,17 @@ function latestUnansweredCommentAtOf(comments: CommentAnswer[], accountId: strin
 async function readAccountId(
   credentials: JiraCredentials,
   fetchFromJira: typeof fetch,
-): Promise<{ status: "found"; accountId: string } | IssueReadingFailure> {
-  const response = await requestJira(credentials, "/rest/api/3/myself", fetchFromJira);
-  if (response === "unreachable") {
-    return { status: "unreachable" };
-  }
-  if (isRefusal(response)) {
-    return { status: "refused" };
-  }
-  if (!response.ok) {
-    throw new Error(`Jira answered the reading of the account with status ${response.status}`);
-  }
-  return { status: "found", accountId: accountAnswerSchema.parse(await response.json()).accountId };
+): Promise<JiraReading<{ accountId: string }>> {
+  return requestJira(
+    credentials,
+    {
+      method: "GET",
+      path: "/rest/api/3/myself",
+      description: "the reading of the account",
+      answerSchema: accountAnswerSchema,
+    },
+    fetchFromJira,
+  );
 }
 
 type JiraIssueObservation = {
@@ -98,32 +92,28 @@ export async function readIssueObservations(
 
   const issueObservations: JiraIssueObservation[] = [];
   for (const requestedKeys of sliceInGroups(keys, ISSUE_COUNT_PER_REQUEST)) {
-    const response = await postToJira(
+    const issuesReading = await requestJira(
       credentials,
-      "/rest/api/3/issue/bulkfetch",
-      { issueIdsOrKeys: requestedKeys, fields: ["status", "comment"] },
+      {
+        method: "POST",
+        path: "/rest/api/3/issue/bulkfetch",
+        body: { issueIdsOrKeys: requestedKeys, fields: ["status", "comment"] },
+        description: `the reading of ${requestedKeys.length} issues`,
+        answerSchema: issueObservationsAnswerSchema,
+      },
       fetchFromJira,
     );
-    if (response === "unreachable") {
-      return { status: "unreachable" };
-    }
-    if (isRefusal(response)) {
-      return { status: "refused" };
-    }
-    if (!response.ok) {
-      throw new Error(
-        `Jira answered the reading of ${requestedKeys.length} issues with status ${response.status}`,
-      );
+    if (issuesReading.status !== "found") {
+      return issuesReading;
     }
 
-    const { issues } = issueObservationsAnswerSchema.parse(await response.json());
-    for (const { key, fields } of issues) {
+    for (const { key, fields } of issuesReading.answer.issues) {
       issueObservations.push({
         key,
         status: { name: fields.status.name, category: fields.status.statusCategory.key },
         latestUnansweredCommentAt: latestUnansweredCommentAtOf(
           fields.comment.comments,
-          accountReading.accountId,
+          accountReading.answer.accountId,
         ),
       });
     }

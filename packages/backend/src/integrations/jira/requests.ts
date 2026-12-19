@@ -3,6 +3,8 @@ import { type JiraConnection, jiraConnectionSchema } from "../../actions/jira-co
 import { isNetworkFailure } from "../network-failures.ts";
 
 const ANSWER_DEADLINE_IN_MILLISECONDS = 10_000;
+const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
 
 export const jiraCredentialsSchema = jiraConnectionSchema.extend({
   apiToken: z.string().min(1),
@@ -33,15 +35,24 @@ function jiraAddressOf({ site, cloudId }: JiraConnection): string {
   return cloudId === undefined ? `https://${site}` : `https://api.atlassian.com/ex/jira/${cloudId}`;
 }
 
-async function sendToJira(
+type JiraRequest = { path: string } & ({ method: "GET" } | { method: "POST"; body: unknown });
+
+export type JiraReading<Answer> =
+  | { status: "found"; answer: Answer }
+  | { status: "refused" | "unreachable" };
+
+export function isRefusal(response: Response): boolean {
+  return response.status === UNAUTHORIZED || response.status === FORBIDDEN;
+}
+
+export async function sendToJira(
   { apiToken, ...connection }: JiraCredentials,
-  path: string,
-  request: { method: "GET" } | { method: "POST"; body: unknown },
+  request: JiraRequest,
   fetchFromJira: typeof fetch,
 ): Promise<Response | "unreachable"> {
   const credentials = Buffer.from(`${connection.email}:${apiToken}`).toString("base64");
   return fetchBeforeDeadline(
-    `${jiraAddressOf(connection)}${path}`,
+    `${jiraAddressOf(connection)}${request.path}`,
     {
       method: request.method,
       headers: {
@@ -68,19 +79,24 @@ export async function requestSiteWithoutCredentials(
   );
 }
 
-export async function requestJira(
+export async function requestJira<AnswerSchema extends z.ZodType>(
   credentials: JiraCredentials,
-  path: string,
+  request: JiraRequest & {
+    // What the request does, in the error thrown for a status it does not expect.
+    description: string;
+    answerSchema: AnswerSchema;
+  },
   fetchFromJira: typeof fetch,
-): Promise<Response | "unreachable"> {
-  return sendToJira(credentials, path, { method: "GET" }, fetchFromJira);
-}
-
-export async function postToJira(
-  credentials: JiraCredentials,
-  path: string,
-  body: unknown,
-  fetchFromJira: typeof fetch,
-): Promise<Response | "unreachable"> {
-  return sendToJira(credentials, path, { method: "POST", body }, fetchFromJira);
+): Promise<JiraReading<z.infer<AnswerSchema>>> {
+  const response = await sendToJira(credentials, request, fetchFromJira);
+  if (response === "unreachable") {
+    return { status: "unreachable" };
+  }
+  if (isRefusal(response)) {
+    return { status: "refused" };
+  }
+  if (!response.ok) {
+    throw new Error(`Jira answered ${request.description} with status ${response.status}`);
+  }
+  return { status: "found", answer: request.answerSchema.parse(await response.json()) };
 }
