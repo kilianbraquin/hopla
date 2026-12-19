@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { type JiraCredentials, requestJira } from "./requests.ts";
+import { isRefusal, type JiraCredentials, requestJira, sendToJira } from "./requests.ts";
 
-const UNAUTHORIZED = 401;
-const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const ISSUE_FIELDS = [
   "summary",
@@ -59,9 +57,12 @@ export async function readIssue(
   key: string,
   fetchFromJira: typeof fetch = fetch,
 ): Promise<JiraIssueReading> {
-  const response = await requestJira(
+  const response = await sendToJira(
     credentials,
-    `/rest/api/3/issue/${encodeURIComponent(key)}?fields=${ISSUE_FIELDS.join(",")}`,
+    {
+      method: "GET",
+      path: `/rest/api/3/issue/${encodeURIComponent(key)}?fields=${ISSUE_FIELDS.join(",")}`,
+    },
     fetchFromJira,
   );
   if (response === "unreachable") {
@@ -71,7 +72,7 @@ export async function readIssue(
   if (response.status === NOT_FOUND) {
     return { status: "notFound" };
   }
-  if (response.status === UNAUTHORIZED || response.status === FORBIDDEN) {
+  if (isRefusal(response)) {
     return { status: "refused" };
   }
   if (!response.ok) {
@@ -98,10 +99,6 @@ export async function readIssue(
       updatedAt: new Date(fields.updated).toISOString(),
     },
   };
-}
-
-export function isRefusal(response: Response): boolean {
-  return response.status === UNAUTHORIZED || response.status === FORBIDDEN;
 }
 
 // Jira returns no more issues than this to a request that asks for several of them.
@@ -133,24 +130,21 @@ export async function readAssignedIssues(
       maxResults: String(ISSUE_COUNT_PER_REQUEST),
       ...(pageToken !== undefined && { nextPageToken: pageToken }),
     });
-    const response = await requestJira(
+    const pageReading = await requestJira(
       credentials,
-      `/rest/api/3/search/jql?${search}`,
+      {
+        method: "GET",
+        path: `/rest/api/3/search/jql?${search}`,
+        description: "the search of the assigned issues",
+        answerSchema: assignedIssuesAnswerSchema,
+      },
       fetchFromJira,
     );
-    if (response === "unreachable") {
-      return { status: "unreachable" };
-    }
-    if (isRefusal(response)) {
-      return { status: "refused" };
-    }
-    if (!response.ok) {
-      throw new Error(
-        `Jira answered the search of the assigned issues with status ${response.status}`,
-      );
+    if (pageReading.status !== "found") {
+      return pageReading;
     }
 
-    const page = assignedIssuesAnswerSchema.parse(await response.json());
+    const page = pageReading.answer;
     for (const { key, fields } of page.issues) {
       issues.push({ key, summary: fields.summary });
     }

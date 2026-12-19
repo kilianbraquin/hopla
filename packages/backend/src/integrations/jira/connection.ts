@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { jiraCloudIdSchema } from "../../actions/jira-connection.ts";
 import { readAssignedIssues } from "./issues.ts";
-import { type JiraCredentials, requestJira, requestSiteWithoutCredentials } from "./requests.ts";
+import {
+  isRefusal,
+  type JiraCredentials,
+  requestSiteWithoutCredentials,
+  sendToJira,
+} from "./requests.ts";
 
-const UNAUTHORIZED = 401;
-const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 
 export type JiraConnectionStatus = "connected" | "refused" | "unreachable";
@@ -13,7 +16,11 @@ export async function checkConnection(
   credentials: JiraCredentials,
   fetchFromJira: typeof fetch = fetch,
 ): Promise<JiraConnectionStatus> {
-  const response = await requestJira(credentials, "/rest/api/3/myself", fetchFromJira);
+  const response = await sendToJira(
+    credentials,
+    { method: "GET", path: "/rest/api/3/myself" },
+    fetchFromJira,
+  );
   if (response === "unreachable") {
     return "unreachable";
   }
@@ -21,7 +28,7 @@ export async function checkConnection(
   if (response.ok) {
     return "connected";
   }
-  if (response.status === UNAUTHORIZED || response.status === FORBIDDEN) {
+  if (isRefusal(response)) {
     return "refused";
   }
   // Atlassian answers for every name under atlassian.net, and with a 404 for a site that
