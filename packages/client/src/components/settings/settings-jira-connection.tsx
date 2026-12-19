@@ -193,7 +193,7 @@ function ConnectionSummary({ connection }: { connection: JiraConnection | null }
   }
   if (connection.status !== "connected") {
     return (
-      <span className="min-w-0 flex-1 truncate text-destructive">
+      <span className="min-w-0 flex-1 text-destructive">
         {STORED_CONNECTION_FAILURES[connection.status]}
       </span>
     );
