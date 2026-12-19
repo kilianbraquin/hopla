@@ -3,8 +3,6 @@ import { sliceInGroups } from "../item-groups.ts";
 import { ISSUE_COUNT_PER_REQUEST, type IssueStatus, statusAnswerSchema } from "./issues.ts";
 import { type JiraCredentials, type JiraReading, requestJira } from "./requests.ts";
 
-type IssueReadingFailure = { status: "refused" | "unreachable" };
-
 // Jira gives no author to a comment written without an account.
 const commentAnswerSchema = z.object({
   author: z.object({ accountId: z.string(), accountType: z.string() }).optional(),
@@ -52,7 +50,7 @@ function latestUnansweredCommentAtOf(comments: CommentAnswer[], accountId: strin
 async function readAccountId(
   credentials: JiraCredentials,
   fetchFromJira: typeof fetch,
-): Promise<JiraReading<{ accountId: string }>> {
+): Promise<JiraReading<z.infer<typeof accountAnswerSchema>>> {
   return requestJira(
     credentials,
     {
@@ -73,7 +71,7 @@ type JiraIssueObservation = {
 
 export type JiraIssueObservationsReading =
   | { status: "found"; issueObservations: JiraIssueObservation[] }
-  | IssueReadingFailure;
+  | { status: "refused" | "unreachable" };
 
 // Jira limits the requests of an API token and not the fields they ask for, and its comments are
 // light once compressed: the comments of every issue are read again with its status.
