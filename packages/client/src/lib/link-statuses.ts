@@ -7,7 +7,7 @@ import {
 } from "@/lib/github-pull-requests";
 import { JIRA_STATUS_CATEGORY_CLASS_NAMES, JIRA_STATUS_CATEGORY_ICONS } from "@/lib/jira-issues";
 
-type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
+export type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
 
 export function describeLinkStatus(status: LinkStatus): {
   label: string;

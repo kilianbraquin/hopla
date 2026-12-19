@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -35,16 +36,11 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import {
-  GITHUB_PULL_REQUEST_PART_LABELS,
-  GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
-  GITHUB_PULL_REQUEST_STATUS_LABELS,
-  useGithubPullRequest,
-} from "@/lib/github-pull-requests";
+import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useMarkTasksSeen } from "@/lib/inbox";
-import { JIRA_STATUS_CATEGORY_CLASS_NAMES, useJiraIssue } from "@/lib/jira-issues";
+import { useJiraIssue } from "@/lib/jira-issues";
 import { useLinkPage } from "@/lib/link-pages";
-import { describeLinkStatus } from "@/lib/link-statuses";
+import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 import {
   findGithubPullRequestPart,
   recognizeLink,
@@ -82,6 +78,17 @@ function LinkFavicon({ url }: { url: string }) {
 
 function LinkLabel({ children }: { children: string }) {
   return <span className="min-w-0 flex-1 truncate">{children}</span>;
+}
+
+function SignaledLinkLabel({ children }: { children: string }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1 truncate font-semibold">{children}</span>
+      {/* Brighter than the primary color of the count of the inbox, which is too dark for a dot
+          this small to stand out. */}
+      <span className="size-2 shrink-0 rounded-full bg-sidebar-primary" />
+    </>
+  );
 }
 
 function RecognizedLinkIconAndLabel({ link }: { link: RecognizedLink }) {
@@ -127,14 +134,15 @@ function formatLinkAddress(url: string): string {
   return `${host}${path}`;
 }
 
-// The second line of a row starts under its label, after the width of the icon and of its gap.
-const LINK_SECOND_LINE_CLASS_NAME = "ml-6 min-w-0 basis-full";
+// A line under the label of a row starts where the label does, after the width of the icon and
+// of its gap.
+const LINK_LINE_UNDER_LABEL_CLASS_NAME = "ml-6 min-w-0 basis-full";
 
 function LinkSecondaryText({ children }: { children: string }) {
   return (
     <span
       className={cn(
-        LINK_SECOND_LINE_CLASS_NAME,
+        LINK_LINE_UNDER_LABEL_CLASS_NAME,
         "truncate text-xs font-normal text-muted-foreground",
       )}
     >
@@ -143,74 +151,39 @@ function LinkSecondaryText({ children }: { children: string }) {
   );
 }
 
-function LinkStatus({ className, children }: { className: string; children: ReactNode }) {
-  return <span className={cn("ml-auto shrink-0 text-xs", className)}>{children}</span>;
-}
-
-function UnavailableLinkStatus() {
-  return <LinkStatus className="text-muted-foreground">{m.link_unavailable()}</LinkStatus>;
-}
-
-const SIGNAL_KIND_ORDER: Signal["kind"][] = ["status", "comments"];
-
-// As wide as the icon of its link, which it stands under, so that the text of a signal starts
-// where the label does.
-const SIGNAL_ICON_CLASS_NAME = "m-px size-3.5 shrink-0";
-
-function LinkSignalLine({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+// The badges of a row wrap, so that the signals of a link all show whatever their number.
+function LinkBadges({ children }: { children: ReactNode }) {
   return (
-    <span className="flex items-start gap-2">
-      {icon}
-      <span className="min-w-0 flex-1 wrap-break-word">{children}</span>
+    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "mt-1 flex flex-wrap gap-1")}>
+      {children}
     </span>
   );
 }
 
-// The arrow stays with the status it leads to when the line wraps.
-function LinkStatusChange({ signal }: { signal: Extract<Signal, { kind: "status" }> }) {
-  const seenStatus = describeLinkStatus(signal.seenValue);
-  const status = describeLinkStatus(signal.value);
+function LinkStatusBadge({ status }: { status: LinkStatus }) {
+  const { label, className, Icon } = describeLinkStatus(status);
   return (
-    <>
-      <span className="text-muted-foreground">{seenStatus.label} →</span>
-      {"\u00a0"}
-      <span className={status.className}>{status.label}</span>
-    </>
+    <Badge variant="secondary">
+      <Icon className={className} aria-hidden />
+      {label}
+    </Badge>
   );
 }
 
-function LinkSignal({ signal }: { signal: Signal }) {
-  switch (signal.kind) {
-    case "status": {
-      const { Icon, className } = describeLinkStatus(signal.value);
-      return (
-        <LinkSignalLine
-          icon={<Icon className={cn(SIGNAL_ICON_CLASS_NAME, className)} aria-hidden />}
-        >
-          <LinkStatusChange signal={signal} />
-        </LinkSignalLine>
-      );
-    }
-    case "comments":
-      return (
-        <LinkSignalLine icon={<IconMessageCircle className={SIGNAL_ICON_CLASS_NAME} aria-hidden />}>
-          {m.label_new_comment()}
-        </LinkSignalLine>
-      );
-  }
+function UnavailableLinkBadge() {
+  return (
+    <Badge variant="secondary" className="text-muted-foreground">
+      {m.link_unavailable()}
+    </Badge>
+  );
 }
 
-function LinkSignals({ signals }: { signals: Signal[] }) {
-  const sortedSignals = signals.toSorted(
-    (signal, otherSignal) =>
-      SIGNAL_KIND_ORDER.indexOf(signal.kind) - SIGNAL_KIND_ORDER.indexOf(otherSignal.kind),
-  );
+function NewCommentBadge() {
   return (
-    <span className="mt-1 flex min-w-0 basis-full flex-col gap-0.5 text-xs leading-4 font-normal">
-      {sortedSignals.map((signal) => (
-        <LinkSignal key={signal.kind} signal={signal} />
-      ))}
-    </span>
+    <Badge variant="secondary">
+      <IconMessageCircle aria-hidden />
+      {m.label_new_comment()}
+    </Badge>
   );
 }
 
@@ -232,19 +205,24 @@ export function MarkTaskSeenButton({ signaledTask }: { signaledTask: SignaledTas
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
-const LINK_SKELETON_CLASS_NAME = "h-3 bg-muted-foreground/20";
+const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
 
-function LinkSecondaryTextSkeleton({ className }: { className: string }) {
+function LinkSecondaryTextSkeleton() {
   return (
     // As tall as the line of text it stands for, so that the row keeps its height once it is read.
     <Skeleton
-      className={cn(LINK_SECOND_LINE_CLASS_NAME, "my-0.5", LINK_SKELETON_CLASS_NAME, className)}
+      className={cn(
+        LINK_LINE_UNDER_LABEL_CLASS_NAME,
+        "my-0.5 h-3 max-w-56",
+        LINK_SKELETON_CLASS_NAME,
+      )}
     />
   );
 }
 
-function LinkStatusSkeleton({ className }: { className: string }) {
-  return <Skeleton className={cn("ml-auto shrink-0", LINK_SKELETON_CLASS_NAME, className)} />;
+function LinkStatusBadgeSkeleton() {
+  // As tall as the badge it stands for, so that the row keeps its height once it is read.
+  return <Skeleton className={cn("h-5 w-20 rounded-4xl", LINK_SKELETON_CLASS_NAME)} />;
 }
 
 // The highlight bleeds into the padding of the card, so that a row stays aligned with the label
@@ -254,8 +232,6 @@ const LINK_ROW_BOX_CLASS_NAME =
 
 const LINK_ROW_HIGHLIGHT_CLASS_NAME =
   "hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
-const SIGNALED_LINK_ROW_CLASS_NAME = "bg-foreground/10 hover:bg-foreground/15";
 
 function LinkRow({
   url,
@@ -281,6 +257,52 @@ function LinkRow({
   );
 }
 
+type ReadLinkPage = { summary: string; status: LinkStatus };
+
+function ReadLinkRow({
+  url,
+  service,
+  label,
+  isPending,
+  page,
+  signals,
+  ...anchorProps
+}: {
+  url: string;
+  service: LinkStatus["service"];
+  label: string;
+  isPending: boolean;
+  // Null when the page of the link cannot be read.
+  page: ReadLinkPage | null;
+  signals: Signal[];
+} & ComponentProps<"a">) {
+  const statusSignal = signals.find((signal) => signal.kind === "status");
+  const hasNewComment = signals.some((signal) => signal.kind === "comments");
+  // A link whose page cannot be read still tells the status that was last read of it.
+  const status = page?.status ?? statusSignal?.value;
+  return (
+    <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
+      <LinkServiceIcon service={service} />
+      {signals.length > 0 ? (
+        <SignaledLinkLabel>{label}</SignaledLinkLabel>
+      ) : (
+        <LinkLabel>{label}</LinkLabel>
+      )}
+      {isPending ? (
+        <LinkSecondaryTextSkeleton />
+      ) : (
+        <LinkSecondaryText>{page?.summary ?? formatLinkAddress(url)}</LinkSecondaryText>
+      )}
+      <LinkBadges>
+        {isPending && <LinkStatusBadgeSkeleton />}
+        {!isPending && status === undefined && <UnavailableLinkBadge />}
+        {!isPending && status !== undefined && <LinkStatusBadge status={status} />}
+        {hasNewComment && <NewCommentBadge />}
+      </LinkBadges>
+    </LinkRow>
+  );
+}
+
 function JiraIssueRow({
   url,
   issueKey,
@@ -289,39 +311,20 @@ function JiraIssueRow({
 }: { url: string; issueKey: string; signals: Signal[] } & ComponentProps<"a">) {
   const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
   const isAvailable = issue !== undefined && issue !== null;
-  const isUnavailable = !isPending && !isAvailable;
-  const isSignaled = signals.length > 0;
   return (
-    <LinkRow
+    <ReadLinkRow
       {...anchorProps}
       url={url}
-      aria-busy={isPending}
-      className={cn(isSignaled && SIGNALED_LINK_ROW_CLASS_NAME)}
-    >
-      <LinkServiceIcon service="jira" />
-      <LinkLabel>{issueKey}</LinkLabel>
-      {isPending && (
-        <>
-          <LinkStatusSkeleton className="w-9" />
-          <LinkSecondaryTextSkeleton className="max-w-64" />
-        </>
-      )}
-      {isUnavailable && (
-        <>
-          <UnavailableLinkStatus />
-          <LinkSecondaryText>{formatLinkAddress(url)}</LinkSecondaryText>
-        </>
-      )}
-      {isAvailable && (
-        <>
-          <LinkStatus className={JIRA_STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
-            {issue.status.name}
-          </LinkStatus>
-          <LinkSecondaryText>{issue.summary}</LinkSecondaryText>
-        </>
-      )}
-      {isSignaled && <LinkSignals signals={signals} />}
-    </LinkRow>
+      service="jira"
+      label={issueKey}
+      isPending={isPending}
+      page={
+        isAvailable
+          ? { summary: issue.summary, status: { service: "jira", ...issue.status } }
+          : null
+      }
+      signals={signals}
+    />
   );
 }
 
@@ -343,39 +346,23 @@ function GithubPullRequestRow({
       ? repositoryAndNumber
       : `${repositoryAndNumber} · ${GITHUB_PULL_REQUEST_PART_LABELS[part]}`;
   const isAvailable = pullRequest !== undefined && pullRequest !== null;
-  const isUnavailable = !isPending && !isAvailable;
-  const isSignaled = signals.length > 0;
   return (
-    <LinkRow
+    <ReadLinkRow
       {...anchorProps}
       url={url}
-      aria-busy={isPending}
-      className={cn(isSignaled && SIGNALED_LINK_ROW_CLASS_NAME)}
-    >
-      <LinkServiceIcon service="github" />
-      <LinkLabel>{repositoryNumberAndPart}</LinkLabel>
-      {isPending && (
-        <>
-          <LinkStatusSkeleton className="w-12" />
-          <LinkSecondaryTextSkeleton className="max-w-48" />
-        </>
-      )}
-      {isUnavailable && (
-        <>
-          <UnavailableLinkStatus />
-          <LinkSecondaryText>{formatLinkAddress(url)}</LinkSecondaryText>
-        </>
-      )}
-      {isAvailable && (
-        <>
-          <LinkStatus className={GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[pullRequest.status]}>
-            {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
-          </LinkStatus>
-          <LinkSecondaryText>{pullRequest.title}</LinkSecondaryText>
-        </>
-      )}
-      {isSignaled && <LinkSignals signals={signals} />}
-    </LinkRow>
+      service="github"
+      label={repositoryNumberAndPart}
+      isPending={isPending}
+      page={
+        isAvailable
+          ? {
+              summary: pullRequest.title,
+              status: { service: "github", status: pullRequest.status },
+            }
+          : null
+      }
+      signals={signals}
+    />
   );
 }
 
