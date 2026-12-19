@@ -18,7 +18,13 @@ function JiraConnectionFailureIndicator() {
   if (error !== null) {
     return <ConnectionFailureIndicator failure={m.integration_jira_connection_load_failed()} />;
   }
-  if (connection === undefined || connection === null || connection.status === "connected") {
+  if (connection === undefined) {
+    return null;
+  }
+  if (connection === null) {
+    return <ConnectionFailureIndicator failure={m.integration_jira_connection_none()} />;
+  }
+  if (connection.status === "connected") {
     return null;
   }
   return <ConnectionFailureIndicator failure={STORED_CONNECTION_FAILURES[connection.status]} />;
