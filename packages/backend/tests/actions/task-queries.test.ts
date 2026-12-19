@@ -395,12 +395,20 @@ test("tasks are filtered by the number of a pull request they link to, in any re
     title: "Review the other pull request and the issue",
     links: ["https://github.com/acme/app/pull/120", "https://github.com/acme/app/issues/12"],
   });
+  vi.setSystemTime(new Date("2026-11-03T09:00:00Z"));
+  const mobileTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Ship the mobile release",
+    links: ["https://github.com/acme/mobile/pull//12"],
+  });
 
   expect(ids(listTasks(database, { pullRequestNumber: 12 }))).toEqual([
+    mobileTaskId,
     releaseTaskId,
     invoiceTaskId,
   ]);
   expect(ids(listTasks(database, { pullRequestNumber: 12, archived: false }))).toEqual([
+    mobileTaskId,
     invoiceTaskId,
   ]);
   expect(listTasks(database, { pullRequestNumber: 7 })).toEqual([]);

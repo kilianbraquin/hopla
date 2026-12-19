@@ -78,12 +78,13 @@ function carriesNoTag(transaction: Transaction): SQL {
 }
 
 // Parsing the address of every link, archived tasks included, takes longer than reading them: only
-// a link that contains the path of the pull request can lead to it.
+// a link whose path holds the pull segment, then its number, can lead to it, with an empty segment
+// between them or not.
 function hasPullRequestLink(transaction: Transaction, pullRequestNumber: number): SQL {
   const taskIds = transaction
     .select({ taskId: links.taskId, url: links.url })
     .from(links)
-    .where(like(links.url, `%/pull/${pullRequestNumber}%`))
+    .where(like(links.url, `%/pull/%${pullRequestNumber}%`))
     .all()
     .filter((link) => findGithubPullRequest(link.url)?.number === pullRequestNumber)
     .map((link) => link.taskId);

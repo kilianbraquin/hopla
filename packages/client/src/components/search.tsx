@@ -147,7 +147,7 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
   };
 }
 
-// A merged pull request archives its task, which the active tasks leave out.
+// The task of a merged pull request is usually archived, which the active tasks leave out.
 function usePullRequestTasks(pullRequestNumber: number | null) {
   const { data, error, isLoading } = useQuery({
     queryKey: ["tasks", { pullRequestNumber }],
