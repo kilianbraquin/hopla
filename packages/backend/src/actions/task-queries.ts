@@ -1,4 +1,16 @@
-import { and, asc, desc, eq, gte, inArray, isNull, notInArray, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  like,
+  notInArray,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { actors, links, subtasks, taskActors, tasks, taskTags } from "../database/schema.ts";
@@ -65,10 +77,13 @@ function carriesNoTag(transaction: Transaction): SQL {
   return notInArray(tasks.id, transaction.select({ taskId: taskTags.taskId }).from(taskTags));
 }
 
+// Parsing the address of every link, archived tasks included, takes longer than reading them: only
+// a link that contains the path of the pull request can lead to it.
 function hasPullRequestLink(transaction: Transaction, pullRequestNumber: number): SQL {
   const taskIds = transaction
     .select({ taskId: links.taskId, url: links.url })
     .from(links)
+    .where(like(links.url, `%/pull/${pullRequestNumber}%`))
     .all()
     .filter((link) => findGithubPullRequest(link.url)?.number === pullRequestNumber)
     .map((link) => link.taskId);

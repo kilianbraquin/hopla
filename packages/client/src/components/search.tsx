@@ -149,10 +149,19 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
 
 // A merged pull request archives its task, which the active tasks leave out.
 function usePullRequestTasks(pullRequestNumber: number | null) {
-  return useQuery({
+  const { data, error, isLoading } = useQuery({
     queryKey: ["tasks", { pullRequestNumber }],
-    queryFn: pullRequestNumber === null ? skipToken : () => fetchTasks({ pullRequestNumber }),
+    queryFn:
+      pullRequestNumber === null || !isPositiveSafeInteger(pullRequestNumber)
+        ? skipToken
+        : () => fetchTasks({ pullRequestNumber }),
   });
+
+  return {
+    pullRequestTasks: data ?? [],
+    arePullRequestTasksLoading: isLoading,
+    hasPullRequestTasksLoadFailed: error !== null,
+  };
 }
 
 function keepFirstOfEachTask(tasks: ListedTask[]): ListedTask[] {
@@ -197,20 +206,14 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
     activeTasks,
     namedTaskId,
   );
-  const {
-    data: pullRequestTasks = [],
-    error: pullRequestTasksError,
-    isLoading: arePullRequestTasksLoading,
-  } = usePullRequestTasks(
-    queriedNumber !== null && isPositiveSafeInteger(queriedNumber) ? queriedNumber : null,
-  );
-  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed || pullRequestTasksError !== null;
+  const { pullRequestTasks, arePullRequestTasksLoading, hasPullRequestTasksLoadFailed } =
+    usePullRequestTasks(queriedNumber);
+  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed || hasPullRequestTasksLoadFailed;
   const areListedTasksKnown =
     activeTasks !== undefined &&
     !isNamedTaskLoading &&
-    !hasNamedTaskLoadFailed &&
     !arePullRequestTasksLoading &&
-    pullRequestTasksError === null;
+    !hasLoadFailed;
 
   function listTasks(): ListedTask[] {
     if (!isSearching) {
