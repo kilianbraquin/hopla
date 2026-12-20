@@ -1,7 +1,7 @@
-import { StatusIcon } from "@/components/status-icon";
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
 import {
   OPEN_STATUSES,
+  TaskStatusLabel,
   TaskStatusOptions,
   useTaskStatusControls,
 } from "@/components/task/task-status-controls";
@@ -30,8 +30,7 @@ function StatusSelect({
         aria-label={m.status_edit_current({ status: STATUS_LABELS[status] })}
       >
         <SelectValue>
-          <StatusIcon status={status} />
-          {STATUS_LABELS[status]}
+          <TaskStatusLabel status={status} />
         </SelectValue>
       </TaskPropertySelectTrigger>
       <SelectContent>

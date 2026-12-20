@@ -4,7 +4,6 @@ import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { StatusIcon } from "@/components/status-icon";
 import {
   getProjectValue,
   parseProjectValue,
@@ -14,6 +13,7 @@ import { TaskProjectSelectContent } from "@/components/task/task-project-select"
 import {
   OPEN_STATUSES,
   parseTaskStatus,
+  TaskStatusLabel,
   TaskStatusOptions,
 } from "@/components/task/task-status-controls";
 import { Button } from "@/components/ui/button";
@@ -125,8 +125,7 @@ function NewTaskForm({
               className="shrink-0"
             >
               <SelectValue>
-                <StatusIcon status={status} />
-                {STATUS_LABELS[status]}
+                <TaskStatusLabel status={status} />
               </SelectValue>
             </SelectTrigger>
             <SelectContent>

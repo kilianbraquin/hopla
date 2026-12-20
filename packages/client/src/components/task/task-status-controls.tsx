@@ -64,6 +64,15 @@ export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | 
   return { status, changeStatus };
 }
 
+export function TaskStatusLabel({ status }: { status: TaskStatus }) {
+  return (
+    <>
+      <StatusIcon status={status} />
+      {STATUS_LABELS[status]}
+    </>
+  );
+}
+
 export function TaskStatusOptions({
   statuses,
   RadioItem,
@@ -73,8 +82,7 @@ export function TaskStatusOptions({
 }) {
   return statuses.map((status) => (
     <RadioItem key={status} value={status}>
-      <StatusIcon status={status} />
-      {STATUS_LABELS[status]}
+      <TaskStatusLabel status={status} />
     </RadioItem>
   ));
 }
