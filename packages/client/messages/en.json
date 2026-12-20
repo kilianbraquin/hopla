@@ -253,7 +253,8 @@
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
   "page_inbox": "Inbox",
-  "inbox_task_suggestions": "Suggestions",
+  "inbox_assigned_issues": "Assigned tickets",
+  "inbox_pull_requests_to_review": "Pull requests to review",
   "label_new_comment": "New comment",
   "signal_pull_request_draft": "PR converted to draft",
   "signal_pull_request_review_needed": "PR needs review",
@@ -278,8 +279,10 @@
   "inbox_integration_check": "Check the connection",
   "inbox_integration_unreachable": "Couldn't reach {name}",
   "inbox_empty": "You're all caught up",
-  "inbox_empty_description": "New activity on your tickets and pull requests will show up here, along with the tickets assigned to you and the pull requests you are asked to review",
-  "inbox_unavailable": "Follow your Jira tickets and GitHub pull requests here",
+  "inbox_empty_description": "Tickets assigned to you and pull requests you are asked to review will show up here",
+  "inbox_empty_description_jira": "Tickets assigned to you will show up here",
+  "inbox_empty_description_github": "Pull requests you are asked to review will show up here",
+  "inbox_unavailable": "Turn your Jira tickets and GitHub pull requests into tasks here",
   "inbox_enable_integrations": "Enable Jira or GitHub",
   "inbox_load_failed": "Couldn't load the inbox"
 }

@@ -17,14 +17,27 @@ import {
 } from "@/components/ui/empty";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { useSettings } from "@/lib/settings";
+import { useIsIntegrationEnabled, useSettings } from "@/lib/settings";
 import { SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
+
+function useEmptyInboxDescription(): string {
+  const isJiraEnabled = useIsIntegrationEnabled("jira");
+  const isGithubEnabled = useIsIntegrationEnabled("github");
+  if (!isGithubEnabled) {
+    return m.inbox_empty_description_jira();
+  }
+  if (!isJiraEnabled) {
+    return m.inbox_empty_description_github();
+  }
+  return m.inbox_empty_description();
+}
 
 export function InboxPage() {
   const settings = useSettings();
   const isInboxAvailable = useIsInboxAvailable();
   const { data: inbox, isError } = useQuery(inboxQueryOptions(isInboxAvailable));
+  const emptyInboxDescription = useEmptyInboxDescription();
 
   if (settings === undefined) {
     return null;
@@ -61,7 +74,7 @@ export function InboxPage() {
           <EmptyHeader>
             <EmptyMedia variant="icon">{INBOX_PAGE.icon}</EmptyMedia>
             <EmptyTitle>{m.inbox_empty()}</EmptyTitle>
-            <EmptyDescription>{m.inbox_empty_description()}</EmptyDescription>
+            <EmptyDescription>{emptyInboxDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
