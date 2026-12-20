@@ -12,7 +12,7 @@ import { Link, useSearchParams } from "react-router";
 // As tall as a line of the title, so that the status icon stays on its first line.
 const FIRST_LINE_CLASS_NAME = "h-5 items-center";
 
-function describeTaskSignal(signal: Signal) {
+function describeSignalWithJiraLogo(signal: Signal) {
   const description = describeSignal(signal);
   if (signal.kind === "status" && signal.value.service === "jira") {
     // The logo of Jira, not the icon of the category of the status: its circle reads as the
@@ -30,7 +30,7 @@ function TaskSignals({ signals }: { signals: Signal[] }) {
   return (
     <span className="flex min-w-0 flex-wrap gap-x-4 text-xs text-muted-foreground">
       {signals.map((signal) => {
-        const { label, className, Icon } = describeTaskSignal(signal);
+        const { label, className, Icon } = describeSignalWithJiraLogo(signal);
         return (
           <span
             key={`${signal.linkId}-${signal.kind}`}

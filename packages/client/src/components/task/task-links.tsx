@@ -253,9 +253,9 @@ function ReadLinkRow({
   const status = observedStatus ?? page?.status;
   // A page that cannot be read any longer leaves its observation as it was, which would show a
   // status that no longer holds.
-  const isUnreadable = !isPending && page === null;
+  const isUnavailable = !isPending && page === null;
   const hasStatusSignal = signals.some((signal) => signal.kind === "status");
-  const showsStatus = !isUnreadable && !hasStatusSignal;
+  const showsStatus = !isUnavailable && !hasStatusSignal;
   const isSignaled = signals.length > 0;
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
