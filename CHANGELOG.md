@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/kilianbraquin/hopla/compare/v1.5.0...v1.6.0) (2026-12-20)
+
+
+### Features
+
+* create a task in the backlog unless a status is given ([#37](https://github.com/kilianbraquin/hopla/issues/37)) ([44f2444](https://github.com/kilianbraquin/hopla/commit/44f2444a61e9512b6421432da18fdc2125f28038))
+
 ## [1.5.0](https://github.com/kilianbraquin/hopla/compare/v1.4.0...v1.5.0) (2026-12-20)
 
 
