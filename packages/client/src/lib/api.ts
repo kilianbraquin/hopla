@@ -354,14 +354,11 @@ export async function fetchVersion(): Promise<Version> {
 // without the latest one.
 export async function fetchLatestVersion(): Promise<LatestVersion | null> {
   const response = await client.version.latest.$get();
-  // Read before the checks narrow the response, which has no other declared status: the error of
-  // a status the route does not declare, such as a 500, would read it from `never`.
-  const { status } = response;
   if (response.status === BAD_GATEWAY) {
     return null;
   }
   if (response.status !== 200) {
-    throw new Error(`Reading the latest version failed with status ${status}`);
+    throw new Error(`Reading the latest version failed with status ${response.status}`);
   }
   return response.json();
 }

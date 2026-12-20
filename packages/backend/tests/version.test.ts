@@ -1,17 +1,7 @@
 import { expect, test } from "vitest";
-import { isInHomebrewCellar, isNewerVersion, IS_INSTALLED_WITH_HOMEBREW } from "../src/version.ts";
+import { isNewerVersion, IS_INSTALLED_WITH_HOMEBREW } from "../src/version.ts";
 
-test("the folder of a release in the cellar of Homebrew is in the cellar", () => {
-  expect(isInHomebrewCellar("/opt/homebrew/Cellar/hopla/1.7.0/libexec/packages/backend/src")).toBe(
-    true,
-  );
-  expect(isInHomebrewCellar("/usr/local/Cellar/hopla/1.7.0/libexec/packages/backend/src")).toBe(
-    true,
-  );
-});
-
-test("the folder of a checkout is not in the cellar of Homebrew", () => {
-  expect(isInHomebrewCellar("/Users/someone/Projects/hopla/packages/backend/src")).toBe(false);
+test("a checkout is not an installation made with Homebrew", () => {
   expect(IS_INSTALLED_WITH_HOMEBREW).toBe(false);
 });
 

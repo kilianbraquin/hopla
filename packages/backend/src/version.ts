@@ -2,16 +2,9 @@ import rootPackage from "../../../package.json" with { type: "json" };
 
 export const HOPLA_VERSION = rootPackage.version;
 
-const HOMEBREW_CELLAR_FOLDER = "/Cellar/hopla/";
-
-/** @internal */
-export function isInHomebrewCellar(folder: string): boolean {
-  return folder.includes(HOMEBREW_CELLAR_FOLDER);
-}
-
 // The launcher that the Homebrew formula writes runs the backend from the folder of its release
 // in the cellar, where a checkout never is.
-export const IS_INSTALLED_WITH_HOMEBREW = isInHomebrewCellar(import.meta.dirname);
+export const IS_INSTALLED_WITH_HOMEBREW = import.meta.dirname.includes("/Cellar/hopla/");
 
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 

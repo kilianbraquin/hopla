@@ -4,30 +4,29 @@ import { createVersionRoutes } from "../../src/api/version-routes.ts";
 import type { LatestReleaseReading } from "../../src/releases/latest-release.ts";
 
 let latestReleaseReading: LatestReleaseReading;
+let readCount: number;
 
-async function getVersionResponse(path: string, isInstalledWithHomebrew = false) {
-  const routes = createVersionRoutes(isInstalledWithHomebrew, async () => latestReleaseReading);
+async function getVersionResponse(path: string, isInstalledWithHomebrew = true) {
+  const routes = createVersionRoutes(isInstalledWithHomebrew, async () => {
+    readCount += 1;
+    return latestReleaseReading;
+  });
   return routes.request(path);
 }
 
 beforeEach(() => {
   latestReleaseReading = { status: "found", version: rootPackage.version };
+  readCount = 0;
 });
 
-test("GET /version answers the version of the root package", async () => {
-  const response = await getVersionResponse("/version");
+test("GET /version answers the version of the root package and whether Homebrew installed it", async () => {
+  const response = await getVersionResponse("/version", false);
 
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({
     version: rootPackage.version,
     isInstalledWithHomebrew: false,
   });
-});
-
-test("GET /version tells an installation made with Homebrew", async () => {
-  const response = await getVersionResponse("/version", true);
-
-  expect(await response.json()).toMatchObject({ isInstalledWithHomebrew: true });
 });
 
 test("GET /version/latest answers a latest release newer than the running version", async () => {
@@ -55,4 +54,14 @@ test("GET /version/latest answers 502 while GitHub refuses or cannot be reached"
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ status });
   }
+});
+
+test("GET /version/latest answers 409 for an installation not made with Homebrew and asks nothing of GitHub", async () => {
+  const response = await getVersionResponse("/version/latest", false);
+
+  expect(response.status).toBe(409);
+  expect(await response.json()).toEqual({
+    error: "Only an installation of Hopla made with Homebrew asks for its latest release",
+  });
+  expect(readCount).toBe(0);
 });

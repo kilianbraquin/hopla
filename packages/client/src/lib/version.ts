@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { fetchLatestVersion, fetchVersion } from "@/lib/api";
 
 export const versionQueryOptions = queryOptions({
@@ -10,9 +10,12 @@ export const versionQueryOptions = queryOptions({
 
 // The backend keeps the latest release for an hour, which a staleTime of the client would only
 // delay. It keeps no failure: while GitHub refuses the requests without a token or is out of
-// reach, polling would have it asked again every few seconds.
-export const latestVersionQueryOptions = queryOptions({
-  queryKey: ["latest-version"],
-  queryFn: fetchLatestVersion,
-  refetchInterval: false,
-});
+// reach, polling or retrying would have it asked again every few seconds.
+export function useLatestVersion() {
+  return useQuery({
+    queryKey: ["latest-version"],
+    queryFn: fetchLatestVersion,
+    refetchInterval: false,
+    retry: false,
+  }).data;
+}

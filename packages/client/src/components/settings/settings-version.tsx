@@ -8,7 +8,7 @@ import {
   ItemFooter,
   ItemTitle,
 } from "@/components/ui/item";
-import { latestVersionQueryOptions, versionQueryOptions } from "@/lib/version";
+import { useLatestVersion, versionQueryOptions } from "@/lib/version";
 import { m } from "@/paraglide/messages.js";
 
 // `brew upgrade` reads the tap again once a day at most, and finds no release published since
@@ -17,7 +17,7 @@ import { m } from "@/paraglide/messages.js";
 const HOMEBREW_UPDATE_COMMAND = "brew update && brew upgrade hopla && brew services restart hopla";
 
 function HomebrewUpdate() {
-  const { data: latestVersion } = useQuery(latestVersionQueryOptions);
+  const latestVersion = useLatestVersion();
 
   if (latestVersion?.isNewer !== true) {
     return null;

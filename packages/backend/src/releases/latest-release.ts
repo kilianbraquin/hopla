@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { isNetworkFailure } from "../integrations/network-failures.ts";
 
-// The formula of the Homebrew tap names a release once `update-hopla` has run: until then, the
-// latest release is one that `brew upgrade` does not install yet.
+// The formula of the Homebrew tap is updated after a release is published: until then, the latest
+// release is one that `brew upgrade` does not install yet.
 const LATEST_RELEASE_URL = "https://api.github.com/repos/kilianbraquin/hopla/releases/latest";
 const ANSWER_DEADLINE_IN_MILLISECONDS = 10_000;
 const KEPT_RELEASE_LIFETIME_IN_MILLISECONDS = 60 * 60 * 1000;
@@ -43,9 +43,11 @@ export async function readLatestRelease(
     return { status: "unreachable" };
   }
   if (RATE_LIMIT_STATUSES.includes(response.status)) {
+    await response.body?.cancel();
     return { status: "refused" };
   }
   if (!response.ok) {
+    await response.body?.cancel();
     throw new Error(
       `GitHub answered the request of the latest release of Hopla with status ${response.status}`,
     );

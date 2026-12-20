@@ -11,6 +11,12 @@ export function createVersionRoutes(
       context.json({ version: HOPLA_VERSION, isInstalledWithHomebrew }, 200),
     )
     .get("/version/latest", async (context) => {
+      if (!isInstalledWithHomebrew) {
+        return context.json(
+          { error: "Only an installation of Hopla made with Homebrew asks for its latest release" },
+          409,
+        );
+      }
       const reading = await readRelease();
       if (reading.status !== "found") {
         return context.json({ status: reading.status }, 502);
