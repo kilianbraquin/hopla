@@ -15,8 +15,7 @@ export function NavInbox() {
   const { setOpenMobile } = useSidebar();
   const isInboxAvailable = useIsInboxAvailable();
   const inbox = useInbox();
-  const itemCount =
-    inbox === undefined ? 0 : inbox.signaledTasks.length + inbox.taskSuggestions.length;
+  const taskSuggestionCount = inbox === undefined ? 0 : inbox.taskSuggestions.length;
 
   if (!isInboxAvailable) {
     return null;
@@ -35,9 +34,9 @@ export function NavInbox() {
           <span>{INBOX_PAGE.title}</span>
         </Link>
       </SidebarMenuButton>
-      {itemCount > 0 && (
+      {taskSuggestionCount > 0 && (
         <SidebarMenuBadge className="right-1.5 rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">
-          {itemCount}
+          {taskSuggestionCount}
         </SidebarMenuBadge>
       )}
     </SidebarMenuItem>

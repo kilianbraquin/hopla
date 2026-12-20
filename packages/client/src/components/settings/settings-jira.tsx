@@ -1,4 +1,4 @@
-import { InboxSignalsOption } from "@/components/settings/settings-inbox-signals";
+import { SignalKindsOption } from "@/components/settings/settings-signal-kinds";
 import {
   ConnectionFailureIndicator,
   IntegrationCard,
@@ -40,7 +40,7 @@ export function JiraIntegration() {
       connectionFailureIndicator={<JiraConnectionFailureIndicator />}
     >
       <JiraConnectionOption />
-      <InboxSignalsOption integrationId="jira" />
+      <SignalKindsOption integrationId="jira" />
     </IntegrationCard>
   );
 }

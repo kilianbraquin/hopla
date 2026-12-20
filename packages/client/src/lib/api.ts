@@ -43,7 +43,7 @@ export type GithubPullRequest = InferResponseType<
 >;
 type LinkPage = InferResponseType<(typeof client)["link-pages"]["$get"], 200>;
 export type Inbox = InferResponseType<typeof client.inbox.$get, 200>;
-export type SignaledTask = Inbox["signaledTasks"][number];
+type SignaledTask = Inbox["signaledTasks"][number];
 export type Signal = SignaledTask["signals"][number];
 export type TaskSuggestion = Inbox["taskSuggestions"][number];
 export type Synchronization = NonNullable<Inbox["synchronization"]>;
