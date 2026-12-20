@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
-import {
-  InboxSynchronizationButton,
-  InboxSynchronizationFailures,
-} from "@/components/inbox/inbox-synchronization";
+import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
 import { InboxTaskSuggestions } from "@/components/inbox/inbox-task-suggestions";
 import { PageColumn, PageMessage } from "@/components/layout/page";
 import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
+import { SynchronizationButton } from "@/components/synchronization-button";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import {
   Empty,
@@ -65,7 +63,11 @@ export function InboxPage() {
       <PageHeader className="mb-6">
         <PageTitle title={INBOX_PAGE.title} icon={INBOX_PAGE.icon} />
         <PageActions>
-          <InboxSynchronizationButton synchronization={synchronization} />
+          <SynchronizationButton
+            synchronization={synchronization}
+            // Its label ends where the actions of the sections do.
+            className="-mr-1.5"
+          />
         </PageActions>
       </PageHeader>
       <InboxSynchronizationFailures synchronization={synchronization} />
