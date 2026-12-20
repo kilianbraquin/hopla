@@ -5,7 +5,6 @@ import {
 } from "@hopla/backend/link-addresses";
 import {
   type TablerIcon,
-  IconCheck,
   IconCopy,
   IconMessageCircle,
   IconPencil,
@@ -21,7 +20,6 @@ import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { SignalDot } from "@/components/task/task-signal-dot";
-import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -29,14 +27,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  addLink,
-  DuplicateLinkError,
-  removeLink,
-  type Signal,
-  type SignaledTask,
-  updateLink,
-} from "@/lib/api";
+import { addLink, DuplicateLinkError, removeLink, type Signal, updateLink } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import {
   describeGithubChecks,
@@ -44,7 +35,6 @@ import {
   type GithubChecksState,
   useGithubPullRequest,
 } from "@/lib/github-pull-requests";
-import { useMarkTasksSeen } from "@/lib/inbox";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { useLinkPage } from "@/lib/link-pages";
 import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
@@ -201,23 +191,6 @@ function NewCommentBadge() {
 
 function ChecksBadge({ state }: { state: GithubChecksState }) {
   return <DescribedLinkBadge {...describeGithubChecks(state)} />;
-}
-
-export function MarkTaskSeenButton({ signaledTask }: { signaledTask: SignaledTask }) {
-  const markSeen = useMarkTasksSeen();
-  return (
-    // The text of the button ends where the statuses of the links end.
-    <Button
-      variant="ghost"
-      size="xs"
-      className="-mr-2 text-muted-foreground hover:text-foreground"
-      disabled={markSeen.isPending}
-      onClick={() => markSeen.mutate([signaledTask])}
-    >
-      <IconCheck aria-hidden />
-      {m.action_mark_seen()}
-    </Button>
-  );
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
