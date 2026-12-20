@@ -9,7 +9,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core";
 
-export const ACTIVE_TASK_STATUSES = ["TODO", "IN_PROGRESS", "WAITING"] as const;
+export const ACTIVE_TASK_STATUSES = ["BACKLOG", "TODO", "IN_PROGRESS"] as const;
 
 export const FINAL_TASK_STATUSES = ["DONE", "CANCELED"] as const;
 
