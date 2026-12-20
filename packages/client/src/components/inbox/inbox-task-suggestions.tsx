@@ -9,6 +9,7 @@ import {
   InboxSectionAction,
   PENDING_ROW_CLASS_NAME,
 } from "@/components/inbox/inbox-section";
+import { TaskSuggestionDetails } from "@/components/inbox/inbox-task-suggestion-details";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ import {
   type TaskSuggestion,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { type LinkService, recognizeLink } from "@/lib/links";
+import type { LinkService } from "@/lib/links";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
@@ -104,7 +105,6 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
     },
     onError: () => toast.error(m.task_create_failed()),
   });
-  const recognizedLink = recognizeLink(suggestion.url);
   const isPending = create.isPending || ignore.isPending;
 
   return (
@@ -123,11 +123,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
         className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md py-1.5 pr-3 pl-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span className="leading-5 wrap-break-word">{suggestion.title}</span>
-        {recognizedLink !== null && (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
-            {recognizedLink.label}
-          </span>
-        )}
+        <TaskSuggestionDetails url={suggestion.url} />
       </a>
       <span className="flex shrink-0 items-center gap-1.5 py-1 pr-1">
         <TaskSuggestionCreateMenu onCreate={(projectId) => create.mutate(projectId)} />
