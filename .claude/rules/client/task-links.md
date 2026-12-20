@@ -1,6 +1,7 @@
 ---
 paths:
   - "packages/client/src/components/task/task-link*.tsx"
+  - "packages/client/src/components/task/task-signal-dot.tsx"
   - "packages/client/src/components/task/task-{jira-issue,github-pull-request}-card.tsx"
   - "packages/client/src/components/inbox/inbox-signal-badge.tsx"
   - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests}.ts"
