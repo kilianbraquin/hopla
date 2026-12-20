@@ -8,7 +8,7 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 - The actions that only read are grouped by what they read: `task-queries.ts` (a task and the list of tasks) and `search-queries.ts`. `selectTaskSummaries` in `task-summaries.ts` builds the summary of a task, which reading, listing and finding a task share.
 - The read API has one router per resource in `packages/backend/src/api` (`task-routes.ts`, `link-routes.ts`, and so on). A route lives with the resource of the action it calls: putting a task in a project is a route of the projects. `routes.ts` mounts them all: a router that is not mounted there is not served, and the client does not get its types.
 - The MCP server has one module of tools per resource in `packages/backend/src/mcp` (`task-tools.ts`, `link-tools.ts`, and so on), each tool defined with `defineTool` of `define-tool.ts`. `registerTools` in `tools.ts` registers them all: a module it does not list is not served.
-- What reaches something else than the database is not an action, and has its own folder of `src`: an integration (`integrations/<id>`), the keychain, the pages of the links (`link-pages`) and the repositories of the machine. The synchronization is neither an action nor an integration: it calls the reads of the integrations, then the actions that record what they read.
+- What reaches something else than the database is not an action, and has its own folder of `src`: an integration (`integrations/<id>`), the keychain, the pages of the links (`link-pages`), the repositories of the machine and the releases of Hopla (`releases`). The synchronization is neither an action nor an integration: it calls the reads of the integrations, then the actions that record what they read.
 
 ## Actions
 
