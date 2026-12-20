@@ -1,5 +1,5 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
-import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
@@ -377,52 +377,23 @@ function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & Componen
   );
 }
 
-function AddLinkRow({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        LINK_ROW_BOX_CLASS_NAME,
-        LINK_ROW_HIGHLIGHT_CLASS_NAME,
-        "items-center text-muted-foreground/70 hover:text-foreground",
-      )}
-      onClick={onClick}
-    >
-      <IconPlus aria-hidden />
-      {m.link_add()}
-    </button>
-  );
-}
-
-function NewLink({
-  taskId,
-  isAdding,
-  onIsAddingChange,
-}: {
-  taskId: number;
-  isAdding: boolean;
-  onIsAddingChange: (isAdding: boolean) => void;
-}) {
+function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
   const queryClient = useQueryClient();
   const add = useMutation({
     mutationFn: (url: string) => addLink(taskId, url),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.link_add_failed()),
-    onSettled: () => onIsAddingChange(false),
+    onSettled: onStopAdding,
   });
   return (
     <li className="flex min-w-0">
-      {isAdding ? (
-        <LinkUrlField
-          url=""
-          placeholder={m.link_add()}
-          className={LINK_ROW_BOX_CLASS_NAME}
-          onSave={add.mutate}
-          onCancel={() => onIsAddingChange(false)}
-        />
-      ) : (
-        <AddLinkRow onClick={() => onIsAddingChange(true)} />
-      )}
+      <LinkUrlField
+        url=""
+        placeholder={m.link_add()}
+        className={LINK_ROW_BOX_CLASS_NAME}
+        onSave={add.mutate}
+        onCancel={onStopAdding}
+      />
     </li>
   );
 }
@@ -561,6 +532,7 @@ export function TaskLinks({
 
   return (
     <ul aria-label={m.label_links()} className="flex min-w-0 flex-col gap-1">
+      {isAdding && <NewLink taskId={taskId} onStopAdding={() => onIsAddingChange(false)} />}
       {jiraIssueLinks.map(({ url, issueKey }) => {
         const observedStatus = findObservedStatusOf(url);
         return (
@@ -599,7 +571,6 @@ export function TaskLinks({
           </LinkItem>
         );
       })}
-      <NewLink taskId={taskId} isAdding={isAdding} onIsAddingChange={onIsAddingChange} />
     </ul>
   );
 }
