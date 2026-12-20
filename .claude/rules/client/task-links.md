@@ -3,7 +3,7 @@ paths:
   - "packages/client/src/components/task/task-link*.tsx"
   - "packages/client/src/components/task/task-signal-dot.tsx"
   - "packages/client/src/components/task/task-{jira-issue,github-pull-request}-card.tsx"
-  - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests}.ts"
+  - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests,signals}.ts"
 ---
 
 # Links of a task
@@ -13,4 +13,5 @@ paths:
 - Give a link its tooltip or its card through `LinkPreview`, and show neither while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it, in its row as in its card, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.
 - Take the signals of the links from their dialog, never from `GET /api/inbox`: it stops listing a signal once it is seen.
-- Show in the dialog of a task the status of a Jira issue or a pull request that the synchronization observed (`linkStatuses`), in its row as in its card, the one read with its page only for a link not observed yet, and `Unavailable` once its page cannot be read: the signals come from the observations, a status read ahead of them is signaled again by the next synchronization, and the observation of a page that cannot be read stays as it was.
+- Show in the dialog of a task the status of a Jira issue or a pull request that the synchronization observed (`linkStatuses`), in its row as in its card, the one read with its page only for a link not observed yet, and only its signals once its page cannot be read: the signals come from the observations, a status read ahead of them is signaled again by the next synchronization, and the observation of a page that cannot be read stays as it was.
+- Tell each signal of a link on a line of its own under it, with the phrase of its row in a task list (`describeSignal`), and a status signal in place of the status of its link, with the icon of that status: a badge per signal mixed the state of the link with what is new, a status next to its signal tells it twice, and the link already shows the logo of its service.

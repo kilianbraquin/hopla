@@ -1,17 +1,9 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
-import {
-  type TablerIcon,
-  IconCopy,
-  IconMessageCircle,
-  IconPencil,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
-import { LinkBadge, LinkBadgeLabel } from "@/components/task/task-link-badge";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
@@ -32,12 +24,7 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import {
-  describeGithubChecks,
-  GITHUB_PULL_REQUEST_PART_LABELS,
-  type GithubChecksState,
-  useGithubPullRequest,
-} from "@/lib/github-pull-requests";
+import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { useLinkPage } from "@/lib/link-pages";
 import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
@@ -49,6 +36,7 @@ import {
   type RecognizedLink,
   useReadLinks,
 } from "@/lib/links";
+import { describeSignal } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -78,15 +66,6 @@ function LinkFavicon({ url }: { url: string }) {
 
 function LinkLabel({ children }: { children: string }) {
   return <span className="min-w-0 flex-1 truncate">{children}</span>;
-}
-
-function SignaledLinkLabel({ children }: { children: string }) {
-  return (
-    <>
-      <span className="min-w-0 flex-1 truncate font-semibold">{children}</span>
-      <SignalDot />
-    </>
-  );
 }
 
 function RecognizedLinkIconAndLabel({ link }: { link: RecognizedLink }) {
@@ -149,51 +128,49 @@ function LinkSecondaryText({ children }: { children: string }) {
   );
 }
 
-// The badges of a row wrap, so that the signals of a link all show whatever their number.
-function LinkBadges({ children }: { children: ReactNode }) {
+function LinkLines({ children }: { children: ReactNode }) {
   return (
-    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "mt-1 flex flex-wrap gap-1")}>
+    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "flex flex-col text-xs")}>
       {children}
     </span>
   );
 }
 
-function DescribedLinkBadge({
+// A label wraps under itself rather than being cut: a project of Jira names its own statuses,
+// which can be longer than the row, and the name of a status is what its line tells.
+function LinkLine({
   label,
   className,
   Icon,
-}: {
-  label: string;
-  className: string;
-  Icon: TablerIcon;
-}) {
+  labelClassName,
+}: ReturnType<typeof describeSignal> & { labelClassName?: string }) {
   return (
-    <LinkBadge>
-      <Icon className={className} aria-hidden />
-      <LinkBadgeLabel>{label}</LinkBadgeLabel>
-    </LinkBadge>
+    <span className="flex gap-1.5">
+      <span className="flex h-5 shrink-0 items-center">
+        <Icon className={cn("size-3.5", className)} aria-hidden />
+      </span>
+      <span className={cn("min-w-0 leading-5 wrap-break-word", labelClassName)}>{label}</span>
+    </span>
   );
 }
 
-function LinkStatusBadge({ status }: { status: LinkStatus }) {
-  return <DescribedLinkBadge {...describeLinkStatus(status)} />;
-}
-
-function UnavailableLinkBadge() {
-  return <LinkBadge className="text-muted-foreground">{m.link_unavailable()}</LinkBadge>;
-}
-
-function NewCommentBadge() {
+function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
+  if (status === undefined) {
+    return <LinkStatusLineSkeleton />;
+  }
   return (
-    <LinkBadge>
-      <IconMessageCircle aria-hidden />
-      {m.label_new_comment()}
-    </LinkBadge>
+    <LinkLine {...describeLinkStatus(status)} labelClassName="font-normal text-muted-foreground" />
   );
 }
 
-function ChecksBadge({ state }: { state: GithubChecksState }) {
-  return <DescribedLinkBadge {...describeGithubChecks(state)} />;
+function LinkSignalLine({ signal }: { signal: Signal }) {
+  const description = describeSignal(signal);
+  if (signal.kind === "status") {
+    // A status signal takes the place of the status line, whose icon it keeps: the link already
+    // shows the logo of its service.
+    return <LinkLine {...describeLinkStatus(signal.value)} label={description.label} />;
+  }
+  return <LinkLine {...description} />;
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
@@ -210,9 +187,13 @@ function LinkSecondaryTextSkeleton() {
   );
 }
 
-function LinkStatusBadgeSkeleton() {
-  // As tall as the badge it stands for, so that the row keeps its height once it is read.
-  return <Skeleton className={cn("h-5 w-20 rounded-4xl", LINK_SKELETON_CLASS_NAME)} />;
+function LinkStatusLineSkeleton() {
+  return (
+    // As tall as the line it stands for, so that the row keeps its height once it is read.
+    <span className="flex h-5 items-center">
+      <Skeleton className={cn("h-3 w-24", LINK_SKELETON_CLASS_NAME)} />
+    </span>
+  );
 }
 
 // The highlight bleeds into the padding of the card, so that a row stays aligned with the label
@@ -249,28 +230,6 @@ function LinkRow({
 
 type ReadLinkPage = { summary: string; status: LinkStatus };
 
-// The status the synchronization observed is the one the signals of the link come from: the one
-// read with the page only stands in for it until the link is observed. A page that cannot be read
-// any longer leaves its observation as it was, which would show a status that no longer holds.
-function ReadLinkStatusBadge({
-  isPending,
-  page,
-  observedStatus,
-}: {
-  isPending: boolean;
-  page: ReadLinkPage | null;
-  observedStatus: LinkStatus | undefined;
-}) {
-  if (!isPending && page === null) {
-    return <UnavailableLinkBadge />;
-  }
-  const status = observedStatus ?? page?.status;
-  if (status === undefined) {
-    return <LinkStatusBadgeSkeleton />;
-  }
-  return <LinkStatusBadge status={status} />;
-}
-
 function ReadLinkRow({
   url,
   service,
@@ -290,26 +249,33 @@ function ReadLinkRow({
   observedStatus: LinkStatus | undefined;
   signals: Signal[];
 } & ComponentProps<"a">) {
-  const hasNewComment = signals.some((signal) => signal.kind === "comments");
-  const checksSignal = signals.find((signal) => signal.kind === "checks");
+  // The status the synchronization observed is the one the signals of the link come from: the one
+  // read with the page only stands in for it until the link is observed.
+  const status = observedStatus ?? page?.status;
+  // A page that cannot be read any longer leaves its observation as it was, which would show a
+  // status that no longer holds.
+  const isUnavailable = !isPending && page === null;
+  const hasStatusSignal = signals.some((signal) => signal.kind === "status");
+  const showsStatus = !isUnavailable && !hasStatusSignal;
+  const isSignaled = signals.length > 0;
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
       <LinkServiceIcon service={service} />
-      {signals.length > 0 ? (
-        <SignaledLinkLabel>{label}</SignaledLinkLabel>
-      ) : (
-        <LinkLabel>{label}</LinkLabel>
-      )}
+      <LinkLabel>{label}</LinkLabel>
+      {isSignaled && <SignalDot />}
       {isPending ? (
         <LinkSecondaryTextSkeleton />
       ) : (
         <LinkSecondaryText>{page?.summary ?? formatLinkAddress(url)}</LinkSecondaryText>
       )}
-      <LinkBadges>
-        <ReadLinkStatusBadge isPending={isPending} page={page} observedStatus={observedStatus} />
-        {hasNewComment && <NewCommentBadge />}
-        {checksSignal !== undefined && <ChecksBadge state={checksSignal.value.state} />}
-      </LinkBadges>
+      {(showsStatus || isSignaled) && (
+        <LinkLines>
+          {showsStatus && <LinkStatusLine status={status} />}
+          {signals.map((signal) => (
+            <LinkSignalLine key={signal.kind} signal={signal} />
+          ))}
+        </LinkLines>
+      )}
     </LinkRow>
   );
 }
