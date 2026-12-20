@@ -17,7 +17,7 @@ export function useSynchronizationMutation() {
     mutationFn: synchronizeInbox,
     // A synchronization reads Jira and GitHub again: what was read from them before is stale too.
     onSuccess: () => queryClient.invalidateQueries(),
-    onError: () => toast.error(m.synchronization_failed()),
+    onError: () => toast.error(m.inbox_synchronize_failed()),
   });
 }
 
@@ -44,11 +44,11 @@ export function SynchronizationButton({
           onClick={() => synchronize.mutate()}
         >
           <IconRefresh aria-hidden className={cn(isSynchronizing && "animate-spin")} />
-          <span className="sr-only">{m.action_synchronize()}</span>
+          <span className="sr-only">{m.inbox_synchronize()}</span>
           {synchronization !== null && formatElapsedTimeAgo(synchronization.finishedAt)}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{m.action_synchronize()}</TooltipContent>
+      <TooltipContent>{m.inbox_synchronize()}</TooltipContent>
     </Tooltip>
   );
 }

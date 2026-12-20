@@ -32,6 +32,8 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
   const inbox = useInbox();
   const [isAddingLink, setIsAddingLink] = useState(false);
   const hasLinks = task.links.length > 0;
+  // The synchronization reads the links of the active tasks alone.
+  const isSynchronized = task.archivedAt === null;
   return (
     <>
       <PropertyRow label={m.label_status()}>
@@ -49,7 +51,7 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
         <div className="-mx-4 mt-2 border-t px-4 pt-2">
           <div className="flex items-center justify-between gap-2">
             <PropertyLabel>{m.label_links()}</PropertyLabel>
-            {inbox !== undefined && (
+            {inbox !== undefined && isSynchronized && (
               <SynchronizationButton synchronization={inbox.synchronization} className="-mr-2" />
             )}
           </div>
