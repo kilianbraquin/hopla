@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
-import { useSignalsMarkedSeen } from "@/lib/inbox";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
@@ -47,11 +46,6 @@ function TaskDialogCloseButton() {
   );
 }
 
-function LoadedTaskDialogBody({ task }: { task: TaskDetails }) {
-  const signals = useSignalsMarkedSeen(task.id);
-  return <TaskBody key={task.id} task={task} signals={signals} />;
-}
-
 function TaskDialogBody({ task, error }: { task: TaskDetails | undefined; error: Error | null }) {
   if (error instanceof NotFoundError) {
     return <p className="p-4 text-muted-foreground @md:p-6">{m.task_not_found()}</p>;
@@ -62,7 +56,7 @@ function TaskDialogBody({ task, error }: { task: TaskDetails | undefined; error:
   if (task === undefined) {
     return null;
   }
-  return <LoadedTaskDialogBody task={task} />;
+  return <TaskBody task={task} />;
 }
 
 function TaskDialog({

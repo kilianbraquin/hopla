@@ -485,14 +485,14 @@ export function TaskLinks({
   linkStatuses,
   signals,
   isAdding,
-  onIsAddingChange,
+  onStopAdding,
 }: {
   taskId: number;
   links: string[];
   linkStatuses: TaskDetails["linkStatuses"];
   signals: Signal[];
   isAdding: boolean;
-  onIsAddingChange: (isAdding: boolean) => void;
+  onStopAdding: () => void;
 }) {
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
@@ -532,7 +532,7 @@ export function TaskLinks({
 
   return (
     <ul aria-label={m.label_links()} className="flex min-w-0 flex-col gap-1">
-      {isAdding && <NewLink taskId={taskId} onStopAdding={() => onIsAddingChange(false)} />}
+      {isAdding && <NewLink taskId={taskId} onStopAdding={onStopAdding} />}
       {jiraIssueLinks.map(({ url, issueKey }) => {
         const observedStatus = findObservedStatusOf(url);
         return (

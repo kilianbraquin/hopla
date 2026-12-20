@@ -10,20 +10,16 @@ import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { Signal, TaskDetails } from "@/lib/api";
-import { useInbox } from "@/lib/inbox";
+import type { TaskDetails } from "@/lib/api";
+import { useInbox, useSignalsMarkedSeen } from "@/lib/inbox";
 import { useReadLinks } from "@/lib/links";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
-function PropertyLabel({ children }: { children: string }) {
-  return <div className="flex h-8 items-center text-sm text-muted-foreground">{children}</div>;
-}
-
 function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start">
-      <PropertyLabel>{label}</PropertyLabel>
+      <div className="flex h-8 items-center text-sm text-muted-foreground">{label}</div>
       <div className="flex min-h-8 min-w-0 items-center">{children}</div>
     </div>
   );
@@ -31,8 +27,6 @@ function PropertyRow({ label, children }: { label: string; children: ReactNode }
 
 const CARD_CLASS_NAME = "rounded-xl border bg-card";
 const CARD_CONTENT_CLASS_NAME = "px-4 py-2";
-
-type TaskBodyProps = { task: TaskDetails; signals: Signal[] };
 
 function TaskPropertiesCard({ task }: { task: TaskDetails }) {
   const tags = useTags();
@@ -72,8 +66,9 @@ function AddLinkButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function TaskLinksCard({ task, signals }: TaskBodyProps) {
+function TaskLinksCard({ task }: { task: TaskDetails }) {
   const inbox = useInbox();
+  const signals = useSignalsMarkedSeen(task.id);
   const [isAddingLink, setIsAddingLink] = useState(false);
   const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
   const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
@@ -84,12 +79,7 @@ function TaskLinksCard({ task, signals }: TaskBodyProps) {
     <div className={CARD_CLASS_NAME}>
       {/* The buttons stand inside their ghost box: the header is closer to the edge on their side,
           which lines their icons up with the content of the card. */}
-      <div
-        className={cn(
-          "flex h-10 items-center justify-between gap-2 pr-2 pl-4",
-          hasLinksOrNewLink && "border-b",
-        )}
-      >
+      <div className="flex h-10 items-center justify-between gap-2 pr-2 pl-4">
         <h2 className="text-sm font-medium">{m.label_links()}</h2>
         <div className="flex items-center">
           {inbox !== undefined && hasSynchronizedLinks && (
@@ -99,14 +89,14 @@ function TaskLinksCard({ task, signals }: TaskBodyProps) {
         </div>
       </div>
       {hasLinksOrNewLink && (
-        <div className={CARD_CONTENT_CLASS_NAME}>
+        <div className={cn(CARD_CONTENT_CLASS_NAME, "border-t")}>
           <TaskLinks
             taskId={task.id}
             links={task.links}
             linkStatuses={task.linkStatuses}
             signals={signals}
             isAdding={isAddingLink}
-            onIsAddingChange={setIsAddingLink}
+            onStopAdding={() => setIsAddingLink(false)}
           />
         </div>
       )}
@@ -114,7 +104,7 @@ function TaskLinksCard({ task, signals }: TaskBodyProps) {
   );
 }
 
-export function TaskBody({ task, signals }: TaskBodyProps) {
+export function TaskBody({ task }: { task: TaskDetails }) {
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
     // the title.
@@ -124,7 +114,7 @@ export function TaskBody({ task, signals }: TaskBodyProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />
-        <TaskLinksCard task={task} signals={signals} />
+        <TaskLinksCard task={task} />
       </div>
       <div className="@container min-w-0 p-4 @md:px-6 @md:pb-6">
         <TaskDescription taskId={task.id} description={task.description} />
