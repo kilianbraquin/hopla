@@ -7,7 +7,13 @@ import { CLIENT_ACTOR_ID } from "../src/actions/actors.ts";
 const MIGRATIONS = readMigrationFiles({
   migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)),
 });
-const WAITING_STATUS_REPLACEMENT = "20261220010634_replace_waiting_status_with_backlog";
+const WAITING_STATUS_REPLACEMENT_NAME = "20261220010634_replace_waiting_status_with_backlog";
+const EARLIER_MIGRATIONS = MIGRATIONS.filter(
+  (migration) => migration.name < WAITING_STATUS_REPLACEMENT_NAME,
+);
+const WAITING_STATUS_REPLACEMENT = MIGRATIONS.filter(
+  (migration) => migration.name === WAITING_STATUS_REPLACEMENT_NAME,
+);
 
 const WAITING_TASK_WITH_LINK_TAG_AND_ACTOR = `
   insert into tasks (id, title, status, created_at, updated_at) values (1, 'Review the invoice export', 'WAITING', 1, 1);
@@ -25,10 +31,10 @@ const DELETED_TASK = `
 let database: DatabaseSync;
 
 beforeEach(() => {
-  database = new DatabaseSync(":memory:");
+  database = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
 });
 
-// The migrator of drizzle runs a migration in a transaction, where the rows that cascade from a dropped table are deleted whatever the migration sets `PRAGMA foreign_keys` to.
+// The migrator of drizzle runs a migration in a transaction of a connection that enforces foreign keys, where the rows that cascade from a dropped table are deleted whatever the migration sets `PRAGMA foreign_keys` to.
 function applyMigrations(migrations: typeof MIGRATIONS) {
   for (const migration of migrations) {
     database.exec("begin");
@@ -39,19 +45,11 @@ function applyMigrations(migrations: typeof MIGRATIONS) {
   }
 }
 
-function applyMigrationsBefore(migrationName: string) {
-  applyMigrations(MIGRATIONS.filter((migration) => migration.name < migrationName));
-}
-
-function applyMigration(migrationName: string) {
-  applyMigrations(MIGRATIONS.filter((migration) => migration.name === migrationName));
-}
-
 test("replacing the waiting status sets a waiting task in progress and keeps its link, its tag and its actor", () => {
-  applyMigrationsBefore(WAITING_STATUS_REPLACEMENT);
+  applyMigrations(EARLIER_MIGRATIONS);
   database.exec(WAITING_TASK_WITH_LINK_TAG_AND_ACTOR);
 
-  applyMigration(WAITING_STATUS_REPLACEMENT);
+  applyMigrations(WAITING_STATUS_REPLACEMENT);
 
   expect(database.prepare("select status from tasks where id = 1").get()).toEqual({
     status: "IN_PROGRESS",
@@ -71,10 +69,10 @@ test("replacing the waiting status sets a waiting task in progress and keeps its
 });
 
 test("replacing the waiting status gives no new task the id of a deleted one", () => {
-  applyMigrationsBefore(WAITING_STATUS_REPLACEMENT);
+  applyMigrations(EARLIER_MIGRATIONS);
   database.exec(`${WAITING_TASK_WITH_LINK_TAG_AND_ACTOR}${DELETED_TASK}`);
 
-  applyMigration(WAITING_STATUS_REPLACEMENT);
+  applyMigrations(WAITING_STATUS_REPLACEMENT);
 
   const newTask = database
     .prepare(

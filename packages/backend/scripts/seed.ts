@@ -73,8 +73,6 @@ function seedTask(
   const updatedAt =
     seedTime - (task.updatedDaysAgo ?? task.createdDaysAgo) * DAY_IN_MILLISECONDS - timeOfDayOffset;
 
-  const isNeverStarted = task.status === "BACKLOG" || task.status === "TODO";
-
   mock.timers.setTime(createdAt);
   const creatorId = registerCodingSession(database);
   const followerId = registerCodingSession(database);
@@ -82,19 +80,19 @@ function seedTask(
     actorId: creatorId,
     title: task.title,
     description: task.description,
-    status: isNeverStarted ? task.status : "TODO",
+    status: task.status === "BACKLOG" ? "BACKLOG" : "TODO",
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),
   });
 
   const followUps: (() => void)[] = [];
-  if (!isNeverStarted && task.status !== "CANCELED") {
+  if (task.status === "IN_PROGRESS" || task.status === "DONE") {
     followUps.push(() =>
       updateTask(database, { actorId: creatorId, taskId, status: "IN_PROGRESS" }),
     );
   }
-  if (!isNeverStarted && task.status !== "IN_PROGRESS") {
+  if (task.status === "DONE" || task.status === "CANCELED") {
     followUps.push(() =>
       updateTask(database, { actorId: followerId, taskId, status: task.status }),
     );
