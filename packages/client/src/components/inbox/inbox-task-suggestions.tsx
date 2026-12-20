@@ -27,9 +27,9 @@ import {
   type TaskSuggestion,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import type { LinkService } from "@/lib/links";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
+import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
@@ -137,7 +137,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   );
 }
 
-type SuggestingIntegrationId = Extract<IntegrationId, LinkService>;
+type SuggestingIntegrationId = Extract<IntegrationId, "jira" | "github">;
 
 const SUGGESTION_SECTIONS: { integrationId: SuggestingIntegrationId; title: string }[] = [
   { integrationId: "jira", title: m.inbox_assigned_issues() },
@@ -154,8 +154,10 @@ function TaskSuggestionSection({
   taskSuggestions: TaskSuggestion[];
 }) {
   const ignoreAll = useIgnoreSuggestions();
+  // The inbox read before the integration was disabled can still list its suggestions.
+  const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
 
-  if (taskSuggestions.length === 0) {
+  if (!isIntegrationEnabled || taskSuggestions.length === 0) {
     return null;
   }
 
