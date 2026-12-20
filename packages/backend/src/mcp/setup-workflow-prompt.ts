@@ -14,8 +14,8 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 1. When a piece of work gets a task: every ticket and every piece of work that has something to wait for (a review, an answer, a release) or that goes on in another session; every change to a repository, even one finished within the session; only the work I ask you to track.
 2. How freely you write to Hopla: you create and update tasks without asking; you ask before you create, reopen or archive a task.
 3. The language of a task: the one its title and its description are written in, which can differ from the language of the code.
-4. The form of a title: a few words starting with a verb, without the key of its ticket, which its link holds; the title of its ticket or its pull request as it is.
-5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question, what it waits for when its links do not tell it) that you keep current.
+4. The form of a title: a few words starting with a verb, without the key of its ticket; the title of its ticket or its pull request as it is.
+5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question, what it waits for when its ticket or its pull request does not tell it) that you keep current.
 6. The status of a task you create for later: BACKLOG unless I say it is to be started; the same, but TODO also for a ticket assigned to me; every task in TODO. With either of the first two, you never move a task from BACKLOG to TODO yourself.
 7. When a task is delivered, and who archives it: delivered once its work is merged, once it is released, or once I say so; then archived by you right away, or only when I ask.
 8. The project of a task: you choose it yourself, and it is not always the project of the working directory of your session; you ask me.
