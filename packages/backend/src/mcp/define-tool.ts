@@ -15,9 +15,8 @@ export const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
 export const IDEMPOTENT: ToolAnnotations = { idempotentHint: true };
 
 // A write is destructive once it loses what was stored, as nothing keeps what a change was: it
-// removes a subtask or a link, or replaces a text, a URL or the project of a task. A write that
-// only adds is not, nor is one the opposite tool undoes (checking a subtask, taking a tag off a
-// task) or one that only moves a subtask.
+// removes a link, or replaces a text, a URL or the project of a task. A write that only adds is
+// not, nor is one the opposite tool undoes (taking a tag off a task).
 export const DESTRUCTIVE: ToolAnnotations = { destructiveHint: true };
 export const DESTRUCTIVE_AND_IDEMPOTENT: ToolAnnotations = { ...DESTRUCTIVE, ...IDEMPOTENT };
 

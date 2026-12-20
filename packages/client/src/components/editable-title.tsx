@@ -1,4 +1,4 @@
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 import { flushSync } from "react-dom";
 import { WrappingTextField } from "@/components/wrapping-text-field";
 
@@ -6,13 +6,13 @@ export function EditableTitle({
   title,
   label,
   onSave,
-  onBlur,
-  ...fieldProps
+  className,
 }: {
   title: string;
   label: string;
   onSave: (title: string) => void;
-} & Pick<ComponentProps<"textarea">, "className" | "autoFocus" | "onFocus" | "onBlur">) {
+  className?: string;
+}) {
   // The draft only lasts while the field has the focus, so that the polling never overwrites it.
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -29,14 +29,11 @@ export function EditableTitle({
 
   return (
     <WrappingTextField
-      {...fieldProps}
+      className={className}
       label={label}
       value={draft ?? title}
       onChange={setDraft}
-      onBlur={(event) => {
-        saveDraft();
-        onBlur?.(event);
-      }}
+      onBlur={saveDraft}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();

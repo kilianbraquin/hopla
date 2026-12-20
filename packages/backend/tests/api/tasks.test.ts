@@ -174,15 +174,13 @@ test("GET /api/tasks filters on the date of the last modification", async () => 
   expect(await response.json()).toMatchObject([{ id: cleanupTaskId }]);
 });
 
-test("GET /api/tasks lists each task with its project and the count of its subtasks", async () => {
+test("GET /api/tasks lists each task with its project", async () => {
   const response = await get(`/api/tasks?projectId=${billingProjectId}&archived=false`);
 
   expect(await response.json()).toMatchObject([
     {
       id: invoiceTaskId,
       project: { id: billingProjectId, name: "billing" },
-      subtaskCount: 0,
-      checkedSubtaskCount: 0,
     },
   ]);
 });

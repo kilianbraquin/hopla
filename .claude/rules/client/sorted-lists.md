@@ -3,7 +3,6 @@ paths:
   - "packages/client/src/components/sortable-provider.tsx"
   - "packages/client/src/components/layout/sortable-sidebar-menu.tsx"
   - "packages/client/src/components/layout/nav-{projects,tags}.tsx"
-  - "packages/client/src/components/task/task-subtasks.tsx"
   - "packages/client/src/components/settings/settings-working-directories.tsx"
 ---
 

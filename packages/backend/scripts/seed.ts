@@ -8,10 +8,8 @@ import { addLink } from "../src/actions/links.ts";
 import { createProject } from "../src/actions/projects.ts";
 import { findTasks } from "../src/actions/search-queries.ts";
 import { updateSettings } from "../src/actions/settings.ts";
-import { addSubtasks, checkSubtask, removeSubtask } from "../src/actions/subtasks.ts";
 import { createTag } from "../src/actions/tags.ts";
 import { registerTaskActor } from "../src/actions/task-actors.ts";
-import { getTask } from "../src/actions/task-queries.ts";
 import { replaceTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import { openDatabase, type Database } from "../src/database/client.ts";
@@ -69,7 +67,6 @@ function seedTask(
   task: SeedTask,
   taskIndex: number,
 ) {
-  const subtasks = task.subtasks ?? [];
   const ticketLinks = task.jiraKey === undefined ? [] : [`${JIRA_TICKETS}/${task.jiraKey}`];
   const timeOfDayOffset = ((taskIndex * 47) % 360) * MINUTE_IN_MILLISECONDS;
   const createdAt = seedTime - task.createdDaysAgo * DAY_IN_MILLISECONDS - timeOfDayOffset;
@@ -83,7 +80,6 @@ function seedTask(
     actorId: creatorId,
     title: task.title,
     description: task.description,
-    subtasks: subtasks.map((subtask) => subtask.title),
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),
@@ -94,11 +90,6 @@ function seedTask(
     followUps.push(() =>
       updateTask(database, { actorId: creatorId, taskId, status: "IN_PROGRESS" }),
     );
-  }
-  for (const subtask of getTask(database, { taskId }).subtasks) {
-    if (subtasks[subtask.position]?.checked === true) {
-      followUps.push(() => checkSubtask(database, { actorId: followerId, subtaskId: subtask.id }));
-    }
   }
   if (task.status !== "TODO" && task.status !== "IN_PROGRESS") {
     followUps.push(() =>
@@ -137,23 +128,6 @@ function applyTaskChange(database: Database, actorId: string, change: SeedTaskCh
 
   if (change.status !== undefined) {
     updateTask(database, { actorId, taskId, status: change.status });
-  }
-  const subtaskIdOf = (title: string): number => {
-    const { subtasks } = getTask(database, { taskId });
-    const subtask = subtasks.find((candidate) => candidate.title === title);
-    if (subtask === undefined) {
-      throw new Error(`"${change.taskTitle}" has no subtask titled "${title}"`);
-    }
-    return subtask.id;
-  };
-  for (const title of change.checkedSubtasks ?? []) {
-    checkSubtask(database, { actorId, subtaskId: subtaskIdOf(title) });
-  }
-  for (const title of change.removedSubtasks ?? []) {
-    removeSubtask(database, { actorId, subtaskId: subtaskIdOf(title) });
-  }
-  if (change.addedSubtasks !== undefined) {
-    addSubtasks(database, { actorId, taskId, titles: change.addedSubtasks });
   }
   for (const url of change.addedLinks ?? []) {
     addLink(database, { actorId, taskId, url });

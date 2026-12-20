@@ -10,7 +10,6 @@ import { createLinkRoutes } from "./link-routes.ts";
 import { createProjectRoutes } from "./project-routes.ts";
 import { createRepositoryRoutes } from "./repository-routes.ts";
 import { createSettingsRoutes } from "./settings-routes.ts";
-import { createSubtaskRoutes } from "./subtask-routes.ts";
 import { createTagRoutes } from "./tag-routes.ts";
 import { createTaskRoutes } from "./task-routes.ts";
 import { createVersionRoutes } from "./version-routes.ts";
@@ -20,7 +19,6 @@ export function createApiRoutes(database: Database, synchronizer = createSynchro
     .route("/", createTaskRoutes(database))
     .route("/", createProjectRoutes(database))
     .route("/", createTagRoutes(database))
-    .route("/", createSubtaskRoutes(database))
     .route("/", createLinkRoutes(database))
     .route("/", createLinkPageRoutes())
     .route("/", createSettingsRoutes(database))

@@ -52,10 +52,8 @@ test("the server exposes every action as a tool and gives its instructions", asy
 
   expect(tools.map((tool) => tool.name).toSorted()).toEqual([
     "addLink",
-    "addSubtasks",
     "assignProject",
     "assignTag",
-    "checkSubtask",
     "createActorId",
     "createProject",
     "createTag",
@@ -65,14 +63,10 @@ test("the server exposes every action as a tool and gives its instructions", asy
     "listProjects",
     "listTags",
     "listTasks",
-    "moveSubtask",
     "removeLink",
-    "removeSubtask",
-    "renameSubtask",
     "renameTag",
     "unassignProject",
     "unassignTag",
-    "uncheckSubtask",
     "updateLink",
     "updateProject",
     "updateTask",
@@ -123,21 +117,15 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
     "addLink",
     "assignProject",
     "assignTag",
-    "checkSubtask",
-    "moveSubtask",
-    "renameSubtask",
     "renameTag",
     "unassignProject",
     "unassignTag",
-    "uncheckSubtask",
     "updateProject",
     "updateTask",
   ]);
   expect(namesOfToolsWith("destructiveHint")).toEqual([
     "assignProject",
     "removeLink",
-    "removeSubtask",
-    "renameSubtask",
     "renameTag",
     "unassignProject",
     "updateLink",
@@ -161,10 +149,6 @@ test("the fields of the write tools say what they hold", async () => {
   const linkPurpose = "one of its web pages";
   expect(fieldSchema("createTask", "links")).toContain(linkPurpose);
   expect(fieldSchema("addLink", "url")).toContain(linkPurpose);
-  const subtaskPurpose = "an action that takes the task to its delivery";
-  expect(fieldSchema("createTask", "subtasks")).toContain(subtaskPurpose);
-  expect(fieldSchema("addSubtasks", "titles")).toContain(subtaskPurpose);
-  expect(fieldSchema("renameSubtask", "title")).toContain(subtaskPurpose);
   for (const toolName of ["createTag", "renameTag"]) {
     expect(fieldSchema(toolName, "name")).toContain("which no other tag carries");
   }
@@ -199,23 +183,18 @@ test("the setup-workflow prompt is the only prompt, and a message of the user th
   ]);
 });
 
-test("a session creates and updates a task, and a later session resumes it from its subtasks", async () => {
+test("a session creates and updates a task, and a later session resumes it from its description", async () => {
   const created = await callForJson("createTask", {
     actorId: "agent-11111111",
     title: "Add magic link sign-in",
     links: ["https://acme.atlassian.net/browse/PROJ-42"],
     status: "IN_PROGRESS",
   });
-  expect(created).toEqual({ taskId: 1, subtasks: [] });
+  expect(created).toEqual({ taskId: 1 });
   await call("updateTask", {
     actorId: "agent-11111111",
     taskId: 1,
     description: "Sign in from a link sent by email.",
-  });
-  await call("addSubtasks", {
-    actorId: "agent-11111111",
-    taskId: 1,
-    titles: ["Expire the tokens after 15 minutes"],
   });
 
   const found = await callForJson("findTasks", { query: "proj-42" });
@@ -224,7 +203,6 @@ test("a session creates and updates a task, and a later session resumes it from 
   expect(task).toMatchObject({
     status: "IN_PROGRESS",
     description: "Sign in from a link sent by email.",
-    subtasks: [{ title: "Expire the tokens after 15 minutes", checked: false }],
   });
 });
 
@@ -244,7 +222,7 @@ test("a session that reads a task joins its actors, which the read leaves out, a
   );
 });
 
-test("the reads of a task leave out the color of its project, its creation date and its subtask counts", async () => {
+test("the reads of a task leave out the color of its project and its creation date", async () => {
   await call("createProject", { actorId: "agent-11111111", name: "Storefront", color: "sky" });
   await call("createTask", {
     actorId: "agent-11111111",
@@ -266,45 +244,7 @@ test("the reads of a task leave out the color of its project, its creation date 
   expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toEqual({
     ...taskSummary,
     description: null,
-    subtasks: [],
   });
-});
-
-test("the reads of a task count its subtasks that remain to check until none does, and getTask gives its subtasks without their position", async () => {
-  await call("createTask", {
-    actorId: "agent-11111111",
-    title: "Add magic link sign-in",
-    subtasks: ["Send the link", "Verify the token"],
-  });
-  await call("checkSubtask", { actorId: "agent-11111111", subtaskId: 2 });
-  const taskSummary = {
-    id: 1,
-    title: "Add magic link sign-in",
-    status: "TODO",
-    updatedAt: expect.any(String),
-    remainingSubtaskCount: 1,
-    links: [],
-    project: null,
-    tags: [],
-  };
-
-  expect(await callForJson("listTasks", {})).toEqual([taskSummary]);
-  expect(await callForJson("findTasks", { query: "magic link" })).toEqual([taskSummary]);
-  expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toEqual({
-    ...taskSummary,
-    description: null,
-    subtasks: [
-      { id: 1, title: "Send the link", checked: false },
-      { id: 2, title: "Verify the token", checked: true },
-    ],
-  });
-
-  await call("checkSubtask", { actorId: "agent-11111111", subtaskId: 1 });
-
-  const [taskWithoutRemainingSubtask] = z
-    .array(z.record(z.string(), z.unknown()))
-    .parse(await callForJson("listTasks", {}));
-  expect(taskWithoutRemainingSubtask).not.toHaveProperty("remainingSubtaskCount");
 });
 
 test("the reads of a task give its archiving date once it is archived", async () => {
@@ -337,29 +277,6 @@ test("listTasks returns 50 tasks at most unless a limit is given, where its acti
   expect(await call("listTasks", { unknownFilter: true })).toMatchObject({ isError: true });
 });
 
-test("creating a task returns the ids of its subtasks, ready to be checked", async () => {
-  const created = await callForJson("createTask", {
-    actorId: "agent-11111111",
-    title: "Add magic link sign-in",
-    subtasks: ["Send the link", "Verify the token"],
-  });
-
-  expect(created).toEqual({
-    taskId: 1,
-    subtasks: [
-      { id: 1, title: "Send the link" },
-      { id: 2, title: "Verify the token" },
-    ],
-  });
-  await call("checkSubtask", { actorId: "agent-11111111", subtaskId: 2 });
-  expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toMatchObject({
-    subtasks: [
-      { title: "Send the link", checked: false },
-      { title: "Verify the token", checked: true },
-    ],
-  });
-});
-
 test("a session creates a tag, puts it on a task and finds the task from it", async () => {
   const created = await callForJson("createTag", { actorId: "agent-11111111", name: "bug" });
   expect(created).toEqual({ tagId: 1 });
@@ -379,23 +296,6 @@ test("a session creates a tag, puts it on a task and finds the task from it", as
   ]);
   const duplicate = await call("createTag", { actorId: "agent-11111111", name: "defect" });
   expect(duplicate).toEqual({ isError: true, text: 'Tag 1 is already named "defect"' });
-});
-
-test("adding subtasks returns their ids, ready to be checked", async () => {
-  await call("createTask", { actorId: "agent-11111111", title: "Add magic link sign-in" });
-
-  const added = await callForJson("addSubtasks", {
-    actorId: "agent-11111111",
-    taskId: 1,
-    titles: ["Send the link", "Verify the token"],
-  });
-
-  expect(added).toEqual({
-    subtasks: [
-      { id: 1, title: "Send the link" },
-      { id: 2, title: "Verify the token" },
-    ],
-  });
 });
 
 test("a write without a result answers Done", async () => {
@@ -441,7 +341,6 @@ test("a write accepts the identifier from createActorId and refuses a made-up on
 
   expect(await callForJson("createTask", { actorId, title: "Add magic link sign-in" })).toEqual({
     taskId: 1,
-    subtasks: [],
   });
   const refused = await call("createTask", { actorId: "my-actor", title: "Another task" });
   expect(refused.isError).toBe(true);

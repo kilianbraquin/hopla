@@ -1,4 +1,4 @@
-import { unchecked, type SeedTask } from "./seed-project.ts";
+import type { SeedTask } from "./seed-project.ts";
 
 export const tasksWithoutProject: SeedTask[] = [
   {
@@ -17,7 +17,6 @@ export const tasksWithoutProject: SeedTask[] = [
   {
     title: "Prepare the talk on offline-first desktop applications",
     status: "IN_PROGRESS",
-    subtasks: [unchecked("Write the outline"), unchecked("Record the demo of the offline mode")],
     createdDaysAgo: 10,
     updatedDaysAgo: 9,
   },

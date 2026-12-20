@@ -1,4 +1,4 @@
-import { checked, unchecked, type SeedProject } from "./seed-project.ts";
+import type { SeedProject } from "./seed-project.ts";
 
 const PULL_REQUESTS = "https://github.com/hopla-demo/back-office/pull";
 
@@ -34,11 +34,6 @@ export const backOffice: SeedProject = {
       tags: ["payments"],
       jiraKey: "BO-203",
       status: "DONE",
-      subtasks: [
-        checked("Call the refund API of Stripe"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/302`, "https://docs.stripe.com/refunds"],
       createdDaysAgo: 40,
       updatedDaysAgo: 38,
@@ -67,12 +62,6 @@ export const backOffice: SeedProject = {
       tags: ["release"],
       jiraKey: "BO-208",
       status: "DONE",
-      subtasks: [
-        checked("Implement the signing step"),
-        checked("Open the PR"),
-        checked("Address the review feedback"),
-        checked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/306`,
         "https://www.electronjs.org/docs/latest/tutorial/code-signing",
@@ -84,12 +73,6 @@ export const backOffice: SeedProject = {
       title: "Update the application in the background",
       jiraKey: "BO-210",
       status: "DONE",
-      subtasks: [
-        checked("Validate the update prompt with the PO"),
-        checked("Implement the background update"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/308`, "https://www.electron.build/auto-update"],
       createdDaysAgo: 31,
       updatedDaysAgo: 27,
@@ -109,13 +92,6 @@ export const backOffice: SeedProject = {
         "The network drops in some aisles of the warehouse. The application keeps the orders of the day, records the scans offline and sends them one at a time once it is back online, even after a restart.",
       jiraKey: "BO-224",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Write the design note of the offline mode"),
-        checked("Open the PR as a draft"),
-        unchecked("Implement the synchronization queue"),
-        unchecked("Address the review feedback"),
-        unchecked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/314`,
         "https://hopla-demo.atlassian.net/wiki/spaces/BO/pages/58310/Offline+mode%3A+storage+and+synchronization",
@@ -138,12 +114,6 @@ export const backOffice: SeedProject = {
         "An order kept offline can name a product that ran out since. The application reads the stock again every fifteen minutes while it is online, and warns before the scan of a product that ran out.",
       jiraKey: "BO-225",
       status: "TODO",
-      subtasks: [
-        unchecked("Settle the refresh rules with the PO"),
-        unchecked("Implement the refresh"),
-        unchecked("Open the PR"),
-        unchecked("Get the demo approved by the PO"),
-      ],
       createdDaysAgo: 12,
     },
     {
@@ -158,7 +128,6 @@ export const backOffice: SeedProject = {
       title: "Limit the disk space taken by the offline orders",
       jiraKey: "BO-228",
       status: "TODO",
-      subtasks: [unchecked("Implement the limit"), unchecked("Open the PR")],
       createdDaysAgo: 12,
     },
     {
@@ -221,11 +190,6 @@ export const backOffice: SeedProject = {
       title: "Enable the sandbox in every renderer",
       jiraKey: "BO-233",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("List the Node.js APIs the renderers call"),
-        checked("Move them behind the preload script"),
-        unchecked("Open the PR"),
-      ],
       links: ["https://www.electronjs.org/docs/latest/tutorial/sandbox"],
       createdDaysAgo: 5,
       updatedDaysAgo: 0,

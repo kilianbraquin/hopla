@@ -13,12 +13,11 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 
 1. When a piece of work gets a task: every ticket and every piece of work that has something to wait for (a review, an answer, a release) or that goes on in another session; every change to a repository, even one finished within the session; only the work I ask you to track.
 2. How freely you write to Hopla: you create and update tasks without asking; you ask before you create a task or archive one.
-3. The language of a task: the one its title, its description and its subtasks are written in, which can differ from the language of the code.
+3. The language of a task: the one its title and its description are written in, which can differ from the language of the code.
 4. When a task is delivered, and who archives it: delivered once its work is merged, once it is released, or once I say so; then archived by you right away, or only when I ask.
-5. What the subtasks are: your plan, which you write and check as you go; my own notes, which you never create, check or remove unless I ask; nothing you use.
-6. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question) that you keep current.
-7. Projects and tags: you create the ones a task needs; you only use the existing ones and tell me when a task fits none.
-8. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own; neither.
+5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question) that you keep current.
+6. Projects and tags: you create the ones a task needs; you only use the existing ones and tell me when a task fits none.
+7. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own; neither.
 
 Then ask me one open question: whether there is anything else you must always or never do with Hopla.
 

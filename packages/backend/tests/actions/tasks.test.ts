@@ -10,7 +10,7 @@ import { assignTag, createTag, listTags } from "../../src/actions/tags.ts";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, deleteTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
-import { links, subtasks, taskActors, taskTags } from "../../src/database/schema.ts";
+import { links, taskActors, taskTags } from "../../src/database/schema.ts";
 import { actorIdsThatChangedTask } from "./actors-that-changed-task.ts";
 import { openTestDatabase } from "../test-database.ts";
 
@@ -40,19 +40,17 @@ test("creating a task records who created it", () => {
   expect(actorIdsThatChangedTask(database, taskId)).toEqual(["agent-00000001"]);
 });
 
-test("a task can be created with subtasks, links and a project", () => {
+test("a task can be created with links and a project", () => {
   const projectId = createProject(database, { actorId: "agent-00000001", name: "billing" });
 
   const taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the report",
-    subtasks: ["Draft", "Review"],
     links: ["https://github.com/acme/app/pull/12"],
     projectId,
   });
 
   const task = getTask(database, { taskId });
-  expect(task.subtasks.map((subtask) => subtask.title)).toEqual(["Draft", "Review"]);
   expect(task.links).toEqual(["https://github.com/acme/app/pull/12"]);
   expect(task.project).toEqual({ id: projectId, name: "billing", color: "teal" });
 });
@@ -137,13 +135,12 @@ test("updating a task that does not exist fails", () => {
   ).toThrow(TaskNotFoundError);
 });
 
-test("a deleted task is gone with its subtasks, its links, its tags and its actors", () => {
+test("a deleted task is gone with its links, its tags and its actors", () => {
   const projectId = createProject(database, { actorId: "agent-00000001", name: "billing" });
   const tagId = createTag(database, { actorId: "agent-00000001", name: "urgent" });
   const taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the report",
-    subtasks: ["Draft", "Review"],
     links: ["https://github.com/acme/app/pull/12"],
     projectId,
     tagIds: [tagId],
@@ -153,7 +150,6 @@ test("a deleted task is gone with its subtasks, its links, its tags and its acto
 
   expect(() => getTask(database, { taskId })).toThrow(TaskNotFoundError);
   expect(listTasks(database, {})).toEqual([]);
-  expect(database.select().from(subtasks).all()).toEqual([]);
   expect(database.select().from(links).all()).toEqual([]);
   expect(database.select().from(taskTags).all()).toEqual([]);
   expect(database.select().from(taskActors).all()).toEqual([]);
@@ -166,13 +162,11 @@ test("deleting a task leaves the other tasks as they are", () => {
   const reportTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the report",
-    subtasks: ["Draft"],
     tagIds: [tagId],
   });
   const slidesTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Prepare the slides",
-    subtasks: ["Outline"],
     links: ["https://github.com/acme/app/pull/12"],
   });
   assignTag(database, { actorId: "agent-00000001", taskId: slidesTaskId, tagId });

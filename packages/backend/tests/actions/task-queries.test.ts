@@ -4,7 +4,7 @@ import { createActorId } from "../../src/actions/actors.ts";
 import { ProjectNotFoundError, TaskNotFoundError } from "../../src/actions/errors.ts";
 import { createProject } from "../../src/actions/projects.ts";
 import { findTasks } from "../../src/actions/search-queries.ts";
-import { addSubtask, checkSubtask } from "../../src/actions/subtasks.ts";
+import { addLink } from "../../src/actions/links.ts";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
@@ -196,7 +196,11 @@ test("a task tells when it was created and last changed, itself or one of its pa
   });
 
   vi.setSystemTime(new Date("2026-11-03T09:00:00Z"));
-  addSubtask(database, { actorId: "agent-00000001", taskId: reportTaskId, title: "Draft" });
+  addLink(database, {
+    actorId: "agent-00000001",
+    taskId: reportTaskId,
+    url: "https://github.com/acme/app/pull/12",
+  });
 
   expect(readDates(reportTaskId).updatedAt).toEqual(new Date("2026-11-03T09:00:00Z"));
 
@@ -456,24 +460,6 @@ test("a listed or found task comes without its description, which reading the ta
   );
 });
 
-test("a listed task carries the count of its subtasks and of the checked ones", () => {
-  const taskId = createTask(database, {
-    actorId: "agent-00000001",
-    title: "Ship the feature",
-    subtasks: ["Code", "Review", "Deploy"],
-  });
-  const subtasksToCheck = getTask(database, { taskId }).subtasks.slice(0, 2);
-  for (const subtask of subtasksToCheck) {
-    checkSubtask(database, { actorId: "agent-00000001", subtaskId: subtask.id });
-  }
-
-  expect(listTasks(database, { archived: false })).toMatchObject([
-    { id: taskId, subtaskCount: 3, checkedSubtaskCount: 2 },
-    { id: invoiceTaskId, subtaskCount: 0, checkedSubtaskCount: 0 },
-    { id: reportTaskId, subtaskCount: 0, checkedSubtaskCount: 0 },
-  ]);
-});
-
 test("a listed task carries the id and the name of its project", () => {
   expect(listTasks(database, { archived: false })).toEqual([
     expect.objectContaining({
@@ -490,13 +476,10 @@ test("a task carries the actors that changed it, from the most recently active",
     sessionId: "session-1",
   });
   vi.setSystemTime(new Date("2026-11-05T09:00:00Z"));
-  checkSubtask(database, {
+  addLink(database, {
     actorId: sessionActorId,
-    subtaskId: addSubtask(database, {
-      actorId: sessionActorId,
-      taskId: reportTaskId,
-      title: "Draft",
-    }),
+    taskId: reportTaskId,
+    url: "https://github.com/acme/app/pull/12",
   });
 
   expect(getTask(database, { taskId: reportTaskId }).actors).toEqual([

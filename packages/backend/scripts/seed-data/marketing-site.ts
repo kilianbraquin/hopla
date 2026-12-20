@@ -1,4 +1,4 @@
-import { checked, unchecked, type SeedProject } from "./seed-project.ts";
+import type { SeedProject } from "./seed-project.ts";
 
 const PULL_REQUESTS = "https://github.com/hopla-demo/marketing-site/pull";
 
@@ -21,11 +21,6 @@ export const marketingSite: SeedProject = {
       tags: ["seo"],
       jiraKey: "MKT-303",
       status: "DONE",
-      subtasks: [
-        checked("Implement the brand pages"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/415`],
       createdDaysAgo: 44,
       updatedDaysAgo: 42,
@@ -59,12 +54,6 @@ export const marketingSite: SeedProject = {
       tags: ["seo"],
       jiraKey: "MKT-311",
       status: "DONE",
-      subtasks: [
-        checked("Implement the structured data"),
-        checked("Open the PR"),
-        checked("Address the review feedback"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/427`, "https://schema.org/Brand"],
       createdDaysAgo: 37,
       updatedDaysAgo: 32,
@@ -85,13 +74,6 @@ export const marketingSite: SeedProject = {
       tags: ["performance"],
       jiraKey: "MKT-326",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Measure the LCP on the field data"),
-        checked("Open the PR as a draft"),
-        unchecked("Preload the hero image"),
-        unchecked("Serve the hero image as AVIF"),
-        unchecked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/446`, "https://web.dev/articles/lcp"],
       createdDaysAgo: 14,
       updatedDaysAgo: 0,
@@ -100,12 +82,6 @@ export const marketingSite: SeedProject = {
       title: "A/B test the hero of the home page",
       jiraKey: "MKT-329",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Implement the two variants"),
-        checked("Open the PR"),
-        unchecked("Get the variants approved by the marketing team"),
-        unchecked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/449`],
       createdDaysAgo: 11,
       updatedDaysAgo: 2,
@@ -125,11 +101,6 @@ export const marketingSite: SeedProject = {
         "Search Console reports a third of the brand pages as duplicates since the regional sites were released: the canonical URL of a regional page names the page itself or nothing, depending on the region.",
       jiraKey: "MKT-334",
       status: "TODO",
-      subtasks: [
-        unchecked("Reproduce on a regional page"),
-        unchecked("Fix the canonical URLs"),
-        unchecked("Open the PR"),
-      ],
       createdDaysAgo: 6,
     },
     {
@@ -175,11 +146,6 @@ export const marketingSite: SeedProject = {
       title: "Generate the Open Graph image of a brand page",
       jiraKey: "MKT-314",
       status: "DONE",
-      subtasks: [
-        checked("Implement the image generation"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/432`],
       createdDaysAgo: 30,
       updatedDaysAgo: 26,

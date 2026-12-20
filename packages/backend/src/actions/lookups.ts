@@ -1,10 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Transaction } from "../database/client.ts";
-import { actors, projects, subtasks, tags, tasks } from "../database/schema.ts";
+import { actors, projects, tags, tasks } from "../database/schema.ts";
 import {
   ActorNotFoundError,
   ProjectNotFoundError,
-  SubtaskNotFoundError,
   TagNotFoundError,
   TaskNotFoundError,
 } from "./errors.ts";
@@ -23,14 +22,6 @@ export function requireTask(transaction: Transaction, taskId: number) {
     throw new TaskNotFoundError(taskId);
   }
   return task;
-}
-
-export function requireSubtask(transaction: Transaction, subtaskId: number) {
-  const subtask = transaction.select().from(subtasks).where(eq(subtasks.id, subtaskId)).get();
-  if (subtask === undefined) {
-    throw new SubtaskNotFoundError(subtaskId);
-  }
-  return subtask;
 }
 
 export function requireProject(transaction: Transaction, projectId: number) {

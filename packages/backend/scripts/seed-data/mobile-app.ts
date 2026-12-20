@@ -1,4 +1,4 @@
-import { checked, unchecked, type SeedProject } from "./seed-project.ts";
+import type { SeedProject } from "./seed-project.ts";
 
 const PULL_REQUESTS = "https://github.com/hopla-demo/mobile-app/pull";
 
@@ -36,11 +36,6 @@ export const mobileApp: SeedProject = {
       title: "Browse the categories with tabs and swipes",
       jiraKey: "MOB-705",
       status: "DONE",
-      subtasks: [
-        checked("Implement the category tabs"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/814`],
       createdDaysAgo: 50,
       updatedDaysAgo: 47,
@@ -51,13 +46,6 @@ export const mobileApp: SeedProject = {
         "The application sends a link by email. Opening it on the phone signs the customer in a few seconds later, without a password.",
       jiraKey: "MOB-709",
       status: "DONE",
-      subtasks: [
-        checked("Validate the mockup of the email screen"),
-        checked("Implement the sign-in"),
-        checked("Open the PR"),
-        checked("Address the review feedback"),
-        checked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/819`,
         "https://www.figma.com/design/Lw82nQp4TzX1/Mobile-App-Sign-In",
@@ -106,12 +94,6 @@ export const mobileApp: SeedProject = {
         "The Back button has to lead to the previous screen, and out of the application from the home screen only: it closed the application from every screen.",
       jiraKey: "MOB-727",
       status: "DONE",
-      subtasks: [
-        checked("Validate the behavior of each screen with QA"),
-        checked("Implement the Back button"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/838`],
       createdDaysAgo: 34,
       updatedDaysAgo: 27,
@@ -121,12 +103,6 @@ export const mobileApp: SeedProject = {
       tags: ["payments"],
       jiraKey: "MOB-741",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("List the phones that support each wallet"),
-        checked("Open the PR as a draft"),
-        unchecked("Show the wallet button when the phone supports it"),
-        unchecked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/857`,
         "https://hopla-demo.atlassian.net/wiki/spaces/MOB/pages/71204/Apple+Pay+and+Google+Pay+support+by+phone",
@@ -139,12 +115,6 @@ export const mobileApp: SeedProject = {
       tags: ["performance"],
       jiraKey: "MOB-744",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Measure the launch on a 2019 Android phone"),
-        checked("Open the PR"),
-        unchecked("Address the review feedback"),
-        unchecked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/861`],
       createdDaysAgo: 10,
       updatedDaysAgo: 0,
@@ -156,11 +126,6 @@ export const mobileApp: SeedProject = {
       tags: ["release"],
       jiraKey: "MOB-745",
       status: "TODO",
-      subtasks: [
-        unchecked("Freeze the version with QA"),
-        unchecked("Submit the builds to both stores"),
-        unchecked("Answer the feedback of the reviewers"),
-      ],
       createdDaysAgo: 10,
     },
     {
