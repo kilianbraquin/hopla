@@ -194,7 +194,7 @@ function ChecksBadge({ state }: { state: GithubChecksState }) {
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
-const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
+export const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
 
 // The skeleton has a line of its own: with its maximum width as the item of the row, it would fit
 // next to the label and squeeze it, instead of wrapping under it.

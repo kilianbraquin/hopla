@@ -8,10 +8,12 @@ const QUIET_ACTION_CLASS_NAME = "text-muted-foreground hover:text-foreground";
 export const PENDING_ROW_CLASS_NAME = "pointer-events-none opacity-50";
 
 export function InboxSection({
+  icon,
   title,
   action,
   children,
 }: {
+  icon: ReactNode;
   title: string;
   action: ReactNode;
   children: ReactNode;
@@ -19,7 +21,10 @@ export function InboxSection({
   return (
     <section>
       <div className="mb-1 flex items-center justify-between gap-3 border-b pb-2">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold [&>svg]:size-4">
+          {icon}
+          {title}
+        </h2>
         {action}
       </div>
       {children}

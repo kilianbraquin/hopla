@@ -9,9 +9,9 @@ type SignalIntegrationId = keyof EnabledSignalKinds;
 type SignalKind = EnabledSignalKinds[SignalIntegrationId][number];
 
 const SIGNAL_KIND_LABELS: Record<SignalKind, string> = {
-  status: m.integration_inbox_signal_status(),
-  comments: m.integration_inbox_signal_comments(),
-  checks: m.integration_inbox_signal_checks(),
+  status: m.integration_signal_status(),
+  comments: m.integration_signal_comments(),
+  checks: m.integration_signal_checks(),
 };
 
 // Jira tells no state of a continuous integration.
@@ -38,7 +38,7 @@ function SignalSwitches({
 
   return (
     <ItemFooter className="flex-col items-stretch gap-2.5 border-t pt-3.5">
-      <span className="text-muted-foreground">{m.integration_inbox_signals()}</span>
+      <span className="text-muted-foreground">{m.integration_signals()}</span>
       {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
         <label key={kind} className="flex items-center justify-between gap-2">
           {SIGNAL_KIND_LABELS[kind]}
@@ -58,7 +58,7 @@ function SignalSwitches({
   );
 }
 
-export function InboxSignalsOption({ integrationId }: { integrationId: SignalIntegrationId }) {
+export function SignalKindsOption({ integrationId }: { integrationId: SignalIntegrationId }) {
   const enabledSignalKinds = useSettings()?.enabledSignalKinds;
 
   return enabledSignalKinds === undefined ? null : (

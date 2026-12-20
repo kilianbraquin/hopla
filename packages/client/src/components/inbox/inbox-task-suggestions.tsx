@@ -9,7 +9,8 @@ import {
   InboxSectionAction,
   PENDING_ROW_CLASS_NAME,
 } from "@/components/inbox/inbox-section";
-import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
+import { TaskSuggestionDetails } from "@/components/inbox/inbox-task-suggestion-details";
+import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +20,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
+import {
+  createTask,
+  type IntegrationId,
+  setTaskSuggestionsIgnored,
+  type TaskSuggestion,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { recognizeLink } from "@/lib/links";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
+import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
@@ -99,7 +105,6 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
     },
     onError: () => toast.error(m.task_create_failed()),
   });
-  const recognizedLink = recognizeLink(suggestion.url);
   const isPending = create.isPending || ignore.isPending;
 
   return (
@@ -115,23 +120,10 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
         href={suggestion.url}
         target="_blank"
         rel="noreferrer"
-        className="flex min-w-0 flex-1 items-start gap-3 rounded-md py-1.5 pr-3 pl-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md py-1.5 pr-3 pl-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <span className="flex h-5 shrink-0 items-center [&>svg]:size-4">
-          {recognizedLink === null ? (
-            <WebIcon />
-          ) : (
-            <LinkServiceIcon service={recognizedLink.service} />
-          )}
-        </span>
-        <span className="min-w-0 flex-1 leading-5 wrap-break-word">
-          <span className="mr-2">{suggestion.title}</span>
-          {recognizedLink !== null && (
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
-              {recognizedLink.label}
-            </span>
-          )}
-        </span>
+        <span className="leading-5 wrap-break-word">{suggestion.title}</span>
+        <TaskSuggestionDetails url={suggestion.url} />
       </a>
       <span className="flex shrink-0 items-center gap-1.5 py-1 pr-1">
         <TaskSuggestionCreateMenu onCreate={(projectId) => create.mutate(projectId)} />
@@ -145,16 +137,34 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   );
 }
 
-export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
-  const ignoreAll = useIgnoreSuggestions();
+type SuggestingIntegrationId = Extract<IntegrationId, "jira" | "github">;
 
-  if (taskSuggestions.length === 0) {
+const SUGGESTION_SECTIONS: { integrationId: SuggestingIntegrationId; title: string }[] = [
+  { integrationId: "jira", title: m.inbox_assigned_issues() },
+  { integrationId: "github", title: m.inbox_pull_requests_to_review() },
+];
+
+function TaskSuggestionSection({
+  integrationId,
+  title,
+  taskSuggestions,
+}: {
+  integrationId: SuggestingIntegrationId;
+  title: string;
+  taskSuggestions: TaskSuggestion[];
+}) {
+  const ignoreAll = useIgnoreSuggestions();
+  // The inbox read before the integration was disabled can still list its suggestions.
+  const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
+
+  if (!isIntegrationEnabled || taskSuggestions.length === 0) {
     return null;
   }
 
   return (
     <InboxSection
-      title={m.inbox_task_suggestions()}
+      icon={<LinkServiceIcon service={integrationId} />}
+      title={title}
       action={
         taskSuggestions.length > 1 && (
           <InboxSectionAction
@@ -170,5 +180,22 @@ export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: Tas
         ))}
       </div>
     </InboxSection>
+  );
+}
+
+export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
+  return (
+    <div className="flex flex-col gap-6">
+      {SUGGESTION_SECTIONS.map(({ integrationId, title }) => (
+        <TaskSuggestionSection
+          key={integrationId}
+          integrationId={integrationId}
+          title={title}
+          taskSuggestions={taskSuggestions.filter(
+            (suggestion) => suggestion.integrationId === integrationId,
+          )}
+        />
+      ))}
+    </div>
   );
 }

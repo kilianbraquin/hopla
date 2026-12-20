@@ -59,7 +59,7 @@ function Branches({ headBranch, baseBranch }: { headBranch: string; baseBranch: 
   );
 }
 
-function ChangedLines({ additions, deletions }: { additions: number; deletions: number }) {
+export function ChangedLines({ additions, deletions }: { additions: number; deletions: number }) {
   return (
     <>
       <span className="text-status-done">+{lineCountFormat.format(additions)}</span>

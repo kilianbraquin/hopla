@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
-import { InboxSignaledTasks } from "@/components/inbox/inbox-signaled-tasks";
 import {
   InboxSynchronizationButton,
   InboxSynchronizationFailures,
@@ -9,7 +8,6 @@ import { InboxTaskSuggestions } from "@/components/inbox/inbox-task-suggestions"
 import { PageColumn, PageMessage } from "@/components/layout/page";
 import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
-import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import {
   Empty,
   EmptyDescription,
@@ -19,14 +17,27 @@ import {
 } from "@/components/ui/empty";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { useSettings } from "@/lib/settings";
+import { useIsIntegrationEnabled, useSettings } from "@/lib/settings";
 import { SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
+
+function useEmptyInboxDescription(): string {
+  const isJiraEnabled = useIsIntegrationEnabled("jira");
+  const isGithubEnabled = useIsIntegrationEnabled("github");
+  if (!isGithubEnabled) {
+    return m.inbox_empty_description_jira();
+  }
+  if (!isJiraEnabled) {
+    return m.inbox_empty_description_github();
+  }
+  return m.inbox_empty_description();
+}
 
 export function InboxPage() {
   const settings = useSettings();
   const isInboxAvailable = useIsInboxAvailable();
   const { data: inbox, isError } = useQuery(inboxQueryOptions(isInboxAvailable));
+  const emptyInboxDescription = useEmptyInboxDescription();
 
   if (settings === undefined) {
     return null;
@@ -48,7 +59,7 @@ export function InboxPage() {
     ) : null;
   }
 
-  const { signaledTasks, taskSuggestions, synchronization } = inbox;
+  const { taskSuggestions, synchronization } = inbox;
   return (
     <PageColumn>
       <PageHeader className="mb-6">
@@ -58,28 +69,18 @@ export function InboxPage() {
         </PageActions>
       </PageHeader>
       <InboxSynchronizationFailures synchronization={synchronization} />
-      {signaledTasks.length === 0 && taskSuggestions.length === 0 ? (
+      {taskSuggestions.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">{INBOX_PAGE.icon}</EmptyMedia>
             <EmptyTitle>{m.inbox_empty()}</EmptyTitle>
-            <EmptyDescription>{m.inbox_empty_description()}</EmptyDescription>
+            <EmptyDescription>{emptyInboxDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="flex flex-col gap-6">
-          <InboxSignaledTasks signaledTasks={signaledTasks} />
-          <InboxTaskSuggestions taskSuggestions={taskSuggestions} />
-        </div>
+        <InboxTaskSuggestions taskSuggestions={taskSuggestions} />
       )}
-      <SelectedTaskDialog
-        renderNavigation={(selectedTaskId) => (
-          <TaskDialogNavigation
-            selectedTaskId={selectedTaskId}
-            listedTaskIds={signaledTasks.map((task) => task.id)}
-          />
-        )}
-      />
+      <SelectedTaskDialog renderNavigation={() => null} />
     </PageColumn>
   );
 }

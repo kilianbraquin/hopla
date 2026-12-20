@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { InboxSignalsOption } from "@/components/settings/settings-inbox-signals";
+import { SignalKindsOption } from "@/components/settings/settings-signal-kinds";
 import {
   ConnectionFailureIndicator,
   IntegrationCard,
@@ -98,7 +98,7 @@ export function GithubIntegration() {
       connectionFailureIndicator={<GithubConnectionFailureIndicator />}
     >
       <GithubConnectionOption />
-      <InboxSignalsOption integrationId="github" />
+      <SignalKindsOption integrationId="github" />
     </IntegrationCard>
   );
 }
