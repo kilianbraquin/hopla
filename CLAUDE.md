@@ -4,6 +4,17 @@ Personal task tracker: a Hono backend (SQLite, MCP server, read API) and a React
 
 The conventions of each package are in its own file, `packages/backend/CLAUDE.md` and `packages/client/CLAUDE.md`, which Claude Code loads once it reads a file of that package. Read the one of a package before planning a change to it. What only one feature needs is a rule of `.claude/rules`, loaded with the files of that feature.
 
+## Product
+
+Hopla is the to-do list of all the work of a developer who codes with agents: the agents create the tasks and keep them up to date, and the user reads there what to do next. A change to a feature or a page is judged against these:
+
+- Do not design a feature that relies on the user writing a task or keeping it up to date: an agent creates the tasks and updates them while it works, and a task the user has to write is one the application failed at.
+- Keep editing a task by hand as good as the rest of the interface: the user corrects what an agent wrote, files a task (its project, its tags, its status) and creates one when no agent is at hand, and an interface that is poor to edit with is no success of the agents.
+- Add no state of a task that someone has to keep up to date when Hopla can observe it instead (the activity of a task, what its links tell): neither the user nor an agent maintains a priority or what a task waits for, and a state that lies is worse than none.
+- Show what matters in the lists the user already reads, not on a page to go to: a tag used for the priority grouped its tasks without bringing them forward, and its page had to be remembered.
+- Add no integration that needs a credential the machine does not already hold, as Slack does with an application to install in the workspace: what Jira and GitHub do not read comes in through the agent, which has its own connectors.
+- Keep the new session action for carrying a task out, not for creating one: the user creates a task from a session they opened themselves or from the new task dialog.
+
 ## Instruction files
 
 - The `CLAUDE.md` of a package holds what applies to code that is not written yet: a convention, a pattern, a trap that the code around it does not show.
