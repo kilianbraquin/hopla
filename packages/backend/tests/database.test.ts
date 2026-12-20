@@ -20,6 +20,7 @@ test("migrations create every table from an empty database", () => {
       "task_actors",
     ]),
   );
+  expect(tableNames).not.toContain("subtasks");
 });
 
 test("foreign keys are enforced", () => {
