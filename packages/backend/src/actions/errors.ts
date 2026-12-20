@@ -14,20 +14,6 @@ export class TaskNotFoundError extends ActionError {
   }
 }
 
-export class SubtaskNotFoundError extends ActionError {
-  constructor(subtaskId: number) {
-    super(`Subtask ${subtaskId} does not exist`);
-    this.name = "SubtaskNotFoundError";
-  }
-}
-
-export class SubtaskPositionOutOfRangeError extends ActionError {
-  constructor(position: number, lastPosition: number) {
-    super(`Subtask position ${position} is out of range (0 to ${lastPosition})`);
-    this.name = "SubtaskPositionOutOfRangeError";
-  }
-}
-
 export class LinkNotFoundError extends ActionError {
   constructor(taskId: number, url: string) {
     super(`Task ${taskId} has no link ${url}`);

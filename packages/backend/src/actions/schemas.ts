@@ -16,10 +16,7 @@ export const sessionIdSchema = nonEmptyText.describe(
 export const idSchema = z.int().positive();
 export const taskTitleSchema = nonEmptyText.describe("Title of the task: the outcome it aims at");
 export const taskDescriptionSchema = nonEmptyText.describe(
-  "What the task must achieve, in Markdown. The actions to get there go in its subtasks. A task written as Hopla#22 becomes a link that opens it in the application, whereas its address opens a new tab",
-);
-export const subtaskTitleSchema = nonEmptyText.describe(
-  "Title of a subtask: an action that takes the task to its delivery",
+  "What the task must achieve, in Markdown. A task written as Hopla#22 becomes a link that opens it in the application, whereas its address opens a new tab",
 );
 export const projectNameSchema = nonEmptyText;
 // The client cannot read this limit: `DESCRIPTION_MAX_LENGTH_IN_CHARACTERS` repeats it in its
@@ -53,10 +50,6 @@ export const workingDirectoryPathSchema = z
   .string()
   .refine(isAbsolute, "the path of a working directory must be absolute")
   .transform((path) => path.replace(TRAILING_SLASHES, ""));
-export const positionSchema = z
-  .int()
-  .nonnegative()
-  .describe("Position in the list of subtasks of the task, starting at 0");
 export const projectPositionSchema = z
   .int()
   .nonnegative()

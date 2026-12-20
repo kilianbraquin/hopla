@@ -293,7 +293,6 @@ test("a deleted project is gone with its tasks, archived ones included", () => {
   const invoiceTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Fix the invoice export",
-    subtasks: ["Reproduce"],
     links: ["https://github.com/acme/app/pull/12"],
     projectId,
   });

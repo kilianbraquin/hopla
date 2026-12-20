@@ -10,11 +10,9 @@ import {
   idSchema,
   linkUrlSchema,
   statusSchema,
-  subtaskTitleSchema,
   taskDescriptionSchema,
   taskTitleSchema,
 } from "./schemas.ts";
-import { insertSubtask } from "./subtasks.ts";
 import { attachTag } from "./tags.ts";
 import { registerTaskActorWithChange } from "./task-actors.ts";
 
@@ -29,14 +27,13 @@ export const createTaskInput = z.strictObject({
   title: taskTitleSchema,
   description: taskDescriptionSchema.optional(),
   status: statusSchema.default("TODO"),
-  subtasks: z.array(subtaskTitleSchema).default([]),
   links: z.array(linkUrlSchema).default([]),
   projectId: idSchema.optional(),
   tagIds: z.array(idSchema).default([]),
 });
 
 export function createTask(database: Database, input: z.input<typeof createTaskInput>): number {
-  const { actorId, subtasks, links, projectId, tagIds, ...fields } = createTaskInput.parse(input);
+  const { actorId, links, projectId, tagIds, ...fields } = createTaskInput.parse(input);
 
   return database.transaction((transaction) => {
     requireActor(transaction, actorId);
@@ -53,9 +50,6 @@ export function createTask(database: Database, input: z.input<typeof createTaskI
       .get();
     registerTaskActorWithChange(transaction, task.id, actorId, createdAt);
 
-    for (const title of subtasks) {
-      insertSubtask(transaction, actorId, task.id, title);
-    }
     for (const url of links) {
       insertLink(transaction, actorId, task.id, url);
     }

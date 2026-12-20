@@ -1,4 +1,4 @@
-import { checked, unchecked, type SeedProject } from "./seed-project.ts";
+import type { SeedProject } from "./seed-project.ts";
 
 const PULL_REQUESTS = "https://github.com/hopla-demo/storefront/pull";
 
@@ -24,12 +24,6 @@ export const storefront: SeedProject = {
       tags: ["payments"],
       jiraKey: "SHOP-1398",
       status: "DONE",
-      subtasks: [
-        checked("Migrate the payment form to Stripe Elements"),
-        checked("Open the PR"),
-        checked("Get the payment approved by QA"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/2104`, "https://docs.stripe.com/payments/elements"],
       createdDaysAgo: 58,
       updatedDaysAgo: 56,
@@ -50,12 +44,6 @@ export const storefront: SeedProject = {
       tags: ["payments"],
       jiraKey: "SHOP-1405",
       status: "DONE",
-      subtasks: [
-        checked("Implement the 3D Secure step"),
-        checked("Open the PR"),
-        checked("Address the review feedback"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/2113`, "https://docs.stripe.com/payments/3d-secure"],
       createdDaysAgo: 55,
       updatedDaysAgo: 52,
@@ -64,11 +52,6 @@ export const storefront: SeedProject = {
       title: "Keep the cart when a visitor signs in",
       jiraKey: "SHOP-1411",
       status: "DONE",
-      subtasks: [
-        checked("Merge the cart of the visitor into the one of the account"),
-        checked("Open the PR"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/2120`],
       createdDaysAgo: 52,
       updatedDaysAgo: 49,
@@ -106,13 +89,6 @@ export const storefront: SeedProject = {
       tags: ["performance"],
       jiraKey: "SHOP-1431",
       status: "DONE",
-      subtasks: [
-        checked("Implement the virtualization"),
-        checked("Open the PR"),
-        checked("Get the scrolling approved by the PO"),
-        checked("Address the review feedback"),
-        checked("Merge the PR"),
-      ],
       links: [`${PULL_REQUESTS}/2142`, "https://tanstack.com/virtual/latest"],
       createdDaysAgo: 44,
       updatedDaysAgo: 39,
@@ -137,13 +113,6 @@ export const storefront: SeedProject = {
       tags: ["payments"],
       jiraKey: "SHOP-1467",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Validate the mockup with the PO"),
-        checked("Open the PR as a draft"),
-        unchecked("Implement the promo code field"),
-        unchecked("Mark the PR as ready for review"),
-        unchecked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/2188`,
         "https://www.figma.com/design/q3kT8xLmPzR2/Checkout-Promo-Code",
@@ -158,13 +127,6 @@ export const storefront: SeedProject = {
         "The product page tells the date an order placed now arrives, from the stock of the nearest warehouse and the delivery option. After the cut-off time of the warehouse, the date moves to the next day.",
       jiraKey: "SHOP-1472",
       status: "IN_PROGRESS",
-      subtasks: [
-        checked("Write the design note"),
-        checked("Open the PR as a draft"),
-        unchecked("Implement the delivery estimate"),
-        unchecked("Get the preview approved by the PO"),
-        unchecked("Merge the PR"),
-      ],
       links: [
         `${PULL_REQUESTS}/2193`,
         "https://hopla-demo.atlassian.net/wiki/spaces/SHOP/pages/65821/Delivery+date%3A+estimate+and+cut-off+times",
@@ -178,11 +140,6 @@ export const storefront: SeedProject = {
       description: "An address has a name, and the checkout offers the last one used first.",
       jiraKey: "SHOP-1474",
       status: "TODO",
-      subtasks: [
-        unchecked("Ask for the mockup of the address book"),
-        unchecked("Implement the address book"),
-        unchecked("Open the PR"),
-      ],
       createdDaysAgo: 9,
     },
     {
@@ -191,11 +148,6 @@ export const storefront: SeedProject = {
         "A gift order can carry a message, and its packing slip shows no price. Depends on the address book (SHOP-1474).",
       jiraKey: "SHOP-1475",
       status: "TODO",
-      subtasks: [
-        unchecked("Implement the gift options"),
-        unchecked("Open the PR"),
-        unchecked("Get the packing slip approved by the PO"),
-      ],
       createdDaysAgo: 8,
     },
     {
@@ -217,11 +169,6 @@ export const storefront: SeedProject = {
       title: "Limit the quantity of a product per order",
       jiraKey: "SHOP-1461",
       status: "WAITING",
-      subtasks: [
-        checked("Ask the stock team for the limits API"),
-        unchecked("Implement the limit in the cart"),
-        unchecked("Open the PR"),
-      ],
       createdDaysAgo: 15,
       updatedDaysAgo: 6,
     },

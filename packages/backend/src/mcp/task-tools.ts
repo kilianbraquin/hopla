@@ -20,22 +20,12 @@ const listTasksToolInput = listTasksInput.extend({
 type TaskSummary = ReturnType<typeof listTasks>[number];
 
 // An agent reads every character of an answer, and a list repeats each field for every task: the
-// summary an agent gets leaves out the color of the project and the creation date, counts the
-// subtasks that remain to check in place of the two subtask counts, and tells neither a count of
-// zero nor the archiving date an active task does not have.
-function toAgentTaskSummary({
-  createdAt: _createdAt,
-  subtaskCount,
-  checkedSubtaskCount,
-  archivedAt,
-  project,
-  ...task
-}: TaskSummary) {
-  const remainingSubtaskCount = subtaskCount - checkedSubtaskCount;
+// summary an agent gets leaves out the color of the project and the creation date, and does not
+// tell the archiving date an active task does not have.
+function toAgentTaskSummary({ createdAt: _createdAt, archivedAt, project, ...task }: TaskSummary) {
   return {
     ...task,
     ...(archivedAt === null ? {} : { archivedAt }),
-    ...(remainingSubtaskCount === 0 ? {} : { remainingSubtaskCount }),
     project: project === null ? null : { id: project.id, name: project.name },
   };
 }
@@ -44,13 +34,9 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "createTask",
     description:
-      "Create a task, optionally with its subtasks, its links, its project (projectId, from listProjects) and its tags (tagIds, from listTags). Returns the id of the new task and its subtasks in order, each with the id that checkSubtask takes.",
+      "Create a task, optionally with its links, its project (projectId, from listProjects) and its tags (tagIds, from listTags). Returns the id of the new task.",
     inputSchema: createTaskInput,
-    run: (database, input) => {
-      const taskId = createTask(database, input);
-      const { subtasks } = getTask(database, { taskId });
-      return { taskId, subtasks: subtasks.map(({ id, title }) => ({ id, title })) };
-    },
+    run: (database, input) => ({ taskId: createTask(database, input) }),
   }),
   defineTool({
     name: "updateTask",
@@ -63,7 +49,7 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "getTask",
     description:
-      "Read a task: its fields, description, subtasks, links, project and tags. The actor reading it joins the actors of the task.",
+      "Read a task: its fields, description, links, project and tags. The actor reading it joins the actors of the task.",
     inputSchema: registerTaskActorInput,
     // Registering who reads a task changes nothing of the task: the tool is still a read.
     annotations: READ_ONLY,
@@ -72,15 +58,11 @@ export const taskTools: ToolRegistration[] = [
       const {
         actors: _actors,
         description,
-        subtasks,
         ...taskSummary
-      } = getTask(database, { taskId: input.taskId });
-      return {
-        ...toAgentTaskSummary(taskSummary),
-        description,
-        // The order of the subtasks tells the position of each.
-        subtasks: subtasks.map(({ position: _position, ...subtask }) => subtask),
-      };
+      } = getTask(database, {
+        taskId: input.taskId,
+      });
+      return { ...toAgentTaskSummary(taskSummary), description };
     },
   }),
   defineTool({

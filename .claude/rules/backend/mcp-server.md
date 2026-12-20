@@ -7,7 +7,7 @@ paths:
 
 # MCP server
 
-- Say what a field holds (title, description, subtask) in the description of its Zod schema in `actions/schemas.ts`, which every tool that takes the field shows, and what a tool does in its own description. Repeat neither in the instructions of the server.
+- Say what a field holds (title, description, link) in the description of its Zod schema in `actions/schemas.ts`, which every tool that takes the field shows, and what a tool does in its own description. Repeat neither in the instructions of the server.
 - Keep the instructions (`mcp/instructions.ts`) to what spans several tools and what no tool tells: Claude Code loads them in every session.
 - Write no policy in the instructions, the tool descriptions or the field descriptions: when to track work, in which language and form to write a field, and who archives a task are the user's and live in their own instructions.
 - Name choices of policy in the `setup-workflow` prompt alone (`mcp/setup-workflow-prompt.ts`), as a prompt reaches an agent only once the user runs it. It recommends none of the options of its questions, and the rules it proposes without a question are written once the user agrees to the whole text.

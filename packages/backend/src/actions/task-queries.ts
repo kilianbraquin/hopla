@@ -1,6 +1,5 @@
 import {
   and,
-  asc,
   desc,
   eq,
   gte,
@@ -13,7 +12,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { actors, links, subtasks, taskActors, tasks, taskTags } from "../database/schema.ts";
+import { actors, links, taskActors, tasks, taskTags } from "../database/schema.ts";
 import { findGithubPullRequest } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive, isTaskArchived } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
@@ -33,18 +32,6 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
     }
     const { description } = requireTask(transaction, taskId);
 
-    const taskSubtasks = transaction
-      .select({
-        id: subtasks.id,
-        title: subtasks.title,
-        checked: subtasks.checked,
-        position: subtasks.position,
-      })
-      .from(subtasks)
-      .where(eq(subtasks.taskId, taskId))
-      .orderBy(asc(subtasks.position))
-      .all();
-
     const actorsOfTask = transaction
       .select({
         id: actors.id,
@@ -59,7 +46,7 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
       .orderBy(desc(taskActors.lastActivityAt))
       .all();
 
-    return { ...task, description, subtasks: taskSubtasks, actors: actorsOfTask };
+    return { ...task, description, actors: actorsOfTask };
   });
 }
 
