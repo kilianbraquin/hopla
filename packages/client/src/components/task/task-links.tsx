@@ -1,8 +1,4 @@
-import {
-  findGithubPullRequest,
-  findJiraIssueKey,
-  type GithubPullRequestReference,
-} from "@hopla/backend/link-addresses";
+import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import {
   type TablerIcon,
   IconCopy,
@@ -27,7 +23,14 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { addLink, DuplicateLinkError, removeLink, type Signal, updateLink } from "@/lib/api";
+import {
+  addLink,
+  DuplicateLinkError,
+  removeLink,
+  type Signal,
+  type TaskDetails,
+  updateLink,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import {
   describeGithubChecks,
@@ -44,8 +47,8 @@ import {
   sortLinks,
   splitLinkAddress,
   type RecognizedLink,
+  useReadLinks,
 } from "@/lib/links";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -246,12 +249,35 @@ function LinkRow({
 
 type ReadLinkPage = { summary: string; status: LinkStatus };
 
+// The status the synchronization observed is the one the signals of the link come from: the one
+// read with the page only stands in for it until the link is observed. A page that cannot be read
+// any longer leaves its observation as it was, which would show a status that no longer holds.
+function ReadLinkStatusBadge({
+  isPending,
+  page,
+  observedStatus,
+}: {
+  isPending: boolean;
+  page: ReadLinkPage | null;
+  observedStatus: LinkStatus | undefined;
+}) {
+  if (!isPending && page === null) {
+    return <UnavailableLinkBadge />;
+  }
+  const status = observedStatus ?? page?.status;
+  if (status === undefined) {
+    return <LinkStatusBadgeSkeleton />;
+  }
+  return <LinkStatusBadge status={status} />;
+}
+
 function ReadLinkRow({
   url,
   service,
   label,
   isPending,
   page,
+  observedStatus,
   signals,
   ...anchorProps
 }: {
@@ -261,6 +287,7 @@ function ReadLinkRow({
   isPending: boolean;
   // Null when the page of the link cannot be read.
   page: ReadLinkPage | null;
+  observedStatus: LinkStatus | undefined;
   signals: Signal[];
 } & ComponentProps<"a">) {
   const hasNewComment = signals.some((signal) => signal.kind === "comments");
@@ -279,9 +306,7 @@ function ReadLinkRow({
         <LinkSecondaryText>{page?.summary ?? formatLinkAddress(url)}</LinkSecondaryText>
       )}
       <LinkBadges>
-        {isPending && <LinkStatusBadgeSkeleton />}
-        {!isPending && page === null && <UnavailableLinkBadge />}
-        {!isPending && page !== null && <LinkStatusBadge status={page.status} />}
+        <ReadLinkStatusBadge isPending={isPending} page={page} observedStatus={observedStatus} />
         {hasNewComment && <NewCommentBadge />}
         {checksSignal !== undefined && <ChecksBadge state={checksSignal.value.state} />}
       </LinkBadges>
@@ -292,9 +317,15 @@ function ReadLinkRow({
 function JiraIssueRow({
   url,
   issueKey,
+  observedStatus,
   signals,
   ...anchorProps
-}: { url: string; issueKey: string; signals: Signal[] } & ComponentProps<"a">) {
+}: {
+  url: string;
+  issueKey: string;
+  observedStatus: LinkStatus | undefined;
+  signals: Signal[];
+} & ComponentProps<"a">) {
   const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
   const isAvailable = issue !== undefined && issue !== null;
   return (
@@ -309,6 +340,7 @@ function JiraIssueRow({
           ? { summary: issue.summary, status: { service: "jira", ...issue.status } }
           : null
       }
+      observedStatus={observedStatus}
       signals={signals}
     />
   );
@@ -317,11 +349,13 @@ function JiraIssueRow({
 function GithubPullRequestRow({
   url,
   reference,
+  observedStatus,
   signals,
   ...anchorProps
 }: {
   url: string;
   reference: GithubPullRequestReference;
+  observedStatus: LinkStatus | undefined;
   signals: Signal[];
 } & ComponentProps<"a">) {
   const { data: pullRequest, isPending } = useGithubPullRequest(reference);
@@ -347,6 +381,7 @@ function GithubPullRequestRow({
             }
           : null
       }
+      observedStatus={observedStatus}
       signals={signals}
     />
   );
@@ -431,6 +466,7 @@ type LinkUrlChange = { url: string; newUrl: string };
 function LinkItem({
   taskId,
   url,
+  observedStatus,
   isEditing,
   hasPreview,
   onStartEditing,
@@ -440,6 +476,7 @@ function LinkItem({
 }: {
   taskId: number;
   url: string;
+  observedStatus?: LinkStatus;
   isEditing: boolean;
   hasPreview: boolean;
   onStartEditing: () => void;
@@ -466,7 +503,11 @@ function LinkItem({
             onCancel={onStopEditing}
           />
         )}
-        {!isEditing && hasPreview && <LinkPreview url={url}>{row}</LinkPreview>}
+        {!isEditing && hasPreview && (
+          <LinkPreview url={url} observedStatus={observedStatus}>
+            {row}
+          </LinkPreview>
+        )}
         {!isEditing && !hasPreview && row}
         <ContextMenuContent
           onCloseAutoFocus={(event) => {
@@ -501,39 +542,23 @@ function LinkItem({
   );
 }
 
-function findJiraIssueLinks(urls: string[]): { url: string; issueKey: string }[] {
-  return urls.flatMap((url) => {
-    const issueKey = findJiraIssueKey(url);
-    return issueKey === null ? [] : [{ url, issueKey }];
-  });
-}
-
-function findGithubPullRequestLinks(
-  urls: string[],
-): { url: string; reference: GithubPullRequestReference }[] {
-  return urls.flatMap((url) => {
-    const reference = findGithubPullRequest(url);
-    return reference === null ? [] : [{ url, reference }];
-  });
-}
-
 export function TaskLinks({
   taskId,
   links,
+  linkStatuses,
   signals,
   isAdding,
   onIsAddingChange,
 }: {
   taskId: number;
   links: string[];
+  linkStatuses: TaskDetails["linkStatuses"];
   signals: Signal[];
   isAdding: boolean;
   onIsAddingChange: (isAdding: boolean) => void;
 }) {
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
   const update = useMutation({
     mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(taskId, url, newUrl),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
@@ -542,8 +567,7 @@ export function TaskLinks({
     onSettled: () => setEditedUrl(null),
   });
   const sortedLinks = sortLinks(links);
-  const jiraIssueLinks = isJiraEnabled ? findJiraIssueLinks(sortedLinks) : [];
-  const githubPullRequestLinks = isGithubEnabled ? findGithubPullRequestLinks(sortedLinks) : [];
+  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(sortedLinks);
   const readUrls = [...jiraIssueLinks, ...githubPullRequestLinks].map(({ url }) => url);
   const otherUrls = sortedLinks.filter((url) => !readUrls.includes(url));
   // A preview opens over the rows next to its link, where a field would be typed in.
@@ -551,6 +575,10 @@ export function TaskLinks({
 
   function findSignalsOf(url: string): Signal[] {
     return signals.filter((signal) => signal.url === url);
+  }
+
+  function findObservedStatusOf(url: string): LinkStatus | undefined {
+    return linkStatuses.find((linkStatus) => linkStatus.url === url)?.status;
   }
 
   function linkItemProps(url: string) {
@@ -567,16 +595,32 @@ export function TaskLinks({
 
   return (
     <ul aria-label={m.label_links()} className="flex min-w-0 flex-col gap-1">
-      {jiraIssueLinks.map(({ url, issueKey }) => (
-        <LinkItem key={url} {...linkItemProps(url)}>
-          <JiraIssueRow url={url} issueKey={issueKey} signals={findSignalsOf(url)} />
-        </LinkItem>
-      ))}
-      {githubPullRequestLinks.map(({ url, reference }) => (
-        <LinkItem key={url} {...linkItemProps(url)}>
-          <GithubPullRequestRow url={url} reference={reference} signals={findSignalsOf(url)} />
-        </LinkItem>
-      ))}
+      {jiraIssueLinks.map(({ url, issueKey }) => {
+        const observedStatus = findObservedStatusOf(url);
+        return (
+          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
+            <JiraIssueRow
+              url={url}
+              issueKey={issueKey}
+              observedStatus={observedStatus}
+              signals={findSignalsOf(url)}
+            />
+          </LinkItem>
+        );
+      })}
+      {githubPullRequestLinks.map(({ url, reference }) => {
+        const observedStatus = findObservedStatusOf(url);
+        return (
+          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
+            <GithubPullRequestRow
+              url={url}
+              reference={reference}
+              observedStatus={observedStatus}
+              signals={findSignalsOf(url)}
+            />
+          </LinkItem>
+        );
+      })}
       {otherUrls.map((url) => {
         const recognizedLink = recognizeLink(url);
         return (

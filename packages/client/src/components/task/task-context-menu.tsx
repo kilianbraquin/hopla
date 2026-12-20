@@ -67,7 +67,7 @@ function ResumeSessionMenuItem({ sessions }: { sessions: ClaudeCodeSessionActor[
   );
 }
 
-type MenuTask = Pick<TaskSummary, "id" | "title" | "status" | "project" | "tags">;
+type MenuTask = Pick<TaskSummary, "id" | "title" | "status" | "project" | "tags" | "links">;
 
 function TaskMenuItems({ task, onDelete }: { task: MenuTask; onDelete: () => void }) {
   const { status, changeStatus } = useTaskStatusControls(task);

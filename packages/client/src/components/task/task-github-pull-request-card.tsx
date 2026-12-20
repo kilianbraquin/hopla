@@ -113,9 +113,11 @@ function PullRequestDetails({
 function GithubPullRequestCard({
   url,
   reference,
+  observedStatus,
 }: {
   url: string;
   reference: GithubPullRequestReference;
+  observedStatus: GithubPullRequest["status"] | undefined;
 }) {
   const { data: pullRequest, isPending } = useGithubPullRequest(reference);
   if (isPending) {
@@ -124,20 +126,31 @@ function GithubPullRequestCard({
   if (pullRequest === undefined || pullRequest === null) {
     return <UnavailableLinkCard message={m.github_pull_request_unavailable()} url={url} />;
   }
-  return <PullRequestDetails reference={reference} pullRequest={pullRequest} />;
+  return (
+    <PullRequestDetails
+      reference={reference}
+      pullRequest={{ ...pullRequest, status: observedStatus ?? pullRequest.status }}
+    />
+  );
 }
 
 export function GithubPullRequestHoverCard({
   url,
   reference,
+  observedStatus,
   children,
 }: {
   url: string;
   reference: GithubPullRequestReference;
+  observedStatus: GithubPullRequest["status"] | undefined;
   children: ReactNode;
 }) {
   return (
-    <LinkHoverCard card={<GithubPullRequestCard url={url} reference={reference} />}>
+    <LinkHoverCard
+      card={
+        <GithubPullRequestCard url={url} reference={reference} observedStatus={observedStatus} />
+      }
+    >
       {children}
     </LinkHoverCard>
   );

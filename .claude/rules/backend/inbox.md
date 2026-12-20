@@ -15,3 +15,4 @@ paths:
 - Leave out of `listTaskSuggestions` the suggestions a task has a link to, archived or not, whatever the address that link names the page by (`canonicalAddressOf` in `links/addresses.ts`).
 - Leave out what a disabled integration stored without deleting it: its signals and its suggestions are listed again once it is enabled.
 - Leave out of `listSignaledTasks` the signals of a kind that `enabledSignalKinds` does not list for their integration, without marking them as seen: once the kind is enabled again, they are listed as they were, comments the user has not answered included.
+- Read a task without the observed statuses of its links once it is archived (`selectLinkStatuses`): the synchronization no longer reads them, and the dialog would show the status a link had when its task was archived as the current one.
