@@ -90,9 +90,12 @@ brew services info hopla
 curl http://127.0.0.1:2282/health
 ```
 
-Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
+The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it, which the backend learns by asking GitHub once an hour at most.
+
+Update the tap before you upgrade Hopla: `brew upgrade` reads it again once a day at most, and does not find a release published since. Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
 
 ```sh
+brew update
 brew upgrade hopla
 brew services restart hopla
 ```
