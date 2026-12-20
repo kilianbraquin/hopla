@@ -9,6 +9,7 @@ import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
 import type { Signal, TaskDetails } from "@/lib/api";
 import { useInbox } from "@/lib/inbox";
+import { useReadLinks } from "@/lib/links";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
@@ -32,8 +33,10 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
   const inbox = useInbox();
   const [isAddingLink, setIsAddingLink] = useState(false);
   const hasLinks = task.links.length > 0;
+  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
+  const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
   // The synchronization reads the links of the active tasks alone.
-  const isSynchronized = task.archivedAt === null;
+  const hasSynchronizedLinks = task.archivedAt === null && hasReadLinks;
   return (
     <>
       <PropertyRow label={m.label_status()}>
@@ -51,7 +54,7 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
         <div className="-mx-4 mt-2 border-t px-4 pt-2">
           <div className="flex items-center justify-between gap-2">
             <PropertyLabel>{m.label_links()}</PropertyLabel>
-            {inbox !== undefined && isSynchronized && (
+            {inbox !== undefined && hasSynchronizedLinks && (
               <SynchronizationButton synchronization={inbox.synchronization} className="-mr-2" />
             )}
           </div>

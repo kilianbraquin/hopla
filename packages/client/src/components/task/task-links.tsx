@@ -1,8 +1,4 @@
-import {
-  findGithubPullRequest,
-  findJiraIssueKey,
-  type GithubPullRequestReference,
-} from "@hopla/backend/link-addresses";
+import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import {
   type TablerIcon,
   IconCopy,
@@ -51,8 +47,8 @@ import {
   sortLinks,
   splitLinkAddress,
   type RecognizedLink,
+  useReadLinks,
 } from "@/lib/links";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -546,22 +542,6 @@ function LinkItem({
   );
 }
 
-function findJiraIssueLinks(urls: string[]): { url: string; issueKey: string }[] {
-  return urls.flatMap((url) => {
-    const issueKey = findJiraIssueKey(url);
-    return issueKey === null ? [] : [{ url, issueKey }];
-  });
-}
-
-function findGithubPullRequestLinks(
-  urls: string[],
-): { url: string; reference: GithubPullRequestReference }[] {
-  return urls.flatMap((url) => {
-    const reference = findGithubPullRequest(url);
-    return reference === null ? [] : [{ url, reference }];
-  });
-}
-
 export function TaskLinks({
   taskId,
   links,
@@ -579,8 +559,6 @@ export function TaskLinks({
 }) {
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
   const update = useMutation({
     mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(taskId, url, newUrl),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
@@ -589,8 +567,7 @@ export function TaskLinks({
     onSettled: () => setEditedUrl(null),
   });
   const sortedLinks = sortLinks(links);
-  const jiraIssueLinks = isJiraEnabled ? findJiraIssueLinks(sortedLinks) : [];
-  const githubPullRequestLinks = isGithubEnabled ? findGithubPullRequestLinks(sortedLinks) : [];
+  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(sortedLinks);
   const readUrls = [...jiraIssueLinks, ...githubPullRequestLinks].map(({ url }) => url);
   const otherUrls = sortedLinks.filter((url) => !readUrls.includes(url));
   // A preview opens over the rows next to its link, where a field would be typed in.
