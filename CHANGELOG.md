@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.5.0](https://github.com/kilianbraquin/hopla/compare/v1.4.0...v1.5.0) (2026-12-20)
+
+
+### Features
+
+* create a task in the project of the current page from the new task dialog ([#31](https://github.com/kilianbraquin/hopla/issues/31)) ([0481935](https://github.com/kilianbraquin/hopla/commit/048193539f87ef18c3e208080e91249493984193))
+* keep the inbox for the task suggestions ([#35](https://github.com/kilianbraquin/hopla/issues/35)) ([105a23c](https://github.com/kilianbraquin/hopla/commit/105a23c57b39709ac1355d31a19d80622731974d))
+* order the task lists by status then recent activity ([#32](https://github.com/kilianbraquin/hopla/issues/32)) ([62d2b16](https://github.com/kilianbraquin/hopla/commit/62d2b1620feccfe787e57fc9221d8866ba13e40a))
+* remove the subtasks ([#29](https://github.com/kilianbraquin/hopla/issues/29)) ([84f9b82](https://github.com/kilianbraquin/hopla/commit/84f9b828ccd434e7055dfced8fb907fabb464b9c))
+* replace the waiting status of a task with a backlog status ([#33](https://github.com/kilianbraquin/hopla/issues/33)) ([bbc8a13](https://github.com/kilianbraquin/hopla/commit/bbc8a135ba97063b5d58a85d9d8551b143c67659))
+* tell the signals of a task on its row and mark them as seen when its dialog opens ([#34](https://github.com/kilianbraquin/hopla/issues/34)) ([27aa290](https://github.com/kilianbraquin/hopla/commit/27aa290a28d3f631e344fc1c1f41ed18cf3c0171))
+
+
+### Bug Fixes
+
+* show in the dialog of a task the status its signals come from ([#36](https://github.com/kilianbraquin/hopla/issues/36)) ([2d6121c](https://github.com/kilianbraquin/hopla/commit/2d6121ce651f0f5e51e4afaf40f715f63c1f89b1))
+
 ## [1.4.0](https://github.com/kilianbraquin/hopla/compare/v1.3.0...v1.4.0) (2026-12-19)
 
 
