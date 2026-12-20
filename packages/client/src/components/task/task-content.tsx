@@ -4,7 +4,6 @@ import { MarkTaskSeenButton, TaskLinks } from "@/components/task/task-links";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
 import { TaskPropertyAddButton } from "@/components/task/task-property-add-button";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
-import { Subtasks } from "@/components/task/task-subtasks";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
 import type { TaskDetails } from "@/lib/api";
@@ -68,17 +67,6 @@ function TaskProperties({ task }: { task: TaskDetails }) {
   );
 }
 
-function TaskDescriptionAndSubtasks({ task }: { task: TaskDetails }) {
-  return (
-    <>
-      <div className="mt-4">
-        <TaskDescription taskId={task.id} description={task.description} />
-      </div>
-      <Subtasks taskId={task.id} subtasks={task.subtasks} />
-    </>
-  );
-}
-
 export function TaskBody({ task }: { task: TaskDetails }) {
   return (
     <>
@@ -88,8 +76,8 @@ export function TaskBody({ task }: { task: TaskDetails }) {
       <div className="mt-5 rounded-xl border bg-card px-4 py-2">
         <TaskProperties task={task} />
       </div>
-      <div className="@container">
-        <TaskDescriptionAndSubtasks task={task} />
+      <div className="mt-4 @container">
+        <TaskDescription taskId={task.id} description={task.description} />
       </div>
     </>
   );
@@ -103,8 +91,8 @@ export function TwoColumnTaskBody({ task }: { task: TaskDetails }) {
         <div className="flex min-w-0">
           <TaskTitle taskId={task.id} title={task.title} />
         </div>
-        <div className="@container">
-          <TaskDescriptionAndSubtasks task={task} />
+        <div className="mt-4 @container">
+          <TaskDescription taskId={task.id} description={task.description} />
         </div>
       </div>
       {/* A property is as tall as a line of the title: the same padding above both centers the

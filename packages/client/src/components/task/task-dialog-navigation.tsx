@@ -3,7 +3,6 @@ import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { type ReactNode, useState } from "react";
 import { useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
-import { isItemBeingMoved } from "@/components/task/task-dialog";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { withSelectedTask } from "@/lib/selected-task";
@@ -40,8 +39,8 @@ function useTaskSelectionHotkey(
     },
     {
       // A key without a task to select stays the one of the browser, which scrolls the task, and a
-      // key that a select, a menu or the move of a subtask already took is not a hotkey.
-      enabled: () => taskId !== undefined && !isItemBeingMoved(),
+      // key that a select or a menu already took is not a hotkey.
+      enabled: () => taskId !== undefined,
       ignoreDefaultPrevented: true,
     },
   );

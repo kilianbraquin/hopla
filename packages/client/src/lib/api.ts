@@ -283,53 +283,6 @@ export async function setTaskTagAssigned(
   }
 }
 
-export async function setSubtaskChecked(subtaskId: number, checked: boolean): Promise<void> {
-  const response = await client.subtasks[":id"].$patch({
-    param: { id: String(subtaskId) },
-    json: { checked },
-  });
-  if (response.status !== 204) {
-    throw new Error(`Changing subtask ${subtaskId} failed with status ${response.status}`);
-  }
-}
-
-export async function addSubtask(taskId: number, title: string): Promise<void> {
-  const response = await client.tasks[":id"].subtasks.$post({
-    param: { id: String(taskId) },
-    json: { title },
-  });
-  if (response.status !== 201) {
-    throw new Error(`Adding a subtask to task ${taskId} failed with status ${response.status}`);
-  }
-}
-
-export async function renameSubtask(subtaskId: number, title: string): Promise<void> {
-  const response = await client.subtasks[":id"].$patch({
-    param: { id: String(subtaskId) },
-    json: { title },
-  });
-  if (response.status !== 204) {
-    throw new Error(`Renaming subtask ${subtaskId} failed with status ${response.status}`);
-  }
-}
-
-export async function moveSubtask(subtaskId: number, position: number): Promise<void> {
-  const response = await client.subtasks[":id"].position.$put({
-    param: { id: String(subtaskId) },
-    json: { position },
-  });
-  if (response.status !== 204) {
-    throw new Error(`Moving subtask ${subtaskId} failed with status ${response.status}`);
-  }
-}
-
-export async function removeSubtask(subtaskId: number): Promise<void> {
-  const response = await client.subtasks[":id"].$delete({ param: { id: String(subtaskId) } });
-  if (response.status !== 204) {
-    throw new Error(`Removing subtask ${subtaskId} failed with status ${response.status}`);
-  }
-}
-
 export async function addLink(taskId: number, url: string): Promise<void> {
   const response = await client.tasks[":id"].links.$post({
     param: { id: String(taskId) },

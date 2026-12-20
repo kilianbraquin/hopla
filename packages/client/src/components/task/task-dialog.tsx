@@ -23,11 +23,6 @@ function isTextField(element: EventTarget | null): boolean {
   return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
 }
 
-// dnd-kit marks the item a drag moves as grabbed.
-export function isItemBeingMoved(): boolean {
-  return document.querySelector('[aria-grabbed="true"]') !== null;
-}
-
 // The row of a task is the link that selects it.
 function findRowLink(taskId: string): HTMLAnchorElement | undefined {
   const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[role="listitem"] a');
@@ -132,9 +127,8 @@ function TaskDialog({
           }
         }}
         onEscapeKeyDown={(event) => {
-          // Escape gives a field its saved value back, or cancels the move of a subtask, before it
-          // closes the dialog.
-          if (isTextField(event.target) || isItemBeingMoved()) {
+          // Escape gives a field its saved value back before it closes the dialog.
+          if (isTextField(event.target)) {
             event.preventDefault();
           }
         }}
