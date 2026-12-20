@@ -2,6 +2,7 @@ import type { TaskStatus } from "../../src/database/schema.ts";
 
 type SeedCollectedTask = {
   title: string;
+  status: TaskStatus;
   description?: string;
   projectName?: string;
   links?: string[];
@@ -29,6 +30,7 @@ export const recentSessions: SeedRecentSession[] = [
     collectedTasks: [
       {
         title: "Answer the PO about the phones that get the wallets first",
+        status: "TODO",
         description:
           "The PO asks on Slack whether the phones that run iOS 16 are part of the first version of the Apple Pay support.",
         projectName: "Mobile app",
@@ -65,12 +67,14 @@ export const recentSessions: SeedRecentSession[] = [
     collectedTasks: [
       {
         title: "Review the PR of the size guide",
+        status: "TODO",
         description: "A review is requested from me on GitHub.",
         projectName: "Storefront",
         links: ["https://github.com/hopla-demo/storefront/pull/2201"],
       },
       {
         title: "Fix the plans that do not show on Safari 17",
+        status: "TODO",
         description:
           "The ticket is assigned to me in Jira: the pricing page lists no plan on Safari 17.",
         projectName: "Marketing site",
@@ -78,6 +82,7 @@ export const recentSessions: SeedRecentSession[] = [
       },
       {
         title: "Prepare the Friday demo",
+        status: "TODO",
         description:
           "Requested by email: fifteen minutes on the offline mode of the back office, in front of the product team.",
       },

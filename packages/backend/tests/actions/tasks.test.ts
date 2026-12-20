@@ -20,12 +20,12 @@ beforeEach(() => {
   database = openTestDatabase();
 });
 
-test("a task is created in TODO unless stated otherwise", () => {
+test("a task is created in BACKLOG unless stated otherwise", () => {
   const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
 
   expect(getTask(database, { taskId })).toMatchObject({
     title: "Write the report",
-    status: "TODO",
+    status: "BACKLOG",
     description: null,
   });
 });
@@ -84,7 +84,11 @@ test("a change to a field is recorded with the actor id", () => {
 });
 
 test("a status change is recorded with the actor id", () => {
-  const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
+  const taskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Write the report",
+    status: "TODO",
+  });
 
   updateTask(database, { actorId: "agent-00000002", taskId, status: "BACKLOG" });
 
@@ -93,7 +97,11 @@ test("a status change is recorded with the actor id", () => {
 });
 
 test("writing the current values records no change", () => {
-  const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
+  const taskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Write the report",
+    status: "TODO",
+  });
 
   updateTask(database, {
     actorId: "agent-00000002",
