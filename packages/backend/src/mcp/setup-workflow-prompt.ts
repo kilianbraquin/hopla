@@ -4,7 +4,7 @@ const SETUP_WORKFLOW_PROMPT = `Set up how you work with Hopla, my task tracker. 
 
 ## Before you ask
 
-- Read my global instructions: they tell the language to ask me in and to write the rules in, and what I already decided, which you do not ask again.
+- Read my global instructions: they tell the language to ask me in and to write the rules in, and what I already decided, which you do not ask again, apart from the rules about Hopla I agree to move.
 - Read the file these instructions go to (see "Where to write"). If my global instructions hold rules about Hopla elsewhere, offer to move them there too. If the file exists or I agree to the move, I am revising my workflow: start each question from the answer these rules hold, and keep in the text the ones no question covers.
 
 ## The questions
@@ -16,11 +16,11 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 3. The language of a task: the one its title and its description are written in, which can differ from the language of the code.
 4. The form of a title: a few words starting with a verb, without the key of its ticket, which its link holds; the title of its ticket or its pull request as it is.
 5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question, what it waits for when its links do not tell it) that you keep current.
-6. The status of a new task: BACKLOG unless I say it is to be started; the same, but TODO also for a ticket assigned to me or a review asked of me; every task in TODO. With either of the first two, you never move a task from BACKLOG to TODO yourself.
+6. The status of a task you create for later: BACKLOG unless I say it is to be started; the same, but TODO also for a ticket assigned to me or a review asked of me; every task in TODO. With either of the first two, you never move a task from BACKLOG to TODO yourself.
 7. When a task is delivered, and who archives it: delivered once its work is merged, once it is released, or once I say so; then archived by you right away, or only when I ask.
-8. The project of a task: you choose it yourself, and it is not always the project of the folder you work in; you ask me.
-9. Projects and tags: you create the ones a task needs; you only use the existing ones and tell me when a task fits none.
-10. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own, both named in a form I give (Hopla#22 - Add magic link sign-in, hopla-22); neither.
+8. The project of a task: you choose it yourself, and it is not always the project of the working directory of your session; you ask me.
+9. A project or a tag that a task needs and that does not exist: you create it; you leave the task without it and tell me.
+10. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own, both named in a form I give (for example Hopla#22 - Add magic link sign-in and hopla-22); neither.
 
 Then ask me one open question: whether there is anything else you must always or never do with Hopla.
 
@@ -29,6 +29,7 @@ Then ask me one open question: whether there is anything else you must always or
 Write my answers as my instructions to you, in my voice:
 
 - One rule per line, in the imperative, with its reason when the rule alone does not tell it.
+- Each rule once: merge a rule you keep from before into the one that says the same.
 - Only what I chose: a question I skipped leaves no rule.
 - Nothing the tools of Hopla already tell, such as how a tool is called or what a status means.
 
@@ -48,7 +49,7 @@ Propose these rules too, which no answer changes, and leave out the ones I refus
 
 ## Where to write
 
-In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else: write the whole file again. In another agent, a section named Hopla in the file of its user instructions, which you replace without touching the rest of the file.
+In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else: write the whole file again, and remove from my global instructions the rules you moved. In another agent, a section named Hopla in the file of its user instructions, which you replace without touching the rest of the file, apart from the rules you moved into it.
 
 Show me the whole text before you write it, with the rules you would remove from elsewhere, and write it once I agree. Then tell me that it applies from the next session, that I can edit it by hand, and that an exception for one project goes in the instructions of that project.`;
 
