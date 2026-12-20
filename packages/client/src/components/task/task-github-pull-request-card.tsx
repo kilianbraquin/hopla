@@ -71,9 +71,11 @@ export function ChangedLines({ additions, deletions }: { additions: number; dele
 function PullRequestDetails({
   reference,
   pullRequest,
+  status,
 }: {
   reference: GithubPullRequestReference;
   pullRequest: GithubPullRequest;
+  status: GithubPullRequest["status"];
 }) {
   return (
     <>
@@ -87,8 +89,8 @@ function PullRequestDetails({
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{pullRequest.title}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CLASS_NAMES[pullRequest.status]}>
-            {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
+          <LinkCardStatus className={STATUS_CLASS_NAMES[status]}>
+            {GITHUB_PULL_REQUEST_STATUS_LABELS[status]}
           </LinkCardStatus>
         </LinkCardProperty>
         {pullRequest.author !== null && (
@@ -113,9 +115,11 @@ function PullRequestDetails({
 function GithubPullRequestCard({
   url,
   reference,
+  observedStatus,
 }: {
   url: string;
   reference: GithubPullRequestReference;
+  observedStatus: GithubPullRequest["status"] | undefined;
 }) {
   const { data: pullRequest, isPending } = useGithubPullRequest(reference);
   if (isPending) {
@@ -124,20 +128,32 @@ function GithubPullRequestCard({
   if (pullRequest === undefined || pullRequest === null) {
     return <UnavailableLinkCard message={m.github_pull_request_unavailable()} url={url} />;
   }
-  return <PullRequestDetails reference={reference} pullRequest={pullRequest} />;
+  return (
+    <PullRequestDetails
+      reference={reference}
+      pullRequest={pullRequest}
+      status={observedStatus ?? pullRequest.status}
+    />
+  );
 }
 
 export function GithubPullRequestHoverCard({
   url,
   reference,
+  observedStatus,
   children,
 }: {
   url: string;
   reference: GithubPullRequestReference;
+  observedStatus: GithubPullRequest["status"] | undefined;
   children: ReactNode;
 }) {
   return (
-    <LinkHoverCard card={<GithubPullRequestCard url={url} reference={reference} />}>
+    <LinkHoverCard
+      card={
+        <GithubPullRequestCard url={url} reference={reference} observedStatus={observedStatus} />
+      }
+    >
       {children}
     </LinkHoverCard>
   );

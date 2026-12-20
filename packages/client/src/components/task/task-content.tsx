@@ -48,6 +48,7 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
           <TaskLinks
             taskId={task.id}
             links={task.links}
+            linkStatuses={task.linkStatuses}
             signals={signals}
             isAdding={isAddingLink}
             onIsAddingChange={setIsAddingLink}

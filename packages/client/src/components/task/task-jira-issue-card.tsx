@@ -81,7 +81,7 @@ function Priority({ priority }: { priority: string }) {
   );
 }
 
-function IssueDetails({ issue }: { issue: JiraIssue }) {
+function IssueDetails({ issue, status }: { issue: JiraIssue; status: JiraIssue["status"] }) {
   return (
     <>
       <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -92,8 +92,8 @@ function IssueDetails({ issue }: { issue: JiraIssue }) {
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{issue.summary}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
-            {issue.status.name}
+          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[status.category]}>
+            {status.name}
           </LinkCardStatus>
         </LinkCardProperty>
         <LinkCardProperty label={m.jira_issue_assignee()}>
@@ -119,7 +119,15 @@ function IssueDetails({ issue }: { issue: JiraIssue }) {
   );
 }
 
-function JiraIssueCard({ url, issueKey }: { url: string; issueKey: string }) {
+function JiraIssueCard({
+  url,
+  issueKey,
+  observedStatus,
+}: {
+  url: string;
+  issueKey: string;
+  observedStatus: JiraIssue["status"] | undefined;
+}) {
   const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
   if (isPending) {
     return <LinkCardSkeleton />;
@@ -127,19 +135,25 @@ function JiraIssueCard({ url, issueKey }: { url: string; issueKey: string }) {
   if (issue === undefined || issue === null) {
     return <UnavailableLinkCard message={m.jira_issue_unavailable()} url={url} />;
   }
-  return <IssueDetails issue={issue} />;
+  return <IssueDetails issue={issue} status={observedStatus ?? issue.status} />;
 }
 
 export function JiraIssueHoverCard({
   url,
   issueKey,
+  observedStatus,
   children,
 }: {
   url: string;
   issueKey: string;
+  observedStatus: JiraIssue["status"] | undefined;
   children: ReactNode;
 }) {
   return (
-    <LinkHoverCard card={<JiraIssueCard url={url} issueKey={issueKey} />}>{children}</LinkHoverCard>
+    <LinkHoverCard
+      card={<JiraIssueCard url={url} issueKey={issueKey} observedStatus={observedStatus} />}
+    >
+      {children}
+    </LinkHoverCard>
   );
 }
