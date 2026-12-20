@@ -5,6 +5,7 @@ import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../datab
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema } from "./schemas.ts";
 import { getSettings, type Settings } from "./settings.ts";
+import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
 const linkStatusSchema = z.discriminatedUnion("service", [
@@ -137,9 +138,10 @@ export function recordLinkObservations(
 
   database.transaction((transaction) => {
     const observedAt = new Date();
-    const existingLinkIds = new Set(
+    const settings = getSettings(transaction);
+    const taskIdsByLinkId = new Map(
       transaction
-        .select({ id: links.id })
+        .select({ id: links.id, taskId: links.taskId })
         .from(links)
         .where(
           inJsonArray(
@@ -148,12 +150,13 @@ export function recordLinkObservations(
           ),
         )
         .all()
-        .map((link) => link.id),
+        .map((link) => [link.id, link.taskId]),
     );
 
     for (const { linkId, kind, value } of observations) {
+      const taskId = taskIdsByLinkId.get(linkId);
       // A link can be removed while its page is being read.
-      if (!existingLinkIds.has(linkId)) {
+      if (taskId === undefined) {
         continue;
       }
       const isObservation = and(
@@ -181,15 +184,18 @@ export function recordLinkObservations(
         value,
         seenValue: storedObservation.seenValue,
       });
+      const seenValue = isWorthSignaling(values) ? values.seenValue : value;
       transaction
         .update(linkObservations)
-        .set({
-          value,
-          seenValue: isWorthSignaling(values) ? values.seenValue : value,
-          changedAt: observedAt,
-        })
+        .set({ value, seenValue, changedAt: observedAt })
         .where(isObservation)
         .run();
+
+      const isEnabledSignal = !isSameValue(value, seenValue) && isSignalEnabled(settings, values);
+      if (isEnabledSignal) {
+        // A signaled task goes up the lists sorted by their latest modification.
+        moveTaskModificationDate(transaction, taskId, observedAt);
+      }
     }
   });
 }
