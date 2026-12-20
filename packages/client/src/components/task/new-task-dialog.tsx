@@ -118,7 +118,7 @@ function NewTaskForm({
         <div className="flex gap-2.5">
           <Select
             value={status}
-            onValueChange={(selectedStatus) => setStatus(parseTaskStatus(selectedStatus))}
+            onValueChange={(statusValue) => setStatus(parseTaskStatus(statusValue))}
           >
             <SelectTrigger
               aria-label={m.status_edit_current({ status: STATUS_LABELS[status] })}
