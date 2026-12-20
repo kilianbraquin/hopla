@@ -10,7 +10,7 @@ Hopla is the to-do list of all the work of a developer who codes with agents: th
 
 - Do not design a feature that relies on the user writing a task or keeping it up to date: an agent creates the tasks and updates them while it works, and a task the user has to write is one the application failed at.
 - Keep editing a task by hand as good as the rest of the interface: the user corrects what an agent wrote, files a task (its project, its tags, its status) and creates one when no agent is at hand, and an interface that is poor to edit with is no success of the agents.
-- Add no state of a task that someone has to keep up to date when Hopla can observe it instead (the activity of a task, what its links tell): neither the user nor an agent maintains a priority or what a task waits for, and a state that lies is worse than none.
+- Add no state of a task that someone has to keep up to date when Hopla can observe it instead (the activity of a task, what its links tell): neither the user nor an agent maintains a priority or what a task waits for when its links tell it, and a state that lies is worse than none.
 - Show what matters in the lists the user already reads, not on a page to go to: a tag used for the priority grouped its tasks without bringing them forward, and its page had to be remembered.
 - Add no integration that needs a credential the machine does not already hold, as Slack does with an application to install in the workspace: what Jira and GitHub do not read comes in through the agent, which has its own connectors.
 - Keep the new session action for carrying a task out, not for creating one: the user creates a task from a session they opened themselves or from the new task dialog.
