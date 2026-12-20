@@ -1,5 +1,5 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
-import { type TablerIcon, IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
@@ -143,12 +143,7 @@ function LinkLine({
   className,
   Icon,
   labelClassName,
-}: {
-  label: string;
-  className: string;
-  Icon: TablerIcon;
-  labelClassName?: string;
-}) {
+}: ReturnType<typeof describeSignal> & { labelClassName?: string }) {
   return (
     <span className="flex gap-1.5">
       <span className="flex h-5 shrink-0 items-center">
@@ -169,7 +164,13 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
 }
 
 function LinkSignalLine({ signal }: { signal: Signal }) {
-  return <LinkLine {...describeSignal(signal)} />;
+  const description = describeSignal(signal);
+  if (signal.kind === "status") {
+    // A status signal takes the place of the status line, whose icon it keeps: the link already
+    // shows the logo of its service.
+    return <LinkLine {...describeLinkStatus(signal.value)} label={description.label} />;
+  }
+  return <LinkLine {...description} />;
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
