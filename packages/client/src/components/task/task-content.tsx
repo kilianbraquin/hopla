@@ -1,44 +1,37 @@
+import { IconPlus } from "@tabler/icons-react";
+import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { TaskDescription } from "@/components/task/task-description";
 import { TaskLinks } from "@/components/task/task-links";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
-import { TaskPropertyAddButton } from "@/components/task/task-property-add-button";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Signal, TaskDetails } from "@/lib/api";
-import { useInbox } from "@/lib/inbox";
+import { useInbox, useSignalsMarkedSeen } from "@/lib/inbox";
 import { useReadLinks } from "@/lib/links";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
-function PropertyLabel({ children }: { children: string }) {
-  return <div className="flex h-8 items-center text-sm text-muted-foreground">{children}</div>;
-}
-
 function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start">
-      <PropertyLabel>{label}</PropertyLabel>
+      <div className="flex h-8 items-center text-sm text-muted-foreground">{label}</div>
       <div className="flex min-h-8 min-w-0 items-center">{children}</div>
     </div>
   );
 }
 
-type TaskBodyProps = { task: TaskDetails; signals: Signal[] };
+const CARD_CLASS_NAME = "rounded-xl border bg-card";
+const CARD_CONTENT_CLASS_NAME = "px-4 py-2";
 
-function TaskProperties({ task, signals }: TaskBodyProps) {
+function TaskPropertiesCard({ task }: { task: TaskDetails }) {
   const tags = useTags();
-  const inbox = useInbox();
-  const [isAddingLink, setIsAddingLink] = useState(false);
-  const hasLinks = task.links.length > 0;
-  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
-  const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
-  // The synchronization reads the links of the active tasks alone.
-  const hasSynchronizedLinks = task.archivedAt === null && hasReadLinks;
   return (
-    <>
+    <div className={cn(CARD_CLASS_NAME, CARD_CONTENT_CLASS_NAME)}>
       <PropertyRow label={m.label_status()}>
         <TaskStatusSelect task={task} />
       </PropertyRow>
@@ -50,66 +43,84 @@ function TaskProperties({ task, signals }: TaskBodyProps) {
           <TaskTags task={task} />
         </PropertyRow>
       )}
-      {hasLinks || isAddingLink ? (
-        <div className="-mx-4 mt-2 border-t px-4 pt-2">
-          <div className="flex items-center justify-between gap-2">
-            <PropertyLabel>{m.label_links()}</PropertyLabel>
-            {inbox !== undefined && hasSynchronizedLinks && (
-              <SynchronizationButton synchronization={inbox.synchronization} className="-mr-2" />
-            )}
-          </div>
+    </div>
+  );
+}
+
+function AddLinkButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={m.link_add()}
+          className="text-muted-foreground"
+          onClick={onClick}
+        >
+          <IconPlus aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{m.link_add()}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function TaskLinksCard({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
+  const inbox = useInbox();
+  const [isAddingLink, setIsAddingLink] = useState(false);
+  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
+  const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
+  // The synchronization reads the links of the active tasks alone.
+  const hasSynchronizedLinks = task.archivedAt === null && hasReadLinks;
+  const hasLinksOrNewLink = task.links.length > 0 || isAddingLink;
+  return (
+    <div className={CARD_CLASS_NAME}>
+      {/* The buttons stand inside their ghost box: the header is closer to the edge on their side,
+          which lines their icons up with the content of the card. */}
+      <div className="flex h-10 items-center justify-between gap-2 pr-2 pl-4">
+        <h2 className="text-sm font-medium">{m.label_links()}</h2>
+        <div className="flex items-center">
+          {inbox !== undefined && hasSynchronizedLinks && (
+            <SynchronizationButton synchronization={inbox.synchronization} />
+          )}
+          <AddLinkButton onClick={() => setIsAddingLink(true)} />
+        </div>
+      </div>
+      {hasLinksOrNewLink && (
+        <div className={cn(CARD_CONTENT_CLASS_NAME, "border-t")}>
           <TaskLinks
             taskId={task.id}
             links={task.links}
             linkStatuses={task.linkStatuses}
             signals={signals}
             isAdding={isAddingLink}
-            onIsAddingChange={setIsAddingLink}
+            onStopAdding={() => setIsAddingLink(false)}
           />
         </div>
-      ) : (
-        <PropertyRow label={m.label_links()}>
-          <TaskPropertyAddButton onClick={() => setIsAddingLink(true)}>
-            {m.link_add()}
-          </TaskPropertyAddButton>
-        </PropertyRow>
       )}
-    </>
+    </div>
   );
 }
 
-export function TaskBody({ task, signals }: TaskBodyProps) {
+export function TaskBody({ task }: { task: TaskDetails }) {
+  // Marked by the body, which the dialog always shows, rather than by what shows the signals:
+  // showing a task is reading its signals.
+  const signals = useSignalsMarkedSeen(task.id);
   return (
-    <>
-      <div className="flex min-w-0">
+    // The last row takes what the panel adds to the height, so that the description stays under
+    // the title. The description comes before the panel in the document, so that the focus goes
+    // from the title to the description as the eye does in two columns: one column shows it last.
+    <div className="grid @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:grid-rows-[auto_1fr]">
+      <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
         <TaskTitle taskId={task.id} title={task.title} />
       </div>
-      <div className="mt-5 rounded-xl border bg-card px-4 py-2">
-        <TaskProperties task={task} signals={signals} />
-      </div>
-      <div className="mt-4 @container">
+      <div className="@container order-last min-w-0 p-4 @md:px-6 @md:pb-6">
         <TaskDescription taskId={task.id} description={task.description} />
       </div>
-    </>
-  );
-}
-
-export function TwoColumnTaskBody({ task, signals }: TaskBodyProps) {
-  return (
-    // As tall as what scrolls it, so that the column of the properties reaches its bottom.
-    <div className="grid min-h-full grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="min-w-0 p-6">
-        <div className="flex min-w-0">
-          <TaskTitle taskId={task.id} title={task.title} />
-        </div>
-        <div className="mt-4 @container">
-          <TaskDescription taskId={task.id} description={task.description} />
-        </div>
-      </div>
-      {/* A property is as tall as a line of the title: the same padding above both centers the
-          first property on the first line of the title. */}
-      <div className="border-l bg-card px-4 py-6">
-        <TaskProperties task={task} signals={signals} />
+      <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
+        <TaskPropertiesCard task={task} />
+        <TaskLinksCard task={task} signals={signals} />
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ paths:
 - Name the selected task in the address (`?task=`, read and written by `src/lib/selected-task.ts`), so that the Back button of the browser closes the dialog and a reload keeps it open.
 - Keep `/tasks/<id>` an address that names a task (`TaskRedirect`): a reference to the task in a description and the instructions of the MCP server give it.
 - Keep the dialog one height, whatever its task holds, so that it does not move while its task loads or grows.
-- Add what a task shows to both bodies, `TwoColumnTaskBody` from 1024px and `TaskBody` under it: they are not laid out from the same elements, and a body rendered again when the screen crosses that width loses what was being typed in it.
+- Lay out the body of a task (`TaskBody`) from the same elements at every width, its columns placed by a container query of the dialog: a body rendered again when the dialog crosses the width of two columns loses what was being typed in it.
 - Give the dialog the tasks in the order of the rows it opens from (`ViewTasks`): its navigation follows that order.
 - Keep the order the rows had when the dialog opened until it closes: a task that leaves the rows, or that a change sorts again, stays selectable at its place, so that handling a task then going to the next one follows the list.
 - Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog.
