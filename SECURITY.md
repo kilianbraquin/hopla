@@ -11,7 +11,7 @@ Hopla is a local application for one user. It has no account and no authenticati
 - The Jira and GitHub integrations only read: Hopla sends no request that changes anything on either service. For GitHub, this comes from the code of Hopla and not from the token, which keeps every right of the `gh` session. A Jira API token can be limited to the `read:jira-user` and `read:jira-work` scopes, the only ones Hopla needs.
 - The GitHub integration starts the login shell of the user to read its `PATH` when the service does not find the `gh` CLI in its own: the startup files of that shell run as they do in a terminal.
 - The backend reads the page of a link to show its title, and refuses the addresses of a private network.
-- The backend asks GitHub for the latest release of Hopla, without a token, when the settings of an installation made with Homebrew show its version.
+- The backend asks GitHub for the latest release of Hopla, without a token, when the settings of an installation made with Homebrew show its version, whether the GitHub integration is enabled or not.
 - The MCP server gives a coding agent the same rights as the web client. What an agent reads in a task (a title, a description, the page of a link) is data written by others, which can try to instruct it.
 
 ## Supported versions
