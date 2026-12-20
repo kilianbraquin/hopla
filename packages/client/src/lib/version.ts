@@ -14,7 +14,7 @@ export const latestVersionQueryOptions = queryOptions({
   queryKey: ["latest-version"],
   queryFn: fetchLatestVersion,
   staleTime: LATEST_VERSION_FRESHNESS_IN_MILLISECONDS,
-  // Without a token, GitHub answers 60 requests an hour from the machine: the polling of the
-  // other queries would spend them in minutes.
+  // The backend keeps the latest release for an hour: the polling of the other queries would only
+  // read it again.
   refetchInterval: false,
 });

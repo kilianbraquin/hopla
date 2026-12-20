@@ -1,10 +1,10 @@
 import { Hono } from "hono";
-import { readLatestRelease, type LatestReleaseReader } from "../releases/latest-release.ts";
+import { createLatestReleaseReader, type LatestReleaseReader } from "../releases/latest-release.ts";
 import { HOPLA_VERSION, IS_INSTALLED_WITH_HOMEBREW, isNewerVersion } from "../version.ts";
 
 export function createVersionRoutes(
   isInstalledWithHomebrew = IS_INSTALLED_WITH_HOMEBREW,
-  readRelease: LatestReleaseReader = readLatestRelease,
+  readRelease: LatestReleaseReader = createLatestReleaseReader(),
 ) {
   return new Hono()
     .get("/version", (context) =>
