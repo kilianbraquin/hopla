@@ -55,7 +55,7 @@ What only one feature of the client needs is a rule of `.claude/rules/client`: t
 ## Code patterns
 
 - Data comes from the Hono RPC client in `src/lib/api.ts`, typed from `@hopla/backend/api`, which holds one function per request. A function checks the status it expects and throws an `Error` that names what failed and the status. A status the interface tells apart is its own error class (`NotFoundError`, `DuplicateTagError`), and an absence the interface shows without failing (a 404 or a 502 of an integration) is `null`.
-- Data is read with TanStack Query. Every query polls every 15 seconds, and a `NotFoundError` is not retried. A query that asks a third party sets `refetchInterval: false` and a `staleTime`. A query that waits for its input takes `skipToken`.
+- Data is read with TanStack Query. Every query polls every 15 seconds, and a `NotFoundError` is not retried. A query that asks a third party sets `refetchInterval: false`, and a `staleTime` when the backend does not keep its answer. A query that waits for its input takes `skipToken`.
 - The query keys are `["tasks", taskListQuery]`, `["task", id]` with the id as a string, `["projects"]`, `["tags"]`, `["settings"]`, `["version"]`, `["latest-version"]`, `["inbox"]`, then one per integration read.
 - A query several files read, or one with options of its own, lives in `src/lib`, as a hook that returns its data (`useProjects`, `useTags`, `useSettings`, `useJiraIssue`) and, for what also needs its error or writes its cache, as its `queryOptions` (`projectsQueryOptions`, `taskQueryOptions` in `src/lib/task-query.ts`).
 - The client neither filters nor sorts the tasks it fetched: the backend does, from what a task list asks it for (`TaskListQuery` in `src/lib/api.ts`).
