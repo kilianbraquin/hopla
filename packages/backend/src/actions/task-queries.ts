@@ -75,7 +75,7 @@ export const listTasksInput = z.strictObject({
   anyOfStatuses: z
     .array(statusSchema)
     .optional()
-    .describe('Statuses: keeps the tasks that have one of them, for example ["TODO", "WAITING"]'),
+    .describe('Statuses: keeps the tasks that have one of them, for example ["BACKLOG", "TODO"]'),
   anyOfProjectIds: z
     .array(idSchema.nullable())
     .optional()

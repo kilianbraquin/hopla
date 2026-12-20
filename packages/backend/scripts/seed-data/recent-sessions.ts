@@ -41,7 +41,7 @@ export const recentSessions: SeedRecentSession[] = [
     taskChanges: [
       {
         taskTitle: "Prepare the orders without a connection",
-        status: "WAITING",
+        addedLinks: [`${SLACK_MESSAGES}/C06BACKOFFICE/p1794856789000200`],
       },
       {
         taskTitle: "A/B test the hero of the home page",

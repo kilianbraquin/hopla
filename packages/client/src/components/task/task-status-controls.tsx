@@ -7,7 +7,7 @@ import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { STATUS_LABELS } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 
-export const OPEN_STATUSES: TaskStatus[] = ["TODO", "IN_PROGRESS", "WAITING"];
+export const OPEN_STATUSES: TaskStatus[] = ["BACKLOG", "TODO", "IN_PROGRESS"];
 
 function isTaskStatus(value: string): value is TaskStatus {
   return value in STATUS_LABELS;

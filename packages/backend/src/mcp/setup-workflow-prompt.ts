@@ -18,6 +18,7 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question) that you keep current.
 6. Projects and tags: you create the ones a task needs; you only use the existing ones and tell me when a task fits none.
 7. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own; neither.
+8. A task that is not to be started yet: you create it in BACKLOG, and I move it to TODO when its turn comes; you create every task in TODO, and the backlog is mine to fill.
 
 Then ask me one open question: whether there is anything else you must always or never do with Hopla.
 
@@ -34,7 +35,7 @@ Propose these rules too, which no answer changes, and leave out the ones I refus
 - Search for an existing task before creating one: two tasks for one piece of work split what is known of it.
 - Name a task by its reference (Hopla#22) whenever you mention one.
 - Add the pages of the work to its task as its links, as soon as each one exists (a ticket, a pull request, a document).
-- Set a task to IN_PROGRESS when work on it starts, and to WAITING once it cannot move forward without something external, saying what it waits for.
+- Set a task to IN_PROGRESS when work on it starts.
 - When Hopla cannot be reached, say so and go on with the work.
 - Only the main session follows these rules: a subagent reads and changes no task unless its brief asks for it.
 

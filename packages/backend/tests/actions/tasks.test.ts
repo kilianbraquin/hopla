@@ -86,9 +86,9 @@ test("a change to a field is recorded with the actor id", () => {
 test("a status change is recorded with the actor id", () => {
   const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
 
-  updateTask(database, { actorId: "agent-00000002", taskId, status: "WAITING" });
+  updateTask(database, { actorId: "agent-00000002", taskId, status: "BACKLOG" });
 
-  expect(getTask(database, { taskId })).toMatchObject({ status: "WAITING" });
+  expect(getTask(database, { taskId })).toMatchObject({ status: "BACKLOG" });
   expect(actorIdsThatChangedTask(database, taskId)).toContain("agent-00000002");
 });
 

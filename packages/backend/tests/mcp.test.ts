@@ -144,7 +144,7 @@ test("the fields of the write tools say what they hold", async () => {
     expect(fieldSchema(toolName, "title")).toContain("the outcome it aims at");
     expect(fieldSchema(toolName, "description")).toContain("What the task must achieve");
     expect(fieldSchema(toolName, "description")).toContain("A task written as Hopla#22");
-    expect(fieldSchema(toolName, "status")).toContain("a review, an answer, a release");
+    expect(fieldSchema(toolName, "status")).toContain("BACKLOG: not to be started yet");
   }
   const linkPurpose = "one of its web pages";
   expect(fieldSchema("createTask", "links")).toContain(linkPurpose);

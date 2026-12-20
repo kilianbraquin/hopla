@@ -63,7 +63,7 @@ test("an actor registered on a task has changed it once it writes to it", () => 
 });
 
 test("the user of the client is an actor of the tasks they change", () => {
-  updateTask(database, { actorId: CLIENT_ACTOR_ID, taskId, status: "WAITING" });
+  updateTask(database, { actorId: CLIENT_ACTOR_ID, taskId, status: "IN_PROGRESS" });
 
   expect(actorsOf(taskId)).toContainEqual({
     id: CLIENT_ACTOR_ID,

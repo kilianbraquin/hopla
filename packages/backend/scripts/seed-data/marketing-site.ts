@@ -107,7 +107,7 @@ export const marketingSite: SeedProject = {
       title: "Decide whether the annual plan is selected by default",
       tags: ["scoping"],
       jiraKey: "MKT-327",
-      status: "WAITING",
+      status: "IN_PROGRESS",
       createdDaysAgo: 13,
       updatedDaysAgo: 9,
     },
@@ -175,9 +175,8 @@ export const marketingSite: SeedProject = {
     {
       title: "Translate the marketing pages into Spanish",
       jiraKey: "MKT-335",
-      status: "WAITING",
+      status: "BACKLOG",
       createdDaysAgo: 7,
-      updatedDaysAgo: 4,
     },
     {
       title: "Add visual regression tests to the pricing page",

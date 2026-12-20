@@ -80,18 +80,19 @@ function seedTask(
     actorId: creatorId,
     title: task.title,
     description: task.description,
+    status: task.status === "BACKLOG" ? "BACKLOG" : "TODO",
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),
   });
 
   const followUps: (() => void)[] = [];
-  if (task.status !== "TODO" && task.status !== "CANCELED") {
+  if (task.status === "IN_PROGRESS" || task.status === "DONE") {
     followUps.push(() =>
       updateTask(database, { actorId: creatorId, taskId, status: "IN_PROGRESS" }),
     );
   }
-  if (task.status !== "TODO" && task.status !== "IN_PROGRESS") {
+  if (task.status === "DONE" || task.status === "CANCELED") {
     followUps.push(() =>
       updateTask(database, { actorId: followerId, taskId, status: task.status }),
     );

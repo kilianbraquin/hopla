@@ -10,8 +10,8 @@ type TaskSorting = z.infer<typeof taskSortingSchema>;
 
 const STATUS_SORTING_RANKS: Record<TaskStatus, number> = {
   IN_PROGRESS: 0,
-  WAITING: 1,
-  TODO: 2,
+  TODO: 1,
+  BACKLOG: 2,
   DONE: 3,
   CANCELED: 4,
 };

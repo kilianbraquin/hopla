@@ -274,11 +274,11 @@ test("POST /api/tasks answers 404 for a project that does not exist and 400 for 
 });
 
 test("PATCH /api/tasks/:id changes the status in the name of the client actor", async () => {
-  const response = await patchTask(invoiceTaskId, { status: "WAITING" });
+  const response = await patchTask(invoiceTaskId, { status: "BACKLOG" });
 
   expect(response.status).toBe(204);
   const task = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
-  expect(task.status).toBe("WAITING");
+  expect(task.status).toBe("BACKLOG");
   expect(actorIdsThatChangedTask(database, invoiceTaskId)).toContain("client");
 });
 
@@ -312,10 +312,10 @@ test("PATCH /api/tasks/:id records nothing when the status does not change", asy
 });
 
 test("PATCH /api/tasks/:id answers 404 for a task that does not exist and 400 for an invalid change", async () => {
-  const unknown = await patchTask(9999, { status: "WAITING" });
+  const unknown = await patchTask(9999, { status: "IN_PROGRESS" });
   const otherField = await patchTask(invoiceTaskId, { projectId: billingProjectId });
   const emptyTitle = await patchTask(invoiceTaskId, { title: "" });
-  const unknownStatus = await patchTask(invoiceTaskId, { status: "ARCHIVED" });
+  const unknownStatus = await patchTask(invoiceTaskId, { status: "WAITING" });
 
   expect(unknown.status).toBe(404);
   expect(otherField.status).toBe(400);

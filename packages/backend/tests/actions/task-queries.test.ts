@@ -54,6 +54,17 @@ test("active and archived tasks are listed apart", () => {
   expect(ids(listTasks(database, { archived: true }))).toEqual([reportTaskId, cleanupTaskId]);
 });
 
+test("a task of the backlog is listed among the active tasks", () => {
+  const backlogTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Translate the invoices",
+    status: "BACKLOG",
+  });
+
+  expect(ids(listTasks(database, { archived: false }))).toContain(backlogTaskId);
+  expect(ids(listTasks(database, { archived: true }))).not.toContain(backlogTaskId);
+});
+
 test("tasks are filtered by project", () => {
   expect(ids(listTasks(database, { projectId: billingProjectId }))).toEqual([
     cleanupTaskId,
@@ -115,11 +126,11 @@ test("a limit keeps the most recently modified tasks", () => {
   expect(() => listTasks(database, { limit: 0 })).toThrow(ZodError);
 });
 
-test("a sorting by status lists the tasks in progress, waiting, to do, done, then canceled", () => {
-  const waitingTaskId = createTask(database, {
+test("a sorting by status lists the tasks in progress, to do, of the backlog, done, then canceled", () => {
+  const backlogTaskId = createTask(database, {
     actorId: "agent-00000001",
-    title: "Wait for the review",
-    status: "WAITING",
+    title: "Translate the invoices",
+    status: "BACKLOG",
   });
   const canceledTaskId = createTask(database, {
     actorId: "agent-00000001",
@@ -130,8 +141,8 @@ test("a sorting by status lists the tasks in progress, waiting, to do, done, the
 
   expect(ids(listTasks(database, { sorting: "status" }))).toEqual([
     reportTaskId,
-    waitingTaskId,
     invoiceTaskId,
+    backlogTaskId,
     cleanupTaskId,
     canceledTaskId,
   ]);
@@ -303,14 +314,14 @@ test("listing the tasks with a sorting that does not exist fails", () => {
 
 test("tasks are filtered by one of several statuses", () => {
   vi.setSystemTime(new Date("2026-11-02T09:00:00Z"));
-  updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "WAITING" });
+  updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "BACKLOG" });
 
-  expect(ids(listTasks(database, { anyOfStatuses: ["DONE", "WAITING"] }))).toEqual([
+  expect(ids(listTasks(database, { anyOfStatuses: ["DONE", "BACKLOG"] }))).toEqual([
     reportTaskId,
     cleanupTaskId,
   ]);
   expect(ids(listTasks(database, { anyOfStatuses: ["TODO"] }))).toEqual([invoiceTaskId]);
-  expect(listTasks(database, { anyOfStatuses: ["WAITING"], projectId: billingProjectId })).toEqual(
+  expect(listTasks(database, { anyOfStatuses: ["BACKLOG"], projectId: billingProjectId })).toEqual(
     [],
   );
   expect(() => listTasks(database, { anyOfStatuses: ["BLOCKED" as never] })).toThrow(ZodError);
