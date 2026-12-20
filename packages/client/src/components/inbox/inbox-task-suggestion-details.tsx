@@ -6,9 +6,13 @@ import {
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { ChangedLines } from "@/components/task/task-github-pull-request-card";
+import { LINK_SKELETON_CLASS_NAME } from "@/components/task/task-links";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { JiraIssue } from "@/lib/api";
 import { useGithubPullRequest } from "@/lib/github-pull-requests";
-import { JIRA_STATUS_CATEGORY_CLASS_NAMES, useJiraIssue } from "@/lib/jira-issues";
+import { useJiraIssue } from "@/lib/jira-issues";
+import { describeLinkStatus } from "@/lib/link-statuses";
+import { recognizeLink } from "@/lib/links";
 
 function DetailsLine({ children }: { children: ReactNode }) {
   return (
@@ -20,30 +24,46 @@ function DetailsLine({ children }: { children: ReactNode }) {
 
 // The separator stays with the detail it comes before, so that a line that wraps starts with a
 // detail and never ends with a separator alone.
-function Detail({ className, children }: { className?: string; children: ReactNode }) {
+function Detail({ children }: { children: ReactNode }) {
   return (
     <span className="whitespace-nowrap">
-      · <span className={cn("inline-flex gap-1", className)}>{children}</span>
+      · <span className="inline-flex items-center gap-1">{children}</span>
     </span>
   );
 }
 
 function DetailsSkeleton() {
-  return <Skeleton className="h-3 w-32 bg-muted-foreground/20" />;
+  return <Skeleton className={cn("h-3 w-32", LINK_SKELETON_CLASS_NAME)} />;
 }
 
-function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: string }) {
+function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
+  const { label, className, Icon } = describeLinkStatus({ service: "jira", ...status });
+  return (
+    <Detail>
+      <Icon className={cn("size-3.5", className)} aria-hidden />
+      {label}
+    </Detail>
+  );
+}
+
+function JiraIssueDetails({
+  url,
+  issueKey,
+  label,
+}: {
+  url: string;
+  issueKey: string;
+  label: string;
+}) {
   const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
   return (
     <DetailsLine>
-      <span className="whitespace-nowrap">{issueKey}</span>
+      <span className="whitespace-nowrap">{label}</span>
       {isPending && <DetailsSkeleton />}
       {issue !== undefined && issue !== null && (
         <>
           <Detail>{issue.type}</Detail>
-          <Detail className={JIRA_STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
-            {issue.status.name}
-          </Detail>
+          <JiraIssueStatus status={issue.status} />
           {issue.priority !== null && <Detail>{issue.priority}</Detail>}
         </>
       )}
@@ -51,13 +71,17 @@ function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: string }) 
   );
 }
 
-function GithubPullRequestDetails({ reference }: { reference: GithubPullRequestReference }) {
+function GithubPullRequestDetails({
+  reference,
+  label,
+}: {
+  reference: GithubPullRequestReference;
+  label: string;
+}) {
   const { data: pullRequest, isPending } = useGithubPullRequest(reference);
   return (
     <DetailsLine>
-      <span className="whitespace-nowrap">
-        {reference.repository}#{reference.number}
-      </span>
+      <span className="whitespace-nowrap">{label}</span>
       {isPending && <DetailsSkeleton />}
       {pullRequest !== undefined && pullRequest !== null && (
         <>
@@ -72,13 +96,17 @@ function GithubPullRequestDetails({ reference }: { reference: GithubPullRequestR
 }
 
 export function TaskSuggestionDetails({ url }: { url: string }) {
+  const recognizedLink = recognizeLink(url);
+  if (recognizedLink === null) {
+    return null;
+  }
   const issueKey = findJiraIssueKey(url);
   if (issueKey !== null) {
-    return <JiraIssueDetails url={url} issueKey={issueKey} />;
+    return <JiraIssueDetails url={url} issueKey={issueKey} label={recognizedLink.label} />;
   }
   const reference = findGithubPullRequest(url);
   if (reference !== null) {
-    return <GithubPullRequestDetails reference={reference} />;
+    return <GithubPullRequestDetails reference={reference} label={recognizedLink.label} />;
   }
   return null;
 }
