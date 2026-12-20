@@ -37,11 +37,11 @@ function isModifiedEnter(event: KeyboardEvent): boolean {
   return event.key === "Enter" && (event.metaKey || event.ctrlKey);
 }
 
-function useCurrentProjectId(): number | null {
+function useShownProjectId(): number | null {
   const projects = useProjects();
   const { projectId } = useParams();
-  const currentProject = projects.find((project) => String(project.id) === projectId);
-  return currentProject?.id ?? null;
+  const shownProject = projects.find((project) => String(project.id) === projectId);
+  return shownProject?.id ?? null;
 }
 
 type NewTaskFields = { title: string; projectId: number | null };
@@ -55,8 +55,11 @@ function NewTaskForm({
 }) {
   const queryClient = useQueryClient();
   const projects = useProjects();
-  const currentProjectId = useCurrentProjectId();
-  const [projectId, setProjectId] = useState(currentProjectId);
+  const shownProjectId = useShownProjectId();
+  // Undefined until the user chooses a project, so that the project of the page applies once the
+  // projects are loaded.
+  const [chosenProjectId, setChosenProjectId] = useState<number | null>();
+  const projectId = chosenProjectId === undefined ? shownProjectId : chosenProjectId;
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
@@ -81,7 +84,11 @@ function NewTaskForm({
         }
       }}
       onKeyDownCapture={(event) => {
-        if (isModifiedEnter(event)) {
+        // The list of the project select is in a portal, whose key presses React still passes
+        // through the form: Enter there chooses the highlighted project.
+        const isFromFormField =
+          event.target instanceof Node && event.currentTarget.contains(event.target);
+        if (isFromFormField && isModifiedEnter(event)) {
           // Runs before the fields, so that neither the title submits the form a second time nor
           // the project select opens its list.
           event.preventDefault();
@@ -95,10 +102,10 @@ function NewTaskForm({
       <div className="grid gap-2.5">
         <Select
           value={getProjectValue(projectId)}
-          onValueChange={(projectValue) => setProjectId(parseProjectValue(projectValue))}
+          onValueChange={(projectValue) => setChosenProjectId(parseProjectValue(projectValue))}
         >
           <SelectTrigger
-            aria-label={m.label_project()}
+            aria-label={m.project_edit_current({ project: project?.name ?? m.no_project() })}
             className={cn("w-full min-w-0", project === null && "text-muted-foreground")}
           >
             <SelectValue>
