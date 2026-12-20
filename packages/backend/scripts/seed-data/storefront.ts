@@ -123,8 +123,20 @@ export const storefront: SeedProject = {
     },
     {
       title: "Show the delivery date on the product page",
-      description:
-        "The product page tells the date an order placed now arrives, from the stock of the nearest warehouse and the delivery option. After the cut-off time of the warehouse, the date moves to the next day.",
+      description: `The product page tells the date an order placed now arrives, from the stock of the nearest warehouse and the delivery option. After the cut-off time of the warehouse, the date moves to the next day.
+
+### Context
+
+- **Decision:** the backend computes the date, as it already knows the stock of each warehouse, and the page only formats it.
+- **Constraint:** the warehouse service gives the cut-off times and keeps them in its cache for an hour.
+- **Question:** what a product out of stock in every warehouse shows, for the PO to decide.
+
+### Plan
+
+1. Compute the delivery estimate from the stock and the cut-off time of each warehouse.
+2. Show the date under the price, with the cut-off time in a tooltip.
+3. Address the review feedback on the pull request.
+4. Get the preview approved by the PO, then merge.`,
       jiraKey: "SHOP-1472",
       status: "IN_PROGRESS",
       links: [
