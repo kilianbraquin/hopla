@@ -46,8 +46,8 @@ function signaledTaskIds(): number[] {
   return listSignaledTasks(database).map((task) => task.id);
 }
 
-function modificationDate(): string {
-  return getTask(database, { taskId }).updatedAt.toISOString();
+function modificationDate(): Date {
+  return getTask(database, { taskId }).updatedAt;
 }
 
 beforeEach(() => {
@@ -149,7 +149,7 @@ test("a link whose status changed moves the modification date of its task", () =
 
   observeStatus(PULL_REQUEST_URL, APPROVED);
 
-  expect(modificationDate()).toBe("2026-03-01T10:00:00.000Z");
+  expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
 });
 
 test("a link whose status changed registers no activity of an actor on its task", () => {
@@ -168,7 +168,7 @@ test("a link observed for the first time keeps the modification date of its task
 
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
 
-  expect(modificationDate()).toBe("2026-03-01T09:00:00.000Z");
+  expect(modificationDate()).toEqual(new Date("2026-03-01T09:00:00Z"));
 });
 
 test("a status that comes back to the one last seen keeps the modification date of its task", () => {
@@ -179,7 +179,7 @@ test("a status that comes back to the one last seen keeps the modification date 
 
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
 
-  expect(modificationDate()).toBe("2026-03-01T10:00:00.000Z");
+  expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
 });
 
 test("a task lists the signals of each of its links, the last changed first", () => {
@@ -418,7 +418,7 @@ test("comments the user answered keep the modification date of their task", () =
 
   observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
 
-  expect(modificationDate()).toBe("2026-03-01T10:00:00.000Z");
+  expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
 });
 
 test("a deleted comment that leaves only comments already seen is seen at once", () => {
@@ -464,14 +464,14 @@ test("a task whose only signals are of a kind that is not enabled is not signale
   expect(listSignaledTasks(database)).toEqual([]);
 });
 
-test("a change of a kind of signal that is not enabled keeps the modification date of its task", () => {
+test("an observation of a kind of signal that is not enabled keeps the modification date of its task", () => {
   observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
   updateSettings(database, GITHUB_STATUS_ONLY);
   vi.setSystemTime("2026-03-01T10:00:00Z");
 
   observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T09:30:00.000Z"));
 
-  expect(modificationDate()).toBe("2026-03-01T09:00:00.000Z");
+  expect(modificationDate()).toEqual(new Date("2026-03-01T09:00:00Z"));
 });
 
 test("a kind of signal that is enabled again lists what it observed meanwhile", () => {

@@ -184,15 +184,14 @@ export function recordLinkObservations(
         value,
         seenValue: storedObservation.seenValue,
       });
-      const seenValue = isWorthSignaling(values) ? values.seenValue : value;
+      const isSignal = isWorthSignaling(values) && !isSameValue(value, values.seenValue);
       transaction
         .update(linkObservations)
-        .set({ value, seenValue, changedAt: observedAt })
+        .set({ value, seenValue: isSignal ? values.seenValue : value, changedAt: observedAt })
         .where(isObservation)
         .run();
 
-      const isEnabledSignal = !isSameValue(value, seenValue) && isSignalEnabled(settings, values);
-      if (isEnabledSignal) {
+      if (isSignal && isSignalEnabled(settings, values)) {
         // A signaled task goes up the lists sorted by their latest modification.
         moveTaskModificationDate(transaction, taskId, observedAt);
       }

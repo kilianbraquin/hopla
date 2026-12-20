@@ -17,7 +17,6 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 - `listTasks` narrows, sorts and limits the tasks itself: the client applies none of it to the tasks it fetched. A filter named `anyOf…` keeps the tasks that have one of several values, where the others take a single value, and a task must match every filter given.
 - Every write runs in a transaction and records the change of its task (`recordTaskChange` in `actions/task-changes.ts`), which moves the modification date of the task and registers the `actorId` among its actors. A write that changes nothing records nothing and does not fail. Nothing keeps what a change was: a task has no history.
 - Two kinds of writes record no change. The ones that change no task that remains: an actor, the settings, a connection, a project or a tag that is created, changed, moved or deleted, and a deleted task. And the writes of the inbox, which take no `actorId`: what a link tells and what the user saw of it are not changes to its task.
-- An observation that becomes a signal of an enabled kind moves the modification date of its task (`moveTaskModificationDate`) without recording a change: its task goes up the lists sorted by that date, and the synchronization is not an actor.
 
 ## Actors
 
