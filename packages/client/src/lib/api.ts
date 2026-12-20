@@ -17,6 +17,8 @@ type ClaudeCodeSessionInfo = InferResponseType<
   200
 >;
 type MachineRepositories = InferResponseType<typeof client.repositories.$get, 200>;
+type Version = InferResponseType<typeof client.version.$get, 200>;
+type LatestVersion = InferResponseType<typeof client.version.latest.$get, 200>;
 
 export type JiraConnection = NonNullable<
   InferResponseType<typeof client.integrations.jira.connection.$get, 200>
@@ -340,12 +342,28 @@ export async function fetchSettings(): Promise<Settings> {
   return response.json();
 }
 
-export async function fetchVersion(): Promise<string> {
+export async function fetchVersion(): Promise<Version> {
   const response = await client.version.$get();
   if (!response.ok) {
     throw new Error(`Reading the version failed with status ${response.status}`);
   }
-  return (await response.json()).version;
+  return response.json();
+}
+
+// GitHub may be out of reach or refuse the requests without a token: the version is shown
+// without the latest one.
+export async function fetchLatestVersion(): Promise<LatestVersion | null> {
+  const response = await client.version.latest.$get();
+  // Read before the checks narrow the response, which has no other declared status: the error of
+  // a status the route does not declare, such as a 500, would read it from `never`.
+  const { status } = response;
+  if (response.status === BAD_GATEWAY) {
+    return null;
+  }
+  if (response.status !== 200) {
+    throw new Error(`Reading the latest version failed with status ${status}`);
+  }
+  return response.json();
 }
 
 export async function updateSettings(changedSettings: Partial<Settings>): Promise<void> {

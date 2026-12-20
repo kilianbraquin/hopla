@@ -33,7 +33,9 @@ export function InlineCopyableCode({ code }: { code: string }) {
   );
 }
 
-export function ClaudeCodeCommand({ command, className }: { command: string; className?: string }) {
+type CommandProps = { command: string; className?: string };
+
+function LabeledCommand({ label, command, className }: CommandProps & { label: string }) {
   return (
     <div
       className={cn(
@@ -42,9 +44,7 @@ export function ClaudeCodeCommand({ command, className }: { command: string; cla
       )}
     >
       <div className="flex items-center gap-1 pr-1">
-        <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-          {m.label_with_claude_code()}
-        </span>
+        <span className="min-w-0 flex-1 text-xs text-muted-foreground">{label}</span>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -70,4 +70,14 @@ export function ClaudeCodeCommand({ command, className }: { command: string; cla
       </code>
     </div>
   );
+}
+
+export function ClaudeCodeCommand({ command, className }: CommandProps) {
+  return (
+    <LabeledCommand label={m.label_with_claude_code()} command={command} className={className} />
+  );
+}
+
+export function TerminalCommand({ command, className }: CommandProps) {
+  return <LabeledCommand label={m.label_in_a_terminal()} command={command} className={className} />;
 }
