@@ -5,6 +5,7 @@ paths:
   - "packages/client/src/components/task/task-list.tsx"
   - "packages/client/src/pages/inbox-page.tsx"
   - "packages/client/src/lib/selected-task.ts"
+  - "packages/client/src/lib/inbox.ts"
   - "packages/client/src/pages/task-redirect.tsx"
 ---
 
@@ -18,4 +19,5 @@ paths:
 - Keep the order the rows had when the dialog opened until it closes: a task that leaves the rows, or that a change sorts again, stays selectable at its place, so that handling a task then going to the next one follows the list.
 - Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog.
 - Let Escape give a field its saved value back before it closes the dialog.
-- Mark the signals of a task as seen once the dialog shows the task, without a button or a toast, and keep showing them until it closes or selects another task: opening a task is reading its signals, and the inbox stops listing them once they are seen.
+- Mark the signals of a task as seen once the dialog shows the task, without a button or a toast: opening a task is reading its signals.
+- Keep showing the signals the dialog marked as seen until it closes or selects another task: the inbox stops listing a signal once it is seen, while the user is still reading it.

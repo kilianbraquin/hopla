@@ -7,7 +7,7 @@ import SlackIcon from "@/icons/slack.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import type { LinkService } from "@/lib/links";
 
-export type SvgIcon = ComponentType<SVGProps<SVGSVGElement>>;
+type SvgIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export const LINK_SERVICES: Record<
   LinkService,

@@ -1,18 +1,69 @@
+import { IconMessageCircle } from "@tabler/icons-react";
 import { cn } from "cn";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
-import type { Signal, TaskSummary } from "@/lib/api";
-import { useInbox } from "@/lib/inbox";
-import { describeSignal } from "@/lib/link-statuses";
+import type { GithubPullRequest, Signal, TaskSummary } from "@/lib/api";
+import { describeGithubChecks } from "@/lib/github-pull-requests";
+import { findSignalsOfTask, useInbox } from "@/lib/inbox";
+import { LINK_SERVICES } from "@/lib/link-services";
+import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
+import { m } from "@/paraglide/messages.js";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 // As tall as a line of the title, so that the status icon stays on its first line.
 const FIRST_LINE_CLASS_NAME = "h-5 items-center";
 
-// The same array for every task without signals, so that its row is not rendered again.
-const NO_SIGNALS: Signal[] = [];
+const GITHUB_PULL_REQUEST_STATUS_SIGNAL_LABELS: Record<GithubPullRequest["status"], string> = {
+  draft: m.signal_pull_request_draft(),
+  reviewNeeded: m.signal_pull_request_review_needed(),
+  changesRequested: m.signal_pull_request_changes_requested(),
+  approved: m.signal_pull_request_approved(),
+  merged: m.signal_pull_request_merged(),
+  closed: m.signal_pull_request_closed(),
+};
+
+type LinkComments = Extract<Signal, { kind: "comments" }>["value"];
+
+const COMMENTS_SIGNAL_LABELS: Record<LinkComments["service"], string> = {
+  github: m.signal_pull_request_comment(),
+  jira: m.signal_jira_comment(),
+};
+
+function describeStatusSignal(status: LinkStatus) {
+  switch (status.service) {
+    case "github":
+      return {
+        ...describeLinkStatus(status),
+        label: GITHUB_PULL_REQUEST_STATUS_SIGNAL_LABELS[status.status],
+      };
+    case "jira":
+      // The logo of Jira, not the icon of the category of the status: its circle reads as the
+      // status of a task next to the one of the row, and the label already names the status.
+      return {
+        label: m.signal_jira_status({ status: status.name }),
+        className: LINK_SERVICES.jira.iconClassName,
+        Icon: LINK_SERVICES.jira.Icon,
+      };
+  }
+}
+
+// The label of a signal tells what is new, where the one of a status names the state of its link.
+function describeSignal(signal: Signal) {
+  switch (signal.kind) {
+    case "status":
+      return describeStatusSignal(signal.value);
+    case "comments":
+      return {
+        label: COMMENTS_SIGNAL_LABELS[signal.value.service],
+        className: "text-muted-foreground",
+        Icon: IconMessageCircle,
+      };
+    case "checks":
+      return describeGithubChecks(signal.value.state);
+  }
+}
 
 function TaskSignals({ signals }: { signals: Signal[] }) {
   return (
@@ -95,7 +146,7 @@ export function TaskRows({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const targetTask = tasks.find((task) => task.id === targetTaskId);
   // Without Jira and GitHub, or until the inbox loads, no task is signaled.
-  const signaledTasks = useInbox()?.signaledTasks ?? [];
+  const inbox = useInbox();
   const [searchParams] = useSearchParams();
   // Without the selected task, the search of the view stays the same while a task is selected, and so do the rows.
   const viewSearch = withoutSelectedTask(searchParams).toString();
@@ -107,10 +158,7 @@ export function TaskRows({
           <TaskListItem
             key={task.id}
             task={task}
-            signals={
-              signaledTasks.find((signaledTask) => signaledTask.id === task.id)?.signals ??
-              NO_SIGNALS
-            }
+            signals={findSignalsOfTask(inbox, task.id)}
             viewSearch={viewSearch}
             hasMenuOpen={isMenuOpen && task.id === targetTaskId}
             onMenuTarget={setTargetTaskId}

@@ -43,8 +43,13 @@ function markSignalsSeen(signals: Signal[]): Promise<void> {
   );
 }
 
-// The same array at each render of a task without signals, which marks nothing as seen again.
+// The same array for every task without signals, so that neither a row nor an effect takes it
+// for new signals at each render.
 const NO_SIGNALS: Signal[] = [];
+
+export function findSignalsOfTask(inbox: Inbox | undefined, taskId: number): Signal[] {
+  return inbox?.signaledTasks.find((task) => task.id === taskId)?.signals ?? NO_SIGNALS;
+}
 
 function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean {
   return signal.linkId === otherSignal.linkId && signal.kind === otherSignal.kind;
@@ -54,8 +59,7 @@ function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean
 // for as long as the task is shown, as the inbox stops listing them at once.
 export function useSignalsMarkedSeen(taskId: number): Signal[] {
   const queryClient = useQueryClient();
-  const unseenSignals =
-    useInbox()?.signaledTasks.find((task) => task.id === taskId)?.signals ?? NO_SIGNALS;
+  const unseenSignals = findSignalsOfTask(useInbox(), taskId);
   const [signalsMarkedSeen, setSignalsMarkedSeen] = useState(NO_SIGNALS);
   const { mutate: markSeen } = useMutation({
     mutationFn: markSignalsSeen,
@@ -83,8 +87,8 @@ export function useSignalsMarkedSeen(taskId: number): Signal[] {
   return signalsMarkedSeen;
 }
 
-// The toast that undoes outlives the signals it comes from, which leave the inbox and the dialog
-// of their task: undoing is not the mutation of a component.
+// The toast that undoes outlives the signals it comes from, which leave the inbox: undoing is not
+// the mutation of a component.
 function showTasksAgain(queryClient: QueryClient, tasks: SignaledTask[]): void {
   const seenValuesBefore = tasks.flatMap((task) =>
     task.signals.map(({ linkId, kind, seenValue }) => ({ linkId, kind, seenValue })),
