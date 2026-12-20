@@ -45,7 +45,7 @@ function StatusSelect({
   );
 }
 
-export function TaskStatusSelect({ task }: { task: Pick<TaskDetails, "id" | "status"> }) {
+export function TaskStatusSelect({ task }: { task: Pick<TaskDetails, "id" | "status" | "links"> }) {
   const { status, changeStatus } = useTaskStatusControls(task);
   return <StatusSelect status={status} onStatusChange={changeStatus} />;
 }

@@ -3,8 +3,12 @@ import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { StatusIcon } from "@/components/status-icon";
 import { setTaskStatus, type TaskStatus, type TaskSummary } from "@/lib/api";
-import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import {
+  invalidateDatabaseQueries,
+  invalidateDatabaseQueriesOtherThanTask,
+} from "@/lib/database-queries";
 import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
+import { useReadLinks } from "@/lib/links";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
@@ -21,26 +25,33 @@ export function parseTaskStatus(value: string): TaskStatus {
   return value;
 }
 
-export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status">) {
+export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | "links">) {
   const queryClient = useQueryClient();
   const { mutateAsync: synchronize } = useSynchronizationMutation();
+  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
+  const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
   const setStatus = useMutation({
     mutationFn: (status: TaskStatus) => setTaskStatus(task.id, status),
     // Read when the change is asked for: the task can be read again with its new status before
     // the backend answers.
     onMutate: (newStatus) => ({
-      isReopening:
-        ARCHIVED_STATUSES.includes(task.status) && !ARCHIVED_STATUSES.includes(newStatus),
+      isReopeningWithReadLinks:
+        hasReadLinks &&
+        ARCHIVED_STATUSES.includes(task.status) &&
+        !ARCHIVED_STATUSES.includes(newStatus),
     }),
-    onSuccess: (_nothing, _newStatus, { isReopening }) => {
-      // The synchronization does not read the links of an archived task: the task is read again
-      // once it has read them, as what it observed of them before would be shown as their current
-      // status until then. A synchronization reads every query again once it succeeds, and tells
-      // its failure with its own toast.
-      if (isReopening) {
-        return synchronize().catch(() => invalidateDatabaseQueries(queryClient));
+    onSuccess: (_nothing, _newStatus, { isReopeningWithReadLinks }) => {
+      if (!isReopeningWithReadLinks) {
+        return invalidateDatabaseQueries(queryClient);
       }
-      return invalidateDatabaseQueries(queryClient);
+      // The synchronization does not read the links of an archived task: the task itself is read
+      // again once it has read them, as what it observed of them before would be shown as their
+      // current status until then. A synchronization reads every query again once it succeeds, and
+      // tells its failure with its own toast.
+      return Promise.all([
+        invalidateDatabaseQueriesOtherThanTask(queryClient, task.id),
+        synchronize().catch(() => invalidateDatabaseQueries(queryClient)),
+      ]);
     },
     onError: () => toast.error(m.status_edit_failed()),
   });

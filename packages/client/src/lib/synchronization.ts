@@ -12,7 +12,7 @@ export function useSynchronizationMutation() {
     mutationFn: synchronizeInbox,
     // A synchronization reads Jira and GitHub again: what was read from them before is stale too.
     onSuccess: () => queryClient.invalidateQueries(),
-    onError: () => toast.error(m.inbox_synchronize_failed()),
+    onError: () => toast.error(m.integrations_synchronize_failed()),
   });
 }
 

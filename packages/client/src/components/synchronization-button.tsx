@@ -30,11 +30,11 @@ export function SynchronizationButton({
           onClick={() => synchronize.mutate()}
         >
           <IconRefresh aria-hidden className={cn(isSynchronizing && "animate-spin")} />
-          <span className="sr-only">{m.inbox_synchronize()}</span>
+          <span className="sr-only">{m.action_synchronize()}</span>
           {synchronization !== null && formatElapsedTimeAgo(synchronization.finishedAt)}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{m.inbox_synchronize()}</TooltipContent>
+      <TooltipContent>{m.action_synchronize()}</TooltipContent>
     </Tooltip>
   );
 }
