@@ -18,6 +18,7 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question) that you keep current.
 6. Projects and tags: you create the ones a task needs; you only use the existing ones and tell me when a task fits none.
 7. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own; neither.
+8. A task that is not to be started yet: you create it in BACKLOG, and I move it to TODO when its turn comes; you create every task in TODO, and the backlog is mine to fill.
 
 Then ask me one open question: whether there is anything else you must always or never do with Hopla.
 
