@@ -31,7 +31,7 @@ export const GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES: Record<GithubPullRequest["s
   reviewNeeded: "text-status-in-progress",
   changesRequested: "text-destructive",
   approved: "text-status-done",
-  merged: "text-status-waiting",
+  merged: "text-github-merged",
   closed: "text-destructive",
 };
 

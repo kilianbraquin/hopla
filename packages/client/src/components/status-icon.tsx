@@ -4,9 +4,9 @@ import { STATUS_LABELS } from "@/lib/format";
 
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_COLOR_CLASS_NAMES: Record<TaskStatus, string> = {
+  BACKLOG: "text-status-backlog! *:text-inherit!",
   TODO: "text-status-todo! *:text-inherit!",
   IN_PROGRESS: "text-status-in-progress! *:text-inherit!",
-  WAITING: "text-status-waiting! *:text-inherit!",
   DONE: "text-status-done! *:text-inherit!",
   CANCELED: "text-status-canceled! *:text-inherit!",
 };
@@ -22,17 +22,21 @@ const SVG_PROPS = {
 const CENTER = GRID_SIZE / 2;
 const RING = { cx: CENTER, cy: CENTER, r: 6.75, stroke: "currentColor", strokeWidth: 1.5 };
 const DISC = { cx: CENTER, cy: CENTER, r: 7.5 };
-const HALF_DISC_RADIUS = 4.25;
+const DASH_COUNT = 8;
+const DASH_CHORD = 3;
+const DASH_LENGTH = 2 * RING.r * Math.asin(DASH_CHORD / (2 * RING.r));
+const DASH_PERIOD = (2 * Math.PI * RING.r) / DASH_COUNT;
+// The offset centers a dash on each of the four cardinal points, which keeps the ring 15px wide, and the chord of these dashes runs between two half pixels.
+const DASHED_RING = {
+  ...RING,
+  strokeDasharray: `${DASH_LENGTH} ${DASH_PERIOD - DASH_LENGTH}`,
+  strokeDashoffset: DASH_LENGTH / 2,
+};
+// The edges of the half disc fall on half pixels, and it stays as far from the ring as the ring is thick.
+const HALF_DISC_RADIUS = 4.5;
 // The right half of an inner disc, from 12 to 6 o'clock.
 const HALF_DISC_PATH = `M${CENTER} ${CENTER - HALF_DISC_RADIUS}A${HALF_DISC_RADIUS} ${HALF_DISC_RADIUS} 0 0 1 ${CENTER} ${CENTER + HALF_DISC_RADIUS}Z`;
 
-// The edges of the bars and the tips of their round ends fall on whole or half pixels, which keeps them sharp at 2x.
-const PAUSE_BARS = {
-  d: "M6.25 5.75v4.5M9.75 5.75v4.5",
-  stroke: "currentColor",
-  strokeWidth: 1.5,
-  strokeLinecap: "round",
-} as const;
 // A glyph is the outline of a stroke √2 wide, with round ends, drawn at 45° between points whose coordinates are both whole or both halves: its edges then run along the diagonals of the pixels, which keeps them sharp at 1x as at 2x.
 const GLYPH_STROKE_WIDTH = Math.SQRT2;
 
@@ -61,6 +65,8 @@ function CutOutDisc({ disc, glyphOutline }: { disc: Disc; glyphOutline: string }
 
 function StatusShape({ status }: { status: TaskStatus }) {
   switch (status) {
+    case "BACKLOG":
+      return <circle {...DASHED_RING} />;
     case "TODO":
       return <circle {...RING} />;
     case "IN_PROGRESS":
@@ -68,13 +74,6 @@ function StatusShape({ status }: { status: TaskStatus }) {
         <>
           <circle {...RING} />
           <path d={HALF_DISC_PATH} fill="currentColor" />
-        </>
-      );
-    case "WAITING":
-      return (
-        <>
-          <circle {...RING} />
-          <path {...PAUSE_BARS} />
         </>
       );
     case "DONE":

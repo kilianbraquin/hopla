@@ -25,7 +25,7 @@ const STATUS_CLASS_NAMES: Record<GithubPullRequest["status"], string> = {
   reviewNeeded: "bg-status-in-progress/15 text-status-in-progress",
   changesRequested: "bg-destructive/15 text-destructive",
   approved: "bg-status-done/15 text-status-done",
-  merged: "bg-status-waiting/15 text-status-waiting",
+  merged: "bg-github-merged/15 text-github-merged",
   closed: "bg-destructive/15 text-destructive",
 };
 
