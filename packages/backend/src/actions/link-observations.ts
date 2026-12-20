@@ -5,6 +5,7 @@ import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../datab
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema } from "./schemas.ts";
 import { getSettings, type Settings } from "./settings.ts";
+import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
 const linkStatusSchema = z.discriminatedUnion("service", [
@@ -137,23 +138,29 @@ export function recordLinkObservations(
 
   database.transaction((transaction) => {
     const observedAt = new Date();
-    const existingLinkIds = new Set(
+    const settings = getSettings(transaction);
+    const activeTaskIdsByLinkId = new Map(
       transaction
-        .select({ id: links.id })
+        .select({ id: links.id, taskId: links.taskId })
         .from(links)
+        .innerJoin(tasks, eq(tasks.id, links.taskId))
         .where(
-          inJsonArray(
-            links.id,
-            observations.map((observation) => observation.linkId),
+          and(
+            inJsonArray(
+              links.id,
+              observations.map((observation) => observation.linkId),
+            ),
+            isTaskActive,
           ),
         )
         .all()
-        .map((link) => link.id),
+        .map((link) => [link.id, link.taskId]),
     );
 
     for (const { linkId, kind, value } of observations) {
-      // A link can be removed while its page is being read.
-      if (!existingLinkIds.has(linkId)) {
+      const taskId = activeTaskIdsByLinkId.get(linkId);
+      // A link can be removed, or its task archived, while its page is being read.
+      if (taskId === undefined) {
         continue;
       }
       const isObservation = and(
@@ -181,15 +188,17 @@ export function recordLinkObservations(
         value,
         seenValue: storedObservation.seenValue,
       });
+      const isSignal = isWorthSignaling(values) && !isSameValue(value, values.seenValue);
       transaction
         .update(linkObservations)
-        .set({
-          value,
-          seenValue: isWorthSignaling(values) ? values.seenValue : value,
-          changedAt: observedAt,
-        })
+        .set({ value, seenValue: isSignal ? values.seenValue : value, changedAt: observedAt })
         .where(isObservation)
         .run();
+
+      if (isSignal && isSignalEnabled(settings, values)) {
+        // A signaled task goes up the lists sorted by their latest modification.
+        moveTaskModificationDate(transaction, taskId, observedAt);
+      }
     }
   });
 }

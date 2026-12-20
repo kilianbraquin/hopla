@@ -58,9 +58,9 @@ const DEFAULT_SETTINGS: Settings = {
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
-    tasks: { sorting: "creationDate" },
-    project: { sorting: "creationDate" },
-    tag: { sorting: "creationDate" },
+    tasks: { sorting: "status" },
+    project: { sorting: "status" },
+    tag: { sorting: "status" },
   },
   isGettingStartedGuideHidden: false,
 };

@@ -32,9 +32,9 @@ test("GET /api/settings returns every setting, changed or not", async () => {
     newSessionPrompt: "Resume {task}",
     workingDirectoriesByProjectId: {},
     taskDisplays: {
-      tasks: { sorting: "creationDate" },
-      project: { sorting: "creationDate" },
-      tag: { sorting: "creationDate" },
+      tasks: { sorting: "status" },
+      project: { sorting: "status" },
+      tag: { sorting: "status" },
     },
     isGettingStartedGuideHidden: false,
   });
