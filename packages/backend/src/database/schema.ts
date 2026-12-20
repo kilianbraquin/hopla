@@ -39,20 +39,6 @@ export const tasks = sqliteTable(
   ],
 );
 
-export const subtasks = sqliteTable(
-  "subtasks",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    taskId: integer("task_id")
-      .notNull()
-      .references(() => tasks.id, { onDelete: "cascade" }),
-    title: text("title").notNull(),
-    checked: integer("checked", { mode: "boolean" }).notNull(),
-    position: integer("position").notNull(),
-  },
-  (table) => [index("subtasks_task_id_index").on(table.taskId)],
-);
-
 export const links = sqliteTable(
   "links",
   {

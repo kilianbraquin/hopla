@@ -12,7 +12,6 @@ test("migrations create every table from an empty database", () => {
   expect(tableNames).toEqual(
     expect.arrayContaining([
       "tasks",
-      "subtasks",
       "links",
       "projects",
       "tags",
