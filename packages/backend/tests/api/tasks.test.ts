@@ -232,7 +232,7 @@ test("POST /api/tasks creates a task in the name of the client actor", async () 
   expect(actorIdsThatChangedTask(database, createdTaskId)).toEqual(["client"]);
 });
 
-test("POST /api/tasks creates a task from its title alone, to do and without a project", async () => {
+test("POST /api/tasks creates a task from its title alone, in the backlog and without a project", async () => {
   const response = await postTask({ title: "Send the reminders" });
 
   expect(response.status).toBe(201);
@@ -241,7 +241,7 @@ test("POST /api/tasks creates a task from its title alone, to do and without a p
   expect(task).toMatchObject({
     title: "Send the reminders",
     description: null,
-    status: "TODO",
+    status: "BACKLOG",
     project: null,
     tags: [],
   });

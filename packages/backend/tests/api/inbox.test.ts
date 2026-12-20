@@ -54,6 +54,7 @@ beforeEach(() => {
   taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Ship the feature",
+    status: "TODO",
     links: [PULL_REQUEST_URL],
   });
   const [pullRequestLink] = listActiveTaskLinks(database);

@@ -26,7 +26,7 @@ export const createTaskInput = z.strictObject({
   actorId: actorIdSchema,
   title: taskTitleSchema,
   description: taskDescriptionSchema.optional(),
-  status: statusSchema.default("TODO"),
+  status: statusSchema.default("BACKLOG"),
   links: z.array(linkUrlSchema).default([]),
   projectId: idSchema.optional(),
   tagIds: z.array(idSchema).default([]),

@@ -227,6 +227,7 @@ test("the reads of a task leave out the color of its project and its creation da
   await call("createTask", {
     actorId: "agent-11111111",
     title: "Add magic link sign-in",
+    status: "TODO",
     projectId: 1,
   });
   const taskSummary = {

@@ -10,11 +10,13 @@ export function openDatabaseWithSampleTasks() {
   const reportTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the quarterly report",
+    status: "TODO",
     links: ["https://acme.atlassian.net/browse/PROJ-7"],
   });
   const invoiceTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Fix the invoice export",
+    status: "TODO",
     projectId: billingProjectId,
     links: ["https://github.com/acme/app/pull/12"],
   });
