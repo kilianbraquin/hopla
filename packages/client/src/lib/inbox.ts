@@ -58,11 +58,18 @@ function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean
   return signal.linkId === otherSignal.linkId && signal.kind === otherSignal.kind;
 }
 
+function replaceSignalsOfSameObservations(signals: Signal[], newSignals: Signal[]): Signal[] {
+  const signalsOfOtherObservations = signals.filter(
+    (signal) => !newSignals.some((newSignal) => isSignalOfSameObservation(newSignal, signal)),
+  );
+  return [...signalsOfOtherObservations, ...newSignals];
+}
+
 // Selecting a task is reading its signals: they are marked as seen without a toast, and returned
 // for as long as the task is selected, as the inbox stops listing them at once.
 export function useSignalsMarkedSeen(taskId: number): Signal[] {
   const queryClient = useQueryClient();
-  const unseenSignals = findSignalsOfTask(useInbox(), taskId);
+  const signals = findSignalsOfTask(useInbox(), taskId);
   const [signalsSeenWhileSelected, setSignalsSeenWhileSelected] = useState<Signal[]>([]);
   const { mutate: markSeen } = useMutation({
     mutationFn: markSignalsSeen,
@@ -70,24 +77,17 @@ export function useSignalsMarkedSeen(taskId: number): Signal[] {
     onError: () => toast.error(m.inbox_mark_seen_failed()),
   });
 
-  // A signal that comes while the task is selected takes the place of the one of its observation.
-  if (unseenSignals.some((signal) => !signalsSeenWhileSelected.includes(signal))) {
-    setSignalsSeenWhileSelected([
-      ...signalsSeenWhileSelected.filter(
-        (signalSeenWhileSelected) =>
-          !unseenSignals.some((signal) =>
-            isSignalOfSameObservation(signal, signalSeenWhileSelected),
-          ),
-      ),
-      ...unseenSignals,
-    ]);
+  if (signals.some((signal) => !signalsSeenWhileSelected.includes(signal))) {
+    setSignalsSeenWhileSelected(
+      replaceSignalsOfSameObservations(signalsSeenWhileSelected, signals),
+    );
   }
 
   useEffect(() => {
-    if (unseenSignals.length > 0) {
-      markSeen(unseenSignals);
+    if (signals.length > 0) {
+      markSeen(signals);
     }
-  }, [unseenSignals, markSeen]);
+  }, [signals, markSeen]);
 
   return signalsSeenWhileSelected;
 }

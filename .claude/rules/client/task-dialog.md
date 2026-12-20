@@ -20,4 +20,5 @@ paths:
 - Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog.
 - Let Escape give a field its saved value back before it closes the dialog.
 - Mark the signals of a task as seen once the dialog shows the task, without a button or a toast: opening a task is reading its signals.
+- Mark as seen a signal that comes while the dialog shows its task too, and show it with the others: the dialog is where the signals of its task are read, however long it stays open.
 - Keep showing the signals the dialog marked as seen until it closes or selects another task: the inbox stops listing a signal once it is seen, while the user is still reading it.
