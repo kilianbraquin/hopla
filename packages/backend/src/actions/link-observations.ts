@@ -1,6 +1,6 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "../database/client.ts";
+import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema } from "./schemas.ts";
@@ -116,6 +116,22 @@ export function listActiveTaskLinks(database: Database) {
     .where(isTaskActive)
     .orderBy(links.id)
     .all();
+}
+
+// The synchronization no longer reads the links of an archived task: the status it observed last
+// is the one the link had when its task was archived.
+export function selectLinkStatuses(transaction: Transaction, taskId: number) {
+  const { enabledIntegrations } = getSettings(transaction);
+  return transaction
+    .select({ url: links.url, status: linkObservations.value })
+    .from(linkObservations)
+    .innerJoin(links, eq(links.id, linkObservations.linkId))
+    .innerJoin(tasks, eq(tasks.id, links.taskId))
+    .where(and(eq(links.taskId, taskId), eq(linkObservations.kind, "status"), isTaskActive))
+    .orderBy(links.id)
+    .all()
+    .map(({ url, status }) => ({ url, status: linkStatusSchema.parse(status) }))
+    .filter(({ status }) => enabledIntegrations.includes(status.service));
 }
 
 export const recordLinkObservationsInput = z.strictObject({

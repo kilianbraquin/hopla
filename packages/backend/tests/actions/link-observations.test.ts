@@ -692,3 +692,48 @@ test("a seen value of another kind is refused and changes nothing", () => {
   ).toThrow(ZodError);
   expect(signaledTaskIds()).toEqual([taskId]);
 });
+
+function linkStatuses() {
+  return getTask(database, { taskId }).linkStatuses;
+}
+
+test("a task is read with the status observed last of each of its links, signaled or not", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  observeStatus(ISSUE_URL, IN_REVIEW);
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(linkStatuses()).toEqual([
+    { url: PULL_REQUEST_URL, status: APPROVED },
+    { url: ISSUE_URL, status: IN_REVIEW },
+  ]);
+});
+
+test("a task is read without a status for a link whose status was never observed", () => {
+  observeStatus(ISSUE_URL, IN_REVIEW);
+  recordLinkObservations(database, {
+    observations: [
+      {
+        linkId: linkIdOf(PULL_REQUEST_URL),
+        kind: "comments",
+        value: { service: "github", latestUnansweredCommentAt: null },
+      },
+    ],
+  });
+
+  expect(linkStatuses()).toEqual([{ url: ISSUE_URL, status: IN_REVIEW }]);
+});
+
+test("an archived task is read without the statuses of its links, which are no longer observed", () => {
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+
+  expect(linkStatuses()).toEqual([]);
+});
+
+test("a task is read without the statuses of its links of a disabled integration", () => {
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeStatus(ISSUE_URL, IN_REVIEW);
+  updateSettings(database, { enabledIntegrations: ["jira"] });
+
+  expect(linkStatuses()).toEqual([{ url: ISSUE_URL, status: IN_REVIEW }]);
+});
