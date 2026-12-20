@@ -34,7 +34,10 @@ export function inboxQueryOptions(isInboxAvailable: boolean) {
 }
 
 export function useInbox(): Inbox | undefined {
-  return useQuery(inboxQueryOptions(useIsInboxAvailable())).data;
+  const isInboxAvailable = useIsInboxAvailable();
+  const { data: inbox } = useQuery(inboxQueryOptions(isInboxAvailable));
+  // The query keeps what it read before Jira and GitHub were disabled.
+  return isInboxAvailable ? inbox : undefined;
 }
 
 function markSignalsSeen(signals: Signal[]): Promise<void> {
