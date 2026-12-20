@@ -110,13 +110,13 @@ function TaskDialog({
         }}
       >
         <DialogTitle className="sr-only">{task?.title}</DialogTitle>
-        {/* The header starts and ends with a ghost button, whose icon stands inside it: the header
-            is as far from its edge on both sides, which lines the drawings of these icons up with
-            the title and with the right edge of the cards. */}
-        <header className="flex shrink-0 items-center gap-2 border-b p-2 @md:px-3">
-          {navigation}
+        {/* The header is as far from its edges as the body, and the ghost buttons at its ends reach
+            into it by the space their icon stands inside them, which lines the drawings of these
+            icons up with the title and with the right edge of the cards. */}
+        <header className="flex shrink-0 items-center gap-2 border-b p-2 @md:px-6">
+          {navigation !== null && <div className="@md:-ml-3">{navigation}</div>}
           {task !== undefined && <TaskReferenceCopyButton taskId={task.id} />}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2 @md:-mr-3">
             {task !== undefined && (
               <>
                 <TaskSessionsMenu actors={task.actors} />

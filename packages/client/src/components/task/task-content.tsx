@@ -10,7 +10,7 @@ import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { TaskDetails } from "@/lib/api";
+import type { Signal, TaskDetails } from "@/lib/api";
 import { useInbox, useSignalsMarkedSeen } from "@/lib/inbox";
 import { useReadLinks } from "@/lib/links";
 import { useTags } from "@/lib/tags";
@@ -66,9 +66,8 @@ function AddLinkButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function TaskLinksCard({ task }: { task: TaskDetails }) {
+function TaskLinksCard({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
   const inbox = useInbox();
-  const signals = useSignalsMarkedSeen(task.id);
   const [isAddingLink, setIsAddingLink] = useState(false);
   const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
   const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
@@ -105,19 +104,23 @@ function TaskLinksCard({ task }: { task: TaskDetails }) {
 }
 
 export function TaskBody({ task }: { task: TaskDetails }) {
+  // Marked by the body, which the dialog always shows, rather than by what shows the signals:
+  // showing a task is reading its signals.
+  const signals = useSignalsMarkedSeen(task.id);
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
-    // the title.
+    // the title. The description comes before the panel in the document, so that the focus goes
+    // from the title to the description as the eye does in two columns: one column shows it last.
     <div className="grid @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
         <TaskTitle taskId={task.id} title={task.title} />
       </div>
+      <div className="@container order-last min-w-0 p-4 @md:px-6 @md:pb-6">
+        <TaskDescription taskId={task.id} description={task.description} />
+      </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />
-        <TaskLinksCard task={task} />
-      </div>
-      <div className="@container min-w-0 p-4 @md:px-6 @md:pb-6">
-        <TaskDescription taskId={task.id} description={task.description} />
+        <TaskLinksCard task={task} signals={signals} />
       </div>
     </div>
   );
