@@ -81,7 +81,7 @@ function Priority({ priority }: { priority: string }) {
   );
 }
 
-function IssueDetails({ issue, status }: { issue: JiraIssue; status: JiraIssue["status"] }) {
+function IssueDetails({ issue }: { issue: JiraIssue }) {
   return (
     <>
       <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -92,8 +92,8 @@ function IssueDetails({ issue, status }: { issue: JiraIssue; status: JiraIssue["
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{issue.summary}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[status.category]}>
-            {status.name}
+          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
+            {issue.status.name}
           </LinkCardStatus>
         </LinkCardProperty>
         <LinkCardProperty label={m.jira_issue_assignee()}>
@@ -135,7 +135,7 @@ function JiraIssueCard({
   if (issue === undefined || issue === null) {
     return <UnavailableLinkCard message={m.jira_issue_unavailable()} url={url} />;
   }
-  return <IssueDetails issue={issue} status={observedStatus ?? issue.status} />;
+  return <IssueDetails issue={{ ...issue, status: observedStatus ?? issue.status }} />;
 }
 
 export function JiraIssueHoverCard({

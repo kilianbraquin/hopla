@@ -71,11 +71,9 @@ export function ChangedLines({ additions, deletions }: { additions: number; dele
 function PullRequestDetails({
   reference,
   pullRequest,
-  status,
 }: {
   reference: GithubPullRequestReference;
   pullRequest: GithubPullRequest;
-  status: GithubPullRequest["status"];
 }) {
   return (
     <>
@@ -89,8 +87,8 @@ function PullRequestDetails({
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{pullRequest.title}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CLASS_NAMES[status]}>
-            {GITHUB_PULL_REQUEST_STATUS_LABELS[status]}
+          <LinkCardStatus className={STATUS_CLASS_NAMES[pullRequest.status]}>
+            {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
           </LinkCardStatus>
         </LinkCardProperty>
         {pullRequest.author !== null && (
@@ -131,8 +129,7 @@ function GithubPullRequestCard({
   return (
     <PullRequestDetails
       reference={reference}
-      pullRequest={pullRequest}
-      status={observedStatus ?? pullRequest.status}
+      pullRequest={{ ...pullRequest, status: observedStatus ?? pullRequest.status }}
     />
   );
 }

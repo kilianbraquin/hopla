@@ -1,10 +1,13 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
+import { useEffect } from "react";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
-import { SYNCHRONIZED_SERVICES } from "@/components/synchronization-button";
+import { useSynchronizationMutation } from "@/components/synchronization-button";
 import type { Synchronization } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
 import { integrationSettingsUrl } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
+
+const SYNCHRONIZED_SERVICES = ["jira", "github"] as const;
 
 // An integration that could not be read is told, so that an empty inbox is never taken for
 // nothing to handle. A service that could not be reached is told quietly, as nothing in the
@@ -18,6 +21,18 @@ export function InboxSynchronizationFailures({
     const status = synchronization?.[service];
     return status !== undefined && status !== "synchronized";
   });
+
+  // A machine that wakes up synchronizes before its network is back: the inbox asks once for
+  // another synchronization when it finds a service that could not be reached.
+  const hasUnreachableService = failedServices.some(
+    (service) => synchronization?.[service] === "unreachable",
+  );
+  const { mutate: synchronize } = useSynchronizationMutation();
+  useEffect(() => {
+    if (hasUnreachableService) {
+      synchronize();
+    }
+  }, [hasUnreachableService, synchronize]);
 
   if (failedServices.length === 0) {
     return null;

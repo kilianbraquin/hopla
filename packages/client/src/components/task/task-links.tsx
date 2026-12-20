@@ -480,7 +480,7 @@ function LinkItem({
 }: {
   taskId: number;
   url: string;
-  observedStatus: LinkStatus | undefined;
+  observedStatus?: LinkStatus;
   isEditing: boolean;
   hasPreview: boolean;
   onStartEditing: () => void;
@@ -608,7 +608,6 @@ export function TaskLinks({
     return {
       taskId,
       url,
-      observedStatus: findObservedStatusOf(url),
       isEditing: url === editedUrl,
       hasPreview,
       onStartEditing: () => setEditedUrl(url),
@@ -619,26 +618,32 @@ export function TaskLinks({
 
   return (
     <ul aria-label={m.label_links()} className="flex min-w-0 flex-col gap-1">
-      {jiraIssueLinks.map(({ url, issueKey }) => (
-        <LinkItem key={url} {...linkItemProps(url)}>
-          <JiraIssueRow
-            url={url}
-            issueKey={issueKey}
-            observedStatus={findObservedStatusOf(url)}
-            signals={findSignalsOf(url)}
-          />
-        </LinkItem>
-      ))}
-      {githubPullRequestLinks.map(({ url, reference }) => (
-        <LinkItem key={url} {...linkItemProps(url)}>
-          <GithubPullRequestRow
-            url={url}
-            reference={reference}
-            observedStatus={findObservedStatusOf(url)}
-            signals={findSignalsOf(url)}
-          />
-        </LinkItem>
-      ))}
+      {jiraIssueLinks.map(({ url, issueKey }) => {
+        const observedStatus = findObservedStatusOf(url);
+        return (
+          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
+            <JiraIssueRow
+              url={url}
+              issueKey={issueKey}
+              observedStatus={observedStatus}
+              signals={findSignalsOf(url)}
+            />
+          </LinkItem>
+        );
+      })}
+      {githubPullRequestLinks.map(({ url, reference }) => {
+        const observedStatus = findObservedStatusOf(url);
+        return (
+          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
+            <GithubPullRequestRow
+              url={url}
+              reference={reference}
+              observedStatus={observedStatus}
+              signals={findSignalsOf(url)}
+            />
+          </LinkItem>
+        );
+      })}
       {otherUrls.map((url) => {
         const recognizedLink = recognizeLink(url);
         return (
