@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/kilianbraquin/hopla/compare/v1.7.0...v1.8.0) (2026-12-20)
+
+
+### Features
+
+* cover more of the workflow in the setup-workflow prompt ([#43](https://github.com/kilianbraquin/hopla/issues/43)) ([ce804e0](https://github.com/kilianbraquin/hopla/commit/ce804e0547d4d6c61cf333d4edfdb91ef509d753))
+* show in the settings when a newer version of hopla is available ([#45](https://github.com/kilianbraquin/hopla/issues/45)) ([ed4b944](https://github.com/kilianbraquin/hopla/commit/ed4b944cd5307c0c00034f7a98168669cb779d72))
+
 ## [1.7.0](https://github.com/kilianbraquin/hopla/compare/v1.6.0...v1.7.0) (2026-12-20)
 
 
