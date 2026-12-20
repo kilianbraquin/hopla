@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
+import { useSignalsMarkedSeen } from "@/lib/inbox";
 import { useMediaQuery } from "@/lib/media-query";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
@@ -51,6 +52,26 @@ function TaskDialogCloseButton() {
   );
 }
 
+function LoadedTaskDialogBody({
+  task,
+  hasTwoColumns,
+}: {
+  task: TaskDetails;
+  hasTwoColumns: boolean;
+}) {
+  // Above the two bodies, so that the signals are kept when the screen crosses the width that
+  // swaps them.
+  const signals = useSignalsMarkedSeen(task.id);
+  if (hasTwoColumns) {
+    return <TwoColumnTaskBody key={task.id} task={task} signals={signals} />;
+  }
+  return (
+    <div className="p-4 @md:p-6">
+      <TaskBody key={task.id} task={task} signals={signals} />
+    </div>
+  );
+}
+
 function TaskDialogBody({
   task,
   error,
@@ -69,14 +90,7 @@ function TaskDialogBody({
   if (task === undefined) {
     return null;
   }
-  if (hasTwoColumns) {
-    return <TwoColumnTaskBody key={task.id} task={task} />;
-  }
-  return (
-    <div className="p-4 @md:p-6">
-      <TaskBody key={task.id} task={task} />
-    </div>
-  );
+  return <LoadedTaskDialogBody task={task} hasTwoColumns={hasTwoColumns} />;
 }
 
 function TaskDialog({

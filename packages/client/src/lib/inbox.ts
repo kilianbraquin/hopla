@@ -6,8 +6,15 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { fetchInbox, type Inbox, type SignaledTask, updateSeenLinkObservations } from "@/lib/api";
+import {
+  fetchInbox,
+  type Inbox,
+  type Signal,
+  type SignaledTask,
+  updateSeenLinkObservations,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
@@ -30,8 +37,50 @@ export function useInbox(): Inbox | undefined {
   return useQuery(inboxQueryOptions(useIsInboxAvailable())).data;
 }
 
-export function useSignaledTask(taskId: number): SignaledTask | undefined {
-  return useInbox()?.signaledTasks.find((task) => task.id === taskId);
+function markSignalsSeen(signals: Signal[]): Promise<void> {
+  return updateSeenLinkObservations(
+    signals.map(({ linkId, kind, value }) => ({ linkId, kind, seenValue: value })),
+  );
+}
+
+// The same array at each render of a task without signals, which marks nothing as seen again.
+const NO_SIGNALS: Signal[] = [];
+
+function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean {
+  return signal.linkId === otherSignal.linkId && signal.kind === otherSignal.kind;
+}
+
+// Showing a task is reading its signals: they are marked as seen without a toast, and returned
+// for as long as the task is shown, as the inbox stops listing them at once.
+export function useSignalsMarkedSeen(taskId: number): Signal[] {
+  const queryClient = useQueryClient();
+  const unseenSignals =
+    useInbox()?.signaledTasks.find((task) => task.id === taskId)?.signals ?? NO_SIGNALS;
+  const [signalsMarkedSeen, setSignalsMarkedSeen] = useState(NO_SIGNALS);
+  const { mutate: markSeen } = useMutation({
+    mutationFn: markSignalsSeen,
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
+    onError: () => toast.error(m.inbox_mark_seen_failed()),
+  });
+
+  // A signal that comes while the task is shown takes the place of the one of its observation.
+  if (unseenSignals.some((signal) => !signalsMarkedSeen.includes(signal))) {
+    setSignalsMarkedSeen([
+      ...signalsMarkedSeen.filter(
+        (signalMarkedSeen) =>
+          !unseenSignals.some((signal) => isSignalOfSameObservation(signal, signalMarkedSeen)),
+      ),
+      ...unseenSignals,
+    ]);
+  }
+
+  useEffect(() => {
+    if (unseenSignals.length > 0) {
+      markSeen(unseenSignals);
+    }
+  }, [unseenSignals, markSeen]);
+
+  return signalsMarkedSeen;
 }
 
 // The toast that undoes outlives the signals it comes from, which leave the inbox and the dialog
@@ -51,12 +100,7 @@ function showTasksAgain(queryClient: QueryClient, tasks: SignaledTask[]): void {
 export function useMarkTasksSeen() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (tasks: SignaledTask[]) =>
-      updateSeenLinkObservations(
-        tasks.flatMap((task) =>
-          task.signals.map(({ linkId, kind, value }) => ({ linkId, kind, seenValue: value })),
-        ),
-      ),
+    mutationFn: (tasks: SignaledTask[]) => markSignalsSeen(tasks.flatMap((task) => task.signals)),
     onSuccess: (_nothing, tasks) => {
       toast(
         tasks.length === 1 ? m.inbox_task_seen() : m.inbox_tasks_seen({ count: tasks.length }),
