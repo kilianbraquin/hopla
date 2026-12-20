@@ -23,7 +23,7 @@ export function parseTaskStatus(value: string): TaskStatus {
 
 export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status">) {
   const queryClient = useQueryClient();
-  const { mutate: synchronize } = useSynchronizationMutation();
+  const { mutateAsync: synchronize } = useSynchronizationMutation();
   const setStatus = useMutation({
     mutationFn: (status: TaskStatus) => setTaskStatus(task.id, status),
     // Read when the change is asked for: the task can be read again with its new status before
@@ -33,10 +33,12 @@ export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status">) 
         ARCHIVED_STATUSES.includes(task.status) && !ARCHIVED_STATUSES.includes(newStatus),
     }),
     onSuccess: (_nothing, _newStatus, { isReopening }) => {
-      // The synchronization does not read the links of an archived task: what it observed of them
-      // before is shown as their current status until it reads them again.
+      // The synchronization does not read the links of an archived task: the task is read again
+      // once it has read them, as what it observed of them before would be shown as their current
+      // status until then. A synchronization reads every query again once it succeeds, and tells
+      // its failure with its own toast.
       if (isReopening) {
-        synchronize();
+        return synchronize().catch(() => invalidateDatabaseQueries(queryClient));
       }
       return invalidateDatabaseQueries(queryClient);
     },
