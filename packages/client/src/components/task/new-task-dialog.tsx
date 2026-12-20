@@ -86,9 +86,9 @@ function NewTaskForm({
       onKeyDownCapture={(event) => {
         // The list of the project select is in a portal, whose key presses React still passes
         // through the form: Enter there chooses the highlighted project.
-        const isFromFormField =
+        const isOutsideProjectList =
           event.target instanceof Node && event.currentTarget.contains(event.target);
-        if (isFromFormField && isModifiedEnter(event)) {
+        if (isOutsideProjectList && isModifiedEnter(event)) {
           // Runs before the fields, so that neither the title submits the form a second time nor
           // the project select opens its list.
           event.preventDefault();
