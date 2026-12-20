@@ -139,14 +139,18 @@ export function recordLinkObservations(
   database.transaction((transaction) => {
     const observedAt = new Date();
     const settings = getSettings(transaction);
-    const taskIdsByLinkId = new Map(
+    const activeTaskIdsByLinkId = new Map(
       transaction
         .select({ id: links.id, taskId: links.taskId })
         .from(links)
+        .innerJoin(tasks, eq(tasks.id, links.taskId))
         .where(
-          inJsonArray(
-            links.id,
-            observations.map((observation) => observation.linkId),
+          and(
+            inJsonArray(
+              links.id,
+              observations.map((observation) => observation.linkId),
+            ),
+            isTaskActive,
           ),
         )
         .all()
@@ -154,8 +158,8 @@ export function recordLinkObservations(
     );
 
     for (const { linkId, kind, value } of observations) {
-      const taskId = taskIdsByLinkId.get(linkId);
-      // A link can be removed while its page is being read.
+      const taskId = activeTaskIdsByLinkId.get(linkId);
+      // A link can be removed, or its task archived, while its page is being read.
       if (taskId === undefined) {
         continue;
       }

@@ -277,6 +277,20 @@ test("an archived task is no longer signaled", () => {
   expect(listSignaledTasks(database)).toEqual([]);
 });
 
+test("the observation of a link whose task was archived in the meantime is left out", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  const linkId = linkIdOf(PULL_REQUEST_URL);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+  vi.setSystemTime("2026-03-01T11:00:00Z");
+
+  recordLinkObservations(database, { observations: [{ linkId, kind: "status", value: MERGED }] });
+
+  expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "IN_PROGRESS" });
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
 test("a link whose URL is replaced loses what was observed of the previous one", () => {
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
   observeStatus(PULL_REQUEST_URL, APPROVED);
@@ -322,6 +336,16 @@ test("a disabled integration signals nothing of what it observed", () => {
   updateSettings(database, { enabledIntegrations: ["jira"] });
 
   expect(listSignaledTasks(database)[0]?.signals.map((signal) => signal.url)).toEqual([ISSUE_URL]);
+});
+
+test("an observation of a disabled integration keeps the modification date of its task", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  updateSettings(database, { enabledIntegrations: ["jira"] });
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(modificationDate()).toEqual(new Date("2026-03-01T09:00:00Z"));
 });
 
 test("the same status with its fields in another order is not a change", () => {
@@ -462,6 +486,15 @@ test("a task whose only signals are of a kind that is not enabled is not signale
   updateSettings(database, GITHUB_STATUS_ONLY);
 
   expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("a comment written after the one last seen moves the modification date of its task", () => {
+  observeComments(PULL_REQUEST_URL, NO_UNANSWERED_COMMENT);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+
+  observeComments(PULL_REQUEST_URL, commentedAt("2026-03-01T09:30:00.000Z"));
+
+  expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
 });
 
 test("an observation of a kind of signal that is not enabled keeps the modification date of its task", () => {
