@@ -147,7 +147,7 @@ function LinkLine({
   label: string;
   className: string;
   Icon: TablerIcon;
-  labelClassName: string;
+  labelClassName?: string;
 }) {
   return (
     <span className="flex gap-1.5">
@@ -159,14 +159,17 @@ function LinkLine({
   );
 }
 
-function LinkStatusLine({ status }: { status: LinkStatus }) {
+function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
+  if (status === undefined) {
+    return <LinkStatusLineSkeleton />;
+  }
   return (
     <LinkLine {...describeLinkStatus(status)} labelClassName="font-normal text-muted-foreground" />
   );
 }
 
 function LinkSignalLine({ signal }: { signal: Signal }) {
-  return <LinkLine {...describeSignal(signal)} labelClassName="text-foreground" />;
+  return <LinkLine {...describeSignal(signal)} />;
 }
 
 // A row is highlighted with the default color of a skeleton, which would hide it.
@@ -226,10 +229,6 @@ function LinkRow({
 
 type ReadLinkPage = { summary: string; status: LinkStatus };
 
-function ReadLinkStatusLine({ status }: { status: LinkStatus | undefined }) {
-  return status === undefined ? <LinkStatusLineSkeleton /> : <LinkStatusLine status={status} />;
-}
-
 function ReadLinkRow({
   url,
   service,
@@ -257,19 +256,20 @@ function ReadLinkRow({
   const isUnreadable = !isPending && page === null;
   const hasStatusSignal = signals.some((signal) => signal.kind === "status");
   const showsStatus = !isUnreadable && !hasStatusSignal;
+  const isSignaled = signals.length > 0;
   return (
     <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
       <LinkServiceIcon service={service} />
       <LinkLabel>{label}</LinkLabel>
-      {signals.length > 0 && <SignalDot />}
+      {isSignaled && <SignalDot />}
       {isPending ? (
         <LinkSecondaryTextSkeleton />
       ) : (
         <LinkSecondaryText>{page?.summary ?? formatLinkAddress(url)}</LinkSecondaryText>
       )}
-      {(showsStatus || signals.length > 0) && (
+      {(showsStatus || isSignaled) && (
         <LinkLines>
-          {showsStatus && <ReadLinkStatusLine status={status} />}
+          {showsStatus && <LinkStatusLine status={status} />}
           {signals.map((signal) => (
             <LinkSignalLine key={signal.kind} signal={signal} />
           ))}

@@ -44,7 +44,7 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   closed: IconGitPullRequestClosed,
 };
 
-export type GithubChecksState = Extract<Signal, { kind: "checks" }>["value"]["state"];
+type GithubChecksState = Extract<Signal, { kind: "checks" }>["value"]["state"];
 
 export function describeGithubChecks(state: GithubChecksState): {
   label: string;
