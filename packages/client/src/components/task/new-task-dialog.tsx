@@ -2,15 +2,14 @@ import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
-import { useMatch, useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
   getProjectValue,
   parseProjectValue,
   TaskProjectLabel,
-  TaskProjectOptions,
 } from "@/components/task/task-project-controls";
-import { TruncatedSelectItem } from "@/components/task/task-project-select";
+import { TaskProjectSelectContent } from "@/components/task/task-project-select";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,14 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useProjects } from "@/lib/projects";
@@ -47,27 +39,24 @@ function isModifiedEnter(event: KeyboardEvent): boolean {
 
 function useCurrentProjectId(): number | null {
   const projects = useProjects();
-  const projectPageMatch = useMatch("/projects/:projectId");
-  const currentProject = projects.find(
-    (project) => String(project.id) === projectPageMatch?.params.projectId,
-  );
+  const { projectId } = useParams();
+  const currentProject = projects.find((project) => String(project.id) === projectId);
   return currentProject?.id ?? null;
 }
 
 type NewTaskFields = { title: string; projectId: number | null };
 
 function NewTaskForm({
-  initialProjectId,
   save,
   onSaved,
 }: {
-  initialProjectId: number | null;
   save: (newTask: NewTaskFields) => Promise<void>;
   onSaved: () => void;
 }) {
   const queryClient = useQueryClient();
   const projects = useProjects();
-  const [projectId, setProjectId] = useState(initialProjectId);
+  const currentProjectId = useCurrentProjectId();
+  const [projectId, setProjectId] = useState(currentProjectId);
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
@@ -91,9 +80,10 @@ function NewTaskForm({
           creating.mutate({ title: trimmedTitle, projectId });
         }
       }}
-      onKeyDown={(event) => {
+      onKeyDownCapture={(event) => {
         if (isModifiedEnter(event)) {
-          // Keeps the title field from submitting the form a second time.
+          // Runs before the fields, so that neither the title submits the form a second time nor
+          // the project select opens its list.
           event.preventDefault();
           event.currentTarget.requestSubmit();
         }
@@ -110,26 +100,12 @@ function NewTaskForm({
           <SelectTrigger
             aria-label={m.label_project()}
             className={cn("w-full min-w-0", project === null && "text-muted-foreground")}
-            onKeyDown={(event) => {
-              // Radix opens the list on Enter, modified or not: the form creates the task instead.
-              if (isModifiedEnter(event)) {
-                event.preventDefault();
-              }
-            }}
           >
             <SelectValue>
               <TaskProjectLabel project={project} />
             </SelectValue>
           </SelectTrigger>
-          <SelectContent className="max-w-72">
-            <SelectGroup>
-              <TaskProjectOptions
-                projects={projects}
-                RadioItem={TruncatedSelectItem}
-                Separator={SelectSeparator}
-              />
-            </SelectGroup>
-          </SelectContent>
+          <TaskProjectSelectContent projects={projects} />
         </Select>
         <Input
           autoFocus
@@ -162,7 +138,6 @@ export function NewTaskDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const currentProjectId = useCurrentProjectId();
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -182,11 +157,7 @@ export function NewTaskDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} aria-describedby={undefined}>
-        <NewTaskForm
-          initialProjectId={currentProjectId}
-          save={createTaskAndSelectIt}
-          onSaved={() => onOpenChange(false)}
-        />
+        <NewTaskForm save={createTaskAndSelectIt} onSaved={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

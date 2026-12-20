@@ -18,8 +18,22 @@ import {
 import type { Project, TaskDetails } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
-export function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
+function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
   return <SelectItem {...props} className="*:[span]:last:min-w-0" />;
+}
+
+export function TaskProjectSelectContent({ projects }: { projects: Project[] }) {
+  return (
+    <SelectContent className="max-w-72">
+      <SelectGroup>
+        <TaskProjectOptions
+          projects={projects}
+          RadioItem={TruncatedSelectItem}
+          Separator={SelectSeparator}
+        />
+      </SelectGroup>
+    </SelectContent>
+  );
 }
 
 function ProjectSelect({
@@ -41,15 +55,7 @@ function ProjectSelect({
           <TaskProjectLabel project={project} />
         </SelectValue>
       </TaskPropertySelectTrigger>
-      <SelectContent className="max-w-72">
-        <SelectGroup>
-          <TaskProjectOptions
-            projects={projects}
-            RadioItem={TruncatedSelectItem}
-            Separator={SelectSeparator}
-          />
-        </SelectGroup>
-      </SelectContent>
+      <TaskProjectSelectContent projects={projects} />
     </Select>
   );
 }
