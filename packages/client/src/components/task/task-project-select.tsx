@@ -18,7 +18,7 @@ import {
 import type { Project, TaskDetails } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
-function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
+export function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
   return <SelectItem {...props} className="*:[span]:last:min-w-0" />;
 }
 
