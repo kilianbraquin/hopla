@@ -55,24 +55,26 @@ function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean
   return signal.linkId === otherSignal.linkId && signal.kind === otherSignal.kind;
 }
 
-// Showing a task is reading its signals: they are marked as seen without a toast, and returned
-// for as long as the task is shown, as the inbox stops listing them at once.
+// Selecting a task is reading its signals: they are marked as seen without a toast, and returned
+// for as long as the task is selected, as the inbox stops listing them at once.
 export function useSignalsMarkedSeen(taskId: number): Signal[] {
   const queryClient = useQueryClient();
   const unseenSignals = findSignalsOfTask(useInbox(), taskId);
-  const [signalsMarkedSeen, setSignalsMarkedSeen] = useState(NO_SIGNALS);
+  const [signalsSeenWhileSelected, setSignalsSeenWhileSelected] = useState<Signal[]>([]);
   const { mutate: markSeen } = useMutation({
     mutationFn: markSignalsSeen,
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.inbox_mark_seen_failed()),
   });
 
-  // A signal that comes while the task is shown takes the place of the one of its observation.
-  if (unseenSignals.some((signal) => !signalsMarkedSeen.includes(signal))) {
-    setSignalsMarkedSeen([
-      ...signalsMarkedSeen.filter(
-        (signalMarkedSeen) =>
-          !unseenSignals.some((signal) => isSignalOfSameObservation(signal, signalMarkedSeen)),
+  // A signal that comes while the task is selected takes the place of the one of its observation.
+  if (unseenSignals.some((signal) => !signalsSeenWhileSelected.includes(signal))) {
+    setSignalsSeenWhileSelected([
+      ...signalsSeenWhileSelected.filter(
+        (signalSeenWhileSelected) =>
+          !unseenSignals.some((signal) =>
+            isSignalOfSameObservation(signal, signalSeenWhileSelected),
+          ),
       ),
       ...unseenSignals,
     ]);
@@ -84,7 +86,7 @@ export function useSignalsMarkedSeen(taskId: number): Signal[] {
     }
   }, [unseenSignals, markSeen]);
 
-  return signalsMarkedSeen;
+  return signalsSeenWhileSelected;
 }
 
 // The toast that undoes outlives the signals it comes from, which leave the inbox: undoing is not
