@@ -22,6 +22,20 @@ function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
   return <SelectItem {...props} className="*:[span]:last:min-w-0" />;
 }
 
+export function TaskProjectSelectContent({ projects }: { projects: Project[] }) {
+  return (
+    <SelectContent className="max-w-72">
+      <SelectGroup>
+        <TaskProjectOptions
+          projects={projects}
+          RadioItem={TruncatedSelectItem}
+          Separator={SelectSeparator}
+        />
+      </SelectGroup>
+    </SelectContent>
+  );
+}
+
 function ProjectSelect({
   project,
   projects,
@@ -41,15 +55,7 @@ function ProjectSelect({
           <TaskProjectLabel project={project} />
         </SelectValue>
       </TaskPropertySelectTrigger>
-      <SelectContent className="max-w-72">
-        <SelectGroup>
-          <TaskProjectOptions
-            projects={projects}
-            RadioItem={TruncatedSelectItem}
-            Separator={SelectSeparator}
-          />
-        </SelectGroup>
-      </SelectContent>
+      <TaskProjectSelectContent projects={projects} />
     </Select>
   );
 }
