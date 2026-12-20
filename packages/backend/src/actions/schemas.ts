@@ -32,12 +32,12 @@ export const tagNameSchema = nonEmptyText.describe("Name of the tag, which no ot
 export const statusSchema = z
   .enum(TASK_STATUSES)
   .describe(
-    "TODO: not started. IN_PROGRESS: started and able to move forward. WAITING: blocked by something external (a review, an answer, a release). DONE: finished (final status). CANCELED: abandoned (final status).",
+    "BACKLOG: not to be started yet. TODO: ready to be started. IN_PROGRESS: started. DONE: finished (final status). CANCELED: abandoned (final status).",
   );
 export const taskSortingSchema = z
   .enum(["status", "modificationDate", "creationDate", "archivingDate", "title"])
   .describe(
-    "Order of the tasks. status: in progress, waiting, to do, done, then canceled. modificationDate: most recently modified first. creationDate: most recently created first. archivingDate: most recently archived first, then the active tasks. title: alphabetical, whatever the case and the accents. The tasks a sorting does not tell apart go from the most recently modified.",
+    "Order of the tasks. status: in progress, to do, backlog, done, then canceled. modificationDate: most recently modified first. creationDate: most recently created first. archivingDate: most recently archived first, then the active tasks. title: alphabetical, whatever the case and the accents. The tasks a sorting does not tell apart go from the most recently modified.",
   );
 export const dateTimeSchema = z.iso
   .datetime({ offset: true })

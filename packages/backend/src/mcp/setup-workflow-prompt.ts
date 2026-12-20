@@ -34,7 +34,7 @@ Propose these rules too, which no answer changes, and leave out the ones I refus
 - Search for an existing task before creating one: two tasks for one piece of work split what is known of it.
 - Name a task by its reference (Hopla#22) whenever you mention one.
 - Add the pages of the work to its task as its links, as soon as each one exists (a ticket, a pull request, a document).
-- Set a task to IN_PROGRESS when work on it starts, and to WAITING once it cannot move forward without something external, saying what it waits for.
+- Set a task to IN_PROGRESS when work on it starts.
 - When Hopla cannot be reached, say so and go on with the work.
 - Only the main session follows these rules: a subagent reads and changes no task unless its brief asks for it.
 

@@ -180,7 +180,7 @@ export const storefront: SeedProject = {
     {
       title: "Limit the quantity of a product per order",
       jiraKey: "SHOP-1461",
-      status: "WAITING",
+      status: "IN_PROGRESS",
       createdDaysAgo: 15,
       updatedDaysAgo: 6,
     },
@@ -188,16 +188,15 @@ export const storefront: SeedProject = {
       title: "Tell the customer why the quantity of a product is limited",
       description: "Only worth it once the limits API tells the reason of each limit (SHOP-1461).",
       jiraKey: "SHOP-1462",
-      status: "TODO",
+      status: "BACKLOG",
       createdDaysAgo: 14,
     },
     {
       title: "Choose between a grid and a list for the search results on mobile",
       tags: ["scoping"],
       jiraKey: "SHOP-1465",
-      status: "WAITING",
+      status: "BACKLOG",
       createdDaysAgo: 11,
-      updatedDaysAgo: 7,
     },
     {
       title: "Fix the payment that fails after the 3D Secure step on Safari",
