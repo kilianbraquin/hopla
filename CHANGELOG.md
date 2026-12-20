@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/kilianbraquin/hopla/compare/v1.6.0...v1.7.0) (2026-12-20)
+
+
+### Features
+
+* lay out the dialog of a task with a panel of cards ([#42](https://github.com/kilianbraquin/hopla/issues/42)) ([d42dac7](https://github.com/kilianbraquin/hopla/commit/d42dac7dd5fbcfa1b2321c3a9d2778a91bb900a6))
+* tell the signals of a link in the dialog of a task as its row does ([#40](https://github.com/kilianbraquin/hopla/issues/40)) ([a1d2e44](https://github.com/kilianbraquin/hopla/commit/a1d2e446e23bb640ece7b29f7004bf9cc4351703))
+
 ## [1.6.0](https://github.com/kilianbraquin/hopla/compare/v1.5.0...v1.6.0) (2026-12-20)
 
 
