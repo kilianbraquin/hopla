@@ -1,9 +1,20 @@
 import { IconChevronRight } from "@tabler/icons-react";
+import { cn } from "cn";
 import { type ReactNode, useId } from "react";
 import { Link } from "react-router";
 
+const SURFACE_CLASS_NAME = "divide-y divide-border/60 rounded-xl bg-card text-sm";
+
 export function SettingsSurface({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-border/60 rounded-xl bg-card text-sm">{children}</div>;
+  return <div className={SURFACE_CLASS_NAME}>{children}</div>;
+}
+
+export function SettingsList({ children }: { children: ReactNode }) {
+  return (
+    <ul className={cn(SURFACE_CLASS_NAME, "*:first:rounded-t-xl *:last:rounded-b-xl")}>
+      {children}
+    </ul>
+  );
 }
 
 export function SettingsSection({
@@ -51,7 +62,7 @@ export function SettingsLinkRow({ to, children }: { to: string; children: ReactN
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 px-4 py-3 outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex items-center gap-3 px-4 py-3 rounded-[inherit] outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {children}
       <IconChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

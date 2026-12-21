@@ -231,7 +231,7 @@
   "integration_enabled": "Activée",
   "integration_not_connected": "Non connecté",
   "integration_disabled_hint": "Activez l'intégration pour accéder à ses options",
-  "integration_account": "Compte",
+  "integration_connection": "Compte",
   "integration_claude_code_summary": "Ouvrir une session depuis une tâche",
   "integration_jira_summary": "Suivre vos tickets et leurs commentaires",
   "integration_github_summary": "Suivre vos pull requests, leurs reviews et leur CI",

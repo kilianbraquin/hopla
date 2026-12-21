@@ -37,7 +37,7 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
   );
 }
 
-function GithubAccount() {
+function GithubConnectionOption() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
 
   if (error !== null) {
@@ -70,7 +70,7 @@ function GithubOptions() {
   return (
     <>
       <ConnectionSection>
-        <GithubAccount />
+        <GithubConnectionOption />
       </ConnectionSection>
       <SignalKindsSection integrationId="github" />
     </>

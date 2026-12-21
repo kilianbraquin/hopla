@@ -6,6 +6,7 @@ import { ProjectIcon } from "@/components/project-icon";
 import { SettingsDetailHeader } from "@/components/settings/settings-detail-header";
 import {
   SettingsLinkRow,
+  SettingsList,
   SettingsSection,
   SettingsSurface,
 } from "@/components/settings/settings-surface";
@@ -15,6 +16,8 @@ import { projectsQueryOptions } from "@/lib/projects";
 import { useIsIntegrationEnabled } from "@/lib/settings";
 import { projectSettingsUrl, SETTINGS_PROJECTS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
+
+const MESSAGE_CLASS_NAME = "px-1 text-sm text-muted-foreground";
 
 function ProjectRow({ project }: { project: Project }) {
   return (
@@ -40,23 +43,24 @@ function ProjectRow({ project }: { project: Project }) {
 export function ProjectSettingsList() {
   const { data: projects, error } = useQuery(projectsQueryOptions);
 
-  if (error !== null) {
-    return <p className="px-1 text-sm text-destructive">{m.projects_load_failed()}</p>;
-  }
   if (projects === undefined) {
-    return null;
+    return error === null ? null : (
+      <p className={cn(MESSAGE_CLASS_NAME, "text-destructive")}>{m.projects_load_failed()}</p>
+    );
   }
   if (projects.length === 0) {
-    return <p className="px-1 text-sm text-muted-foreground">{m.settings_projects_none()}</p>;
+    return <p className={MESSAGE_CLASS_NAME}>{m.settings_projects_none()}</p>;
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="px-1 text-sm text-muted-foreground">{m.settings_projects_description()}</p>
-      <SettingsSurface>
+      <p className={MESSAGE_CLASS_NAME}>{m.settings_projects_description()}</p>
+      <SettingsList>
         {projects.map((project) => (
-          <ProjectRow key={project.id} project={project} />
+          <li key={project.id}>
+            <ProjectRow project={project} />
+          </li>
         ))}
-      </SettingsSurface>
+      </SettingsList>
     </div>
   );
 }
@@ -66,16 +70,15 @@ export function ProjectSettings() {
   const { data: projects, error } = useQuery(projectsQueryOptions);
   const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
 
-  if (error !== null) {
-    return <p className="px-1 text-sm text-destructive">{m.project_load_failed()}</p>;
-  }
   if (projects === undefined) {
-    return null;
+    return error === null ? null : (
+      <p className={cn(MESSAGE_CLASS_NAME, "text-destructive")}>{m.project_load_failed()}</p>
+    );
   }
 
   const project = projects.find((candidate) => String(candidate.id) === settingsProjectId);
   if (project === undefined) {
-    return <p className="px-1 text-sm text-muted-foreground">{m.project_not_found()}</p>;
+    return <p className={MESSAGE_CLASS_NAME}>{m.project_not_found()}</p>;
   }
 
   return (

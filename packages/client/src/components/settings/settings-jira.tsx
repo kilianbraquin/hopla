@@ -3,7 +3,7 @@ import {
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
-import { JiraAccount } from "@/components/settings/settings-jira-connection";
+import { JiraConnectionOption } from "@/components/settings/settings-jira-connection";
 import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
@@ -19,7 +19,7 @@ function JiraOptions() {
   return (
     <>
       <ConnectionSection>
-        <JiraAccount />
+        <JiraConnectionOption />
       </ConnectionSection>
       <SignalKindsSection integrationId="jira" />
     </>

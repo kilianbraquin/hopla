@@ -29,7 +29,7 @@ export function ConnectionDot({ isConnected }: { isConnected: boolean }) {
 
 export function ConnectionSection({ children }: { children: ReactNode }) {
   return (
-    <SettingsSection title={m.integration_account()}>
+    <SettingsSection title={m.integration_connection()}>
       <SettingsSurface>
         <div className="flex min-h-13 items-center gap-2.5 px-4 py-2.5">{children}</div>
       </SettingsSurface>

@@ -5,7 +5,7 @@ import { SettingsDetailHeader } from "@/components/settings/settings-detail-head
 import { GITHUB_INTEGRATION } from "@/components/settings/settings-github";
 import { EnabledState, type SettingsIntegration } from "@/components/settings/settings-integration";
 import { JIRA_INTEGRATION } from "@/components/settings/settings-jira";
-import { SettingsLinkRow, SettingsSurface } from "@/components/settings/settings-surface";
+import { SettingsLinkRow, SettingsList } from "@/components/settings/settings-surface";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
@@ -72,24 +72,25 @@ export function IntegrationSettingsList() {
     return null;
   }
   return (
-    <SettingsSurface>
-      {INTEGRATIONS.map((integration) =>
-        enabledIntegrations.includes(integration.id) ? (
-          <EnabledIntegrationRow key={integration.id} integration={integration} />
-        ) : (
-          <DisabledIntegrationRow
-            key={integration.id}
-            integration={integration}
-            onEnable={() => {
-              updateSettings.mutate({
-                enabledIntegrations: [...enabledIntegrations, integration.id],
-              });
-              void navigate(integrationSettingsUrl(integration.id));
-            }}
-          />
-        ),
-      )}
-    </SettingsSurface>
+    <SettingsList>
+      {INTEGRATIONS.map((integration) => (
+        <li key={integration.id}>
+          {enabledIntegrations.includes(integration.id) ? (
+            <EnabledIntegrationRow integration={integration} />
+          ) : (
+            <DisabledIntegrationRow
+              integration={integration}
+              onEnable={() => {
+                updateSettings.mutate({
+                  enabledIntegrations: [...enabledIntegrations, integration.id],
+                });
+                void navigate(integrationSettingsUrl(integration.id));
+              }}
+            />
+          )}
+        </li>
+      ))}
+    </SettingsList>
   );
 }
 

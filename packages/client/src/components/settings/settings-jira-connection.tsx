@@ -201,7 +201,7 @@ function ConnectionSummary({ connection }: { connection: JiraConnection | null }
   );
 }
 
-export function JiraAccount() {
+export function JiraConnectionOption() {
   const { data: connection, error } = useJiraConnection();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
