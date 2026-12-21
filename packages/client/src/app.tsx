@@ -55,7 +55,7 @@ export function App() {
               <Route path={SETTINGS_TABS.general.section} element={<GeneralSettings />} />
               <Route path={SETTINGS_TABS.projects.section}>
                 <Route index element={<ProjectSettingsList />} />
-                {/* `projectId` would have the sidebar and the new task dialog take it for the page of the project. */}
+                {/* `projectId` would have the sidebar, the new task dialog and the deletion of a project take it for the page of the project. */}
                 <Route path=":settingsProjectId" element={<ProjectSettings />} />
               </Route>
               <Route path={SETTINGS_TABS.codingAgent.section} element={<CodingAgentSetup />} />

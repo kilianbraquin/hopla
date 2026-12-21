@@ -2,7 +2,7 @@ import { IconExternalLink } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
-import { ConnectionDot, ConnectionSection } from "@/components/settings/settings-integration";
+import { ConnectionDot } from "@/components/settings/settings-integration";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -201,27 +201,19 @@ function ConnectionSummary({ connection }: { connection: JiraConnection | null }
   );
 }
 
-export function JiraConnectionSection() {
+export function JiraAccount() {
   const { data: connection, error } = useJiraConnection();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   if (error !== null) {
-    return (
-      <ConnectionSection>
-        <p className="text-destructive">{m.integration_jira_connection_load_failed()}</p>
-      </ConnectionSection>
-    );
+    return <p className="text-destructive">{m.integration_jira_connection_load_failed()}</p>;
   }
   if (connection === undefined) {
-    return (
-      <ConnectionSection>
-        <Skeleton className="h-5 w-52" aria-hidden />
-      </ConnectionSection>
-    );
+    return <Skeleton className="h-5 w-52" aria-hidden />;
   }
 
   return (
-    <ConnectionSection>
+    <>
       <ConnectionDot isConnected={connection?.status === "connected"} />
       <ConnectionSummary connection={connection} />
       <Button
@@ -236,6 +228,6 @@ export function JiraConnectionSection() {
           <ConnectionForm connection={connection} onSaved={() => setIsDialogOpen(false)} />
         </DialogContent>
       </Dialog>
-    </ConnectionSection>
+    </>
   );
 }

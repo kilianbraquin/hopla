@@ -1,20 +1,9 @@
 import { IconChevronRight } from "@tabler/icons-react";
-import { cn } from "cn";
 import { type ReactNode, useId } from "react";
 import { Link } from "react-router";
 
-export function SettingsSurface({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("divide-y divide-border/60 rounded-xl bg-card text-sm", className)}>
-      {children}
-    </div>
-  );
+export function SettingsSurface({ children }: { children: ReactNode }) {
+  return <div className="divide-y divide-border/60 rounded-xl bg-card text-sm">{children}</div>;
 }
 
 export function SettingsSection({

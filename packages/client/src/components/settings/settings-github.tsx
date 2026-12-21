@@ -37,27 +37,19 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
   );
 }
 
-function GithubConnectionSection() {
+function GithubAccount() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
 
   if (error !== null) {
-    return (
-      <ConnectionSection>
-        <p className="text-destructive">{m.integration_github_connection_load_failed()}</p>
-      </ConnectionSection>
-    );
+    return <p className="text-destructive">{m.integration_github_connection_load_failed()}</p>;
   }
   if (connection === undefined) {
-    return (
-      <ConnectionSection>
-        <Skeleton className="h-5 w-52" aria-hidden />
-      </ConnectionSection>
-    );
+    return <Skeleton className="h-5 w-52" aria-hidden />;
   }
   const isConnected = connection.status === "connected";
 
   return (
-    <ConnectionSection>
+    <>
       <ConnectionDot isConnected={isConnected} />
       <ConnectionSummary connection={connection} />
       {!isConnected && (
@@ -65,27 +57,21 @@ function GithubConnectionSection() {
           {m.integration_github_connection_check()}
         </Button>
       )}
-    </ConnectionSection>
+    </>
   );
 }
 
 function GithubState() {
   const { data: connection, error } = useGithubConnection();
-
-  if (error !== null) {
-    return <ConnectionState isConnected={false} />;
-  }
-  return (
-    <ConnectionState
-      isConnected={connection === undefined ? undefined : connection.status === "connected"}
-    />
-  );
+  return <ConnectionState connection={connection} error={error} />;
 }
 
 function GithubOptions() {
   return (
     <>
-      <GithubConnectionSection />
+      <ConnectionSection>
+        <GithubAccount />
+      </ConnectionSection>
       <SignalKindsSection integrationId="github" />
     </>
   );

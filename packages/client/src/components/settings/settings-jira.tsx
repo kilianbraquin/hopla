@@ -1,8 +1,9 @@
 import {
+  ConnectionSection,
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
-import { JiraConnectionSection } from "@/components/settings/settings-jira-connection";
+import { JiraAccount } from "@/components/settings/settings-jira-connection";
 import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
@@ -11,21 +12,15 @@ import { m } from "@/paraglide/messages.js";
 
 function JiraState() {
   const { data: connection, error } = useJiraConnection();
-
-  if (error !== null) {
-    return <ConnectionState isConnected={false} />;
-  }
-  return (
-    <ConnectionState
-      isConnected={connection === undefined ? undefined : connection?.status === "connected"}
-    />
-  );
+  return <ConnectionState connection={connection} error={error} />;
 }
 
 function JiraOptions() {
   return (
     <>
-      <JiraConnectionSection />
+      <ConnectionSection>
+        <JiraAccount />
+      </ConnectionSection>
       <SignalKindsSection integrationId="jira" />
     </>
   );

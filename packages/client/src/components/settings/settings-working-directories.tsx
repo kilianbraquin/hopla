@@ -296,61 +296,65 @@ export function ProjectWorkingDirectories({ projectId }: { projectId: Project["i
       title={m.working_directories()}
       description={m.working_directories_description()}
     >
-      <SettingsSurface className="grid divide-y-0 p-2">
-        {workingDirectories.length > 0 && (
-          <SortableProvider
-            items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
-            sensors={INTERACTIVE_ITEM_SENSORS}
-            onMove={({ id: movedWorkingDirectory }, position) =>
-              saveWorkingDirectories(
-                withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
-                  position,
-                  0,
-                  movedWorkingDirectory,
-                ),
-              )
-            }
-          >
-            <div role="list" aria-label={m.working_directories()} className="grid min-w-0">
-              {workingDirectories.map((workingDirectory, index) => (
-                <WorkingDirectoryItem
-                  key={workingDirectory}
-                  workingDirectory={workingDirectory}
-                  index={index}
-                  otherWorkingDirectories={withoutWorkingDirectory(workingDirectory)}
-                  onChange={(newWorkingDirectory) =>
-                    saveWorkingDirectories(
-                      workingDirectories.map((candidate) =>
-                        candidate === workingDirectory ? newWorkingDirectory : candidate,
-                      ),
-                    )
-                  }
-                  onRemove={() => saveWorkingDirectories(withoutWorkingDirectory(workingDirectory))}
-                />
-              ))}
-            </div>
-          </SortableProvider>
-        )}
-        <div className="flex min-w-0">
-          <WorkingDirectoryPopover
-            selectedWorkingDirectory={null}
-            otherWorkingDirectories={workingDirectories}
-            onSelect={(newWorkingDirectory) =>
-              saveWorkingDirectories([...workingDirectories, newWorkingDirectory])
-            }
-          >
-            <button
-              type="button"
-              className={cn(
-                WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,
-                WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
-                "text-muted-foreground/70 hover:text-foreground data-[state=open]:text-foreground",
-              )}
+      <SettingsSurface>
+        <div className="grid p-2">
+          {workingDirectories.length > 0 && (
+            <SortableProvider
+              items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
+              sensors={INTERACTIVE_ITEM_SENSORS}
+              onMove={({ id: movedWorkingDirectory }, position) =>
+                saveWorkingDirectories(
+                  withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
+                    position,
+                    0,
+                    movedWorkingDirectory,
+                  ),
+                )
+              }
             >
-              <IconPlus aria-hidden className="size-4 shrink-0" />
-              {m.working_directory_add()}
-            </button>
-          </WorkingDirectoryPopover>
+              <div role="list" aria-label={m.working_directories()} className="grid min-w-0">
+                {workingDirectories.map((workingDirectory, index) => (
+                  <WorkingDirectoryItem
+                    key={workingDirectory}
+                    workingDirectory={workingDirectory}
+                    index={index}
+                    otherWorkingDirectories={withoutWorkingDirectory(workingDirectory)}
+                    onChange={(newWorkingDirectory) =>
+                      saveWorkingDirectories(
+                        workingDirectories.map((candidate) =>
+                          candidate === workingDirectory ? newWorkingDirectory : candidate,
+                        ),
+                      )
+                    }
+                    onRemove={() =>
+                      saveWorkingDirectories(withoutWorkingDirectory(workingDirectory))
+                    }
+                  />
+                ))}
+              </div>
+            </SortableProvider>
+          )}
+          <div className="flex min-w-0">
+            <WorkingDirectoryPopover
+              selectedWorkingDirectory={null}
+              otherWorkingDirectories={workingDirectories}
+              onSelect={(newWorkingDirectory) =>
+                saveWorkingDirectories([...workingDirectories, newWorkingDirectory])
+              }
+            >
+              <button
+                type="button"
+                className={cn(
+                  WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,
+                  WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
+                  "text-muted-foreground/70 hover:text-foreground data-[state=open]:text-foreground",
+                )}
+              >
+                <IconPlus aria-hidden className="size-4 shrink-0" />
+                {m.working_directory_add()}
+              </button>
+            </WorkingDirectoryPopover>
+          </div>
         </div>
       </SettingsSurface>
     </SettingsSection>

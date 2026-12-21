@@ -90,8 +90,10 @@ export function ProjectSettings() {
         title={m.settings_project_description()}
         description={m.settings_project_description_description()}
       >
-        <SettingsSurface className="grid p-2.5">
-          <ProjectDescription project={project} />
+        <SettingsSurface>
+          <div className="grid p-2.5">
+            <ProjectDescription project={project} />
+          </div>
         </SettingsSurface>
       </SettingsSection>
       {isClaudeCodeEnabled && <ProjectWorkingDirectories projectId={project.id} />}

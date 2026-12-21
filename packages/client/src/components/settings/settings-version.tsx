@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { TerminalCommand } from "@/components/copyable-code";
 import { SettingsRow } from "@/components/settings/settings-surface";
+import { Badge } from "@/components/ui/badge";
 import { useLatestVersion, versionQueryOptions } from "@/lib/version";
 import { m } from "@/paraglide/messages.js";
 
@@ -25,23 +26,19 @@ function VersionNumber({ version }: { version: string }) {
 
 function HomebrewVersion({ version }: { version: string }) {
   const latestVersion = useLatestVersion();
+  const newerVersion = latestVersion?.isNewer === true ? latestVersion.version : undefined;
 
-  if (latestVersion?.isNewer !== true) {
-    return (
-      <VersionRow>
-        <VersionNumber version={version} />
-      </VersionRow>
-    );
-  }
   return (
     <div>
       <VersionRow>
-        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-          {m.settings_version_available({ version: latestVersion.version })}
-        </span>
+        {newerVersion !== undefined && (
+          <Badge>{m.settings_version_available({ version: newerVersion })}</Badge>
+        )}
         <VersionNumber version={version} />
       </VersionRow>
-      <TerminalCommand command={HOMEBREW_UPDATE_COMMAND} className="mx-4 mb-4" />
+      {newerVersion !== undefined && (
+        <TerminalCommand command={HOMEBREW_UPDATE_COMMAND} className="mx-4 mb-4" />
+      )}
     </div>
   );
 }
