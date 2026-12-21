@@ -1,8 +1,8 @@
 import { IconExternalLink } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cn } from "cn";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
+import { ConnectionDot } from "@/components/settings/settings-integration";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ItemFooter } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   type JiraConnection,
@@ -32,10 +31,7 @@ const SAVE_FAILURES: Record<JiraConnectionSaveFailure, string> = {
   unreachable: m.integration_jira_site_unreachable(),
 };
 
-export const STORED_CONNECTION_FAILURES: Record<
-  Exclude<JiraConnectionStatus, "connected">,
-  string
-> = {
+const STORED_CONNECTION_FAILURES: Record<Exclude<JiraConnectionStatus, "connected">, string> = {
   apiTokenMissing: m.integration_jira_connection_api_token_missing(),
   refused: m.integration_jira_connection_refused(),
   unreachable: m.integration_jira_site_unreachable(),
@@ -188,11 +184,7 @@ function ConnectionForm({
 
 function ConnectionSummary({ connection }: { connection: JiraConnection | null }) {
   if (connection === null) {
-    return (
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">
-        {m.integration_jira_connection_none()}
-      </span>
-    );
+    return <span className="min-w-0 flex-1 text-destructive">{m.integration_not_connected()}</span>;
   }
   if (connection.status !== "connected") {
     return (
@@ -209,41 +201,21 @@ function ConnectionSummary({ connection }: { connection: JiraConnection | null }
   );
 }
 
-function connectionDotClassName(connection: JiraConnection | null): string {
-  if (connection === null) {
-    return "bg-muted-foreground";
-  }
-  return connection.status === "connected" ? "bg-status-done" : "bg-destructive";
-}
-
 export function JiraConnectionOption() {
   const { data: connection, error } = useJiraConnection();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   if (error !== null) {
-    return (
-      <ItemFooter className="border-t pt-3.5">
-        <p className="text-destructive">{m.integration_jira_connection_load_failed()}</p>
-      </ItemFooter>
-    );
+    return <p className="text-destructive">{m.integration_jira_connection_load_failed()}</p>;
   }
   if (connection === undefined) {
-    return (
-      <ItemFooter className="border-t pt-3.5" aria-hidden>
-        <Skeleton className="h-8 w-52" />
-      </ItemFooter>
-    );
+    return <Skeleton className="h-5 w-52" aria-hidden />;
   }
 
   return (
-    <ItemFooter className="min-w-0 border-t pt-3.5">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span
-          className={cn("size-2 shrink-0 rounded-full", connectionDotClassName(connection))}
-          aria-hidden
-        />
-        <ConnectionSummary connection={connection} />
-      </div>
+    <>
+      <ConnectionDot isConnected={connection?.status === "connected"} />
+      <ConnectionSummary connection={connection} />
       <Button
         variant={connection === null ? "default" : "outline"}
         size="sm"
@@ -256,6 +228,6 @@ export function JiraConnectionOption() {
           <ConnectionForm connection={connection} onSaved={() => setIsDialogOpen(false)} />
         </DialogContent>
       </Dialog>
-    </ItemFooter>
+    </>
   );
 }

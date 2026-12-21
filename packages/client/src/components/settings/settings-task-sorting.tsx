@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
+import {
+  SettingsRow,
+  SettingsSection,
+  SettingsSurface,
+} from "@/components/settings/settings-surface";
 import { TagIcon } from "@/components/tag-icon";
-import { Item, ItemContent, ItemDescription, ItemFooter, ItemTitle } from "@/components/ui/item";
 import {
   Select,
   SelectContent,
@@ -70,24 +74,14 @@ export function TaskSortingSetting() {
   }
 
   return (
-    <Item variant="outline">
-      <ItemContent>
-        <ItemTitle>{m.settings_sorting()}</ItemTitle>
-        <ItemDescription>{m.settings_sorting_description()}</ItemDescription>
-      </ItemContent>
-      <ItemFooter
-        role="group"
-        aria-label={m.settings_sorting()}
-        className="flex-col items-stretch gap-2 border-t pt-3.5"
-      >
+    <SettingsSection title={m.settings_sorting()} description={m.settings_sorting_description()}>
+      <SettingsSurface>
         {TASK_DISPLAY_VIEWS.map(({ view, label, icon }) => (
-          <div key={view} className="flex items-center gap-3">
-            <span className="text-muted-foreground [&>svg]:size-4">{icon}</span>
-            <span className="min-w-0 flex-1">{label}</span>
+          <SettingsRow key={view} icon={icon} label={label}>
             <ViewSortingSelect view={view} label={label} taskDisplays={taskDisplays} />
-          </div>
+          </SettingsRow>
         ))}
-      </ItemFooter>
-    </Item>
+      </SettingsSurface>
+    </SettingsSection>
   );
 }

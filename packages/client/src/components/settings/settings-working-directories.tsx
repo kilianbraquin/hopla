@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { IconFolder, IconPlus, IconTrash } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type ReactNode, useState } from "react";
-import { ProjectIcon } from "@/components/project-icon";
+import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { INTERACTIVE_ITEM_SENSORS, SortableProvider } from "@/components/sortable-provider";
 import {
   Command,
@@ -13,11 +13,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { ItemFooter } from "@/components/ui/item";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Project } from "@/lib/api";
 import { useMachineRepositories } from "@/lib/machine-repositories";
-import { useProjects } from "@/lib/projects";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import {
   abbreviateHomeDirectory,
@@ -30,7 +28,7 @@ import {
 import { m } from "@/paraglide/messages.js";
 
 const WORKING_DIRECTORY_ROW_BOX_CLASS_NAME =
-  "flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-sm outline-none";
+  "flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none";
 
 const WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME =
   "hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-muted";
@@ -41,6 +39,11 @@ function withoutTrailingSlash(path: string): string {
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
+function useAbbreviatedPath(path: string): string {
+  const homeDirectory = useMachineRepositories().data?.homeDirectory;
+  return homeDirectory === undefined ? path : abbreviateHomeDirectory(path, homeDirectory);
+}
+
 function WorkingDirectoryLabel({
   name,
   workingDirectory,
@@ -48,17 +51,13 @@ function WorkingDirectoryLabel({
   name: string;
   workingDirectory: string;
 }) {
-  const homeDirectory = useMachineRepositories().data?.homeDirectory;
+  const path = useAbbreviatedPath(workingDirectory);
   return (
     <span className="grid min-w-0 flex-1">
       <span className="truncate font-medium">{name}</span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
         <IconFolder aria-hidden className="size-3.5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate font-mono">
-          {homeDirectory === undefined
-            ? workingDirectory
-            : abbreviateHomeDirectory(workingDirectory, homeDirectory)}
-        </span>
+        <span className="min-w-0 flex-1 truncate font-mono">{path}</span>
       </span>
     </span>
   );
@@ -234,6 +233,7 @@ function WorkingDirectoryItem({
     modifiers: [RestrictToVerticalAxis],
   });
   const name = useWorkingDirectoryName(workingDirectory);
+  const path = useAbbreviatedPath(workingDirectory);
   return (
     <div
       ref={ref}
@@ -256,23 +256,34 @@ function WorkingDirectoryItem({
           )}
           title={workingDirectory}
         >
-          <WorkingDirectoryLabel name={name} workingDirectory={workingDirectory} />
+          <IconFolder aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <span className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden">
+            <span className="max-w-full shrink-0 truncate font-medium">{name}</span>
+            <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{path}</span>
+          </span>
         </button>
       </WorkingDirectoryPopover>
     </div>
   );
 }
 
-function ProjectWorkingDirectories({
-  project,
-  workingDirectories,
-  onChange,
-}: {
-  project: Pick<Project, "id" | "name" | "color">;
-  workingDirectories: string[];
-  onChange: (newWorkingDirectories: string[]) => void;
-}) {
-  const projectNameId = `working-directories-project-${project.id}`;
+export function ProjectWorkingDirectories({ projectId }: { projectId: Project["id"] }) {
+  const workingDirectoriesByProjectId = useSettings()?.workingDirectoriesByProjectId;
+  const updateSettings = useUpdateSettings();
+
+  if (workingDirectoriesByProjectId === undefined) {
+    return null;
+  }
+  const workingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
+
+  function saveWorkingDirectories(newWorkingDirectories: string[]) {
+    updateSettings.mutate({
+      workingDirectoriesByProjectId: {
+        ...workingDirectoriesByProjectId,
+        [projectId]: newWorkingDirectories,
+      },
+    });
+  }
 
   function withoutWorkingDirectory(removedWorkingDirectory: string): string[] {
     return workingDirectories.filter(
@@ -281,101 +292,71 @@ function ProjectWorkingDirectories({
   }
 
   return (
-    <div role="group" aria-labelledby={projectNameId} className="-mx-1.5 grid min-w-0">
-      <div className="flex min-w-0 items-center gap-2 px-1.5 py-1 [&>svg]:size-4 [&>svg]:shrink-0">
-        <ProjectIcon project={project} />
-        <span id={projectNameId} className="min-w-0 truncate font-medium">
-          {project.name}
-        </span>
-      </div>
-      {workingDirectories.length > 0 && (
-        <SortableProvider
-          items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
-          sensors={INTERACTIVE_ITEM_SENSORS}
-          onMove={({ id: movedWorkingDirectory }, position) =>
-            onChange(
-              withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
-                position,
-                0,
-                movedWorkingDirectory,
-              ),
-            )
-          }
-        >
-          <div role="list" aria-labelledby={projectNameId} className="grid min-w-0">
-            {workingDirectories.map((workingDirectory, index) => (
-              <WorkingDirectoryItem
-                key={workingDirectory}
-                workingDirectory={workingDirectory}
-                index={index}
-                otherWorkingDirectories={withoutWorkingDirectory(workingDirectory)}
-                onChange={(newWorkingDirectory) =>
-                  onChange(
-                    workingDirectories.map((candidate) =>
-                      candidate === workingDirectory ? newWorkingDirectory : candidate,
-                    ),
-                  )
-                }
-                onRemove={() => onChange(withoutWorkingDirectory(workingDirectory))}
-              />
-            ))}
+    <SettingsSection
+      title={m.working_directories()}
+      description={m.working_directories_description()}
+    >
+      <SettingsSurface>
+        <div className="grid p-2">
+          {workingDirectories.length > 0 && (
+            <SortableProvider
+              items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
+              sensors={INTERACTIVE_ITEM_SENSORS}
+              onMove={({ id: movedWorkingDirectory }, position) =>
+                saveWorkingDirectories(
+                  withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
+                    position,
+                    0,
+                    movedWorkingDirectory,
+                  ),
+                )
+              }
+            >
+              <div role="list" aria-label={m.working_directories()} className="grid min-w-0">
+                {workingDirectories.map((workingDirectory, index) => (
+                  <WorkingDirectoryItem
+                    key={workingDirectory}
+                    workingDirectory={workingDirectory}
+                    index={index}
+                    otherWorkingDirectories={withoutWorkingDirectory(workingDirectory)}
+                    onChange={(newWorkingDirectory) =>
+                      saveWorkingDirectories(
+                        workingDirectories.map((candidate) =>
+                          candidate === workingDirectory ? newWorkingDirectory : candidate,
+                        ),
+                      )
+                    }
+                    onRemove={() =>
+                      saveWorkingDirectories(withoutWorkingDirectory(workingDirectory))
+                    }
+                  />
+                ))}
+              </div>
+            </SortableProvider>
+          )}
+          <div className="flex min-w-0">
+            <WorkingDirectoryPopover
+              selectedWorkingDirectory={null}
+              otherWorkingDirectories={workingDirectories}
+              onSelect={(newWorkingDirectory) =>
+                saveWorkingDirectories([...workingDirectories, newWorkingDirectory])
+              }
+            >
+              <button
+                type="button"
+                className={cn(
+                  WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,
+                  WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
+                  "text-muted-foreground/70 hover:text-foreground data-[state=open]:text-foreground",
+                )}
+              >
+                <IconPlus aria-hidden className="size-4 shrink-0" />
+                {m.working_directory_add()}
+              </button>
+            </WorkingDirectoryPopover>
           </div>
-        </SortableProvider>
-      )}
-      <div className="flex min-w-0">
-        <WorkingDirectoryPopover
-          selectedWorkingDirectory={null}
-          otherWorkingDirectories={workingDirectories}
-          onSelect={(newWorkingDirectory) => onChange([...workingDirectories, newWorkingDirectory])}
-        >
-          <button
-            type="button"
-            className={cn(
-              WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,
-              WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
-              "text-muted-foreground/70 hover:text-foreground data-[state=open]:text-foreground",
-            )}
-          >
-            <IconPlus aria-hidden className="size-4" />
-            {m.working_directory_add()}
-          </button>
-        </WorkingDirectoryPopover>
-      </div>
-    </div>
-  );
-}
-
-export function WorkingDirectoriesOption() {
-  const workingDirectoriesByProjectId = useSettings()?.workingDirectoriesByProjectId;
-  const projects = useProjects();
-  const updateSettings = useUpdateSettings();
-  if (workingDirectoriesByProjectId === undefined) {
-    return null;
-  }
-
-  return (
-    <ItemFooter className="flex-wrap border-t pt-3.5">
-      <div className="flex min-w-0 basis-full flex-col gap-0.5">
-        <span>{m.working_directories()}</span>
-        <span className="text-muted-foreground">{m.working_directories_description()}</span>
-      </div>
-      <div className="grid min-w-0 basis-full gap-3">
-        {projects.map((project) => (
-          <ProjectWorkingDirectories
-            key={project.id}
-            project={project}
-            workingDirectories={workingDirectoriesByProjectId[project.id] ?? []}
-            onChange={(newWorkingDirectories) =>
-              updateSettings.mutate({
-                workingDirectoriesByProjectId: {
-                  ...workingDirectoriesByProjectId,
-                  [project.id]: newWorkingDirectories,
-                },
-              })
-            }
-          />
-        ))}
-      </div>
-    </ItemFooter>
+        </div>
+      </SettingsSurface>
+    </SettingsSection>
   );
 }

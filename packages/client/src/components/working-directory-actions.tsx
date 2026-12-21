@@ -22,7 +22,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
 import { useIsIntegrationEnabled } from "@/lib/settings";
-import { integrationSettingsUrl } from "@/lib/settings-page";
+import { projectSettingsUrl } from "@/lib/settings-page";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
@@ -53,9 +53,11 @@ function AppIconAndLabel({ app }: { app: WorkingDirectoryApp }) {
 
 function AppMenu({
   app,
+  projectId,
   workingDirectories,
 }: {
   app: WorkingDirectoryApp;
+  projectId: number;
   workingDirectories: string[];
 }) {
   const [mainWorkingDirectory] = workingDirectories;
@@ -109,7 +111,7 @@ function AppMenu({
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to={integrationSettingsUrl("claude-code")}>
+          <Link to={projectSettingsUrl(projectId)}>
             <IconPencil aria-hidden />
             {m.working_directories_edit()}
           </Link>
@@ -191,7 +193,7 @@ export function WorkingDirectoryActions({
       {apps.map((app, appIndex) => (
         <Fragment key={app.label}>
           {appIndex > 0 && <ButtonGroupSeparator className="data-vertical:my-2" />}
-          <AppMenu app={app} workingDirectories={workingDirectories} />
+          <AppMenu app={app} projectId={projectId} workingDirectories={workingDirectories} />
         </Fragment>
       ))}
     </ButtonGroup>

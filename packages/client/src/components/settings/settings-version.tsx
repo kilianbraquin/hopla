@@ -1,13 +1,9 @@
+import { IconInfoCircle } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { TerminalCommand } from "@/components/copyable-code";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemTitle,
-} from "@/components/ui/item";
+import { SettingsRow } from "@/components/settings/settings-surface";
+import { Badge } from "@/components/ui/badge";
 import { useLatestVersion, versionQueryOptions } from "@/lib/version";
 import { m } from "@/paraglide/messages.js";
 
@@ -16,42 +12,53 @@ import { m } from "@/paraglide/messages.js";
 // service still serves the client from until it restarts.
 const HOMEBREW_UPDATE_COMMAND = "brew update && brew upgrade hopla && brew services restart hopla";
 
-function HomebrewUpdate() {
-  const latestVersion = useLatestVersion();
+function VersionRow({ children }: { children: ReactNode }) {
+  return (
+    <SettingsRow icon={<IconInfoCircle aria-hidden />} label={m.settings_version()}>
+      {children}
+    </SettingsRow>
+  );
+}
 
-  if (latestVersion?.isNewer !== true) {
-    return null;
-  }
+function VersionNumber({ version }: { version: string }) {
+  return <span className="font-mono text-muted-foreground">{version}</span>;
+}
+
+function HomebrewVersion({ version }: { version: string }) {
+  const latestVersion = useLatestVersion();
+  const newerVersion = latestVersion?.isNewer === true ? latestVersion.version : undefined;
 
   return (
-    <ItemFooter className="flex-col items-stretch gap-2 border-t pt-3.5">
-      <p>{m.settings_version_available({ version: latestVersion.version })}</p>
-      <TerminalCommand command={HOMEBREW_UPDATE_COMMAND} />
-    </ItemFooter>
+    <div>
+      <VersionRow>
+        {newerVersion !== undefined && (
+          <Badge>{m.settings_version_available({ version: newerVersion })}</Badge>
+        )}
+        <VersionNumber version={version} />
+      </VersionRow>
+      {newerVersion !== undefined && (
+        <TerminalCommand command={HOMEBREW_UPDATE_COMMAND} className="mx-4 mb-4" />
+      )}
+    </div>
   );
 }
 
 export function VersionInformation() {
   const { data: version, isError } = useQuery(versionQueryOptions);
 
-  if (version === undefined && !isError) {
-    return null;
+  if (version === undefined) {
+    return isError ? (
+      <VersionRow>
+        <span className="text-destructive">{m.settings_version_load_failed()}</span>
+      </VersionRow>
+    ) : null;
   }
-
+  if (version.isInstalledWithHomebrew) {
+    return <HomebrewVersion version={version.version} />;
+  }
   return (
-    <Item variant="outline">
-      <ItemContent>
-        <ItemTitle>{m.settings_version()}</ItemTitle>
-        <ItemDescription>{m.settings_version_description()}</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        {version === undefined ? (
-          <span className="text-destructive">{m.settings_version_load_failed()}</span>
-        ) : (
-          <span className="font-mono text-muted-foreground">{version.version}</span>
-        )}
-      </ItemActions>
-      {version?.isInstalledWithHomebrew === true && <HomebrewUpdate />}
-    </Item>
+    <VersionRow>
+      <VersionNumber version={version.version} />
+    </VersionRow>
   );
 }

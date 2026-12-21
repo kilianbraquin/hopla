@@ -1,11 +1,11 @@
-import { cn } from "cn";
-import { SignalKindsOption } from "@/components/settings/settings-signal-kinds";
 import {
-  ConnectionFailureIndicator,
-  IntegrationCard,
-} from "@/components/settings/settings-integration-card";
+  ConnectionDot,
+  ConnectionSection,
+  ConnectionState,
+  type SettingsIntegration,
+} from "@/components/settings/settings-integration";
+import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import { Button } from "@/components/ui/button";
-import { ItemFooter } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubConnection } from "@/lib/api";
@@ -41,64 +41,47 @@ function GithubConnectionOption() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
 
   if (error !== null) {
-    return (
-      <ItemFooter className="border-t pt-3.5">
-        <p className="text-destructive">{m.integration_github_connection_load_failed()}</p>
-      </ItemFooter>
-    );
+    return <p className="text-destructive">{m.integration_github_connection_load_failed()}</p>;
   }
   if (connection === undefined) {
-    return (
-      <ItemFooter className="border-t pt-3.5" aria-hidden>
-        <Skeleton className="h-8 w-52" />
-      </ItemFooter>
-    );
+    return <Skeleton className="h-5 w-52" aria-hidden />;
   }
   const isConnected = connection.status === "connected";
 
   return (
-    <ItemFooter className="min-w-0 border-t pt-3.5">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span
-          className={cn(
-            "size-2 shrink-0 rounded-full",
-            isConnected ? "bg-status-done" : "bg-destructive",
-          )}
-          aria-hidden
-        />
-        <ConnectionSummary connection={connection} />
-      </div>
+    <>
+      <ConnectionDot isConnected={isConnected} />
+      <ConnectionSummary connection={connection} />
       {!isConnected && (
         <Button variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()}>
           {m.integration_github_connection_check()}
         </Button>
       )}
-    </ItemFooter>
+    </>
   );
 }
 
-function GithubConnectionFailureIndicator() {
+function GithubState() {
   const { data: connection, error } = useGithubConnection();
-
-  if (error !== null) {
-    return <ConnectionFailureIndicator failure={m.integration_github_connection_load_failed()} />;
-  }
-  if (connection === undefined || connection.status === "connected") {
-    return null;
-  }
-  return <ConnectionFailureIndicator failure={CONNECTION_FAILURES[connection.status]} />;
+  return <ConnectionState connection={connection} error={error} />;
 }
 
-export function GithubIntegration() {
+function GithubOptions() {
   return (
-    <IntegrationCard
-      id="github"
-      name="GitHub"
-      icon={GithubIcon}
-      connectionFailureIndicator={<GithubConnectionFailureIndicator />}
-    >
-      <GithubConnectionOption />
-      <SignalKindsOption integrationId="github" />
-    </IntegrationCard>
+    <>
+      <ConnectionSection>
+        <GithubConnectionOption />
+      </ConnectionSection>
+      <SignalKindsSection integrationId="github" />
+    </>
   );
 }
+
+export const GITHUB_INTEGRATION: SettingsIntegration = {
+  id: "github",
+  name: "GitHub",
+  summary: m.integration_github_summary(),
+  icon: GithubIcon,
+  State: GithubState,
+  Options: GithubOptions,
+};
