@@ -35,6 +35,18 @@ export const GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES: Record<GithubPullRequest["s
   closed: "text-destructive",
 };
 
+export const GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES: Record<
+  GithubPullRequest["status"],
+  string
+> = {
+  draft: "bg-foreground/10 text-foreground",
+  reviewNeeded: "bg-status-in-progress/15 text-status-in-progress",
+  changesRequested: "bg-destructive/15 text-destructive",
+  approved: "bg-status-done/15 text-status-done",
+  merged: "bg-github-merged/15 text-github-merged",
+  closed: "bg-destructive/15 text-destructive",
+};
+
 export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"], TablerIcon> = {
   draft: IconGitPullRequestDraft,
   reviewNeeded: IconEye,

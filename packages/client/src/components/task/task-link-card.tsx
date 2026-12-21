@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 
 const CARD_WIDTH_IN_PIXELS = 288;
 const CARD_OFFSET_IN_PIXELS = 4;
@@ -44,15 +45,16 @@ export function LinkCardProperty({ label, children }: { label: ReactNode; childr
   );
 }
 
-export function LinkCardStatus({ className, children }: { className: string; children: string }) {
+export function LinkCardStatus({ status }: { status: LinkStatus }) {
+  const { label, tintClassName } = describeLinkStatus(status);
   return (
     <span
       className={cn(
         "inline-flex h-5 min-w-0 items-center rounded-sm px-1.5 font-medium",
-        className,
+        tintClassName,
       )}
     >
-      <span className="truncate">{children}</span>
+      <span className="truncate">{label}</span>
     </span>
   );
 }

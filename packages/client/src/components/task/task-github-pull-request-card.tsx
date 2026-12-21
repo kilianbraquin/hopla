@@ -12,22 +12,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubPullRequest } from "@/lib/api";
 import { formatElapsedTime } from "@/lib/format";
-import {
-  GITHUB_PULL_REQUEST_STATUS_LABELS,
-  useGithubPullRequest,
-} from "@/lib/github-pull-requests";
+import { useGithubPullRequest } from "@/lib/github-pull-requests";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-
-const STATUS_CLASS_NAMES: Record<GithubPullRequest["status"], string> = {
-  draft: "bg-foreground/10 text-foreground",
-  reviewNeeded: "bg-status-in-progress/15 text-status-in-progress",
-  changesRequested: "bg-destructive/15 text-destructive",
-  approved: "bg-status-done/15 text-status-done",
-  merged: "bg-github-merged/15 text-github-merged",
-  closed: "bg-destructive/15 text-destructive",
-};
 
 const lineCountFormat = new Intl.NumberFormat(getLocale());
 
@@ -87,9 +75,7 @@ function PullRequestDetails({
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{pullRequest.title}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CLASS_NAMES[pullRequest.status]}>
-            {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
-          </LinkCardStatus>
+          <LinkCardStatus status={{ service: "github", status: pullRequest.status }} />
         </LinkCardProperty>
         {pullRequest.author !== null && (
           <LinkCardProperty label={m.github_pull_request_author()}>

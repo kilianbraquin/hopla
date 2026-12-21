@@ -24,13 +24,6 @@ import { formatElapsedTime } from "@/lib/format";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { m } from "@/paraglide/messages.js";
 
-const STATUS_CATEGORY_CLASS_NAMES: Record<JiraIssue["status"]["category"], string> = {
-  new: "bg-foreground/10 text-foreground",
-  undefined: "bg-foreground/10 text-foreground",
-  indeterminate: "bg-jira-in-progress/15 text-jira-in-progress",
-  done: "bg-status-done/15 text-status-done",
-};
-
 // The default priorities of Jira: a site can rename them or add others, which show without
 // an icon.
 const PRIORITY_ICONS: Partial<Record<string, ComponentType<SVGProps<SVGSVGElement>>>> = {
@@ -92,9 +85,7 @@ function IssueDetails({ issue }: { issue: JiraIssue }) {
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{issue.summary}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
-            {issue.status.name}
-          </LinkCardStatus>
+          <LinkCardStatus status={{ service: "jira", ...issue.status }} />
         </LinkCardProperty>
         <LinkCardProperty label={m.jira_issue_assignee()}>
           <Assignee assignee={issue.assignee} />

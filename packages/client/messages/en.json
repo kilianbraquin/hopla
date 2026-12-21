@@ -286,6 +286,7 @@
   "inbox_undo": "Undo",
   "inbox_undo_failed": "Couldn't undo",
   "action_synchronize": "Refresh",
+  "synchronization_refresh": "Refresh (updated {elapsed})",
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_integration_not_synchronized": "Couldn't get the latest from {name}",
   "inbox_integration_check": "Check the connection",

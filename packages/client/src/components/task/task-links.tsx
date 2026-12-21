@@ -1,20 +1,26 @@
-import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
-import { IconCopy, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
+import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
-import { SignalDot } from "@/components/task/task-signal-dot";
+import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
+import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
+import {
+  GithubPullRequestLinkCard,
+  JiraIssueLinkCard,
+  type ReadLinkProps,
+} from "@/components/task/task-read-links";
+import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   addLink,
   DuplicateLinkError,
@@ -24,19 +30,9 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
-import { useJiraIssue } from "@/lib/jira-issues";
-import { useLinkPage } from "@/lib/link-pages";
-import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
-import {
-  findGithubPullRequestPart,
-  recognizeLink,
-  sortLinks,
-  splitLinkAddress,
-  type RecognizedLink,
-  useReadLinks,
-} from "@/lib/links";
-import { describeSignal } from "@/lib/signals";
+import { useInbox } from "@/lib/inbox";
+import type { LinkStatus } from "@/lib/link-statuses";
+import { sortLinks, useReadLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -46,336 +42,10 @@ function copyLink(url: string): void {
   );
 }
 
-// The favicon takes the place of the web icon once it is loaded: a site may have none at the
-// address its page gives.
-function LinkFavicon({ url }: { url: string }) {
-  const [isLoaded, setIsLoaded] = useState(false);
-  return (
-    <>
-      {!isLoaded && <WebIcon />}
-      <img
-        src={url}
-        alt=""
-        referrerPolicy="no-referrer"
-        className={cn("size-4 shrink-0", !isLoaded && "hidden")}
-        onLoad={() => setIsLoaded(true)}
-      />
-    </>
-  );
-}
-
-function LinkLabel({ children }: { children: string }) {
-  return <span className="min-w-0 flex-1 truncate">{children}</span>;
-}
-
-function RecognizedLinkIconAndLabel({ link }: { link: RecognizedLink }) {
-  return (
-    <>
-      <LinkServiceIcon service={link.service} />
-      <LinkLabel>{link.label}</LinkLabel>
-    </>
-  );
-}
-
-function UnrecognizedLinkIconAndLabel({ url }: { url: string }) {
-  const { data: page } = useLinkPage(url);
-  const faviconUrl = page?.faviconUrl;
-  const title = page?.title ?? null;
-  const { host, path } = splitLinkAddress(url);
-  return (
-    <>
-      {faviconUrl === undefined ? <WebIcon /> : <LinkFavicon key={faviconUrl} url={faviconUrl} />}
-      {title === null ? (
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">
-          <span className="text-foreground">{host}</span>
-          {path}
-        </span>
-      ) : (
-        <LinkLabel>{title}</LinkLabel>
-      )}
-    </>
-  );
-}
-
-function LinkIconAndLabel({ url }: { url: string }) {
-  const recognizedLink = recognizeLink(url);
-  return recognizedLink === null ? (
-    <UnrecognizedLinkIconAndLabel url={url} />
-  ) : (
-    <RecognizedLinkIconAndLabel link={recognizedLink} />
-  );
-}
-
-function formatLinkAddress(url: string): string {
-  const { host, path } = splitLinkAddress(url);
-  return `${host}${path}`;
-}
-
-// A line under the label of a row starts where the label does, after the width of the icon and
-// of its gap.
-const LINK_LINE_UNDER_LABEL_CLASS_NAME = "ml-6 min-w-0 basis-full";
-
-function LinkSecondaryText({ children }: { children: string }) {
-  return (
-    <span
-      className={cn(
-        LINK_LINE_UNDER_LABEL_CLASS_NAME,
-        "truncate text-xs font-normal text-muted-foreground",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function LinkLines({ children }: { children: ReactNode }) {
-  return (
-    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "flex flex-col text-xs")}>
-      {children}
-    </span>
-  );
-}
-
-// A label wraps under itself rather than being cut: a project of Jira names its own statuses,
-// which can be longer than the row, and the name of a status is what its line tells.
-function LinkLine({
-  label,
-  className,
-  Icon,
-  labelClassName,
-}: ReturnType<typeof describeSignal> & { labelClassName?: string }) {
-  return (
-    <span className="flex gap-1.5">
-      <span className="flex h-5 shrink-0 items-center">
-        <Icon className={cn("size-3.5", className)} aria-hidden />
-      </span>
-      <span className={cn("min-w-0 leading-5 wrap-break-word", labelClassName)}>{label}</span>
-    </span>
-  );
-}
-
-function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
-  if (status === undefined) {
-    return <LinkStatusLineSkeleton />;
-  }
-  return (
-    <LinkLine {...describeLinkStatus(status)} labelClassName="font-normal text-muted-foreground" />
-  );
-}
-
-function LinkSignalLine({ signal }: { signal: Signal }) {
-  const description = describeSignal(signal);
-  if (signal.kind === "status") {
-    // A status signal takes the place of the status line, whose icon it keeps: the link already
-    // shows the logo of its service.
-    return <LinkLine {...describeLinkStatus(signal.value)} label={description.label} />;
-  }
-  return <LinkLine {...description} />;
-}
-
-// A row is highlighted with the default color of a skeleton, which would hide it.
-export const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
-
-// The skeleton has a line of its own: with its maximum width as the item of the row, it would fit
-// next to the label and squeeze it, instead of wrapping under it.
-function LinkSecondaryTextSkeleton() {
-  return (
-    // As tall as the line of text it stands for, so that the row keeps its height once it is read.
-    <span className={cn(LINK_LINE_UNDER_LABEL_CLASS_NAME, "py-0.5")}>
-      <Skeleton className={cn("h-3 max-w-56", LINK_SKELETON_CLASS_NAME)} />
-    </span>
-  );
-}
-
-function LinkStatusLineSkeleton() {
-  return (
-    // As tall as the line it stands for, so that the row keeps its height once it is read.
-    <span className="flex h-5 items-center">
-      <Skeleton className={cn("h-3 w-24", LINK_SKELETON_CLASS_NAME)} />
-    </span>
-  );
-}
-
-// The highlight bleeds into the padding of the card, so that a row stays aligned with the label
-// above it.
-const LINK_ROW_BOX_CLASS_NAME =
-  "-mx-1.5 flex min-w-0 flex-1 gap-x-2 rounded-md px-1.5 py-1.5 text-sm outline-none [&>svg]:size-4";
-
-const LINK_ROW_HIGHLIGHT_CLASS_NAME =
-  "hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
-function LinkRow({
-  url,
-  className,
-  children,
-  ...anchorProps
-}: { url: string } & ComponentProps<"a">) {
-  return (
-    <a
-      {...anchorProps}
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className={cn(
-        LINK_ROW_BOX_CLASS_NAME,
-        LINK_ROW_HIGHLIGHT_CLASS_NAME,
-        "flex-wrap items-center gap-y-0.5 font-medium",
-        className,
-      )}
-    >
-      {children}
-    </a>
-  );
-}
-
-type ReadLinkPage = { summary: string; status: LinkStatus };
-
-function ReadLinkRow({
-  url,
-  service,
-  label,
-  isPending,
-  page,
-  observedStatus,
-  signals,
-  ...anchorProps
-}: {
-  url: string;
-  service: LinkStatus["service"];
-  label: string;
-  isPending: boolean;
-  // Null when the page of the link cannot be read.
-  page: ReadLinkPage | null;
-  observedStatus: LinkStatus | undefined;
-  signals: Signal[];
-} & ComponentProps<"a">) {
-  // The status the synchronization observed is the one the signals of the link come from: the one
-  // read with the page only stands in for it until the link is observed.
-  const status = observedStatus ?? page?.status;
-  // A page that cannot be read any longer leaves its observation as it was, which would show a
-  // status that no longer holds.
-  const isUnavailable = !isPending && page === null;
-  const hasStatusSignal = signals.some((signal) => signal.kind === "status");
-  const showsStatus = !isUnavailable && !hasStatusSignal;
-  const isSignaled = signals.length > 0;
-  return (
-    <LinkRow {...anchorProps} url={url} aria-busy={isPending}>
-      <LinkServiceIcon service={service} />
-      <LinkLabel>{label}</LinkLabel>
-      {isSignaled && <SignalDot />}
-      {isPending ? (
-        <LinkSecondaryTextSkeleton />
-      ) : (
-        <LinkSecondaryText>{page?.summary ?? formatLinkAddress(url)}</LinkSecondaryText>
-      )}
-      {(showsStatus || isSignaled) && (
-        <LinkLines>
-          {showsStatus && <LinkStatusLine status={status} />}
-          {signals.map((signal) => (
-            <LinkSignalLine key={signal.kind} signal={signal} />
-          ))}
-        </LinkLines>
-      )}
-    </LinkRow>
-  );
-}
-
-function JiraIssueRow({
-  url,
-  issueKey,
-  observedStatus,
-  signals,
-  ...anchorProps
-}: {
-  url: string;
-  issueKey: string;
-  observedStatus: LinkStatus | undefined;
-  signals: Signal[];
-} & ComponentProps<"a">) {
-  const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
-  const isAvailable = issue !== undefined && issue !== null;
-  return (
-    <ReadLinkRow
-      {...anchorProps}
-      url={url}
-      service="jira"
-      label={issueKey}
-      isPending={isPending}
-      page={
-        isAvailable
-          ? { summary: issue.summary, status: { service: "jira", ...issue.status } }
-          : null
-      }
-      observedStatus={observedStatus}
-      signals={signals}
-    />
-  );
-}
-
-function GithubPullRequestRow({
-  url,
-  reference,
-  observedStatus,
-  signals,
-  ...anchorProps
-}: {
-  url: string;
-  reference: GithubPullRequestReference;
-  observedStatus: LinkStatus | undefined;
-  signals: Signal[];
-} & ComponentProps<"a">) {
-  const { data: pullRequest, isPending } = useGithubPullRequest(reference);
-  const repositoryAndNumber = `${reference.repository}#${reference.number}`;
-  const part = findGithubPullRequestPart(url);
-  const repositoryNumberAndPart =
-    part === null
-      ? repositoryAndNumber
-      : `${repositoryAndNumber} · ${GITHUB_PULL_REQUEST_PART_LABELS[part]}`;
-  const isAvailable = pullRequest !== undefined && pullRequest !== null;
-  return (
-    <ReadLinkRow
-      {...anchorProps}
-      url={url}
-      service="github"
-      label={repositoryNumberAndPart}
-      isPending={isPending}
-      page={
-        isAvailable
-          ? {
-              summary: pullRequest.title,
-              status: { service: "github", status: pullRequest.status },
-            }
-          : null
-      }
-      observedStatus={observedStatus}
-      signals={signals}
-    />
-  );
-}
-
-function RecognizedLinkRow({
-  link,
-  ...anchorProps
-}: { link: RecognizedLink } & ComponentProps<"a">) {
-  return (
-    <LinkRow {...anchorProps} url={link.url}>
-      <RecognizedLinkIconAndLabel link={link} />
-      <LinkSecondaryText>{link.details ?? formatLinkAddress(link.url)}</LinkSecondaryText>
-    </LinkRow>
-  );
-}
-
-function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & ComponentProps<"a">) {
-  const { data: page } = useLinkPage(url);
-  const title = page?.title ?? null;
-  return (
-    <LinkRow {...anchorProps} url={url}>
-      <LinkIconAndLabel url={url} />
-      {/* A link without a title already has its address as its label. */}
-      {title !== null && <LinkSecondaryText>{formatLinkAddress(url)}</LinkSecondaryText>}
-    </LinkRow>
-  );
-}
+const LINK_FIELD_CARD_CLASS_NAME = cn(
+  PANEL_CARD_CLASS_NAME,
+  "flex w-full min-w-0 gap-x-2 px-4 py-2.5 text-sm",
+);
 
 function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
   const queryClient = useQueryClient();
@@ -386,15 +56,13 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
     onSettled: onStopAdding,
   });
   return (
-    <li className="flex min-w-0">
-      <LinkUrlField
-        url=""
-        placeholder={m.link_add()}
-        className={LINK_ROW_BOX_CLASS_NAME}
-        onSave={add.mutate}
-        onCancel={onStopAdding}
-      />
-    </li>
+    <LinkUrlField
+      url=""
+      placeholder={m.link_add()}
+      className={LINK_FIELD_CARD_CLASS_NAME}
+      onSave={add.mutate}
+      onCancel={onStopAdding}
+    />
   );
 }
 
@@ -404,6 +72,7 @@ function LinkItem({
   taskId,
   url,
   observedStatus,
+  fieldClassName,
   isEditing,
   hasPreview,
   onStartEditing,
@@ -414,6 +83,7 @@ function LinkItem({
   taskId: number;
   url: string;
   observedStatus?: LinkStatus;
+  fieldClassName: string;
   isEditing: boolean;
   hasPreview: boolean;
   onStartEditing: () => void;
@@ -428,24 +98,24 @@ function LinkItem({
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.link_delete_failed()),
   });
-  const row = <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>;
+  const link = <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>;
   return (
     <li className="flex min-w-0">
       <ContextMenu>
         {isEditing && (
           <LinkUrlField
             url={url}
-            className={LINK_ROW_BOX_CLASS_NAME}
+            className={fieldClassName}
             onSave={(newUrl) => onUpdate({ url, newUrl })}
             onCancel={onStopEditing}
           />
         )}
         {!isEditing && hasPreview && (
           <LinkPreview url={url} observedStatus={observedStatus}>
-            {row}
+            {link}
           </LinkPreview>
         )}
-        {!isEditing && !hasPreview && row}
+        {!isEditing && !hasPreview && link}
         <ContextMenuContent
           onCloseAutoFocus={(event) => {
             // A closing menu gives the focus back to what had it before, which would take it from
@@ -479,48 +149,54 @@ function LinkItem({
   );
 }
 
-export function TaskLinks({
-  taskId,
-  links,
-  linkStatuses,
-  signals,
-  isAdding,
-  onStopAdding,
-}: {
-  taskId: number;
-  links: string[];
-  linkStatuses: TaskDetails["linkStatuses"];
-  signals: Signal[];
-  isAdding: boolean;
-  onStopAdding: () => void;
-}) {
+function AddLinkButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={m.link_add()}
+          className="text-muted-foreground"
+          onClick={onClick}
+        >
+          <IconPlus aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{m.link_add()}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
+  const inbox = useInbox();
+  const headingId = useId();
+  const [isAdding, setIsAdding] = useState(false);
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
   const update = useMutation({
-    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(taskId, url, newUrl),
+    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(task.id, url, newUrl),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
       toast.error(error instanceof DuplicateLinkError ? m.link_duplicate() : m.link_edit_failed()),
     onSettled: () => setEditedUrl(null),
   });
-  const sortedLinks = sortLinks(links);
+  const sortedLinks = sortLinks(task.links);
   const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(sortedLinks);
-  const readUrls = [...jiraIssueLinks, ...githubPullRequestLinks].map(({ url }) => url);
-  const otherUrls = sortedLinks.filter((url) => !readUrls.includes(url));
-  // A preview opens over the rows next to its link, where a field would be typed in.
+  // A preview opens over the links next to its own, where a field would be typed in.
   const hasPreview = editedUrl === null && !isAdding;
 
-  function findSignalsOf(url: string): Signal[] {
-    return signals.filter((signal) => signal.url === url);
-  }
-
-  function findObservedStatusOf(url: string): LinkStatus | undefined {
-    return linkStatuses.find((linkStatus) => linkStatus.url === url)?.status;
+  function readLinkProps(url: string): ReadLinkProps {
+    return {
+      url,
+      observedStatus: task.linkStatuses.find((linkStatus) => linkStatus.url === url)?.status,
+      signals: signals.filter((signal) => signal.url === url),
+    };
   }
 
   function linkItemProps(url: string) {
     return {
-      taskId,
+      taskId: task.id,
       url,
       isEditing: url === editedUrl,
       hasPreview,
@@ -530,47 +206,60 @@ export function TaskLinks({
     };
   }
 
+  const readLinks = [
+    ...jiraIssueLinks.map(({ url, issueKey }) => {
+      const props = readLinkProps(url);
+      return { ...props, card: <JiraIssueLinkCard {...props} issueKey={issueKey} /> };
+    }),
+    ...githubPullRequestLinks.map(({ url, reference }) => {
+      const props = readLinkProps(url);
+      return { ...props, card: <GithubPullRequestLinkCard {...props} reference={reference} /> };
+    }),
+  ];
+  const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
+  // The synchronization reads the links of the active tasks alone.
+  const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
+
   return (
-    <ul aria-label={m.label_links()} className="flex min-w-0 flex-col gap-1">
-      {isAdding && <NewLink taskId={taskId} onStopAdding={onStopAdding} />}
-      {jiraIssueLinks.map(({ url, issueKey }) => {
-        const observedStatus = findObservedStatusOf(url);
-        return (
-          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
-            <JiraIssueRow
-              url={url}
-              issueKey={issueKey}
+    <section aria-labelledby={headingId} className="@container flex min-w-0 flex-col gap-2">
+      {/* The label starts where the content of the cards does, after their padding and their border.
+          The buttons stand inside their ghost box: the header is closer to the edge on their side,
+          which lines their icons up with that content too. */}
+      <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
+        <h2 id={headingId} className="text-sm text-muted-foreground">
+          {m.label_links()}
+        </h2>
+        <div className="flex items-center">
+          {inbox !== undefined && hasSynchronizedLinks && (
+            <SynchronizationIconButton synchronization={inbox.synchronization} />
+          )}
+          <AddLinkButton onClick={() => setIsAdding(true)} />
+        </div>
+      </div>
+      {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
+      {readLinks.length > 0 && (
+        <ul className="grid grid-cols-1 items-start gap-2 @lg:grid-cols-2">
+          {readLinks.map(({ url, observedStatus, card }) => (
+            <LinkItem
+              key={url}
+              {...linkItemProps(url)}
               observedStatus={observedStatus}
-              signals={findSignalsOf(url)}
-            />
-          </LinkItem>
-        );
-      })}
-      {githubPullRequestLinks.map(({ url, reference }) => {
-        const observedStatus = findObservedStatusOf(url);
-        return (
-          <LinkItem key={url} {...linkItemProps(url)} observedStatus={observedStatus}>
-            <GithubPullRequestRow
-              url={url}
-              reference={reference}
-              observedStatus={observedStatus}
-              signals={findSignalsOf(url)}
-            />
-          </LinkItem>
-        );
-      })}
-      {otherUrls.map((url) => {
-        const recognizedLink = recognizeLink(url);
-        return (
-          <LinkItem key={url} {...linkItemProps(url)}>
-            {recognizedLink === null ? (
-              <UnrecognizedLinkRow url={url} />
-            ) : (
-              <RecognizedLinkRow link={recognizedLink} />
-            )}
-          </LinkItem>
-        );
-      })}
-    </ul>
+              fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
+            >
+              {card}
+            </LinkItem>
+          ))}
+        </ul>
+      )}
+      {otherUrls.length > 0 && (
+        <ul className={cn(PANEL_CARD_CLASS_NAME, "flex flex-col px-4 py-1.5")}>
+          {otherUrls.map((url) => (
+            <LinkItem key={url} {...linkItemProps(url)} fieldClassName={OTHER_LINK_BOX_CLASS_NAME}>
+              <OtherLinkRow url={url} />
+            </LinkItem>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

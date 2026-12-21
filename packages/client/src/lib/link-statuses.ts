@@ -4,14 +4,20 @@ import {
   GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
   GITHUB_PULL_REQUEST_STATUS_ICONS,
   GITHUB_PULL_REQUEST_STATUS_LABELS,
+  GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES,
 } from "@/lib/github-pull-requests";
-import { JIRA_STATUS_CATEGORY_CLASS_NAMES, JIRA_STATUS_CATEGORY_ICONS } from "@/lib/jira-issues";
+import {
+  JIRA_STATUS_CATEGORY_CLASS_NAMES,
+  JIRA_STATUS_CATEGORY_ICONS,
+  JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES,
+} from "@/lib/jira-issues";
 
 export type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
 
 export function describeLinkStatus(status: LinkStatus): {
   label: string;
   className: string;
+  tintClassName: string;
   Icon: TablerIcon;
 } {
   switch (status.service) {
@@ -19,12 +25,14 @@ export function describeLinkStatus(status: LinkStatus): {
       return {
         label: GITHUB_PULL_REQUEST_STATUS_LABELS[status.status],
         className: GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[status.status],
+        tintClassName: GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES[status.status],
         Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status.status],
       };
     case "jira":
       return {
         label: status.name,
         className: JIRA_STATUS_CATEGORY_CLASS_NAMES[status.category],
+        tintClassName: JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES[status.category],
         Icon: JIRA_STATUS_CATEGORY_ICONS[status.category],
       };
   }

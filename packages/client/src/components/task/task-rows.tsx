@@ -1,35 +1,15 @@
 import { cn } from "cn";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
+import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal, TaskSummary } from "@/lib/api";
 import { findSignalsOfTask, useInbox } from "@/lib/inbox";
 import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
-import { describeSignal } from "@/lib/signals";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 // As tall as a line of the title, so that the status icon stays on its first line.
 const FIRST_LINE_CLASS_NAME = "h-5 items-center";
-
-function TaskSignals({ signals }: { signals: Signal[] }) {
-  return (
-    <span className="flex min-w-0 flex-wrap gap-x-4 text-xs text-muted-foreground">
-      {signals.map((signal) => {
-        const { label, className, Icon } = describeSignal(signal);
-        return (
-          <span
-            key={`${signal.linkId}-${signal.kind}`}
-            className="flex h-5 min-w-0 items-center gap-1.5"
-          >
-            <Icon className={cn("size-3.5 shrink-0", className)} aria-hidden />
-            {/* A project of Jira names its own statuses, which can be longer than the row. */}
-            <span className="truncate">{label}</span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
 
 const TaskListItem = memo(function TaskListItem({
   task,
@@ -74,7 +54,9 @@ const TaskListItem = memo(function TaskListItem({
             ))}
           </span>
           {renderLineUnderTitle?.(task)}
-          {signals.length > 0 && <TaskSignals signals={signals} />}
+          {signals.length > 0 && (
+            <TaskSignals signals={signals} className="text-muted-foreground" />
+          )}
         </span>
       </Link>
     </div>
