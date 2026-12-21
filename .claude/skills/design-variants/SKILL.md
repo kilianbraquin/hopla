@@ -6,7 +6,7 @@ argument-hint: "<element> [what varies, number of variants, sample data, mode]"
 
 # Design variants
 
-Produce comparable variants of one element of the Hopla client, existing or new, let the user pick one, then implement it. Nothing is written to the repository until a variant is chosen.
+Produce comparable variants of one element of the Hopla client, existing or new, let the user pick one, then implement it. Nothing is written to the repository until a variant is chosen, apart from the temporary route of the prototype mode.
 
 The request names the element to design or rework, and optionally what varies, the number of variants, the sample data and the mode ("header badges, 3 variants, task 33" or "a card for the links of a task, prototype"): ask when it does not name the element. Produce 3 variants unless it gives another count, in `mockup` mode unless `prototype` mode applies.
 
