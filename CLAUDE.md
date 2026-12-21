@@ -73,7 +73,7 @@ A concept has one word, in the backend and in the client. These are the ones a n
 
 ## TypeScript
 
-- Exports are named, never default (the Vite config is the exception). A component, a hook and a helper are `function` declarations, not arrow constants.
+- Exports are named, never default (the configuration file of a tool that asks for one is the exception, as the ones of Vite, Drizzle Kit and Paraglide are). A component, a hook and a helper are `function` declarations, not arrow constants.
 - A shape is a `type`, never an `interface`, and nothing is an `enum`, which `erasableSyntaxOnly` refuses: a list of values is an `as const` array.
 - A type the backend already tells is inferred from it, never written again: `z.infer` of a schema in the backend, `InferResponseType` of a route in `src/lib/api.ts`, then `Pick<TaskSummary, "id" | "title">` for what a component needs of it.
 - A condition compares a missing value explicitly (`=== undefined`, `=== null`), as `noUncheckedIndexedAccess` makes every indexed read optional.
