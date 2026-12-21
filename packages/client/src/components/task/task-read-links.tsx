@@ -97,9 +97,9 @@ function ReadLinkCard({
       )}
     >
       <span className="flex min-w-0 flex-col gap-1 px-4 pt-2 pb-2.5">
-        <span className="flex h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3.5">
+        <span className="flex h-5 min-w-0 items-center gap-1.5 text-xs [&>svg]:size-3.5">
           <LinkServiceIcon service={service} />
-          <span className="min-w-0 flex-1 truncate">{reference}</span>
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">{reference}</span>
           {signals.length > 0 && <SignalDot />}
         </span>
         {isPending && (
