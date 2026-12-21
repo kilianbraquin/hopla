@@ -1,75 +1,92 @@
 import { useState } from "react";
-import { IntegrationCard } from "@/components/settings/settings-integration-card";
-import { SingleFieldDialog } from "@/components/single-field-dialog";
-import { Button } from "@/components/ui/button";
-import { ItemFooter } from "@/components/ui/item";
+import { flushSync } from "react-dom";
+import type { SettingsIntegration } from "@/components/settings/settings-integration";
+import {
+  SettingsLinkRow,
+  SettingsSection,
+  SettingsSurface,
+} from "@/components/settings/settings-surface";
+import { Textarea } from "@/components/ui/textarea";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
-import { updateSettings } from "@/lib/api";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
 import { TASK_PLACEHOLDER } from "@/lib/new-session-prompt";
-import { useSettings } from "@/lib/settings";
+import { useSettings, useUpdateSettings } from "@/lib/settings";
+import { SETTINGS_PROJECTS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
-function isNewSessionPrompt(prompt: string): boolean {
-  return prompt !== "";
-}
+function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string }) {
+  const updateSettings = useUpdateSettings();
+  const [draft, setDraft] = useState<string | null>(null);
 
-function NewSessionPromptOption() {
-  const newSessionPrompt = useSettings()?.newSessionPrompt;
-  const [isEditing, setIsEditing] = useState(false);
-
-  if (newSessionPrompt === undefined) {
-    return null;
+  function saveDraft() {
+    if (draft === null) {
+      return;
+    }
+    setDraft(null);
+    // Saved as it is typed: the space after the default prompt leaves the cursor where the
+    // request starts.
+    if (draft.trim() !== "" && draft !== newSessionPrompt) {
+      updateSettings.mutate({ newSessionPrompt: draft });
+    }
   }
-  const description = m.integration_claude_code_new_session_prompt_description({
-    placeholder: TASK_PLACEHOLDER,
-  });
 
   return (
-    <ItemFooter className="flex-wrap border-t pt-3.5">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id="new-session-prompt-label">{m.integration_claude_code_new_session_prompt()}</span>
-        <span className="text-muted-foreground">{description}</span>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setIsEditing(true)}
-        aria-describedby="new-session-prompt-label"
+    <Textarea
+      aria-label={m.integration_claude_code_new_session_prompt()}
+      spellCheck={false}
+      rows={1}
+      className="min-h-0 resize-none"
+      value={draft ?? newSessionPrompt}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={saveDraft}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          event.currentTarget.blur();
+        }
+        if (event.key === "Escape") {
+          // The blur must find no draft left to save.
+          flushSync(() => setDraft(null));
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}
+
+function ClaudeCodeOptions() {
+  const newSessionPrompt = useSettings()?.newSessionPrompt;
+
+  return (
+    <>
+      <SettingsSection
+        title={m.integration_claude_code_new_session_prompt()}
+        description={m.integration_claude_code_new_session_prompt_description({
+          placeholder: TASK_PLACEHOLDER,
+        })}
       >
-        {m.action_edit()}
-      </Button>
-      <p className="basis-full rounded-md bg-input/30 px-2.5 py-2 whitespace-pre-wrap wrap-break-word ring-1 ring-border ring-inset">
-        {newSessionPrompt}
-      </p>
-      <SingleFieldDialog
-        open={isEditing}
-        onOpenChange={setIsEditing}
-        heading={m.integration_claude_code_new_session_prompt_edit()}
-        fieldLabel={m.integration_claude_code_new_session_prompt()}
-        fieldType="multiline"
-        hint={description}
-        submitLabel={m.action_save()}
-        initialValue={newSessionPrompt}
-        isValid={isNewSessionPrompt}
-        // The space after the default prompt leaves the cursor where the request starts.
-        trimsValue={false}
-        save={(prompt) => updateSettings({ newSessionPrompt: prompt })}
-        describeFailure={() => m.settings_update_failed()}
-      />
-    </ItemFooter>
+        {newSessionPrompt !== undefined && (
+          <NewSessionPromptField newSessionPrompt={newSessionPrompt} />
+        )}
+      </SettingsSection>
+      <SettingsSection
+        title={m.working_directories()}
+        description={m.working_directories_description()}
+      >
+        <SettingsSurface>
+          <SettingsLinkRow to={SETTINGS_PROJECTS_URL}>
+            <span className="min-w-0 flex-1">{m.working_directories_choose_by_project()}</span>
+          </SettingsLinkRow>
+        </SettingsSurface>
+      </SettingsSection>
+    </>
   );
 }
 
-export function ClaudeCodeIntegration() {
-  return (
-    <IntegrationCard
-      id="claude-code"
-      name="Claude Code"
-      icon={ClaudeIcon}
-      iconClassName={CLAUDE_ORANGE}
-    >
-      <NewSessionPromptOption />
-    </IntegrationCard>
-  );
-}
+export const CLAUDE_CODE_INTEGRATION: SettingsIntegration = {
+  id: "claude-code",
+  name: "Claude Code",
+  summary: m.integration_claude_code_summary(),
+  icon: ClaudeIcon,
+  iconClassName: CLAUDE_ORANGE,
+  Options: ClaudeCodeOptions,
+};

@@ -1,5 +1,5 @@
 import type { Settings } from "@/lib/api";
-import { ItemFooter } from "@/components/ui/item";
+import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
@@ -37,28 +37,32 @@ function SignalSwitches({
   }
 
   return (
-    <ItemFooter className="flex-col items-stretch gap-2.5 border-t pt-3.5">
-      <span className="text-muted-foreground">{m.integration_signals()}</span>
-      {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
-        <label key={kind} className="flex items-center justify-between gap-2">
-          {SIGNAL_KIND_LABELS[kind]}
-          <Switch
-            checked={enabledKinds.includes(kind)}
-            onCheckedChange={(isNowEnabled) =>
-              saveEnabledKinds(
-                isNowEnabled
-                  ? [...enabledKinds, kind]
-                  : enabledKinds.filter((enabledKind) => enabledKind !== kind),
-              )
-            }
-          />
-        </label>
-      ))}
-    </ItemFooter>
+    <SettingsSection
+      title={m.integration_signals()}
+      description={m.integration_signals_description()}
+    >
+      <SettingsSurface>
+        {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
+          <label key={kind} className="flex items-center justify-between gap-2 px-4 py-3">
+            {SIGNAL_KIND_LABELS[kind]}
+            <Switch
+              checked={enabledKinds.includes(kind)}
+              onCheckedChange={(isNowEnabled) =>
+                saveEnabledKinds(
+                  isNowEnabled
+                    ? [...enabledKinds, kind]
+                    : enabledKinds.filter((enabledKind) => enabledKind !== kind),
+                )
+              }
+            />
+          </label>
+        ))}
+      </SettingsSurface>
+    </SettingsSection>
   );
 }
 
-export function SignalKindsOption({ integrationId }: { integrationId: SignalIntegrationId }) {
+export function SignalKindsSection({ integrationId }: { integrationId: SignalIntegrationId }) {
   const enabledSignalKinds = useSettings()?.enabledSignalKinds;
 
   return enabledSignalKinds === undefined ? null : (

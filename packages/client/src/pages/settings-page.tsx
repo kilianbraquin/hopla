@@ -1,14 +1,10 @@
 import { NavLink, Outlet } from "react-router";
 import { PageColumn } from "@/components/layout/page";
 import { PageHeader, PageTitle } from "@/components/layout/page-header";
-import { ClaudeCodeIntegration } from "@/components/settings/settings-claude-code";
-import { GithubIntegration } from "@/components/settings/settings-github";
-import { JiraIntegration } from "@/components/settings/settings-jira";
 import { LanguageSetting } from "@/components/settings/settings-language";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { TaskSortingSetting } from "@/components/settings/settings-task-sorting";
 import { VersionInformation } from "@/components/settings/settings-version";
-import { ItemGroup } from "@/components/ui/item";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -49,15 +45,5 @@ export function GeneralSettings() {
       </SettingsSection>
       <TaskSortingSetting />
     </div>
-  );
-}
-
-export function IntegrationSettings() {
-  return (
-    <ItemGroup className="gap-2.5">
-      <ClaudeCodeIntegration />
-      <JiraIntegration />
-      <GithubIntegration />
-    </ItemGroup>
   );
 }

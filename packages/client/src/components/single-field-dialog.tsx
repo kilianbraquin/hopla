@@ -11,19 +11,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { m } from "@/paraglide/messages.js";
 
 type SingleFieldFormProps = {
   heading: string;
   fieldLabel: string;
-  fieldType?: "text" | "url" | "multiline";
   placeholder?: string;
-  hint?: string;
   submitLabel: string;
-  initialValue?: string;
-  trimsValue?: boolean;
   isValid: (value: string) => boolean;
   save: (value: string) => Promise<void>;
   describeFailure: (error: Error) => string;
@@ -32,19 +27,15 @@ type SingleFieldFormProps = {
 function SingleFieldForm({
   heading,
   fieldLabel,
-  fieldType = "text",
   placeholder,
-  hint,
   submitLabel,
-  initialValue = "",
-  trimsValue = true,
   isValid,
   save,
   describeFailure,
   onSaved,
 }: SingleFieldFormProps & { onSaved: () => void }) {
   const queryClient = useQueryClient();
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState("");
   const saving = useMutation({
     mutationFn: save,
     onSuccess: async () => {
@@ -62,39 +53,20 @@ function SingleFieldForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          saving.mutate(trimsValue ? trimmedValue : value);
+          saving.mutate(trimmedValue);
         }
       }}
     >
       <DialogHeader>
         <DialogTitle>{heading}</DialogTitle>
       </DialogHeader>
-      <div className="grid gap-2">
-        {fieldType === "multiline" ? (
-          <Textarea
-            aria-label={fieldLabel}
-            placeholder={placeholder}
-            className="max-h-64"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                event.currentTarget.form?.requestSubmit();
-              }
-            }}
-          />
-        ) : (
-          <Input
-            type={fieldType}
-            autoComplete="off"
-            aria-label={fieldLabel}
-            placeholder={placeholder}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        )}
-        {hint !== undefined && <p className="text-xs text-muted-foreground">{hint}</p>}
-      </div>
+      <Input
+        autoComplete="off"
+        aria-label={fieldLabel}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
       <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="outline">

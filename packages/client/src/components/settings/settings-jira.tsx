@@ -1,46 +1,42 @@
-import { SignalKindsOption } from "@/components/settings/settings-signal-kinds";
 import {
-  ConnectionFailureIndicator,
-  IntegrationCard,
-} from "@/components/settings/settings-integration-card";
-import {
-  JiraConnectionOption,
-  STORED_CONNECTION_FAILURES,
-} from "@/components/settings/settings-jira-connection";
+  ConnectionState,
+  type SettingsIntegration,
+} from "@/components/settings/settings-integration";
+import { JiraConnectionSection } from "@/components/settings/settings-jira-connection";
+import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { useJiraConnection } from "@/lib/jira-connection";
 import { m } from "@/paraglide/messages.js";
 
-function JiraConnectionFailureIndicator() {
+function JiraState() {
   const { data: connection, error } = useJiraConnection();
 
   if (error !== null) {
-    return <ConnectionFailureIndicator failure={m.integration_jira_connection_load_failed()} />;
+    return <ConnectionState isConnected={false} />;
   }
-  if (connection === undefined) {
-    return null;
-  }
-  if (connection === null) {
-    return <ConnectionFailureIndicator failure={m.integration_jira_connection_none()} />;
-  }
-  if (connection.status === "connected") {
-    return null;
-  }
-  return <ConnectionFailureIndicator failure={STORED_CONNECTION_FAILURES[connection.status]} />;
-}
-
-export function JiraIntegration() {
   return (
-    <IntegrationCard
-      id="jira"
-      name="Jira"
-      icon={JiraIcon}
-      iconClassName={ATLASSIAN_BLUE}
-      connectionFailureIndicator={<JiraConnectionFailureIndicator />}
-    >
-      <JiraConnectionOption />
-      <SignalKindsOption integrationId="jira" />
-    </IntegrationCard>
+    <ConnectionState
+      isConnected={connection === undefined ? undefined : connection?.status === "connected"}
+    />
   );
 }
+
+function JiraOptions() {
+  return (
+    <>
+      <JiraConnectionSection />
+      <SignalKindsSection integrationId="jira" />
+    </>
+  );
+}
+
+export const JIRA_INTEGRATION: SettingsIntegration = {
+  id: "jira",
+  name: "Jira",
+  summary: m.integration_jira_summary(),
+  icon: JiraIcon,
+  iconClassName: ATLASSIAN_BLUE,
+  State: JiraState,
+  Options: JiraOptions,
+};

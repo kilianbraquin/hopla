@@ -12,4 +12,4 @@ paths:
 - Save a change of the working directories at once, the whole setting each time.
 - Change the sorting of a view through the same setting from the settings and from the sorting menu of its task list.
 - Show the connection to GitHub without a form: GitHub is connected from `gh`, not from the client.
-- Keep the unfolded integration card in the address (`/settings/integrations/<id>`), not in a state of the page: the links of the other pages open the settings on the card they are about (`integrationSettingsUrl`), and would land on a folded list.
+- Keep the opened project and the opened integration in the address (`/settings/projects/<id>`, `/settings/integrations/<id>`), not in a state of the tab: the links of the other pages open the settings on the integration they are about (`integrationSettingsUrl`), and would land on the list.
