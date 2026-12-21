@@ -1,4 +1,4 @@
-import { IconSettings } from "@tabler/icons-react";
+import { IconAdjustmentsHorizontal, IconPlug, IconRobot, IconSettings } from "@tabler/icons-react";
 import type { IntegrationId } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
@@ -12,14 +12,17 @@ export const SETTINGS_TABS = {
   general: {
     section: "general",
     title: m.settings_general(),
+    icon: <IconAdjustmentsHorizontal aria-hidden />,
   },
   codingAgent: {
     section: "coding-agent",
     title: m.settings_coding_agent(),
+    icon: <IconRobot aria-hidden />,
   },
   integrations: {
     section: "integrations",
     title: m.settings_integrations(),
+    icon: <IconPlug aria-hidden />,
   },
 };
 

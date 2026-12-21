@@ -1,4 +1,5 @@
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import { IconLanguage } from "@tabler/icons-react";
+import { SettingsRow } from "@/components/settings/settings-surface";
 import {
   Select,
   SelectContent,
@@ -39,14 +40,8 @@ function LanguageSelect() {
 
 export function LanguageSetting() {
   return (
-    <Item variant="outline">
-      <ItemContent>
-        <ItemTitle>{m.settings_language()}</ItemTitle>
-        <ItemDescription>{m.settings_language_description()}</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <LanguageSelect />
-      </ItemActions>
-    </Item>
+    <SettingsRow icon={<IconLanguage aria-hidden />} label={m.settings_language()}>
+      <LanguageSelect />
+    </SettingsRow>
   );
 }
