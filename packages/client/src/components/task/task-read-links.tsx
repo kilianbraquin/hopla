@@ -4,9 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { AuthorAvatar, ChangedLines } from "@/components/task/task-github-pull-request-card";
 import { AssigneeAvatar } from "@/components/task/task-jira-issue-card";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
+import { LinkSkeleton } from "@/components/task/task-link-skeleton";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { SignalDot } from "@/components/task/task-signal-dot";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal } from "@/lib/api";
 import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
@@ -14,13 +15,22 @@ import { describeLinkStatus, isFinalLinkStatus, type LinkStatus } from "@/lib/li
 import { findGithubPullRequestPart, formatLinkAddress } from "@/lib/links";
 import { describeSignal } from "@/lib/signals";
 
-// A link is highlighted with the default color of a skeleton, which would hide it.
-export const LINK_SKELETON_CLASS_NAME = "bg-muted-foreground/20";
+type StatusSignal = Extract<Signal, { kind: "status" }>;
 
 // A label wraps under itself rather than being cut: a project of Jira names its own statuses,
 // which can be longer than the card, and the name of a status is what its badge tells.
-function LinkStatusBadge({ status, label }: { status: LinkStatus; label: string }) {
-  const { Icon, tintClassName } = describeLinkStatus(status);
+function LinkStatusBadge({
+  status,
+  signal,
+}: {
+  status: LinkStatus | undefined;
+  signal: StatusSignal | undefined;
+}) {
+  const signaledOrCurrentStatus = signal?.value ?? status;
+  if (signaledOrCurrentStatus === undefined) {
+    return <LinkSkeleton className="h-5 w-24 rounded-sm" />;
+  }
+  const { Icon, label, tintClassName } = describeLinkStatus(signaledOrCurrentStatus);
   return (
     <span
       className={cn(
@@ -31,33 +41,9 @@ function LinkStatusBadge({ status, label }: { status: LinkStatus; label: string 
       <span className="flex h-5 shrink-0 items-center">
         <Icon className="size-3.5" aria-hidden />
       </span>
-      <span className="min-w-0 wrap-break-word">{label}</span>
-    </span>
-  );
-}
-
-function ReadLinkStatus({
-  status,
-  signal,
-}: {
-  status: LinkStatus | undefined;
-  signal: Extract<Signal, { kind: "status" }> | undefined;
-}) {
-  if (signal !== undefined) {
-    return <LinkStatusBadge status={signal.value} label={describeSignal(signal).label} />;
-  }
-  if (status === undefined) {
-    return <Skeleton className={cn("h-5 w-24 rounded-sm", LINK_SKELETON_CLASS_NAME)} />;
-  }
-  return <LinkStatusBadge status={status} label={describeLinkStatus(status).label} />;
-}
-
-function LinkSignalLine({ signal }: { signal: Signal }) {
-  const { Icon, label, className } = describeSignal(signal);
-  return (
-    <span className="flex h-5 items-center gap-2">
-      <Icon className={cn("size-3.5 shrink-0", className)} aria-hidden />
-      {label}
+      <span className="min-w-0 wrap-break-word">
+        {signal === undefined ? label : describeSignal(signal).label}
+      </span>
     </span>
   );
 }
@@ -121,7 +107,7 @@ function ReadLinkCard({
           // As tall as the line of text it stands for, so that a title on one line leaves the card
           // its height once it is read.
           <span className="flex h-5 items-center">
-            <Skeleton className={cn("h-3.5 w-4/5", LINK_SKELETON_CLASS_NAME)} />
+            <LinkSkeleton className="h-3.5 w-4/5" />
           </span>
         )}
         {isUnavailable && (
@@ -139,7 +125,7 @@ function ReadLinkCard({
         )}
         {hasStatus && (
           <span className="mt-1 flex min-w-0 items-center justify-between gap-2">
-            <ReadLinkStatus status={status} signal={statusSignal} />
+            <LinkStatusBadge status={status} signal={statusSignal} />
             {page !== null && !isFinal && (
               <span className="flex shrink-0 items-center gap-1.5 text-xs">{page.details}</span>
             )}
@@ -147,11 +133,10 @@ function ReadLinkCard({
         )}
       </span>
       {otherSignals.length > 0 && (
-        <span className="flex min-w-0 flex-wrap gap-x-4 border-t bg-foreground/5 px-4 py-1.5 text-xs font-medium">
-          {otherSignals.map((signal) => (
-            <LinkSignalLine key={signal.kind} signal={signal} />
-          ))}
-        </span>
+        <TaskSignals
+          signals={otherSignals}
+          className="border-t bg-foreground/5 px-4 py-1.5 font-medium"
+        />
       )}
     </a>
   );

@@ -2,7 +2,7 @@
 paths:
   - "packages/client/src/components/task/task-link*.tsx"
   - "packages/client/src/components/task/task-{read,other}-links.tsx"
-  - "packages/client/src/components/task/task-signal-dot.tsx"
+  - "packages/client/src/components/task/task-{signals,signal-dot}.tsx"
   - "packages/client/src/components/task/task-{jira-issue,github-pull-request}-card.tsx"
   - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests,signals}.ts"
 ---

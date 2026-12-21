@@ -1,8 +1,9 @@
-import { IconCopy, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
+import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
@@ -12,12 +13,14 @@ import {
   JiraIssueLinkCard,
   type ReadLinkProps,
 } from "@/components/task/task-read-links";
+import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   addLink,
   DuplicateLinkError,
@@ -27,6 +30,7 @@ import {
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useInbox } from "@/lib/inbox";
 import { isFinalLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 import { sortLinks, useReadLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
@@ -40,7 +44,7 @@ function copyLink(url: string): void {
 
 const LINK_FIELD_CARD_CLASS_NAME = cn(
   PANEL_CARD_CLASS_NAME,
-  "flex w-full min-w-0 gap-x-2 px-4 py-2.5 text-sm outline-none [&>svg]:size-4",
+  "flex w-full min-w-0 gap-x-2 px-4 py-2.5 text-sm",
 );
 
 function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
@@ -155,31 +159,39 @@ function LinkItem({
   );
 }
 
-export function TaskLinks({
-  taskId,
-  links,
-  linkStatuses,
-  signals,
-  isAdding,
-  onStopAdding,
-}: {
-  taskId: number;
-  links: string[];
-  linkStatuses: TaskDetails["linkStatuses"];
-  signals: Signal[];
-  isAdding: boolean;
-  onStopAdding: () => void;
-}) {
+function AddLinkButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={m.link_add()}
+          className="text-muted-foreground"
+          onClick={onClick}
+        >
+          <IconPlus aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{m.link_add()}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
+  const inbox = useInbox();
+  const headingId = useId();
+  const [isAdding, setIsAdding] = useState(false);
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
   const update = useMutation({
-    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(taskId, url, newUrl),
+    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(task.id, url, newUrl),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
       toast.error(error instanceof DuplicateLinkError ? m.link_duplicate() : m.link_edit_failed()),
     onSettled: () => setEditedUrl(null),
   });
-  const sortedLinks = sortLinks(links);
+  const sortedLinks = sortLinks(task.links);
   const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(sortedLinks);
   // A preview opens over the links next to its own, where a field would be typed in.
   const hasPreview = editedUrl === null && !isAdding;
@@ -187,14 +199,14 @@ export function TaskLinks({
   function readLinkProps(url: string): ReadLinkProps {
     return {
       url,
-      observedStatus: linkStatuses.find((linkStatus) => linkStatus.url === url)?.status,
+      observedStatus: task.linkStatuses.find((linkStatus) => linkStatus.url === url)?.status,
       signals: signals.filter((signal) => signal.url === url),
     };
   }
 
   function linkItemProps(url: string) {
     return {
-      taskId,
+      taskId: task.id,
       url,
       isEditing: url === editedUrl,
       hasPreview,
@@ -215,10 +227,26 @@ export function TaskLinks({
     }),
   ].toSorted(compareReadLinks);
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
+  // The synchronization reads the links of the active tasks alone.
+  const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
 
   return (
-    <div className="@container flex min-w-0 flex-col gap-2">
-      {isAdding && <NewLink taskId={taskId} onStopAdding={onStopAdding} />}
+    <section aria-labelledby={headingId} className="@container flex min-w-0 flex-col gap-2">
+      {/* The label starts where the content of the cards does, after their padding and their border.
+          The buttons stand inside their ghost box: the header is closer to the edge on their side,
+          which lines their icons up with that content too. */}
+      <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
+        <h2 id={headingId} className="text-sm text-muted-foreground">
+          {m.label_links()}
+        </h2>
+        <div className="flex items-center">
+          {inbox !== undefined && hasSynchronizedLinks && (
+            <SynchronizationIconButton synchronization={inbox.synchronization} />
+          )}
+          <AddLinkButton onClick={() => setIsAdding(true)} />
+        </div>
+      </div>
+      {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
       {readLinks.length > 0 && (
         <ul className="grid grid-cols-1 items-start gap-2 @lg:grid-cols-2">
           {readLinks.map(({ url, observedStatus, card }) => (
@@ -242,6 +270,6 @@ export function TaskLinks({
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }

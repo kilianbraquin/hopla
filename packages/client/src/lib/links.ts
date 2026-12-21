@@ -14,7 +14,6 @@ export type LinkService = "jira" | "github" | "figma" | "confluence" | "slack";
 // The details are what the address tells of the page besides its label, such as the workspace of
 // a Slack message.
 export type RecognizedLink = {
-  url: string;
   service: LinkService;
   label: string;
   details?: string;
@@ -97,10 +96,7 @@ function labelSlackWorkspacePage(segments: string[]): string | null {
   return null;
 }
 
-function recognizeSlackWorkspaceLink(
-  hostname: string,
-  segments: string[],
-): Omit<RecognizedLink, "url"> {
+function recognizeSlackWorkspaceLink(hostname: string, segments: string[]): RecognizedLink {
   const workspace = hostname.slice(0, -SLACK_HOST_SUFFIX.length);
   const pageLabel = labelSlackWorkspacePage(segments);
   return pageLabel === null
@@ -109,7 +105,7 @@ function recognizeSlackWorkspaceLink(
 }
 
 // The address of a page of the Slack application names its workspace by an id, not by its name.
-function recognizeSlackAppLink(segments: string[]): Omit<RecognizedLink, "url"> {
+function recognizeSlackAppLink(segments: string[]): RecognizedLink {
   const [page, , channelId, ...channelPageSegments] = segments;
   const isChannel =
     page === "client" && channelId !== undefined && channelPageSegments.length === 0;
@@ -121,26 +117,26 @@ function recognizeSlackAppLink(segments: string[]): Omit<RecognizedLink, "url"> 
 export function recognizeLink(url: string): RecognizedLink | null {
   const jiraIssueKey = findJiraIssueKey(url);
   if (jiraIssueKey !== null) {
-    return { url, service: "jira", label: jiraIssueKey };
+    return { service: "jira", label: jiraIssueKey };
   }
   const parsedUrl = new URL(url);
   const segments = pathSegmentsOf(parsedUrl);
 
   if (parsedUrl.hostname.endsWith(ATLASSIAN_HOST_SUFFIX)) {
     const confluenceLabel = labelConfluenceLink(segments);
-    return confluenceLabel === null ? null : { url, service: "confluence", label: confluenceLabel };
+    return confluenceLabel === null ? null : { service: "confluence", label: confluenceLabel };
   }
   if (parsedUrl.hostname === GITHUB_HOST) {
-    return { url, service: "github", label: labelGithubLink(url, segments) };
+    return { service: "github", label: labelGithubLink(url, segments) };
   }
   if (FIGMA_HOSTS.includes(parsedUrl.hostname)) {
-    return { url, service: "figma", label: labelFigmaLink(segments) };
+    return { service: "figma", label: labelFigmaLink(segments) };
   }
   if (parsedUrl.hostname === SLACK_APP_HOST) {
-    return { url, ...recognizeSlackAppLink(segments) };
+    return recognizeSlackAppLink(segments);
   }
   if (parsedUrl.hostname.endsWith(SLACK_HOST_SUFFIX)) {
-    return { url, ...recognizeSlackWorkspaceLink(parsedUrl.hostname, segments) };
+    return recognizeSlackWorkspaceLink(parsedUrl.hostname, segments);
   }
   return null;
 }

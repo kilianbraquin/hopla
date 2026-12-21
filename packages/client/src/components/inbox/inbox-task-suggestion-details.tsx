@@ -6,8 +6,7 @@ import {
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { ChangedLines } from "@/components/task/task-github-pull-request-card";
-import { LINK_SKELETON_CLASS_NAME } from "@/components/task/task-read-links";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LinkSkeleton } from "@/components/task/task-link-skeleton";
 import type { JiraIssue } from "@/lib/api";
 import { useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
@@ -30,10 +29,6 @@ function Detail({ children }: { children: ReactNode }) {
       · <span className="inline-flex items-center gap-1">{children}</span>
     </span>
   );
-}
-
-function DetailsSkeleton() {
-  return <Skeleton className={cn("h-3 w-32", LINK_SKELETON_CLASS_NAME)} />;
 }
 
 function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
@@ -59,7 +54,7 @@ function JiraIssueDetails({
   return (
     <DetailsLine>
       <span className="whitespace-nowrap">{label}</span>
-      {isPending && <DetailsSkeleton />}
+      {isPending && <LinkSkeleton className="h-3 w-32" />}
       {issue !== undefined && issue !== null && (
         <>
           <Detail>{issue.type}</Detail>
@@ -82,7 +77,7 @@ function GithubPullRequestDetails({
   return (
     <DetailsLine>
       <span className="whitespace-nowrap">{label}</span>
-      {isPending && <DetailsSkeleton />}
+      {isPending && <LinkSkeleton className="h-3 w-32" />}
       {pullRequest !== undefined && pullRequest !== null && (
         <>
           {pullRequest.author !== null && <Detail>{pullRequest.author.login}</Detail>}

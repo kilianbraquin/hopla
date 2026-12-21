@@ -12,11 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubPullRequest } from "@/lib/api";
 import { formatElapsedTime } from "@/lib/format";
-import {
-  GITHUB_PULL_REQUEST_STATUS_LABELS,
-  GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES,
-  useGithubPullRequest,
-} from "@/lib/github-pull-requests";
+import { useGithubPullRequest } from "@/lib/github-pull-requests";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
@@ -87,11 +83,7 @@ function PullRequestDetails({
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{pullRequest.title}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus
-            className={GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES[pullRequest.status]}
-          >
-            {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
-          </LinkCardStatus>
+          <LinkCardStatus status={{ service: "github", status: pullRequest.status }} />
         </LinkCardProperty>
         {pullRequest.author !== null && (
           <LinkCardProperty label={m.github_pull_request_author()}>

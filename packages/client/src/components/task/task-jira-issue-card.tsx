@@ -21,7 +21,7 @@ import JiraIcon from "@/icons/brands/jira.svg?react";
 import type { JiraIssue } from "@/lib/api";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { formatElapsedTime } from "@/lib/format";
-import { JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES, useJiraIssue } from "@/lib/jira-issues";
+import { useJiraIssue } from "@/lib/jira-issues";
 import { m } from "@/paraglide/messages.js";
 
 // The default priorities of Jira: a site can rename them or add others, which show without
@@ -91,9 +91,7 @@ function IssueDetails({ issue }: { issue: JiraIssue }) {
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{issue.summary}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES[issue.status.category]}>
-            {issue.status.name}
-          </LinkCardStatus>
+          <LinkCardStatus status={{ service: "jira", ...issue.status }} />
         </LinkCardProperty>
         <LinkCardProperty label={m.jira_issue_assignee()}>
           <Assignee assignee={issue.assignee} />
