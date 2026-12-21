@@ -19,23 +19,15 @@ import { getLocale } from "@/paraglide/runtime.js";
 
 const lineCountFormat = new Intl.NumberFormat(getLocale());
 
-type PullRequestAuthor = NonNullable<GithubPullRequest["author"]>;
-
-export function AuthorAvatar({ author }: { author: PullRequestAuthor }) {
-  return (
-    <Avatar className="size-5">
-      <AvatarImage src={author.avatarUrl} alt="" />
-      <AvatarFallback className="text-[10px]">
-        {author.login.slice(0, 2).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
-function Author({ author }: { author: PullRequestAuthor }) {
+function Author({ author }: { author: NonNullable<GithubPullRequest["author"]> }) {
   return (
     <>
-      <AuthorAvatar author={author} />
+      <Avatar className="size-5">
+        <AvatarImage src={author.avatarUrl} alt="" />
+        <AvatarFallback className="text-[10px]">
+          {author.login.slice(0, 2).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
       <span className="truncate">{author.login}</span>
     </>
   );

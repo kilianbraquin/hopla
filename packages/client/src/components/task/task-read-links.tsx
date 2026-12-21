@@ -1,9 +1,7 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { cn } from "cn";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { LinkSkeleton } from "@/components/link-skeleton";
-import { AuthorAvatar, ChangedLines } from "@/components/task/task-github-pull-request-card";
-import { AssigneeAvatar } from "@/components/task/task-jira-issue-card";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { SignalDot } from "@/components/task/task-signal-dot";
@@ -48,7 +46,7 @@ function LinkStatusBadge({
   );
 }
 
-type ReadLinkPage = { title: string; status: LinkStatus; details: ReactNode };
+type ReadLinkPage = { title: string; status: LinkStatus };
 
 export type ReadLinkProps = {
   url: string;
@@ -116,11 +114,8 @@ function ReadLinkCard({
           <span className="line-clamp-2 text-sm font-medium wrap-break-word">{page.title}</span>
         )}
         {hasStatus && (
-          <span className="mt-1 flex min-w-0 items-center justify-between gap-2">
+          <span className="mt-1 flex min-w-0">
             <LinkStatusBadge status={status} signal={statusSignal} />
-            {page !== null && (
-              <span className="flex shrink-0 items-center gap-1.5 text-xs">{page.details}</span>
-            )}
           </span>
         )}
       </span>
@@ -151,12 +146,6 @@ export function JiraIssueLinkCard({
           ? {
               title: issue.summary,
               status: { service: "jira", ...issue.status },
-              details: issue.assignee !== null && (
-                <>
-                  <AssigneeAvatar assignee={issue.assignee} />
-                  <span className="sr-only">{issue.assignee.name}</span>
-                </>
-              ),
             }
           : null
       }
@@ -187,20 +176,6 @@ export function GithubPullRequestLinkCard({
           ? {
               title: pullRequest.title,
               status: { service: "github", status: pullRequest.status },
-              details: (
-                <>
-                  <ChangedLines
-                    additions={pullRequest.additions}
-                    deletions={pullRequest.deletions}
-                  />
-                  {pullRequest.author !== null && (
-                    <>
-                      <AuthorAvatar author={pullRequest.author} />
-                      <span className="sr-only">{pullRequest.author.login}</span>
-                    </>
-                  )}
-                </>
-              ),
             }
           : null
       }

@@ -42,15 +42,6 @@ function initialsOf(name: string): string {
     .slice(0, 2);
 }
 
-export function AssigneeAvatar({ assignee }: { assignee: NonNullable<JiraIssue["assignee"]> }) {
-  return (
-    <Avatar className="size-5">
-      <AvatarImage src={assignee.avatarUrl} alt="" />
-      <AvatarFallback className="text-[10px]">{initialsOf(assignee.name)}</AvatarFallback>
-    </Avatar>
-  );
-}
-
 function Assignee({ assignee }: { assignee: JiraIssue["assignee"] }) {
   if (assignee === null) {
     return (
@@ -62,7 +53,10 @@ function Assignee({ assignee }: { assignee: JiraIssue["assignee"] }) {
   }
   return (
     <>
-      <AssigneeAvatar assignee={assignee} />
+      <Avatar className="size-5">
+        <AvatarImage src={assignee.avatarUrl} alt="" />
+        <AvatarFallback className="text-[10px]">{initialsOf(assignee.name)}</AvatarFallback>
+      </Avatar>
       <span className="truncate">{assignee.name}</span>
     </>
   );
