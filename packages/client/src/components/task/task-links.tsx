@@ -31,7 +31,7 @@ import {
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useInbox } from "@/lib/inbox";
-import { isFinalLinkStatus, type LinkStatus } from "@/lib/link-statuses";
+import type { LinkStatus } from "@/lib/link-statuses";
 import { sortLinks, useReadLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
@@ -64,16 +64,6 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
       onCancel={onStopAdding}
     />
   );
-}
-
-// The status read with a page would move its card while the pages load: only the observed one,
-// which comes with the task, tells which links go last.
-function hasFinalStatus({ observedStatus }: ReadLinkProps): boolean {
-  return observedStatus !== undefined && isFinalLinkStatus(observedStatus);
-}
-
-function compareReadLinks(firstLink: ReadLinkProps, secondLink: ReadLinkProps): number {
-  return Number(hasFinalStatus(firstLink)) - Number(hasFinalStatus(secondLink));
 }
 
 type LinkUrlChange = { url: string; newUrl: string };
@@ -225,7 +215,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
       const props = readLinkProps(url);
       return { ...props, card: <GithubPullRequestLinkCard {...props} reference={reference} /> };
     }),
-  ].toSorted(compareReadLinks);
+  ];
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
   // The synchronization reads the links of the active tasks alone.
   const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;

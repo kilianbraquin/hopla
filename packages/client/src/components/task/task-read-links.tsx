@@ -11,7 +11,7 @@ import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal } from "@/lib/api";
 import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
-import { describeLinkStatus, isFinalLinkStatus, type LinkStatus } from "@/lib/link-statuses";
+import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 import { findGithubPullRequestPart, formatLinkAddress } from "@/lib/links";
 import { describeSignal } from "@/lib/signals";
 
@@ -78,7 +78,6 @@ function ReadLinkCard({
   // The status the synchronization observed is the one the signals of the link come from: the one
   // read with the page only stands in for it until the link is observed.
   const status = observedStatus ?? page?.status;
-  const isFinal = status !== undefined && isFinalLinkStatus(status);
   // A page that cannot be read any longer leaves its observation as it was, which would show a
   // status that no longer holds: only a signal still tells one.
   const isUnavailable = !isPending && page === null;
@@ -114,19 +113,12 @@ function ReadLinkCard({
           <span className="truncate text-sm text-muted-foreground">{formatLinkAddress(url)}</span>
         )}
         {page !== null && (
-          <span
-            className={cn(
-              "text-sm font-medium wrap-break-word",
-              isFinal ? "line-clamp-1" : "line-clamp-2",
-            )}
-          >
-            {page.title}
-          </span>
+          <span className="line-clamp-2 text-sm font-medium wrap-break-word">{page.title}</span>
         )}
         {hasStatus && (
           <span className="mt-1 flex min-w-0 items-center justify-between gap-2">
             <LinkStatusBadge status={status} signal={statusSignal} />
-            {page !== null && !isFinal && (
+            {page !== null && (
               <span className="flex shrink-0 items-center gap-1.5 text-xs">{page.details}</span>
             )}
           </span>
