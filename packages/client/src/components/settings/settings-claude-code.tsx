@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { IntegrationCard } from "@/components/settings/settings-integration-card";
-import { WorkingDirectoriesOption } from "@/components/settings/settings-working-directories";
 import { SingleFieldDialog } from "@/components/single-field-dialog";
 import { Button } from "@/components/ui/button";
 import { ItemFooter } from "@/components/ui/item";
@@ -71,7 +70,6 @@ export function ClaudeCodeIntegration() {
       iconClassName={CLAUDE_ORANGE}
     >
       <NewSessionPromptOption />
-      <WorkingDirectoriesOption />
     </IntegrationCard>
   );
 }

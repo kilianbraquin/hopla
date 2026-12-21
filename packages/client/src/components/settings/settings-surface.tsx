@@ -1,5 +1,7 @@
+import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type ReactNode, useId } from "react";
+import { Link } from "react-router";
 
 export function SettingsSurface({
   className,
@@ -53,5 +55,17 @@ export function SettingsRow({
       <span className="min-w-0 flex-1">{label}</span>
       {children}
     </div>
+  );
+}
+
+export function SettingsLinkRow({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-3 px-4 py-3 outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      {children}
+      <IconChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }
