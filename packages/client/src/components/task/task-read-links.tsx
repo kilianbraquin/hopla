@@ -62,8 +62,10 @@ function ReadLinkCard({
   const statusSignal = signals.find((signal) => signal.kind === "status");
   const otherSignals = signals.filter((signal) => signal.kind !== "status");
   // The status the synchronization observed is the one the signals of the link come from: the one
-  // read with the page only stands in for it until the link is observed.
-  const status = statusSignal?.value ?? observedStatus ?? page?.status;
+  // read with the page only stands in for it until the link is observed. The dialog keeps a signal
+  // even once its status is outdated: it only tells the status of a link left without an observed
+  // one, as when its task is archived in the dialog.
+  const status = observedStatus ?? statusSignal?.value ?? page?.status;
   // A page that cannot be read any longer leaves its observation as it was, which would show a
   // status that no longer holds: only a signal still tells one.
   const isUnavailable = !isPending && page === null;
