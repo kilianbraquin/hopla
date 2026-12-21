@@ -286,6 +286,7 @@
   "inbox_undo": "Annuler",
   "inbox_undo_failed": "Impossible d'annuler",
   "action_synchronize": "Actualiser",
+  "synchronization_refresh": "Actualiser (mis à jour {elapsed})",
   "integrations_synchronize_failed": "Impossible d'actualiser",
   "inbox_integration_not_synchronized": "Impossible de récupérer les nouveautés de {name}",
   "inbox_integration_check": "Vérifier la connexion",

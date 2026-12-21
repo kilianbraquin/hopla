@@ -1,7 +1,7 @@
 import { IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useState, type ReactNode } from "react";
-import { SynchronizationButton } from "@/components/synchronization-button";
+import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { TaskDescription } from "@/components/task/task-description";
 import { TaskLinks } from "@/components/task/task-links";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
@@ -66,7 +66,7 @@ function AddLinkButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function TaskLinksCard({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
+function TaskLinksSection({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
   const inbox = useInbox();
   const [isAddingLink, setIsAddingLink] = useState(false);
   const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
@@ -75,20 +75,21 @@ function TaskLinksCard({ task, signals }: { task: TaskDetails; signals: Signal[]
   const hasSynchronizedLinks = task.archivedAt === null && hasReadLinks;
   const hasLinksOrNewLink = task.links.length > 0 || isAddingLink;
   return (
-    <div className={CARD_CLASS_NAME}>
-      {/* The buttons stand inside their ghost box: the header is closer to the edge on their side,
-          which lines their icons up with the content of the card. */}
-      <div className="flex h-10 items-center justify-between gap-2 pr-2 pl-4">
-        <h2 className="text-sm font-medium">{m.label_links()}</h2>
+    <section className="flex min-w-0 flex-col gap-1">
+      {/* The label starts where the content of the cards does, after their padding and their border.
+          The buttons stand inside their ghost box: the header is closer to the edge on their side,
+          which lines their icons up with that content too. */}
+      <div className="flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
+        <h2 className="text-sm text-muted-foreground">{m.label_links()}</h2>
         <div className="flex items-center">
           {inbox !== undefined && hasSynchronizedLinks && (
-            <SynchronizationButton synchronization={inbox.synchronization} />
+            <SynchronizationIconButton synchronization={inbox.synchronization} />
           )}
           <AddLinkButton onClick={() => setIsAddingLink(true)} />
         </div>
       </div>
       {hasLinksOrNewLink && (
-        <div className={cn(CARD_CONTENT_CLASS_NAME, "border-t")}>
+        <div className={cn(CARD_CLASS_NAME, CARD_CONTENT_CLASS_NAME)}>
           <TaskLinks
             taskId={task.id}
             links={task.links}
@@ -99,7 +100,7 @@ function TaskLinksCard({ task, signals }: { task: TaskDetails; signals: Signal[]
           />
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -120,7 +121,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
       </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />
-        <TaskLinksCard task={task} signals={signals} />
+        <TaskLinksSection task={task} signals={signals} />
       </div>
     </div>
   );
