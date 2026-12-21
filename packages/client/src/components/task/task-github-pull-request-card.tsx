@@ -14,32 +14,32 @@ import type { GithubPullRequest } from "@/lib/api";
 import { formatElapsedTime } from "@/lib/format";
 import {
   GITHUB_PULL_REQUEST_STATUS_LABELS,
+  GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES,
   useGithubPullRequest,
 } from "@/lib/github-pull-requests";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-const STATUS_CLASS_NAMES: Record<GithubPullRequest["status"], string> = {
-  draft: "bg-foreground/10 text-foreground",
-  reviewNeeded: "bg-status-in-progress/15 text-status-in-progress",
-  changesRequested: "bg-destructive/15 text-destructive",
-  approved: "bg-status-done/15 text-status-done",
-  merged: "bg-github-merged/15 text-github-merged",
-  closed: "bg-destructive/15 text-destructive",
-};
-
 const lineCountFormat = new Intl.NumberFormat(getLocale());
 
-function Author({ author }: { author: NonNullable<GithubPullRequest["author"]> }) {
+type PullRequestAuthor = NonNullable<GithubPullRequest["author"]>;
+
+function AuthorAvatar({ author }: { author: PullRequestAuthor }) {
+  return (
+    <Avatar className="size-5">
+      <AvatarImage src={author.avatarUrl} alt="" />
+      <AvatarFallback className="text-[10px]">
+        {author.login.slice(0, 2).toUpperCase()}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
+function Author({ author }: { author: PullRequestAuthor }) {
   return (
     <>
-      <Avatar className="size-5">
-        <AvatarImage src={author.avatarUrl} alt="" />
-        <AvatarFallback className="text-[10px]">
-          {author.login.slice(0, 2).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <AuthorAvatar author={author} />
       <span className="truncate">{author.login}</span>
     </>
   );
@@ -87,7 +87,9 @@ function PullRequestDetails({
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{pullRequest.title}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CLASS_NAMES[pullRequest.status]}>
+          <LinkCardStatus
+            className={GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES[pullRequest.status]}
+          >
             {GITHUB_PULL_REQUEST_STATUS_LABELS[pullRequest.status]}
           </LinkCardStatus>
         </LinkCardProperty>

@@ -21,15 +21,8 @@ import JiraIcon from "@/icons/brands/jira.svg?react";
 import type { JiraIssue } from "@/lib/api";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { formatElapsedTime } from "@/lib/format";
-import { useJiraIssue } from "@/lib/jira-issues";
+import { JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES, useJiraIssue } from "@/lib/jira-issues";
 import { m } from "@/paraglide/messages.js";
-
-const STATUS_CATEGORY_CLASS_NAMES: Record<JiraIssue["status"]["category"], string> = {
-  new: "bg-foreground/10 text-foreground",
-  undefined: "bg-foreground/10 text-foreground",
-  indeterminate: "bg-jira-in-progress/15 text-jira-in-progress",
-  done: "bg-status-done/15 text-status-done",
-};
 
 // The default priorities of Jira: a site can rename them or add others, which show without
 // an icon.
@@ -49,6 +42,15 @@ function initialsOf(name: string): string {
     .slice(0, 2);
 }
 
+function AssigneeAvatar({ assignee }: { assignee: NonNullable<JiraIssue["assignee"]> }) {
+  return (
+    <Avatar className="size-5">
+      <AvatarImage src={assignee.avatarUrl} alt="" />
+      <AvatarFallback className="text-[10px]">{initialsOf(assignee.name)}</AvatarFallback>
+    </Avatar>
+  );
+}
+
 function Assignee({ assignee }: { assignee: JiraIssue["assignee"] }) {
   if (assignee === null) {
     return (
@@ -60,10 +62,7 @@ function Assignee({ assignee }: { assignee: JiraIssue["assignee"] }) {
   }
   return (
     <>
-      <Avatar className="size-5">
-        <AvatarImage src={assignee.avatarUrl} alt="" />
-        <AvatarFallback className="text-[10px]">{initialsOf(assignee.name)}</AvatarFallback>
-      </Avatar>
+      <AssigneeAvatar assignee={assignee} />
       <span className="truncate">{assignee.name}</span>
     </>
   );
@@ -92,7 +91,7 @@ function IssueDetails({ issue }: { issue: JiraIssue }) {
       <p className="mt-1.5 line-clamp-2 text-sm font-medium">{issue.summary}</p>
       <LinkCardProperties>
         <LinkCardProperty label={m.label_status()}>
-          <LinkCardStatus className={STATUS_CATEGORY_CLASS_NAMES[issue.status.category]}>
+          <LinkCardStatus className={JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES[issue.status.category]}>
             {issue.status.name}
           </LinkCardStatus>
         </LinkCardProperty>
