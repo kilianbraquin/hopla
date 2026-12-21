@@ -1,10 +1,10 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
+import { LinkSkeleton } from "@/components/link-skeleton";
 import { AuthorAvatar, ChangedLines } from "@/components/task/task-github-pull-request-card";
 import { AssigneeAvatar } from "@/components/task/task-jira-issue-card";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
-import { LinkSkeleton } from "@/components/task/task-link-skeleton";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { SignalDot } from "@/components/task/task-signal-dot";
 import { TaskSignals } from "@/components/task/task-signals";

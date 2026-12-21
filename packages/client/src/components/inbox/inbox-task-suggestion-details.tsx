@@ -5,8 +5,8 @@ import {
 } from "@hopla/backend/link-addresses";
 import { cn } from "cn";
 import type { ReactNode } from "react";
+import { LinkSkeleton } from "@/components/link-skeleton";
 import { ChangedLines } from "@/components/task/task-github-pull-request-card";
-import { LinkSkeleton } from "@/components/task/task-link-skeleton";
 import type { JiraIssue } from "@/lib/api";
 import { useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
