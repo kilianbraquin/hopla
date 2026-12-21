@@ -6,7 +6,7 @@ import {
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { ChangedLines } from "@/components/task/task-github-pull-request-card";
-import { LINK_SKELETON_CLASS_NAME } from "@/components/task/task-links";
+import { LINK_SKELETON_CLASS_NAME } from "@/components/task/task-read-links";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { JiraIssue } from "@/lib/api";
 import { useGithubPullRequest } from "@/lib/github-pull-requests";

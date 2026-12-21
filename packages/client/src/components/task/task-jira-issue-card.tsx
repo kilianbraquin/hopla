@@ -42,7 +42,7 @@ function initialsOf(name: string): string {
     .slice(0, 2);
 }
 
-function AssigneeAvatar({ assignee }: { assignee: NonNullable<JiraIssue["assignee"]> }) {
+export function AssigneeAvatar({ assignee }: { assignee: NonNullable<JiraIssue["assignee"]> }) {
   return (
     <Avatar className="size-5">
       <AvatarImage src={assignee.avatarUrl} alt="" />

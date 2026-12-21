@@ -37,3 +37,13 @@ export function describeLinkStatus(status: LinkStatus): {
       };
   }
 }
+
+// The status of a page whose work is over, as the final statuses of a task are.
+export function isFinalLinkStatus(status: LinkStatus): boolean {
+  switch (status.service) {
+    case "github":
+      return status.status === "merged" || status.status === "closed";
+    case "jira":
+      return status.category === "done";
+  }
+}

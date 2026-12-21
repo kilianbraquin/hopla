@@ -25,7 +25,7 @@ const lineCountFormat = new Intl.NumberFormat(getLocale());
 
 type PullRequestAuthor = NonNullable<GithubPullRequest["author"]>;
 
-function AuthorAvatar({ author }: { author: PullRequestAuthor }) {
+export function AuthorAvatar({ author }: { author: PullRequestAuthor }) {
   return (
     <Avatar className="size-5">
       <AvatarImage src={author.avatarUrl} alt="" />
