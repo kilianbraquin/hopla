@@ -11,24 +11,14 @@ import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/git
 import { useJiraIssue } from "@/lib/jira-issues";
 import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
 import { findGithubPullRequestPart, formatLinkAddress } from "@/lib/links";
-import { describeSignal } from "@/lib/signals";
-
-type StatusSignal = Extract<Signal, { kind: "status" }>;
 
 // A label wraps under itself rather than being cut: a project of Jira names its own statuses,
 // which can be longer than the card, and the name of a status is what its badge tells.
-function LinkStatusBadge({
-  status,
-  signal,
-}: {
-  status: LinkStatus | undefined;
-  signal: StatusSignal | undefined;
-}) {
-  const signaledOrCurrentStatus = signal?.value ?? status;
-  if (signaledOrCurrentStatus === undefined) {
+function LinkStatusBadge({ status }: { status: LinkStatus | undefined }) {
+  if (status === undefined) {
     return <LinkSkeleton className="h-5 w-24 rounded-sm" />;
   }
-  const { Icon, label, tintClassName } = describeLinkStatus(signaledOrCurrentStatus);
+  const { Icon, label, tintClassName } = describeLinkStatus(status);
   return (
     <span
       className={cn(
@@ -39,9 +29,7 @@ function LinkStatusBadge({
       <span className="flex h-5 shrink-0 items-center">
         <Icon className="size-3.5" aria-hidden />
       </span>
-      <span className="min-w-0 wrap-break-word">
-        {signal === undefined ? label : describeSignal(signal).label}
-      </span>
+      <span className="min-w-0 wrap-break-word">{label}</span>
     </span>
   );
 }
@@ -75,7 +63,7 @@ function ReadLinkCard({
   const otherSignals = signals.filter((signal) => signal.kind !== "status");
   // The status the synchronization observed is the one the signals of the link come from: the one
   // read with the page only stands in for it until the link is observed.
-  const status = observedStatus ?? page?.status;
+  const status = statusSignal?.value ?? observedStatus ?? page?.status;
   // A page that cannot be read any longer leaves its observation as it was, which would show a
   // status that no longer holds: only a signal still tells one.
   const isUnavailable = !isPending && page === null;
@@ -115,7 +103,7 @@ function ReadLinkCard({
         )}
         {hasStatus && (
           <span className="mt-1 flex min-w-0">
-            <LinkStatusBadge status={status} signal={statusSignal} />
+            <LinkStatusBadge status={status} />
           </span>
         )}
       </span>
