@@ -19,7 +19,7 @@ export const createActorIdInput = z
   .refine(
     ({ tool, sessionId }) =>
       tool !== "claude-code" || claudeCodeSessionIdSchema.safeParse(sessionId).success,
-    "claude-code needs the sessionId of its session: pass the UUID that the command echo $CLAUDE_CODE_SESSION_ID prints",
+    "claude-code needs the sessionId of its session: pass the UUID that the command echo $CLAUDE_CODE_SESSION_ID prints, or register with the tool other when the session has no shell to run it",
   );
 
 export function createActorId(
