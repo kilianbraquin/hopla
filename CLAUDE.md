@@ -70,6 +70,8 @@ A concept has one word, in the backend and in the client. These are the ones a n
 
 - Hopla is a to-do application that works with every integration disabled: creating, listing, changing and archiving a task need none, and what an integration adds (a card, a menu item, a signal) is shown only while it is enabled.
 - An integration imports nothing from another one: each is enabled, disabled and removed alone.
+- Shared code never branches on Jira or GitHub by its name: it reads what differs from a registry that each integration feeds, so that a new one changes its own files and the registries alone. Only the address of a link is read by its tool (`links/addresses.ts`, `recognizeLink`).
+- What only one tool has (the sessions of Claude Code, the checks of a pull request) needs no registry: with one member, it would guess what a second one needs.
 
 ## TypeScript
 

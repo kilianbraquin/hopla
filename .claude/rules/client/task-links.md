@@ -12,6 +12,7 @@ paths:
 # Links of a task
 
 - Tell what an address says of its page in `recognizeLink` (`src/lib/links.ts`), without asking its service, and read a Jira issue or a pull request from `@hopla/backend/link-addresses`, never again in the client.
+- List a new synchronized integration in both registries: `src/lib/synchronized-integrations.ts` holds what is told of it (its statuses, its signals, its task suggestions), and `src/components/read-links.tsx` the components that show its links. Keep them apart: the cards read the statuses, and a single registry would import itself.
 - Load a favicon from the site itself (`LinkFavicon`): the backend returns its address without fetching it.
 - Give a link its tooltip or its hover card through `LinkPreview`, and show neither while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it, in its card as in its hover card, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.
