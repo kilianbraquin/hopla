@@ -8,7 +8,8 @@ import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-// As tall as a line of the title, so that the status icon stays on its first line.
+// As tall as a line of the title, so that the status icon stays on its first line. With a line of
+// 20px and a row of 32px, the icon falls on whole pixels.
 const FIRST_LINE_CLASS_NAME = "h-5 items-center";
 
 const TaskListItem = memo(function TaskListItem({
@@ -43,6 +44,7 @@ const TaskListItem = memo(function TaskListItem({
         <LabelledStatusIcon status={task.status} className={FIRST_LINE_CLASS_NAME} />
         <span className="min-w-0 flex-1">
           <span className="block leading-5 wrap-break-word">
+            {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
             <span className={cn("mr-2", signals.length > 0 && "font-medium")}>{task.title}</span>
             {task.tags.map((tag) => (
               <span

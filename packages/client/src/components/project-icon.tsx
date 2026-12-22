@@ -3,6 +3,7 @@ import NoProjectSvg from "@/icons/project-none.svg?react";
 import ProjectSvg from "@/icons/project.svg?react";
 import type { ProjectColor } from "@/lib/api";
 
+// Every hue of Tailwind but red, which is the color of what is destructive.
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const PROJECT_COLOR_CLASS_NAMES: Record<ProjectColor, string> = {
   teal: "text-teal-400!",

@@ -22,6 +22,7 @@ const SVG_PROPS = {
 const CENTER = GRID_SIZE / 2;
 const RING = { cx: CENTER, cy: CENTER, r: 6.75, stroke: "currentColor", strokeWidth: 1.5 };
 const DISC = { cx: CENTER, cy: CENTER, r: 7.5 };
+// Eight wide dashes are the most legible at 16px and at 14px, although the four at 45° end off the grid and look softer at 1x.
 const DASH_COUNT = 8;
 const DASH_CHORD = 3;
 const DASH_LENGTH = 2 * RING.r * Math.asin(DASH_CHORD / (2 * RING.r));
