@@ -61,11 +61,12 @@ The rules of `.claude/rules/client` and `packages/client/CLAUDE.md`, which load 
 
 After a mockup, render only the variants the user kept.
 
-- Work in the worktree of the task, never in the main checkout, which other sessions share. Check it with `git rev-parse --show-toplevel` before writing: a session started for the design can open in the main checkout while the worktree exists.
+- Work in a worktree, never in the main checkout, which other sessions share: the one of the task or, in a session forked for the design alone, a throwaway one of its own (`EnterWorktree` with a new name), as the session it comes from locks the one of the task.
+- Check where you are with `git rev-parse --show-toplevel` before writing: a fork starts in the main checkout, even when the session it comes from was in a worktree.
 - Put every file of the prototype in `packages/client/src/prototype/`, and add one route to `app.tsx`, `/prototype`, inside `AppLayout`. The same place each time makes a forgotten prototype easy to find.
 - The route renders the variants of the current round side by side with the real components and theme, each under its letter. `/prototype?variant=B` shows one alone, including one of a previous round.
 - Show a screenshot of that route at a wide and a narrow width, and give its address. Leave your instance running while the user compares, and give the address again when its port changes.
-- Never commit the prototype. Remove its folder and its route before implementing the picked variant, once the user has confirmed the summary when the design alone is asked, and also when the user gives up. Then check that `git status` shows nothing of it.
+- Never commit the prototype. Remove its folder and its route before implementing the picked variant, once the user has confirmed the summary when the design alone is asked, and also when the user gives up. Then check that `git status` shows nothing of it. Removing a throwaway worktree does all of this at once.
 - Stop your instance at the end, after the last screenshot.
 
 ## Constraints
