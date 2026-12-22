@@ -21,8 +21,7 @@ const READ_LINK_FINDERS: Record<SynchronizedIntegrationId, (url: string) => Read
   github: findGithubPullRequestReadLink,
 };
 
-// The links whose page Hopla reads from an enabled integration, one integration after the other.
-export function useReadLinks(urls: string[]): ReadLink[] {
+export function useReadLinksOfEnabledIntegrations(urls: string[]): ReadLink[] {
   return useEnabledSynchronizedIntegrationIds().flatMap((id) =>
     urls.map(READ_LINK_FINDERS[id]).filter((readLink) => readLink !== null),
   );

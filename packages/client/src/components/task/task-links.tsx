@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useReadLinks } from "@/components/read-links";
+import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
@@ -178,7 +178,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
     onSettled: () => setEditedUrl(null),
   });
   const sortedLinks = sortLinks(task.links);
-  const readLinks = useReadLinks(sortedLinks);
+  const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
   // A preview opens over the links next to its own, where a field would be typed in.
   const hasPreview = editedUrl === null && !isAdding;
 

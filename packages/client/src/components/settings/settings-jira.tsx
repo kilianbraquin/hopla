@@ -11,8 +11,9 @@ import { useJiraConnection } from "@/lib/jira-connection";
 import { m } from "@/paraglide/messages.js";
 
 function JiraState() {
-  const { data: connection, error } = useJiraConnection();
-  return <ConnectionState connection={connection} error={error} />;
+  const { data: connection, error, isPending } = useJiraConnection();
+  const isConnected = error === null && connection?.status === "connected";
+  return <ConnectionState isPending={isPending} isConnected={isConnected} />;
 }
 
 function JiraOptions() {

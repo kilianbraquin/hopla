@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useReadLinks } from "@/components/read-links";
+import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { LinkStatus } from "@/lib/link-statuses";
 
@@ -12,7 +12,7 @@ export function LinkPreview({
   observedStatus: LinkStatus | undefined;
   children: ReactNode;
 }) {
-  const [readLink] = useReadLinks([url]);
+  const [readLink] = useReadLinksOfEnabledIntegrations([url]);
   if (readLink !== undefined) {
     return readLink.renderHoverCard({ observedStatus, children });
   }

@@ -9,7 +9,7 @@ import {
   InboxSectionAction,
   PENDING_ROW_CLASS_NAME,
 } from "@/components/inbox/inbox-section";
-import { useReadLinks } from "@/components/read-links";
+import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -94,7 +94,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
   const ignore = useIgnoreSuggestions();
-  const [readLink] = useReadLinks([suggestion.url]);
+  const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
       createTask({ title: suggestion.title, status: "TODO", projectId, links: [suggestion.url] }),

@@ -47,16 +47,16 @@ export function EnabledState() {
 }
 
 export function ConnectionState({
-  connection,
-  error,
+  isPending,
+  isConnected,
 }: {
-  connection: { status: string } | null | undefined;
-  error: Error | null;
+  isPending: boolean;
+  isConnected: boolean;
 }) {
-  if (error === null && connection === undefined) {
+  if (isPending) {
     return <Skeleton className="h-4 w-16 shrink-0" aria-hidden />;
   }
-  if (error === null && connection?.status === "connected") {
+  if (isConnected) {
     return <EnabledState />;
   }
   return (
