@@ -2,14 +2,14 @@ import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import type { ComponentProps } from "react";
 import { ReadLinkCard, type ReadLinkProps } from "@/components/task/task-read-link-card";
 import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
-import { findGithubPullRequestPart } from "@/lib/links";
+import { findGithubPullRequestPart, formatGithubPullRequestReference } from "@/lib/links";
 
 export function GithubPullRequestLinkCard({
   reference,
   ...props
 }: ReadLinkProps & { reference: GithubPullRequestReference } & ComponentProps<"a">) {
   const { data: pullRequest, isPending, dataUpdatedAt } = useGithubPullRequest(reference);
-  const repositoryAndNumber = `${reference.repository}#${reference.number}`;
+  const repositoryAndNumber = formatGithubPullRequestReference(reference);
   const part = findGithubPullRequestPart(props.url);
   const repositoryNumberAndPart =
     part === null

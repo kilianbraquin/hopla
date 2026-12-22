@@ -26,17 +26,11 @@ import { getLocale } from "@/paraglide/runtime.js";
 
 const suggestionsFormat = new Intl.ListFormat(getLocale(), { type: "conjunction" });
 
-function capitalizeFirstLetter(text: string): string {
-  return text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1);
-}
-
 function useEmptyInboxDescription(): string {
   const suggestions = useEnabledSynchronizedIntegrationIds().map(
     (id) => SYNCHRONIZED_INTEGRATIONS[id].taskSuggestionsDescription,
   );
-  return capitalizeFirstLetter(
-    m.inbox_empty_description({ suggestions: suggestionsFormat.format(suggestions) }),
-  );
+  return m.inbox_empty_description({ suggestions: suggestionsFormat.format(suggestions) });
 }
 
 export function InboxPage() {
@@ -84,7 +78,9 @@ export function InboxPage() {
           <EmptyHeader>
             <EmptyMedia variant="icon">{INBOX_PAGE.icon}</EmptyMedia>
             <EmptyTitle>{m.inbox_empty()}</EmptyTitle>
-            <EmptyDescription>{emptyInboxDescription}</EmptyDescription>
+            <EmptyDescription className="first-letter:uppercase">
+              {emptyInboxDescription}
+            </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

@@ -9,7 +9,7 @@ import {
 } from "@/lib/synchronized-integrations";
 
 function describeStatusSignal<Id extends SynchronizedIntegrationId>(
-  status: LinkStatusOf<Id> & { service: Id },
+  status: LinkStatusOf<Id>,
 ): SignalDescription {
   return SYNCHRONIZED_INTEGRATIONS[status.service].describeStatusSignal(status);
 }

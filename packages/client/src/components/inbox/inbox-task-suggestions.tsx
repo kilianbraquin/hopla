@@ -24,11 +24,10 @@ import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/li
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import {
-  SYNCHRONIZED_INTEGRATION_IDS,
   SYNCHRONIZED_INTEGRATIONS,
   type SynchronizedIntegrationId,
+  useEnabledSynchronizedIntegrationIds,
 } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -146,10 +145,8 @@ function TaskSuggestionSection({
   taskSuggestions: TaskSuggestion[];
 }) {
   const ignoreAll = useIgnoreSuggestions();
-  // The inbox read before the integration was disabled can still list its suggestions.
-  const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
 
-  if (!isIntegrationEnabled || taskSuggestions.length === 0) {
+  if (taskSuggestions.length === 0) {
     return null;
   }
 
@@ -176,9 +173,11 @@ function TaskSuggestionSection({
 }
 
 export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
+  // The inbox read before an integration was disabled can still list its suggestions.
+  const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   return (
     <div className="flex flex-col gap-6">
-      {SYNCHRONIZED_INTEGRATION_IDS.map((integrationId) => (
+      {enabledIntegrationIds.map((integrationId) => (
         <TaskSuggestionSection
           key={integrationId}
           integrationId={integrationId}

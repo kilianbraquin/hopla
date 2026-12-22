@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { GithubConnection, IntegrationId, JiraConnection } from "@/lib/api";
+import type { IntegrationId } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
 export type SettingsIntegration = {
@@ -50,7 +50,7 @@ export function ConnectionState({
   connection,
   error,
 }: {
-  connection: JiraConnection | GithubConnection | null | undefined;
+  connection: { status: string } | null | undefined;
   error: Error | null;
 }) {
   if (error === null && connection === undefined) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createLinkCommentsSchema } from "../link-comments-schema.ts";
 
 export const jiraLinkStatusSchema = z.strictObject({
   service: z.literal("jira"),
@@ -6,7 +7,4 @@ export const jiraLinkStatusSchema = z.strictObject({
   category: z.enum(["new", "indeterminate", "done", "undefined"]),
 });
 
-export const jiraLinkCommentsSchema = z.strictObject({
-  service: z.literal("jira"),
-  latestUnansweredCommentAt: z.iso.datetime().nullable(),
-});
+export const jiraLinkCommentsSchema = createLinkCommentsSchema("jira");

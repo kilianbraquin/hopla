@@ -3,9 +3,9 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import {
-  LINK_CHECKS_SCHEMAS,
-  LINK_COMMENTS_SCHEMAS,
-  LINK_STATUS_SCHEMAS,
+  linkChecksSchema,
+  linkCommentsSchema,
+  linkStatusSchema,
 } from "../integrations/link-observation-schemas.ts";
 import { canonicalAddressOf } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
@@ -14,17 +14,11 @@ import { getSettings, type Settings } from "./settings.ts";
 import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
-const linkStatusSchema = z.discriminatedUnion("service", LINK_STATUS_SCHEMAS);
-
 /** @internal */
 export type LinkStatus = z.infer<typeof linkStatusSchema>;
 
-const linkCommentsSchema = z.discriminatedUnion("service", LINK_COMMENTS_SCHEMAS);
-
 /** @internal */
 export type LinkComments = z.infer<typeof linkCommentsSchema>;
-
-const linkChecksSchema = z.discriminatedUnion("service", LINK_CHECKS_SCHEMAS);
 
 /** @internal */
 export type LinkChecks = z.infer<typeof linkChecksSchema>;

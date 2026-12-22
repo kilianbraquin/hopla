@@ -1,6 +1,6 @@
-import type { ComponentType, SVGProps } from "react";
 import { GITHUB_SYNCHRONIZED_INTEGRATION } from "@/lib/github-synchronized-integration";
 import { JIRA_SYNCHRONIZED_INTEGRATION } from "@/lib/jira-synchronized-integration";
+import type { SvgIcon } from "@/lib/link-services";
 import type { LinkStatus } from "@/lib/link-statuses";
 import { useSettings } from "@/lib/settings";
 
@@ -17,13 +17,13 @@ export type LinkStatusDescription = {
   label: string;
   className: string;
   tintClassName: string;
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon: SvgIcon;
 };
 
 export type SignalDescription = {
   label: string;
   className?: string;
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon: SvgIcon;
 };
 
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {

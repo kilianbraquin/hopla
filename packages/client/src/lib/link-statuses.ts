@@ -12,7 +12,7 @@ import {
 export type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
 
 export function describeLinkStatus<Id extends SynchronizedIntegrationId>(
-  status: LinkStatusOf<Id> & { service: Id },
+  status: LinkStatusOf<Id>,
 ): LinkStatusDescription {
   return SYNCHRONIZED_INTEGRATIONS[status.service].describeStatus(status);
 }

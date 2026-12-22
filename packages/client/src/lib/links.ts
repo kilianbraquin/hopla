@@ -3,6 +3,7 @@ import {
   findGithubPullRequest,
   findJiraIssueKey,
   GITHUB_HOST,
+  type GithubPullRequestReference,
   pathSegmentsOf,
 } from "@hopla/backend/link-addresses";
 import { m } from "@/paraglide/messages.js";
@@ -57,10 +58,17 @@ function labelConfluenceLink(segments: string[]): string | null {
     : "Confluence";
 }
 
+export function formatGithubPullRequestReference({
+  repository,
+  number,
+}: GithubPullRequestReference): string {
+  return `${repository}#${number}`;
+}
+
 function labelGithubLink(url: string, segments: string[]): string {
   const pullRequest = findGithubPullRequest(url);
   if (pullRequest !== null) {
-    return `${pullRequest.repository}#${pullRequest.number}`;
+    return formatGithubPullRequestReference(pullRequest);
   }
   const [owner, repository, page, number] = segments;
   if (owner === undefined || repository === undefined) {
