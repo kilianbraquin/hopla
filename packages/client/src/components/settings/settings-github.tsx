@@ -62,8 +62,9 @@ function GithubConnectionOption() {
 }
 
 function GithubState() {
-  const { data: connection, error } = useGithubConnection();
-  return <ConnectionState connection={connection} error={error} />;
+  const { data: connection, error, isPending } = useGithubConnection();
+  const isConnected = error === null && connection?.status === "connected";
+  return <ConnectionState isPending={isPending} isConnected={isConnected} />;
 }
 
 function GithubOptions() {

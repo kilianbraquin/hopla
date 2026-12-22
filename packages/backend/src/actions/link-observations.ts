@@ -2,6 +2,11 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
+import {
+  linkChecksSchema,
+  linkCommentsSchema,
+  linkStatusSchema,
+} from "../integrations/link-observation-schemas.ts";
 import { canonicalAddressOf } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema, urlSchema } from "./schemas.ts";
@@ -9,35 +14,11 @@ import { getSettings, type Settings } from "./settings.ts";
 import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
-const linkStatusSchema = z.discriminatedUnion("service", [
-  z.strictObject({
-    service: z.literal("github"),
-    status: z.enum(["draft", "reviewNeeded", "changesRequested", "approved", "merged", "closed"]),
-  }),
-  z.strictObject({
-    service: z.literal("jira"),
-    name: z.string().min(1),
-    category: z.enum(["new", "indeterminate", "done", "undefined"]),
-  }),
-]);
-
 /** @internal */
 export type LinkStatus = z.infer<typeof linkStatusSchema>;
 
-const linkCommentsSchema = z.strictObject({
-  service: z.enum(["github", "jira"]),
-  // A comment of someone else is answered once the user comments after it on the same page.
-  latestUnansweredCommentAt: z.iso.datetime().nullable(),
-});
-
 /** @internal */
 export type LinkComments = z.infer<typeof linkCommentsSchema>;
-
-// The state the checks of a pull request finished in last: checks still running tell nothing yet.
-const linkChecksSchema = z.strictObject({
-  service: z.literal("github"),
-  state: z.enum(["passing", "failing"]),
-});
 
 /** @internal */
 export type LinkChecks = z.infer<typeof linkChecksSchema>;

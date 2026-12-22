@@ -3,16 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
-import {
-  GithubPullRequestLinkCard,
-  JiraIssueLinkCard,
-  type ReadLinkProps,
-} from "@/components/task/task-read-links";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -32,7 +28,7 @@ import {
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useInbox } from "@/lib/inbox";
 import type { LinkStatus } from "@/lib/link-statuses";
-import { sortLinks, useReadLinks } from "@/lib/links";
+import { sortLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -182,17 +178,9 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
     onSettled: () => setEditedUrl(null),
   });
   const sortedLinks = sortLinks(task.links);
-  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(sortedLinks);
+  const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
   // A preview opens over the links next to its own, where a field would be typed in.
   const hasPreview = editedUrl === null && !isAdding;
-
-  function readLinkProps(url: string): ReadLinkProps {
-    return {
-      url,
-      observedStatus: task.linkStatuses.find((linkStatus) => linkStatus.url === url)?.status,
-      signals: signals.filter((signal) => signal.url === url),
-    };
-  }
 
   function linkItemProps(url: string) {
     return {
@@ -206,16 +194,6 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
     };
   }
 
-  const readLinks = [
-    ...jiraIssueLinks.map(({ url, issueKey }) => {
-      const props = readLinkProps(url);
-      return { ...props, card: <JiraIssueLinkCard {...props} issueKey={issueKey} /> };
-    }),
-    ...githubPullRequestLinks.map(({ url, reference }) => {
-      const props = readLinkProps(url);
-      return { ...props, card: <GithubPullRequestLinkCard {...props} reference={reference} /> };
-    }),
-  ];
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
   // The synchronization reads the links of the active tasks alone.
   const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
@@ -239,16 +217,24 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
       {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
       {readLinks.length > 0 && (
         <ul className="grid grid-cols-1 items-start gap-2 @lg:grid-cols-2">
-          {readLinks.map(({ url, observedStatus, card }) => (
-            <LinkItem
-              key={url}
-              {...linkItemProps(url)}
-              observedStatus={observedStatus}
-              fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
-            >
-              {card}
-            </LinkItem>
-          ))}
+          {readLinks.map(({ url, renderCard }) => {
+            const observedStatus = task.linkStatuses.find(
+              (linkStatus) => linkStatus.url === url,
+            )?.status;
+            return (
+              <LinkItem
+                key={url}
+                {...linkItemProps(url)}
+                observedStatus={observedStatus}
+                fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
+              >
+                {renderCard({
+                  observedStatus,
+                  signals: signals.filter((signal) => signal.url === url),
+                })}
+              </LinkItem>
+            );
+          })}
         </ul>
       )}
       {otherUrls.length > 0 && (

@@ -6,7 +6,6 @@ import {
   type GithubPullRequestReference,
   pathSegmentsOf,
 } from "@hopla/backend/link-addresses";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -59,10 +58,17 @@ function labelConfluenceLink(segments: string[]): string | null {
     : "Confluence";
 }
 
+export function formatGithubPullRequestReference({
+  repository,
+  number,
+}: GithubPullRequestReference): string {
+  return `${repository}#${number}`;
+}
+
 function labelGithubLink(url: string, segments: string[]): string {
   const pullRequest = findGithubPullRequest(url);
   if (pullRequest !== null) {
-    return `${pullRequest.repository}#${pullRequest.number}`;
+    return formatGithubPullRequestReference(pullRequest);
   }
   const [owner, repository, page, number] = segments;
   if (owner === undefined || repository === undefined) {
@@ -162,30 +168,4 @@ function compareLinks(firstUrl: string, secondUrl: string): number {
 
 export function sortLinks(urls: string[]): string[] {
   return urls.toSorted(compareLinks);
-}
-
-function findJiraIssueLinks(urls: string[]): { url: string; issueKey: string }[] {
-  return urls.flatMap((url) => {
-    const issueKey = findJiraIssueKey(url);
-    return issueKey === null ? [] : [{ url, issueKey }];
-  });
-}
-
-function findGithubPullRequestLinks(
-  urls: string[],
-): { url: string; reference: GithubPullRequestReference }[] {
-  return urls.flatMap((url) => {
-    const reference = findGithubPullRequest(url);
-    return reference === null ? [] : [{ url, reference }];
-  });
-}
-
-// The links whose page Hopla reads, from Jira or GitHub, while their integration is enabled.
-export function useReadLinks(urls: string[]) {
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
-  return {
-    jiraIssueLinks: isJiraEnabled ? findJiraIssueLinks(urls) : [],
-    githubPullRequestLinks: isGithubEnabled ? findGithubPullRequestLinks(urls) : [],
-  };
 }

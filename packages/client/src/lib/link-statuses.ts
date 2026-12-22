@@ -1,44 +1,20 @@
-import type { TablerIcon } from "@tabler/icons-react";
 import { hashKey, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 import type { Signal } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import {
-  GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
-  GITHUB_PULL_REQUEST_STATUS_ICONS,
-  GITHUB_PULL_REQUEST_STATUS_LABELS,
-  GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES,
-} from "@/lib/github-pull-requests";
-import {
-  JIRA_STATUS_CATEGORY_CLASS_NAMES,
-  JIRA_STATUS_CATEGORY_ICONS,
-  JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES,
-} from "@/lib/jira-issues";
+  type LinkStatusDescription,
+  type LinkStatusOf,
+  SYNCHRONIZED_INTEGRATIONS,
+  type SynchronizedIntegrationId,
+} from "@/lib/synchronized-integrations";
 
 export type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
 
-export function describeLinkStatus(status: LinkStatus): {
-  label: string;
-  className: string;
-  tintClassName: string;
-  Icon: TablerIcon;
-} {
-  switch (status.service) {
-    case "github":
-      return {
-        label: GITHUB_PULL_REQUEST_STATUS_LABELS[status.status],
-        className: GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[status.status],
-        tintClassName: GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES[status.status],
-        Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status.status],
-      };
-    case "jira":
-      return {
-        label: status.name,
-        className: JIRA_STATUS_CATEGORY_CLASS_NAMES[status.category],
-        tintClassName: JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES[status.category],
-        Icon: JIRA_STATUS_CATEGORY_ICONS[status.category],
-      };
-  }
+export function describeLinkStatus<Id extends SynchronizedIntegrationId>(
+  status: LinkStatusOf<Id>,
+): LinkStatusDescription {
+  return SYNCHRONIZED_INTEGRATIONS[status.service].describeStatus(status);
 }
 
 // The backend records the status it reads with a page as an observation before it answers. Reading

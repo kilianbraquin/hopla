@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { githubLinkStatusSchema } from "./link-observation-schemas.ts";
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
@@ -62,13 +63,7 @@ const repositoryAnswerSchema = z.object({
   }),
 });
 
-export type GithubPullRequestStatus =
-  | "draft"
-  | "reviewNeeded"
-  | "changesRequested"
-  | "approved"
-  | "merged"
-  | "closed";
+export type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["status"];
 
 /** @internal */
 export type GithubPullRequest = {

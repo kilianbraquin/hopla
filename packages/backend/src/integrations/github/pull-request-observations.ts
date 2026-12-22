@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sliceInGroups } from "../item-groups.ts";
+import type { githubLinkChecksSchema } from "./link-observation-schemas.ts";
 import {
   type GithubPullRequestReference,
   type GithubPullRequestStatus,
@@ -83,7 +84,7 @@ const pullRequestObservationsAnswerSchema = z.object({
     .catchall(z.object({ pullRequest: pullRequestObservationAnswerSchema.nullable() }).nullable()),
 });
 
-type GithubChecksState = "passing" | "failing";
+type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
 
 type GithubPullRequestObservation = {
   status: GithubPullRequestStatus;

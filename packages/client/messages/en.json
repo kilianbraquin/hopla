@@ -292,9 +292,9 @@
   "inbox_integration_check": "Check the connection",
   "inbox_integration_unreachable": "Couldn't reach {name}",
   "inbox_empty": "You're all caught up",
-  "inbox_empty_description": "Tickets assigned to you and pull requests you are asked to review will show up here",
-  "inbox_empty_description_jira": "Tickets assigned to you will show up here",
-  "inbox_empty_description_github": "Pull requests you are asked to review will show up here",
+  "inbox_empty_description": "{suggestions} will show up here",
+  "inbox_assigned_issues_in_sentence": "tickets assigned to you",
+  "inbox_pull_requests_to_review_in_sentence": "pull requests you are asked to review",
   "inbox_unavailable": "Turn your Jira tickets and GitHub pull requests into tasks here",
   "inbox_enable_integrations": "Enable Jira or GitHub",
   "inbox_load_failed": "Couldn't load the inbox"

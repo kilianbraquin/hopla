@@ -9,7 +9,7 @@ import {
   InboxSectionAction,
   PENDING_ROW_CLASS_NAME,
 } from "@/components/inbox/inbox-section";
-import { TaskSuggestionDetails } from "@/components/inbox/inbox-task-suggestion-details";
+import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -20,16 +20,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  createTask,
-  type IntegrationId,
-  setTaskSuggestionsIgnored,
-  type TaskSuggestion,
-} from "@/lib/api";
+import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
-import { useIsIntegrationEnabled } from "@/lib/settings";
+import {
+  SYNCHRONIZED_INTEGRATIONS,
+  type SynchronizedIntegrationId,
+  useEnabledSynchronizedIntegrationIds,
+} from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
@@ -95,6 +94,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
   const ignore = useIgnoreSuggestions();
+  const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
       createTask({ title: suggestion.title, status: "TODO", projectId, links: [suggestion.url] }),
@@ -123,7 +123,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
         className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md py-1.5 pr-3 pl-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span className="leading-5 wrap-break-word">{suggestion.title}</span>
-        <TaskSuggestionDetails url={suggestion.url} />
+        {readLink?.renderTaskSuggestionDetails()}
       </a>
       <span className="flex shrink-0 items-center gap-1.5 py-1 pr-1">
         <TaskSuggestionCreateMenu onCreate={(projectId) => create.mutate(projectId)} />
@@ -137,34 +137,23 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   );
 }
 
-type SuggestingIntegrationId = Extract<IntegrationId, "jira" | "github">;
-
-const SUGGESTION_SECTIONS: { integrationId: SuggestingIntegrationId; title: string }[] = [
-  { integrationId: "jira", title: m.inbox_assigned_issues() },
-  { integrationId: "github", title: m.inbox_pull_requests_to_review() },
-];
-
 function TaskSuggestionSection({
   integrationId,
-  title,
   taskSuggestions,
 }: {
-  integrationId: SuggestingIntegrationId;
-  title: string;
+  integrationId: SynchronizedIntegrationId;
   taskSuggestions: TaskSuggestion[];
 }) {
   const ignoreAll = useIgnoreSuggestions();
-  // The inbox read before the integration was disabled can still list its suggestions.
-  const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
 
-  if (!isIntegrationEnabled || taskSuggestions.length === 0) {
+  if (taskSuggestions.length === 0) {
     return null;
   }
 
   return (
     <InboxSection
       icon={<LinkServiceIcon service={integrationId} />}
-      title={title}
+      title={SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionsTitle}
       action={
         taskSuggestions.length > 1 && (
           <InboxSectionAction
@@ -184,13 +173,14 @@ function TaskSuggestionSection({
 }
 
 export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
+  // The inbox read before an integration was disabled can still list its suggestions.
+  const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   return (
     <div className="flex flex-col gap-6">
-      {SUGGESTION_SECTIONS.map(({ integrationId, title }) => (
+      {enabledIntegrationIds.map((integrationId) => (
         <TaskSuggestionSection
           key={integrationId}
           integrationId={integrationId}
-          title={title}
           taskSuggestions={taskSuggestions.filter(
             (suggestion) => suggestion.integrationId === integrationId,
           )}

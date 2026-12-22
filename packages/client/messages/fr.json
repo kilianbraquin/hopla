@@ -292,9 +292,9 @@
   "inbox_integration_check": "Vérifier la connexion",
   "inbox_integration_unreachable": "Impossible de joindre {name}",
   "inbox_empty": "Rien à traiter",
-  "inbox_empty_description": "Les tickets qui vous sont assignés et les pull requests à relire s'afficheront ici",
-  "inbox_empty_description_jira": "Les tickets qui vous sont assignés s'afficheront ici",
-  "inbox_empty_description_github": "Les pull requests à relire s'afficheront ici",
+  "inbox_empty_description": "{suggestions} s'afficheront ici",
+  "inbox_assigned_issues_in_sentence": "les tickets qui vous sont assignés",
+  "inbox_pull_requests_to_review_in_sentence": "les pull requests à relire",
   "inbox_unavailable": "Créez ici des tâches depuis vos tickets Jira et vos pull requests GitHub",
   "inbox_enable_integrations": "Activer Jira ou GitHub",
   "inbox_load_failed": "Impossible de charger la page À traiter"

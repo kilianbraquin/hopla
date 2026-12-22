@@ -9,14 +9,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { fetchInbox, type Inbox, type Signal, updateSeenLinkObservations } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { useIsIntegrationEnabled } from "@/lib/settings";
+import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
-// The inbox holds what Jira and GitHub tell: it has nothing to show without one of them.
+// The inbox holds what the synchronized integrations tell: it has nothing to show without one.
 export function useIsInboxAvailable(): boolean {
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
-  return isJiraEnabled || isGithubEnabled;
+  return useEnabledSynchronizedIntegrationIds().length > 0;
 }
 
 export function inboxQueryOptions(isInboxAvailable: boolean) {
@@ -29,7 +27,7 @@ export function inboxQueryOptions(isInboxAvailable: boolean) {
 export function useInbox(): Inbox | undefined {
   const isInboxAvailable = useIsInboxAvailable();
   const { data: inbox } = useQuery(inboxQueryOptions(isInboxAvailable));
-  // The query keeps what it read before Jira and GitHub were disabled.
+  // The query keeps what it read before the integrations were disabled.
   return isInboxAvailable ? inbox : undefined;
 }
 
