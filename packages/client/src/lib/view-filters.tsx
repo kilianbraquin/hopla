@@ -164,14 +164,11 @@ export function toTaskListQuery(
 export const ACTIVE_STATUSES_BY_SORTING_RANK = ACTIVE_STATUSES.toReversed();
 export const LAST_RANKED_ACTIVE_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
 
-function listNarrowedStatuses(lastListedStatus: ActiveTaskStatus): ActiveTaskStatus[] {
-  const isEveryActiveTaskListed = lastListedStatus === LAST_RANKED_ACTIVE_STATUS;
-  return isEveryActiveTaskListed
-    ? []
-    : ACTIVE_STATUSES_BY_SORTING_RANK.slice(
-        0,
-        ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(lastListedStatus) + 1,
-      );
+function listStatusesDownTo(status: ActiveTaskStatus): ActiveTaskStatus[] {
+  return ACTIVE_STATUSES_BY_SORTING_RANK.slice(
+    0,
+    ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(status) + 1,
+  );
 }
 
 function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
@@ -182,24 +179,25 @@ function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
 }
 
 // Statuses of the address that a view cannot show as listed are left out as a whole, so that no view filter applies without showing.
-function readLastListedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
+function readSelectedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
   const addressStatuses = searchParams.getAll("status");
   return (
     ACTIVE_STATUSES_BY_SORTING_RANK.find((status) =>
-      areSameStatuses(listNarrowedStatuses(status), addressStatuses),
+      areSameStatuses(listStatusesDownTo(status), addressStatuses),
     ) ?? LAST_RANKED_ACTIVE_STATUS
   );
 }
 
 export function useListedStatuses() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastListedStatus = readLastListedStatus(searchParams);
+  const selectedStatus = readSelectedStatus(searchParams);
 
-  function changeLastListedStatus(selectedStatus: ActiveTaskStatus) {
+  function changeSelectedStatus(status: ActiveTaskStatus) {
+    const isEveryActiveTaskListed = status === LAST_RANKED_ACTIVE_STATUS;
     setSearchParams(
       (currentSearchParams) =>
         withViewFilters(currentSearchParams, {
-          status: listNarrowedStatuses(selectedStatus),
+          status: isEveryActiveTaskListed ? [] : listStatusesDownTo(status),
           project: [],
           tag: [],
         }),
@@ -208,8 +206,8 @@ export function useListedStatuses() {
   }
 
   return {
-    anyOfStatuses: listNarrowedStatuses(lastListedStatus),
-    lastListedStatus,
-    onLastListedStatusChange: changeLastListedStatus,
+    selectedStatus,
+    listedStatuses: listStatusesDownTo(selectedStatus),
+    onSelectedStatusChange: changeSelectedStatus,
   };
 }

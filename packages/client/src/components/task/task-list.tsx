@@ -273,24 +273,25 @@ export function TaskList({
   guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
-  const { anyOfStatuses, lastListedStatus, onLastListedStatusChange } = useListedStatuses();
+  const { selectedStatus, listedStatuses, onSelectedStatusChange } = useListedStatuses();
 
   function renderStatusFilter(className: string) {
     return (
       <TaskStatusFilter
-        lastListedStatus={lastListedStatus}
-        onLastListedStatusChange={onLastListedStatusChange}
+        selectedStatus={selectedStatus}
+        listedStatuses={listedStatuses}
+        onSelectedStatusChange={onSelectedStatusChange}
         className={className}
       />
     );
   }
 
   function renderEmptyView() {
-    if (lastListedStatus !== LAST_RANKED_ACTIVE_STATUS) {
+    if (selectedStatus !== LAST_RANKED_ACTIVE_STATUS) {
       return (
         <EmptyTaskList
           icon={<IconFilterOff aria-hidden />}
-          title={NO_LISTED_TASK_TITLES[lastListedStatus]}
+          title={NO_LISTED_TASK_TITLES[selectedStatus]}
         />
       );
     }
@@ -329,7 +330,7 @@ export function TaskList({
             ? undefined
             : {
                 ...filters,
-                anyOfStatuses,
+                anyOfStatuses: listedStatuses,
                 sorting: taskDisplays[view].sorting,
               }
         }

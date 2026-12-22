@@ -5,31 +5,31 @@ import { STATUS_LABELS } from "@/lib/format";
 import { ACTIVE_STATUSES_BY_SORTING_RANK } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
-const LABELS_BY_LAST_LISTED_STATUS: Record<ActiveTaskStatus, string> = {
+const LABELS_BY_SELECTED_STATUS: Record<ActiveTaskStatus, string> = {
   IN_PROGRESS: STATUS_LABELS.IN_PROGRESS,
   TODO: m.task_list_in_progress_and_todo(),
   BACKLOG: m.task_list_all(),
 };
 
 function isActiveTaskStatus(value: string): value is ActiveTaskStatus {
-  return Object.hasOwn(LABELS_BY_LAST_LISTED_STATUS, value);
+  return Object.hasOwn(LABELS_BY_SELECTED_STATUS, value);
 }
 
 export function TaskStatusFilter({
-  lastListedStatus,
-  onLastListedStatusChange,
+  selectedStatus,
+  listedStatuses,
+  onSelectedStatusChange,
   className,
 }: {
-  lastListedStatus: ActiveTaskStatus;
-  onLastListedStatusChange: (status: ActiveTaskStatus) => void;
+  selectedStatus: ActiveTaskStatus;
+  listedStatuses: ActiveTaskStatus[];
+  onSelectedStatusChange: (status: ActiveTaskStatus) => void;
   className: string;
 }) {
-  const lastListedIndex = ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(lastListedStatus);
-
-  // The group gives an empty value when the last listed status is pressed again.
-  function changeLastListedStatus(selectedValue: string) {
+  // The group gives an empty value when the selected status is pressed again.
+  function changeSelectedStatus(selectedValue: string) {
     if (isActiveTaskStatus(selectedValue)) {
-      onLastListedStatusChange(selectedValue);
+      onSelectedStatusChange(selectedValue);
     }
   }
 
@@ -38,22 +38,22 @@ export function TaskStatusFilter({
       type="single"
       size="sm"
       spacing={0}
-      value={lastListedStatus}
-      onValueChange={changeLastListedStatus}
+      value={selectedStatus}
+      onValueChange={changeSelectedStatus}
       aria-label={m.label_status()}
       className={cn("bg-input/30 ring-1 ring-border ring-inset", className)}
     >
-      {ACTIVE_STATUSES_BY_SORTING_RANK.map((status, index) => (
+      {ACTIVE_STATUSES_BY_SORTING_RANK.map((status) => (
         <ToggleGroupItem
           key={status}
           value={status}
-          title={LABELS_BY_LAST_LISTED_STATUS[status]}
+          title={LABELS_BY_SELECTED_STATUS[status]}
           className={cn(
             "flex-auto gap-1.5 group-data-[spacing=0]/toggle-group:px-2.5",
-            index <= lastListedIndex
+            listedStatuses.includes(status)
               ? "bg-input/60 text-foreground hover:bg-input/60 data-[state=on]:bg-input/60"
               : "text-muted-foreground hover:bg-transparent [&>svg]:opacity-40",
-            status === lastListedStatus && "group-data-[spacing=0]/toggle-group:rounded-r-md",
+            status === selectedStatus && "group-data-[spacing=0]/toggle-group:rounded-r-md",
           )}
         >
           <TaskStatusLabel status={status} />
