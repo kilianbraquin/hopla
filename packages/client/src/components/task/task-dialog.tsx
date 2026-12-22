@@ -85,8 +85,9 @@ function TaskDialog({
         ref={dialogRef}
         showCloseButton={false}
         aria-describedby={undefined}
-        // The duration shadcn gives a dialog would animate its height each time the window is
-        // resized.
+        // One height, whatever the task holds, so that the dialog does not move while its task loads
+        // or grows. The duration shadcn gives a dialog would animate that height each time the window
+        // is resized.
         className="@container flex h-[calc(100svh-(--spacing(8)))] max-h-200 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 transition-none sm:max-w-180 lg:max-w-250"
         onOpenAutoFocus={(event) => {
           elementFocusedBeforeOpeningRef.current = document.activeElement;

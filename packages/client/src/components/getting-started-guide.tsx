@@ -70,6 +70,8 @@ export function GettingStartedGuide() {
           <TooltipContent>{m.getting_started_hide()}</TooltipContent>
         </Tooltip>
       </header>
+      {/* Numbered rather than checked: Hopla cannot tell whether a workflow was chosen or which
+          integrations are wanted, and a list checked in part passes for one it verifies. */}
       <ol>
         <GuideStep
           number={1}

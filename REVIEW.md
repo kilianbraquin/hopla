@@ -13,6 +13,7 @@ What a review of a change to this repository reports, at which severity, and wha
 What no check of the repository tells:
 
 - A line of a `CLAUDE.md`, of a rule or of this file that the change makes false and does not correct.
+- A line added to a `CLAUDE.md` or a rule that only tells what the interface shows, where or how it looks: report it for the user to confirm, as only they know whether they decided it.
 - A file renamed or moved that the `paths` of a rule named.
 - A change of behavior of the backend that no test of `packages/backend/tests` covers.
 - A migration of `packages/backend/drizzle` that rebuilds `tasks`, `projects` or `tags`.
