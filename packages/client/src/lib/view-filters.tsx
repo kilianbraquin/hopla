@@ -6,8 +6,8 @@ import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import { getProjectValue, parseProjectValue } from "@/components/task/task-project-controls";
-import { OPEN_STATUSES, parseTaskStatus } from "@/components/task/task-status-controls";
-import type { TaskFilters, TaskListQuery, TaskStatus } from "@/lib/api";
+import { parseTaskStatus } from "@/components/task/task-status-controls";
+import type { TaskListQuery, TaskStatus } from "@/lib/api";
 import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
 import { projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
@@ -58,46 +58,31 @@ export const VIEW_FILTER_PROPERTY_DEFINITIONS: Record<
   },
 };
 
-// The statuses the tasks of a page can have: the page asks the backend for its archived tasks, for its active ones, or for both.
-function listOfferedStatuses(archived: boolean | undefined): TaskStatus[] {
-  if (archived === undefined) {
-    return [...OPEN_STATUSES, ...ARCHIVED_STATUSES];
-  }
-  return archived ? ARCHIVED_STATUSES : OPEN_STATUSES;
-}
-
 const NO_TAG_KEY = "no-tag";
 
 function parseTagKey(tagKey: string): number | null {
   return tagKey === NO_TAG_KEY ? null : Number(tagKey);
 }
 
-// The rows of the page of a project share their project, and the ones of the page of a tag carry that tag: neither is offered there. The tasks without a project are offered once there is a project to tell them from, and the tasks without a tag once there is a tag, but on the page of a tag, whose rows all carry one.
-function useViewFilterOptions(filters: TaskFilters): ViewFilterOptions | undefined {
+// The tasks without a project are offered once there is a project to tell them from, and the tasks without a tag once there is a tag.
+function useViewFilterOptions(): ViewFilterOptions | undefined {
   const { data: projects } = useQuery(projectsQueryOptions);
   const { data: tags } = useQuery(tagsQueryOptions);
   if (projects === undefined || tags === undefined) {
     return undefined;
   }
-  const areProjectsOffered = filters.projectId === undefined && projects.length > 0;
-  const areTasksWithoutTagOffered = filters.tagId === undefined && tags.length > 0;
   return {
-    status: listOfferedStatuses(filters.archived).map((status) => ({
+    status: ARCHIVED_STATUSES.map((status) => ({
       key: status,
       name: STATUS_LABELS[status],
       icon: <StatusIcon status={status} />,
     })),
-    project: areProjectsOffered
-      ? [null, ...projects].map((project) => ({
-          key: getProjectValue(project?.id ?? null),
-          name: project?.name ?? m.no_project(),
-          icon: project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />,
-        }))
-      : [],
-    tag: [
-      ...(areTasksWithoutTagOffered ? [null] : []),
-      ...tags.filter((tag) => tag.id !== filters.tagId),
-    ].map((tag) => ({
+    project: (projects.length > 0 ? [null, ...projects] : []).map((project) => ({
+      key: getProjectValue(project?.id ?? null),
+      name: project?.name ?? m.no_project(),
+      icon: project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />,
+    })),
+    tag: (tags.length > 0 ? [null, ...tags] : []).map((tag) => ({
       key: tag === null ? NO_TAG_KEY : String(tag.id),
       name: tag?.name ?? m.no_tag(),
       icon: tag === null ? <NoTagIcon /> : <TagIcon className="text-muted-foreground" />,
@@ -131,9 +116,9 @@ function withViewFilters(searchParams: URLSearchParams, viewFilters: ViewFilters
 }
 
 // The view filters are held by the address of their view, so that a reload keeps them. They are unknown until what the view offers to them is loaded.
-export function useViewFilterControls(filters: TaskFilters): ViewFilterControls | undefined {
+export function useViewFilterControls(): ViewFilterControls | undefined {
   const [searchParams, setSearchParams] = useSearchParams();
-  const options = useViewFilterOptions(filters);
+  const options = useViewFilterOptions();
   if (options === undefined) {
     return undefined;
   }
@@ -169,5 +154,69 @@ export function toTaskListQuery(
     anyOfStatuses: viewFilters.status.map(parseTaskStatus),
     anyOfProjectIds: viewFilters.project.map(parseProjectValue),
     anyOfTagIds: viewFilters.tag.map(parseTagKey),
+  };
+}
+
+// From the most urgent one, the order the sorting by status lists them in.
+const ACTIVE_STATUSES_BY_URGENCY = [
+  "IN_PROGRESS",
+  "TODO",
+  "BACKLOG",
+] as const satisfies TaskStatus[];
+export type ActiveTaskStatus = (typeof ACTIVE_STATUSES_BY_URGENCY)[number];
+
+const LEAST_URGENT_STATUS: ActiveTaskStatus = "BACKLOG";
+
+function listStatusesDownTo(lastStatus: ActiveTaskStatus): ActiveTaskStatus[] {
+  return ACTIVE_STATUSES_BY_URGENCY.slice(0, ACTIVE_STATUSES_BY_URGENCY.indexOf(lastStatus) + 1);
+}
+
+function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
+  return (
+    statuses.length === otherStatuses.length &&
+    statuses.every((status) => otherStatuses.includes(status))
+  );
+}
+
+// Statuses of the address that a view cannot show as listed are left out as a whole, so that no view filter applies without showing.
+function readLastListedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
+  const addressStatuses = searchParams.getAll("status");
+  return (
+    ACTIVE_STATUSES_BY_URGENCY.find((status) =>
+      areSameStatuses(listStatusesDownTo(status), addressStatuses),
+    ) ?? LEAST_URGENT_STATUS
+  );
+}
+
+function withLastListedStatus(
+  searchParams: URLSearchParams,
+  lastListedStatus: ActiveTaskStatus,
+): URLSearchParams {
+  const filteredSearchParams = new URLSearchParams(searchParams);
+  filteredSearchParams.delete("status");
+  if (lastListedStatus !== LEAST_URGENT_STATUS) {
+    for (const status of listStatusesDownTo(lastListedStatus)) {
+      filteredSearchParams.append("status", status);
+    }
+  }
+  return filteredSearchParams;
+}
+
+// A view of active tasks lists them down to one of their statuses, and lists them all without a status in its address.
+export function useListedStatuses() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const lastListedStatus = readLastListedStatus(searchParams);
+
+  function changeLastListedStatus(selectedStatus: ActiveTaskStatus) {
+    setSearchParams(
+      (currentSearchParams) => withLastListedStatus(currentSearchParams, selectedStatus),
+      { replace: true },
+    );
+  }
+
+  return {
+    listedStatuses: listStatusesDownTo(lastListedStatus),
+    lastListedStatus,
+    onLastListedStatusChange: changeLastListedStatus,
   };
 }
