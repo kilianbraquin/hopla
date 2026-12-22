@@ -484,7 +484,7 @@ test("a listed task carries the id and the name of its project", () => {
 test("a task carries the actors that changed it, from the most recently active", () => {
   const sessionActorId = createActorId(database, {
     tool: "claude-code",
-    sessionId: "session-1",
+    sessionId: "060e33c3-bb78-44b0-8adb-45f7aaaa7cca",
   });
   vi.setSystemTime(new Date("2026-11-05T09:00:00Z"));
   addLink(database, {
@@ -497,7 +497,7 @@ test("a task carries the actors that changed it, from the most recently active",
     {
       id: sessionActorId,
       tool: "claude-code",
-      sessionId: "session-1",
+      sessionId: "060e33c3-bb78-44b0-8adb-45f7aaaa7cca",
       hasChangedTask: true,
       lastActivityAt: new Date("2026-11-05T09:00:00Z"),
     },

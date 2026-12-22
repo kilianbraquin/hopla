@@ -11,10 +11,20 @@ function generateActorId(): string {
   return `agent-${randomBytes(4).toString("hex")}`;
 }
 
-export const createActorIdInput = z.strictObject({
-  tool: toolSchema,
-  sessionId: sessionIdSchema.optional(),
-});
+function isUuid(text: string | undefined): boolean {
+  return z.uuid().safeParse(text).success;
+}
+
+export const createActorIdInput = z
+  .strictObject({
+    tool: toolSchema,
+    sessionId: sessionIdSchema.optional(),
+  })
+  .refine(({ tool, sessionId }) => tool !== "claude-code" || isUuid(sessionId), {
+    path: ["sessionId"],
+    message:
+      "claude-code needs the sessionId of its session: pass the UUID that the command echo $CLAUDE_CODE_SESSION_ID prints",
+  });
 
 export function createActorId(
   database: Database,

@@ -333,11 +333,18 @@ test("createActorId gives the same identifier to the same tool and session", asy
   const first = await callForJson("createActorId", session);
 
   expect(await callForJson("createActorId", session)).toEqual(first);
-  expect(await callForJson("createActorId", { tool: "claude-code" })).not.toEqual(first);
+  expect(await callForJson("createActorId", { tool: "other" })).not.toEqual(first);
+});
+
+test("createActorId tells a Claude Code session without its id how to read it", async () => {
+  const refused = await call("createActorId", { tool: "claude-code" });
+
+  expect(refused.isError).toBe(true);
+  expect(refused.text).toContain("echo $CLAUDE_CODE_SESSION_ID");
 });
 
 test("a write accepts the identifier from createActorId and refuses a made-up one", async () => {
-  const { text: generated } = await call("createActorId", { tool: "claude-code" });
+  const { text: generated } = await call("createActorId", { tool: "other" });
   const { actorId } = z.object({ actorId: z.string() }).parse(JSON.parse(generated));
 
   expect(await callForJson("createTask", { actorId, title: "Add magic link sign-in" })).toEqual({
