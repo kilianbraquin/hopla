@@ -20,7 +20,7 @@ What no check of the repository tells:
 - A file the backend reads at runtime that the archive of a release does not hold.
 - A new word for a concept that the Vocabulary of `CLAUDE.md` or the code already names.
 - A task feature that fails or shows less with every integration disabled.
-- Code that shows or serves what an integration reads without checking that it is enabled (`useIsIntegrationEnabled`, `requireEnabledIntegration`).
+- Code that shows or serves what an integration reads without checking that it is enabled (`useIsIntegrationEnabled`, `useEnabledSynchronizedIntegrationIds`, `useReadLinksOfEnabledIntegrations`, `requireEnabledIntegration`).
 - An integration that imports from another one.
 - Shared code that branches on Jira or GitHub by its name where a registry could hold what differs.
 
