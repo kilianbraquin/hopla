@@ -1,6 +1,6 @@
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
 import {
-  OPEN_STATUSES,
+  ACTIVE_STATUSES,
   TaskStatusLabel,
   TaskStatusOptions,
   useTaskStatusControls,
@@ -35,7 +35,7 @@ function StatusSelect({
       </TaskPropertySelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <TaskStatusOptions statuses={OPEN_STATUSES} RadioItem={SelectItem} />
+          <TaskStatusOptions statuses={ACTIVE_STATUSES} RadioItem={SelectItem} />
           <SelectSeparator />
           <TaskStatusOptions statuses={ARCHIVED_STATUSES} RadioItem={SelectItem} />
         </SelectGroup>

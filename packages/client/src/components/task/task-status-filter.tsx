@@ -1,19 +1,18 @@
 import { cn } from "cn";
-import { type OpenTaskStatus, TaskStatusLabel } from "@/components/task/task-status-controls";
+import { type ActiveTaskStatus, TaskStatusLabel } from "@/components/task/task-status-controls";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { STATUS_LABELS } from "@/lib/format";
-import { OPEN_STATUSES_BY_URGENCY } from "@/lib/view-filters";
+import { ACTIVE_STATUSES_BY_URGENCY } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
-// What a view lists once it goes down to a status.
-const LISTED_STATUSES_LABELS: Record<OpenTaskStatus, string> = {
+const LABELS_BY_LAST_LISTED_STATUS: Record<ActiveTaskStatus, string> = {
   IN_PROGRESS: STATUS_LABELS.IN_PROGRESS,
   TODO: m.task_list_in_progress_and_todo(),
   BACKLOG: m.task_list_all(),
 };
 
-function isOpenTaskStatus(value: string): value is OpenTaskStatus {
-  return Object.hasOwn(LISTED_STATUSES_LABELS, value);
+function isActiveTaskStatus(value: string): value is ActiveTaskStatus {
+  return Object.hasOwn(LABELS_BY_LAST_LISTED_STATUS, value);
 }
 
 export function TaskStatusFilter({
@@ -21,15 +20,15 @@ export function TaskStatusFilter({
   onLastListedStatusChange,
   className,
 }: {
-  lastListedStatus: OpenTaskStatus;
-  onLastListedStatusChange: (status: OpenTaskStatus) => void;
+  lastListedStatus: ActiveTaskStatus;
+  onLastListedStatusChange: (status: ActiveTaskStatus) => void;
   className: string;
 }) {
-  const lastListedIndex = OPEN_STATUSES_BY_URGENCY.indexOf(lastListedStatus);
+  const lastListedIndex = ACTIVE_STATUSES_BY_URGENCY.indexOf(lastListedStatus);
 
   // The group gives an empty value when the last listed status is pressed again.
   function changeLastListedStatus(selectedValue: string) {
-    if (isOpenTaskStatus(selectedValue)) {
+    if (isActiveTaskStatus(selectedValue)) {
       onLastListedStatusChange(selectedValue);
     }
   }
@@ -44,11 +43,11 @@ export function TaskStatusFilter({
       aria-label={m.label_status()}
       className={cn("bg-input/30 ring-1 ring-border ring-inset", className)}
     >
-      {OPEN_STATUSES_BY_URGENCY.map((status, index) => (
+      {ACTIVE_STATUSES_BY_URGENCY.map((status, index) => (
         <ToggleGroupItem
           key={status}
           value={status}
-          title={LISTED_STATUSES_LABELS[status]}
+          title={LABELS_BY_LAST_LISTED_STATUS[status]}
           className={cn(
             "flex-auto gap-1.5 group-data-[spacing=0]/toggle-group:px-2.5",
             index <= lastListedIndex

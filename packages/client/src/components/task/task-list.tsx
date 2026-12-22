@@ -14,7 +14,7 @@ import {
   TaskProjectGroups,
 } from "@/components/task/task-project-groups";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
-import type { OpenTaskStatus } from "@/components/task/task-status-controls";
+import type { ActiveTaskStatus } from "@/components/task/task-status-controls";
 import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
@@ -94,7 +94,10 @@ const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
   tag: m.tag_empty_description(),
 };
 
-const NO_LISTED_TASK_TITLES: Record<Exclude<OpenTaskStatus, typeof LEAST_URGENT_STATUS>, string> = {
+const NO_LISTED_TASK_TITLES: Record<
+  Exclude<ActiveTaskStatus, typeof LEAST_URGENT_STATUS>,
+  string
+> = {
   IN_PROGRESS: m.task_list_none_in_progress(),
   TODO: m.task_list_none_in_progress_or_todo(),
 };

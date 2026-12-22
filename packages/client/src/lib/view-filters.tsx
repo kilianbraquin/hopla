@@ -7,8 +7,8 @@ import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import { getProjectValue, parseProjectValue } from "@/components/task/task-project-controls";
 import {
-  OPEN_STATUSES,
-  type OpenTaskStatus,
+  ACTIVE_STATUSES,
+  type ActiveTaskStatus,
   parseTaskStatus,
 } from "@/components/task/task-status-controls";
 import type { TaskListQuery } from "@/lib/api";
@@ -162,14 +162,14 @@ export function toTaskListQuery(
 }
 
 // From the most urgent one, the order the sorting by status lists them in.
-export const OPEN_STATUSES_BY_URGENCY = OPEN_STATUSES.toReversed();
-export const LEAST_URGENT_STATUS = "BACKLOG" satisfies OpenTaskStatus;
+export const ACTIVE_STATUSES_BY_URGENCY = ACTIVE_STATUSES.toReversed();
+export const LEAST_URGENT_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
 
 // The statuses a view is narrowed to once it lists its tasks down to one of them: none for the least urgent one, which leaves no task out.
-function listNarrowedStatuses(lastListedStatus: OpenTaskStatus): OpenTaskStatus[] {
+function listNarrowedStatuses(lastListedStatus: ActiveTaskStatus): ActiveTaskStatus[] {
   return lastListedStatus === LEAST_URGENT_STATUS
     ? []
-    : OPEN_STATUSES_BY_URGENCY.slice(0, OPEN_STATUSES_BY_URGENCY.indexOf(lastListedStatus) + 1);
+    : ACTIVE_STATUSES_BY_URGENCY.slice(0, ACTIVE_STATUSES_BY_URGENCY.indexOf(lastListedStatus) + 1);
 }
 
 function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
@@ -180,10 +180,10 @@ function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
 }
 
 // Statuses of the address that a view cannot show as listed are left out as a whole, so that no view filter applies without showing.
-function readLastListedStatus(searchParams: URLSearchParams): OpenTaskStatus {
+function readLastListedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
   const addressStatuses = searchParams.getAll("status");
   return (
-    OPEN_STATUSES_BY_URGENCY.find((status) =>
+    ACTIVE_STATUSES_BY_URGENCY.find((status) =>
       areSameStatuses(listNarrowedStatuses(status), addressStatuses),
     ) ?? LEAST_URGENT_STATUS
   );
@@ -194,7 +194,7 @@ export function useListedStatuses() {
   const [searchParams, setSearchParams] = useSearchParams();
   const lastListedStatus = readLastListedStatus(searchParams);
 
-  function changeLastListedStatus(selectedStatus: OpenTaskStatus) {
+  function changeLastListedStatus(selectedStatus: ActiveTaskStatus) {
     setSearchParams(
       (currentSearchParams) =>
         withViewFilters(currentSearchParams, {
