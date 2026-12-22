@@ -194,7 +194,11 @@ function ViewTasks({
           // One task more than the shown ones tells whether the view has more of them.
           limit: isPaginated ? shownTaskCount + 1 : undefined,
         };
-  const { data: tasks, error } = useQuery({
+  const {
+    data: tasks,
+    error,
+    isPlaceholderData,
+  } = useQuery({
     queryKey: ["tasks", limitedTaskListQuery],
     queryFn:
       limitedTaskListQuery === undefined ? skipToken : () => fetchTasks(limitedTaskListQuery),
@@ -218,7 +222,8 @@ function ViewTasks({
         tasks={shownTasks}
         taskGroups={taskGroups}
         error={error}
-        emptyView={emptyView}
+        // The previous tasks do not tell whether the view that loads is empty.
+        emptyView={isPlaceholderData ? null : emptyView}
         onRowsEndReached={showMoreTasks}
       />
       {/* The dialog stays while the rows give way to an empty state, as when its task was the last one of the view. */}
