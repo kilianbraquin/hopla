@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../database/client.ts";
 import { actors } from "../database/schema.ts";
-import { sessionIdSchema, toolSchema } from "./schemas.ts";
+import { claudeCodeSessionIdSchema, sessionIdSchema, toolSchema } from "./schemas.ts";
 
 export const CLIENT_ACTOR_ID = "client";
 
@@ -11,10 +11,16 @@ function generateActorId(): string {
   return `agent-${randomBytes(4).toString("hex")}`;
 }
 
-export const createActorIdInput = z.strictObject({
-  tool: toolSchema,
-  sessionId: sessionIdSchema.optional(),
-});
+export const createActorIdInput = z
+  .strictObject({
+    tool: toolSchema,
+    sessionId: sessionIdSchema.optional(),
+  })
+  .refine(
+    ({ tool, sessionId }) =>
+      tool !== "claude-code" || claudeCodeSessionIdSchema.safeParse(sessionId).success,
+    "claude-code needs the sessionId of its session: pass the UUID that the command echo $CLAUDE_CODE_SESSION_ID prints, or register with the tool other when the session has no shell to run it",
+  );
 
 export function createActorId(
   database: Database,

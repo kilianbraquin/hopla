@@ -11,8 +11,9 @@ export const toolSchema = z
   .enum(EXTERNAL_ACTOR_TOOLS)
   .describe("Tool that runs the session: claude-code for Claude Code, other for any other tool");
 export const sessionIdSchema = nonEmptyText.describe(
-  "Identifier of the session in the tool, when the tool has one. For Claude Code, the value of the CLAUDE_CODE_SESSION_ID environment variable",
+  "Identifier of the session in the tool, when the tool has one. Required for Claude Code: the UUID that the command echo $CLAUDE_CODE_SESSION_ID prints",
 );
+export const claudeCodeSessionIdSchema = z.uuid();
 export const idSchema = z.int().positive();
 export const taskTitleSchema = nonEmptyText.describe("Title of the task: the outcome it aims at");
 export const taskDescriptionSchema = nonEmptyText.describe(

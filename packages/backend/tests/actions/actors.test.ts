@@ -39,10 +39,22 @@ test("the same tool and session always give the same actor id", () => {
 });
 
 test("an actor without a session gets a new actor id each time", () => {
-  const actorId = createActorId(database, { tool: "claude-code" });
+  const actorId = createActorId(database, { tool: "other" });
 
-  expect(createActorId(database, { tool: "claude-code" })).not.toBe(actorId);
-  expect(readActor(actorId)).toMatchObject({ tool: "claude-code", sessionId: null });
+  expect(createActorId(database, { tool: "other" })).not.toBe(actorId);
+  expect(readActor(actorId)).toMatchObject({ tool: "other", sessionId: null });
+});
+
+test("an actor of Claude Code is refused without the UUID of its session", () => {
+  for (const sessionId of [undefined, "474017038337", "${CLAUDE_CODE_SESSION_ID}"]) {
+    expect(() => createActorId(database, { tool: "claude-code", sessionId })).toThrow(ZodError);
+  }
+});
+
+test("an actor of another tool takes a session id that is not a UUID", () => {
+  const actorId = createActorId(database, { tool: "other", sessionId: "42" });
+
+  expect(readActor(actorId)).toMatchObject({ tool: "other", sessionId: "42" });
 });
 
 test("the actor of the client exists from the start and its tool cannot be registered", () => {
@@ -54,7 +66,7 @@ test("the actor of the client exists from the start and its tool cannot be regis
 });
 
 test("a write accepts a registered actor id and refuses an unknown one", () => {
-  const actorId = createActorId(database, { tool: "claude-code" });
+  const actorId = createActorId(database, { tool: "claude-code", sessionId: SESSION_ID });
 
   expect(createTask(database, { actorId, title: "Ship the feature" })).toBe(1);
   expect(() => createTask(database, { actorId: "agent-00000000", title: "Ship it" })).toThrow(
@@ -63,7 +75,7 @@ test("a write accepts a registered actor id and refuses an unknown one", () => {
 });
 
 test("a write that changes nothing still refuses an unknown actor id", () => {
-  const actorId = createActorId(database, { tool: "claude-code" });
+  const actorId = createActorId(database, { tool: "claude-code", sessionId: SESSION_ID });
   const taskId = createTask(database, { actorId, title: "Ship the feature" });
 
   expect(() =>
