@@ -1,15 +1,16 @@
 ---
 paths:
   - "packages/backend/src/actions/{link-observations,task-suggestions}.ts"
-  - "packages/backend/src/api/inbox-routes.ts"
+  - "packages/backend/src/api/{github,inbox,jira}-routes.ts"
   - "packages/backend/tests/actions/{link-observations,task-suggestions}.test.ts"
-  - "packages/backend/tests/api/inbox.test.ts"
+  - "packages/backend/tests/api/{github,inbox,jira}.test.ts"
 ---
 
 # Inbox: observations, signals and task suggestions
 
 - Record a link observed for the first time as seen, so that a link just added signals nothing.
 - Record as seen a new value that tells nothing the user has not seen (`isWorthSignaling`): a status always tells something, and comments only a comment written after the one last seen, so that a deleted comment or one the user answered signals nothing.
+- Record the status that a route reads with the page of a link as an observation of every link of an active task to that page (`recordLinkObservationsOfPage`): a status the user sees before it is observed is signaled as new by the next synchronization.
 - Move the modification date of the task of an observation that becomes a signal of an enabled kind (`moveTaskModificationDate`), without recording a change: its task goes up the lists sorted by that date, and the synchronization is not an actor.
 - Keep whether a suggestion is ignored when `replaceTaskSuggestions` makes it again, and delete one that is no longer made, so that it is listed again if it comes back.
 - Leave out of `listTaskSuggestions` the suggestions a task has a link to, archived or not, whatever the address that link names the page by (`canonicalAddressOf` in `links/addresses.ts`).

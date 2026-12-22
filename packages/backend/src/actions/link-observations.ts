@@ -2,8 +2,9 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
+import { canonicalAddressOf } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
-import { idSchema } from "./schemas.ts";
+import { idSchema, urlSchema } from "./schemas.ts";
 import { getSettings, type Settings } from "./settings.ts";
 import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
@@ -216,6 +217,25 @@ export function recordLinkObservations(
         moveTaskModificationDate(transaction, taskId, observedAt);
       }
     }
+  });
+}
+
+export const recordLinkObservationsOfPageInput = z.strictObject({
+  url: urlSchema,
+  status: linkStatusSchema,
+});
+
+export function recordLinkObservationsOfPage(
+  database: Database,
+  input: z.input<typeof recordLinkObservationsOfPageInput>,
+): void {
+  const { url, status } = recordLinkObservationsOfPageInput.parse(input);
+  const canonicalAddress = canonicalAddressOf(url);
+
+  recordLinkObservations(database, {
+    observations: listActiveTaskLinks(database)
+      .filter((link) => canonicalAddressOf(link.url) === canonicalAddress)
+      .map((link) => ({ linkId: link.id, kind: "status", value: status })),
   });
 }
 
