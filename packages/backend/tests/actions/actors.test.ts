@@ -49,9 +49,12 @@ test("an actor of Claude Code is refused without the UUID of its session", () =>
   for (const sessionId of [undefined, "474017038337", "${CLAUDE_CODE_SESSION_ID}"]) {
     expect(() => createActorId(database, { tool: "claude-code", sessionId })).toThrow(ZodError);
   }
-  expect(readActor(createActorId(database, { tool: "other", sessionId: "42" }))).toMatchObject({
-    sessionId: "42",
-  });
+});
+
+test("an actor of another tool takes a session id that is not a UUID", () => {
+  const actorId = createActorId(database, { tool: "other", sessionId: "42" });
+
+  expect(readActor(actorId)).toMatchObject({ tool: "other", sessionId: "42" });
 });
 
 test("the actor of the client exists from the start and its tool cannot be registered", () => {
