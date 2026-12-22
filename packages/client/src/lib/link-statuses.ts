@@ -1,6 +1,6 @@
 import type { TablerIcon } from "@tabler/icons-react";
 import { hashKey, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { Signal } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import {
@@ -41,8 +41,9 @@ export function describeLinkStatus(status: LinkStatus): {
   }
 }
 
-// The backend records the status it reads with a page as an observation before it answers: the
-// database has nothing new to tell of the link unless that status differs from the observed one.
+// The backend records the status it reads with a page as an observation before it answers. Reading
+// the database after each page would read it once per link each time a task opens, for nothing
+// unless that status differs from the observed one.
 export function useObservedStatusKeptUpToDate({
   observedStatus,
   readStatus,
@@ -53,15 +54,18 @@ export function useObservedStatusKeptUpToDate({
   readAt: number;
 }): void {
   const queryClient = useQueryClient();
-  const isReadStatusDifferent =
-    observedStatus !== undefined &&
-    readStatus !== undefined &&
-    hashKey([readStatus]) !== hashKey([observedStatus]);
-
-  // Each read counts: two reads in a row can both differ from the observed status.
-  useEffect(() => {
+  const readDatabaseAgainOnNewStatus = useEffectEvent(() => {
+    const isReadStatusDifferent =
+      observedStatus !== undefined &&
+      readStatus !== undefined &&
+      hashKey([readStatus]) !== hashKey([observedStatus]);
     if (isReadStatusDifferent) {
       void invalidateDatabaseQueries(queryClient);
     }
-  }, [isReadStatusDifferent, readAt, queryClient]);
+  });
+
+  // An observed status that changes on its own is newer than the page: only a read page counts.
+  useEffect(() => {
+    readDatabaseAgainOnNewStatus();
+  }, [readAt]);
 }
