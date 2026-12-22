@@ -20,16 +20,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  createTask,
-  type IntegrationId,
-  setTaskSuggestionsIgnored,
-  type TaskSuggestion,
-} from "@/lib/api";
+import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import { useIsIntegrationEnabled } from "@/lib/settings";
+import {
+  SYNCHRONIZED_INTEGRATION_IDS,
+  SYNCHRONIZED_INTEGRATIONS,
+  type SynchronizedIntegrationId,
+} from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
@@ -137,20 +137,11 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   );
 }
 
-type SuggestingIntegrationId = Extract<IntegrationId, "jira" | "github">;
-
-const SUGGESTION_SECTIONS: { integrationId: SuggestingIntegrationId; title: string }[] = [
-  { integrationId: "jira", title: m.inbox_assigned_issues() },
-  { integrationId: "github", title: m.inbox_pull_requests_to_review() },
-];
-
 function TaskSuggestionSection({
   integrationId,
-  title,
   taskSuggestions,
 }: {
-  integrationId: SuggestingIntegrationId;
-  title: string;
+  integrationId: SynchronizedIntegrationId;
   taskSuggestions: TaskSuggestion[];
 }) {
   const ignoreAll = useIgnoreSuggestions();
@@ -164,7 +155,7 @@ function TaskSuggestionSection({
   return (
     <InboxSection
       icon={<LinkServiceIcon service={integrationId} />}
-      title={title}
+      title={SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionsTitle}
       action={
         taskSuggestions.length > 1 && (
           <InboxSectionAction
@@ -186,11 +177,10 @@ function TaskSuggestionSection({
 export function InboxTaskSuggestions({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
   return (
     <div className="flex flex-col gap-6">
-      {SUGGESTION_SECTIONS.map(({ integrationId, title }) => (
+      {SYNCHRONIZED_INTEGRATION_IDS.map((integrationId) => (
         <TaskSuggestionSection
           key={integrationId}
           integrationId={integrationId}
-          title={title}
           taskSuggestions={taskSuggestions.filter(
             (suggestion) => suggestion.integrationId === integrationId,
           )}

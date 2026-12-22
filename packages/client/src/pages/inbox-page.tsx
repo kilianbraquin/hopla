@@ -15,20 +15,28 @@ import {
 } from "@/components/ui/empty";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { useIsIntegrationEnabled, useSettings } from "@/lib/settings";
+import { useSettings } from "@/lib/settings";
 import { SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
+import {
+  SYNCHRONIZED_INTEGRATIONS,
+  useEnabledSynchronizedIntegrationIds,
+} from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
+
+const suggestionsFormat = new Intl.ListFormat(getLocale(), { type: "conjunction" });
+
+function capitalizeFirstLetter(text: string): string {
+  return text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1);
+}
 
 function useEmptyInboxDescription(): string {
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
-  if (!isGithubEnabled) {
-    return m.inbox_empty_description_jira();
-  }
-  if (!isJiraEnabled) {
-    return m.inbox_empty_description_github();
-  }
-  return m.inbox_empty_description();
+  const suggestions = useEnabledSynchronizedIntegrationIds().map(
+    (id) => SYNCHRONIZED_INTEGRATIONS[id].taskSuggestionsDescription,
+  );
+  return capitalizeFirstLetter(
+    m.inbox_empty_description({ suggestions: suggestionsFormat.format(suggestions) }),
+  );
 }
 
 export function InboxPage() {
