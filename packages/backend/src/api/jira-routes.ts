@@ -2,6 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
 import { getJiraConnection, updateJiraConnection } from "../actions/jira-connection.ts";
+import { recordLinkObservationsOfPage } from "../actions/link-observations.ts";
 import type { Database } from "../database/client.ts";
 import { readApiToken, writeApiToken } from "../integrations/jira/api-token.ts";
 import { checkConnection, findAcceptedCredentials } from "../integrations/jira/connection.ts";
@@ -79,6 +80,10 @@ export function createJiraRoutes(
         }
         const reading = await jira.readIssue({ ...connection, apiToken }, key);
         if (reading.status === "found") {
+          recordLinkObservationsOfPage(database, {
+            url: `https://${site}/browse/${key}`,
+            status: { service: "jira", ...reading.issue.status },
+          });
           return context.json(reading.issue, 200);
         }
         if (reading.status === "notFound") {

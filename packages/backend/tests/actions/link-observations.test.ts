@@ -4,6 +4,7 @@ import {
   listActiveTaskLinks,
   listSignaledTasks,
   recordLinkObservations,
+  recordLinkObservationsOfPage,
   updateLinkObservationSeenValues,
   type LinkChecks,
   type LinkComments,
@@ -736,4 +737,47 @@ test("a task is read without the statuses of its links of a disabled integration
   updateSettings(database, { enabledIntegrations: ["jira"] });
 
   expect(linkStatuses()).toEqual([{ url: ISSUE_URL, status: IN_REVIEW }]);
+});
+
+test("the status of a page is observed for every link that leads to it, whatever its address", () => {
+  const otherTaskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Review the feature",
+    links: [
+      "https://github.com/Acme/App/pull/12/files#diff-1",
+      "https://github.com/acme/app/pull/1",
+    ],
+  });
+
+  recordLinkObservationsOfPage(database, { url: PULL_REQUEST_URL, status: APPROVED });
+
+  expect(linkStatuses()).toEqual([{ url: PULL_REQUEST_URL, status: APPROVED }]);
+  expect(getTask(database, { taskId: otherTaskId }).linkStatuses).toEqual([
+    { url: "https://github.com/Acme/App/pull/12/files#diff-1", status: APPROVED },
+  ]);
+});
+
+test("the status of a page is not observed for the links of an archived task", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+
+  recordLinkObservationsOfPage(database, { url: PULL_REQUEST_URL, status: APPROVED });
+
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "TODO" });
+  expect(linkStatuses()).toEqual([{ url: PULL_REQUEST_URL, status: REVIEW_NEEDED }]);
+});
+
+test("a status observed with its page signals its task once, not again when it is observed later", () => {
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+
+  recordLinkObservationsOfPage(database, { url: PULL_REQUEST_URL, status: APPROVED });
+
+  expect(signaledTaskIds()).toEqual([taskId]);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "status", seenValue: APPROVED }],
+  });
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(signaledTaskIds()).toEqual([]);
 });

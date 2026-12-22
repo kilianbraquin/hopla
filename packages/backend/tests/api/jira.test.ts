@@ -5,6 +5,8 @@ import {
   updateJiraConnection,
 } from "../../src/actions/jira-connection.ts";
 import { updateSettings } from "../../src/actions/settings.ts";
+import { getTask } from "../../src/actions/task-queries.ts";
+import { createTask } from "../../src/actions/tasks.ts";
 import { createJiraRoutes } from "../../src/api/jira-routes.ts";
 import type { Database } from "../../src/database/client.ts";
 import type { JiraConnectionStatus } from "../../src/integrations/jira/connection.ts";
@@ -18,6 +20,7 @@ const JIRA_CONNECTION: JiraConnection = {
 };
 const JIRA_CREDENTIALS: JiraCredentials = { ...JIRA_CONNECTION, apiToken: "stored-token" };
 const CLOUD_ID = "0b6f4c3e-1d2a-4e5f-8a9b-0c1d2e3f4a5b";
+const JIRA_ISSUE_URL = "https://acme.atlassian.net/browse/ACME-12";
 
 let database: Database;
 let jiraConnectionStatus: JiraConnectionStatus;
@@ -85,6 +88,14 @@ async function putJiraConnection(body: unknown): Promise<Response> {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
+  });
+}
+
+function createTaskWithJiraIssue(): number {
+  return createTask(database, {
+    actorId: "agent-00000001",
+    title: "Track the watched episodes",
+    links: [JIRA_ISSUE_URL],
   });
 }
 
@@ -244,6 +255,33 @@ test("GET /integrations/jira/issues/:key returns the issue that the connection r
   expect(await response.json()).toEqual(JIRA_ISSUE);
   expect(readJiraIssues).toEqual([{ credentials: JIRA_CREDENTIALS, key: "ACME-12" }]);
 });
+
+test("GET /integrations/jira/issues/:key observes the status of the issue for its links", async () => {
+  storeJiraCredentials(JIRA_CREDENTIALS);
+  const taskId = createTaskWithJiraIssue();
+
+  await getJiraIssueResponse("acme-12", "acme.atlassian.net");
+
+  expect(getTask(database, { taskId }).linkStatuses).toEqual([
+    {
+      url: JIRA_ISSUE_URL,
+      status: { service: "jira", name: "In Review", category: "indeterminate" },
+    },
+  ]);
+});
+
+test.each(["notFound", "unreachable"] as const)(
+  "GET /integrations/jira/issues/:key observes nothing when the reading is %s",
+  async (status) => {
+    storeJiraCredentials(JIRA_CREDENTIALS);
+    const taskId = createTaskWithJiraIssue();
+    jiraIssueReading = { status };
+
+    await getJiraIssueResponse("ACME-12", "acme.atlassian.net");
+
+    expect(getTask(database, { taskId }).linkStatuses).toEqual([]);
+  },
+);
 
 test("GET /integrations/jira/issues/:key answers 502 for a connection whose token the keychain does not hold", async () => {
   updateJiraConnection(database, JIRA_CONNECTION);
