@@ -1,5 +1,8 @@
 import type { TablerIcon } from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import type { Signal } from "@/lib/api";
+import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import {
   GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
   GITHUB_PULL_REQUEST_STATUS_ICONS,
@@ -36,4 +39,42 @@ export function describeLinkStatus(status: LinkStatus): {
         Icon: JIRA_STATUS_CATEGORY_ICONS[status.category],
       };
   }
+}
+
+function isSameLinkStatus(status: LinkStatus, otherStatus: LinkStatus): boolean {
+  switch (status.service) {
+    case "github":
+      return otherStatus.service === "github" && status.status === otherStatus.status;
+    case "jira":
+      return (
+        otherStatus.service === "jira" &&
+        status.name === otherStatus.name &&
+        status.category === otherStatus.category
+      );
+  }
+}
+
+// The backend records the status it reads with a page as an observation before it answers: the
+// database has nothing new to tell of the link unless that status differs from the observed one.
+export function useObservedStatusKeptUpToDate({
+  observedStatus,
+  readStatus,
+  readAt,
+}: {
+  observedStatus: LinkStatus | undefined;
+  readStatus: LinkStatus | undefined;
+  readAt: number;
+}): void {
+  const queryClient = useQueryClient();
+  const isReadStatusDifferent =
+    observedStatus !== undefined &&
+    readStatus !== undefined &&
+    !isSameLinkStatus(readStatus, observedStatus);
+
+  // Each read counts: two reads in a row can both differ from the observed status.
+  useEffect(() => {
+    if (isReadStatusDifferent) {
+      void invalidateDatabaseQueries(queryClient);
+    }
+  }, [isReadStatusDifferent, readAt, queryClient]);
 }

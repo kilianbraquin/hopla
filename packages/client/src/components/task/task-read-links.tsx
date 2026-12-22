@@ -9,7 +9,11 @@ import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal } from "@/lib/api";
 import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
 import { useJiraIssue } from "@/lib/jira-issues";
-import { describeLinkStatus, type LinkStatus } from "@/lib/link-statuses";
+import {
+  describeLinkStatus,
+  type LinkStatus,
+  useObservedStatusKeptUpToDate,
+} from "@/lib/link-statuses";
 import { findGithubPullRequestPart, formatLinkAddress } from "@/lib/links";
 
 // A label wraps under itself rather than being cut: a project of Jira names its own statuses,
@@ -48,6 +52,7 @@ function ReadLinkCard({
   reference,
   isPending,
   page,
+  readAt,
   observedStatus,
   signals,
   className,
@@ -58,13 +63,15 @@ function ReadLinkCard({
   isPending: boolean;
   // Null when the page of the link cannot be read.
   page: ReadLinkPage | null;
+  readAt: number;
 } & ComponentProps<"a">) {
+  useObservedStatusKeptUpToDate({ observedStatus, readStatus: page?.status, readAt });
   const statusSignal = signals.find((signal) => signal.kind === "status");
   const otherSignals = signals.filter((signal) => signal.kind !== "status");
-  // The status the synchronization observed is the one the signals of the link come from: the one
-  // read with the page only stands in for it until the link is observed. The dialog keeps a signal
-  // even once its status is outdated: it only tells the status of a link left without an observed
-  // one, as when its task is archived in the dialog.
+  // The observed status is the one the signals of the link come from. The one read with the page,
+  // which is not polled, can be older: it only stands in for it until the link is observed. The
+  // dialog keeps a signal even once its status is outdated: it only tells the status of a link left
+  // without an observed one, as when its task is archived in the dialog.
   const status = observedStatus ?? statusSignal?.value ?? page?.status;
   // A page that cannot be read any longer leaves its observation as it was, which would show a
   // status that no longer holds: only a signal still tells one.
@@ -123,7 +130,11 @@ export function JiraIssueLinkCard({
   issueKey,
   ...props
 }: ReadLinkProps & { issueKey: string } & ComponentProps<"a">) {
-  const { data: issue, isPending } = useJiraIssue(new URL(props.url).hostname, issueKey);
+  const {
+    data: issue,
+    isPending,
+    dataUpdatedAt,
+  } = useJiraIssue(new URL(props.url).hostname, issueKey);
   const isAvailable = issue !== undefined && issue !== null;
   return (
     <ReadLinkCard
@@ -131,6 +142,7 @@ export function JiraIssueLinkCard({
       service="jira"
       reference={issueKey}
       isPending={isPending}
+      readAt={dataUpdatedAt}
       page={
         isAvailable
           ? {
@@ -147,7 +159,7 @@ export function GithubPullRequestLinkCard({
   reference,
   ...props
 }: ReadLinkProps & { reference: GithubPullRequestReference } & ComponentProps<"a">) {
-  const { data: pullRequest, isPending } = useGithubPullRequest(reference);
+  const { data: pullRequest, isPending, dataUpdatedAt } = useGithubPullRequest(reference);
   const repositoryAndNumber = `${reference.repository}#${reference.number}`;
   const part = findGithubPullRequestPart(props.url);
   const repositoryNumberAndPart =
@@ -161,6 +173,7 @@ export function GithubPullRequestLinkCard({
       service="github"
       reference={repositoryNumberAndPart}
       isPending={isPending}
+      readAt={dataUpdatedAt}
       page={
         isAvailable
           ? {
