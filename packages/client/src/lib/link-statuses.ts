@@ -1,5 +1,5 @@
 import type { TablerIcon } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { hashKey, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { Signal } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
@@ -41,19 +41,6 @@ export function describeLinkStatus(status: LinkStatus): {
   }
 }
 
-function isSameLinkStatus(status: LinkStatus, otherStatus: LinkStatus): boolean {
-  switch (status.service) {
-    case "github":
-      return otherStatus.service === "github" && status.status === otherStatus.status;
-    case "jira":
-      return (
-        otherStatus.service === "jira" &&
-        status.name === otherStatus.name &&
-        status.category === otherStatus.category
-      );
-  }
-}
-
 // The backend records the status it reads with a page as an observation before it answers: the
 // database has nothing new to tell of the link unless that status differs from the observed one.
 export function useObservedStatusKeptUpToDate({
@@ -69,7 +56,7 @@ export function useObservedStatusKeptUpToDate({
   const isReadStatusDifferent =
     observedStatus !== undefined &&
     readStatus !== undefined &&
-    !isSameLinkStatus(readStatus, observedStatus);
+    hashKey([readStatus]) !== hashKey([observedStatus]);
 
   // Each read counts: two reads in a row can both differ from the observed status.
   useEffect(() => {
