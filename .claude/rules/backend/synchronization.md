@@ -4,6 +4,8 @@ paths:
   - "packages/backend/src/integrations/synchronized-integration.ts"
   - "packages/backend/src/integrations/*/synchronized-integration.ts"
   - "packages/backend/src/integrations/*/*-observations.ts"
+  - "packages/backend/src/integrations/link-observation-schemas.ts"
+  - "packages/backend/src/integrations/*/link-observation-schemas.ts"
   - "packages/backend/tests/synchronizer.test.ts"
 ---
 

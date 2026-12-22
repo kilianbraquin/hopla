@@ -15,6 +15,7 @@ import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { type Settings, updateSettings } from "../../src/actions/settings.ts";
 import type { Database } from "../../src/database/client.ts";
+import { linkObservations } from "../../src/database/schema.ts";
 import { openTestDatabase } from "../test-database.ts";
 
 const ACTOR_ID = "agent-00000001";
@@ -366,6 +367,45 @@ test("the same status with its fields in another order is not a change", () => {
     ],
   });
   expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("an observation is stored with its fields in the order of the ones already stored", () => {
+  const pullRequestLinkId = linkIdOf(PULL_REQUEST_URL);
+  const issueLinkId = linkIdOf(ISSUE_URL);
+  const latestUnansweredCommentAt = "2026-02-27T15:00:00.000Z";
+
+  recordLinkObservations(database, {
+    observations: [
+      { linkId: pullRequestLinkId, kind: "status", value: APPROVED },
+      {
+        linkId: pullRequestLinkId,
+        kind: "comments",
+        value: { service: "github", latestUnansweredCommentAt },
+      },
+      {
+        linkId: pullRequestLinkId,
+        kind: "checks",
+        value: { service: "github", state: "passing" },
+      },
+      { linkId: issueLinkId, kind: "status", value: DONE },
+      {
+        linkId: issueLinkId,
+        kind: "comments",
+        value: { service: "jira", latestUnansweredCommentAt },
+      },
+    ],
+  });
+
+  const storedValues = database.select({ value: linkObservations.value }).from(linkObservations);
+  expect(storedValues.all().map(({ value }) => JSON.stringify(value))).toEqual(
+    expect.arrayContaining([
+      '{"service":"github","status":"approved"}',
+      '{"service":"github","latestUnansweredCommentAt":"2026-02-27T15:00:00.000Z"}',
+      '{"service":"github","state":"passing"}',
+      '{"service":"jira","name":"Done","category":"done"}',
+      '{"service":"jira","latestUnansweredCommentAt":"2026-02-27T15:00:00.000Z"}',
+    ]),
+  );
 });
 
 const GITHUB_STATUS_ONLY = {
