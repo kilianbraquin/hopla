@@ -1,6 +1,6 @@
 {
   "name": "hopla",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "Personal task tracker driven by coding agents through an MCP server",
   "license": "MIT",

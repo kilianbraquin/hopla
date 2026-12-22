@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.9.0](https://github.com/kilianbraquin/hopla/compare/v1.8.0...v1.9.0) (2026-12-22)
+
+
+### Features
+
+* show the links of a task as cards with their status ([#47](https://github.com/kilianbraquin/hopla/issues/47)) ([f15f8dc](https://github.com/kilianbraquin/hopla/commit/f15f8dc1a838834254242e26256f764eddd54a13))
+* split the settings into tabs with a page per project and integration ([#46](https://github.com/kilianbraquin/hopla/issues/46)) ([cf070bc](https://github.com/kilianbraquin/hopla/commit/cf070bc752c72573185e292c39fdbfa5a8aa1e49))
+
+
+### Bug Fixes
+
+* refuse a Claude Code actor without the id of its session ([#53](https://github.com/kilianbraquin/hopla/issues/53)) ([37f5bc2](https://github.com/kilianbraquin/hopla/commit/37f5bc2600165b3399ff49f9811ccdd2efe6beab))
+* show the latest status of a link in the dialog of a task ([#52](https://github.com/kilianbraquin/hopla/issues/52)) ([dbcd06a](https://github.com/kilianbraquin/hopla/commit/dbcd06a0c1826378e79b9ec1972a3b3dbb8c4086))
+* show the status of a link by its name alone in the dialog of a task ([#49](https://github.com/kilianbraquin/hopla/issues/49)) ([ef52bda](https://github.com/kilianbraquin/hopla/commit/ef52bda1baadab9980750ae30ac09f3b4c87f0a4))
+
 ## [1.8.0](https://github.com/kilianbraquin/hopla/compare/v1.7.0...v1.8.0) (2026-12-20)
 
 
