@@ -39,7 +39,7 @@ import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-disp
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
-  LEAST_URGENT_STATUS,
+  LAST_RANKED_ACTIVE_STATUS,
   toTaskListQuery,
   useListedStatuses,
   useViewFilterControls,
@@ -95,7 +95,7 @@ const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
 };
 
 const NO_LISTED_TASK_TITLES: Record<
-  Exclude<ActiveTaskStatus, typeof LEAST_URGENT_STATUS>,
+  Exclude<ActiveTaskStatus, typeof LAST_RANKED_ACTIVE_STATUS>,
   string
 > = {
   IN_PROGRESS: m.task_list_none_in_progress(),
@@ -286,7 +286,7 @@ export function TaskList({
   }
 
   function renderEmptyView() {
-    if (lastListedStatus !== LEAST_URGENT_STATUS) {
+    if (lastListedStatus !== LAST_RANKED_ACTIVE_STATUS) {
       return (
         <EmptyTaskList
           icon={<IconFilterOff aria-hidden />}

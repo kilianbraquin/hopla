@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { type ActiveTaskStatus, TaskStatusLabel } from "@/components/task/task-status-controls";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { STATUS_LABELS } from "@/lib/format";
-import { ACTIVE_STATUSES_BY_URGENCY } from "@/lib/view-filters";
+import { ACTIVE_STATUSES_BY_SORTING_RANK } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
 const LABELS_BY_LAST_LISTED_STATUS: Record<ActiveTaskStatus, string> = {
@@ -24,7 +24,7 @@ export function TaskStatusFilter({
   onLastListedStatusChange: (status: ActiveTaskStatus) => void;
   className: string;
 }) {
-  const lastListedIndex = ACTIVE_STATUSES_BY_URGENCY.indexOf(lastListedStatus);
+  const lastListedIndex = ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(lastListedStatus);
 
   // The group gives an empty value when the last listed status is pressed again.
   function changeLastListedStatus(selectedValue: string) {
@@ -43,7 +43,7 @@ export function TaskStatusFilter({
       aria-label={m.label_status()}
       className={cn("bg-input/30 ring-1 ring-border ring-inset", className)}
     >
-      {ACTIVE_STATUSES_BY_URGENCY.map((status, index) => (
+      {ACTIVE_STATUSES_BY_SORTING_RANK.map((status, index) => (
         <ToggleGroupItem
           key={status}
           value={status}

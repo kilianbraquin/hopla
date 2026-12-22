@@ -161,15 +161,17 @@ export function toTaskListQuery(
   };
 }
 
-// From the most urgent one, the order the sorting by status lists them in.
-export const ACTIVE_STATUSES_BY_URGENCY = ACTIVE_STATUSES.toReversed();
-export const LEAST_URGENT_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
+export const ACTIVE_STATUSES_BY_SORTING_RANK = ACTIVE_STATUSES.toReversed();
+export const LAST_RANKED_ACTIVE_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
 
-// The statuses a view is narrowed to once it lists its tasks down to one of them: none for the least urgent one, which leaves no task out.
 function listNarrowedStatuses(lastListedStatus: ActiveTaskStatus): ActiveTaskStatus[] {
-  return lastListedStatus === LEAST_URGENT_STATUS
+  const isEveryActiveTaskListed = lastListedStatus === LAST_RANKED_ACTIVE_STATUS;
+  return isEveryActiveTaskListed
     ? []
-    : ACTIVE_STATUSES_BY_URGENCY.slice(0, ACTIVE_STATUSES_BY_URGENCY.indexOf(lastListedStatus) + 1);
+    : ACTIVE_STATUSES_BY_SORTING_RANK.slice(
+        0,
+        ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(lastListedStatus) + 1,
+      );
 }
 
 function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
@@ -183,13 +185,12 @@ function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
 function readLastListedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
   const addressStatuses = searchParams.getAll("status");
   return (
-    ACTIVE_STATUSES_BY_URGENCY.find((status) =>
+    ACTIVE_STATUSES_BY_SORTING_RANK.find((status) =>
       areSameStatuses(listNarrowedStatuses(status), addressStatuses),
-    ) ?? LEAST_URGENT_STATUS
+    ) ?? LAST_RANKED_ACTIVE_STATUS
   );
 }
 
-// A view of active tasks has one view filter, the last status it lists, which its address holds as the statuses it is narrowed to.
 export function useListedStatuses() {
   const [searchParams, setSearchParams] = useSearchParams();
   const lastListedStatus = readLastListedStatus(searchParams);
