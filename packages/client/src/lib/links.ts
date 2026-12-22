@@ -3,10 +3,8 @@ import {
   findGithubPullRequest,
   findJiraIssueKey,
   GITHUB_HOST,
-  type GithubPullRequestReference,
   pathSegmentsOf,
 } from "@hopla/backend/link-addresses";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -162,30 +160,4 @@ function compareLinks(firstUrl: string, secondUrl: string): number {
 
 export function sortLinks(urls: string[]): string[] {
   return urls.toSorted(compareLinks);
-}
-
-function findJiraIssueLinks(urls: string[]): { url: string; issueKey: string }[] {
-  return urls.flatMap((url) => {
-    const issueKey = findJiraIssueKey(url);
-    return issueKey === null ? [] : [{ url, issueKey }];
-  });
-}
-
-function findGithubPullRequestLinks(
-  urls: string[],
-): { url: string; reference: GithubPullRequestReference }[] {
-  return urls.flatMap((url) => {
-    const reference = findGithubPullRequest(url);
-    return reference === null ? [] : [{ url, reference }];
-  });
-}
-
-// The links whose page Hopla reads, from Jira or GitHub, while their integration is enabled.
-export function useReadLinks(urls: string[]) {
-  const isJiraEnabled = useIsIntegrationEnabled("jira");
-  const isGithubEnabled = useIsIntegrationEnabled("github");
-  return {
-    jiraIssueLinks: isJiraEnabled ? findJiraIssueLinks(urls) : [],
-    githubPullRequestLinks: isGithubEnabled ? findGithubPullRequestLinks(urls) : [],
-  };
 }

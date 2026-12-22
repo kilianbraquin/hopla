@@ -1,9 +1,10 @@
 ---
 paths:
   - "packages/client/src/components/task/task-link*.tsx"
-  - "packages/client/src/components/task/task-{read,other}-links.tsx"
+  - "packages/client/src/components/task/task-{read-link-card,other-links}.tsx"
   - "packages/client/src/components/task/task-{signals,signal-dot}.tsx"
-  - "packages/client/src/components/task/task-{jira-issue,github-pull-request}-card.tsx"
+  - "packages/client/src/components/task/task-{jira-issue,github-pull-request}-{card,link-card}.tsx"
+  - "packages/client/src/components/{read-links,jira-issue-read-link,github-pull-request-read-link}.tsx"
   - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests,signals}.ts"
   - "packages/client/src/lib/{synchronized-integrations,jira-synchronized-integration,github-synchronized-integration}.ts"
 ---

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
+import { useReadLinks } from "@/components/read-links";
 import { StatusIcon } from "@/components/status-icon";
 import { setTaskStatus, type TaskStatus, type TaskSummary } from "@/lib/api";
 import {
@@ -8,7 +9,6 @@ import {
   invalidateDatabaseQueriesOtherThanTask,
 } from "@/lib/database-queries";
 import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
-import { useReadLinks } from "@/lib/links";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
@@ -28,8 +28,7 @@ export function parseTaskStatus(value: string): TaskStatus {
 export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | "links">) {
   const queryClient = useQueryClient();
   const { mutateAsync: synchronize } = useSynchronizationMutation();
-  const { jiraIssueLinks, githubPullRequestLinks } = useReadLinks(task.links);
-  const hasReadLinks = jiraIssueLinks.length > 0 || githubPullRequestLinks.length > 0;
+  const hasReadLinks = useReadLinks(task.links).length > 0;
   const setStatus = useMutation({
     mutationFn: (status: TaskStatus) => setTaskStatus(task.id, status),
     // Read when the change is asked for: the task can be read again with its new status before

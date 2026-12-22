@@ -1,4 +1,3 @@
-import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { LinkSkeleton } from "@/components/link-skeleton";
@@ -7,14 +6,12 @@ import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { SignalDot } from "@/components/task/task-signal-dot";
 import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal } from "@/lib/api";
-import { GITHUB_PULL_REQUEST_PART_LABELS, useGithubPullRequest } from "@/lib/github-pull-requests";
-import { useJiraIssue } from "@/lib/jira-issues";
 import {
   describeLinkStatus,
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import { findGithubPullRequestPart, formatLinkAddress } from "@/lib/links";
+import { formatLinkAddress } from "@/lib/links";
 
 // A label wraps under itself rather than being cut: a project of Jira names its own statuses,
 // which can be longer than the card, and the name of a status is what its badge tells.
@@ -46,7 +43,7 @@ export type ReadLinkProps = {
   signals: Signal[];
 };
 
-function ReadLinkCard({
+export function ReadLinkCard({
   url,
   service,
   reference,
@@ -123,65 +120,5 @@ function ReadLinkCard({
         />
       )}
     </a>
-  );
-}
-
-export function JiraIssueLinkCard({
-  issueKey,
-  ...props
-}: ReadLinkProps & { issueKey: string } & ComponentProps<"a">) {
-  const {
-    data: issue,
-    isPending,
-    dataUpdatedAt,
-  } = useJiraIssue(new URL(props.url).hostname, issueKey);
-  const isAvailable = issue !== undefined && issue !== null;
-  return (
-    <ReadLinkCard
-      {...props}
-      service="jira"
-      reference={issueKey}
-      isPending={isPending}
-      readAt={dataUpdatedAt}
-      page={
-        isAvailable
-          ? {
-              title: issue.summary,
-              status: { service: "jira", ...issue.status },
-            }
-          : null
-      }
-    />
-  );
-}
-
-export function GithubPullRequestLinkCard({
-  reference,
-  ...props
-}: ReadLinkProps & { reference: GithubPullRequestReference } & ComponentProps<"a">) {
-  const { data: pullRequest, isPending, dataUpdatedAt } = useGithubPullRequest(reference);
-  const repositoryAndNumber = `${reference.repository}#${reference.number}`;
-  const part = findGithubPullRequestPart(props.url);
-  const repositoryNumberAndPart =
-    part === null
-      ? repositoryAndNumber
-      : `${repositoryAndNumber} · ${GITHUB_PULL_REQUEST_PART_LABELS[part]}`;
-  const isAvailable = pullRequest !== undefined && pullRequest !== null;
-  return (
-    <ReadLinkCard
-      {...props}
-      service="github"
-      reference={repositoryNumberAndPart}
-      isPending={isPending}
-      readAt={dataUpdatedAt}
-      page={
-        isAvailable
-          ? {
-              title: pullRequest.title,
-              status: { service: "github", status: pullRequest.status },
-            }
-          : null
-      }
-    />
   );
 }

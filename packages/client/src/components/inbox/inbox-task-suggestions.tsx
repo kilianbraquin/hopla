@@ -9,7 +9,7 @@ import {
   InboxSectionAction,
   PENDING_ROW_CLASS_NAME,
 } from "@/components/inbox/inbox-section";
-import { TaskSuggestionDetails } from "@/components/inbox/inbox-task-suggestion-details";
+import { useReadLinks } from "@/components/read-links";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -95,6 +95,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
   const ignore = useIgnoreSuggestions();
+  const [readLink] = useReadLinks([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
       createTask({ title: suggestion.title, status: "TODO", projectId, links: [suggestion.url] }),
@@ -123,7 +124,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
         className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md py-1.5 pr-3 pl-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span className="leading-5 wrap-break-word">{suggestion.title}</span>
-        <TaskSuggestionDetails url={suggestion.url} />
+        {readLink?.renderTaskSuggestionDetails()}
       </a>
       <span className="flex shrink-0 items-center gap-1.5 py-1 pr-1">
         <TaskSuggestionCreateMenu onCreate={(projectId) => create.mutate(projectId)} />
