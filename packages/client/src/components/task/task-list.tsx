@@ -14,6 +14,7 @@ import {
   TaskProjectGroups,
 } from "@/components/task/task-project-groups";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
+import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
   EmptyDescription,
@@ -38,6 +39,7 @@ import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
   toTaskListQuery,
+  type ActiveTaskStatus,
   useListedStatuses,
   useViewFilterControls,
 } from "@/lib/view-filters";
@@ -50,14 +52,14 @@ function EmptyTaskList({
 }: {
   icon: ReactNode;
   title: string;
-  description: string;
+  description?: string;
 }) {
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        {description !== undefined && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>
     </Empty>
   );
@@ -89,6 +91,11 @@ const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
   tasks: m.task_list_empty_description(),
   project: m.project_empty_description(),
   tag: m.tag_empty_description(),
+};
+
+const NO_LISTED_TASK_TITLES: Record<Exclude<ActiveTaskStatus, "BACKLOG">, string> = {
+  IN_PROGRESS: m.task_list_none_in_progress(),
+  TODO: m.task_list_none_in_progress_or_todo(),
 };
 
 function TaskRowsEnd({ onReached }: { onReached: () => void }) {
@@ -248,38 +255,60 @@ export function TaskList({
   view,
   filters,
   title,
-  headerActions,
   guide,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters;
   title: ReactNode;
-  headerActions?: ReactNode;
   guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
-  const { listedStatuses } = useListedStatuses();
-  // A guide tells how the tasks get here, which is what an empty view would say under it.
-  const emptyView =
-    guide === undefined ? (
+  const { listedStatuses, lastListedStatus, onLastListedStatusChange } = useListedStatuses();
+
+  function renderStatusFilter(className: string) {
+    return (
+      <TaskStatusFilter
+        lastListedStatus={lastListedStatus}
+        onLastListedStatusChange={onLastListedStatusChange}
+        className={className}
+      />
+    );
+  }
+
+  function renderEmptyView() {
+    if (lastListedStatus !== "BACKLOG") {
+      return (
+        <EmptyTaskList
+          icon={<IconFilterOff aria-hidden />}
+          title={NO_LISTED_TASK_TITLES[lastListedStatus]}
+        />
+      );
+    }
+    // A guide tells how the tasks get here, which is what an empty view would say under it.
+    return guide === undefined ? (
       <EmptyTaskList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={EMPTY_VIEW_DESCRIPTIONS[view]}
       />
     ) : null;
+  }
 
   return (
     <PageColumn>
-      <PageHeader className="mb-6">
-        {title}
-        <PageActions>
-          {headerActions}
-          {taskDisplays !== undefined && (
-            <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
-          )}
-        </PageActions>
-      </PageHeader>
+      <div className="mb-6 flex flex-col gap-3">
+        <PageHeader>
+          {title}
+          <PageActions>
+            {renderStatusFilter("@max-2xl/page-column:hidden")}
+            {taskDisplays !== undefined && (
+              <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
+            )}
+          </PageActions>
+        </PageHeader>
+        {/* Next to the title of a narrow column, the filter would leave no room for the name of a project. */}
+        {renderStatusFilter("w-full @2xl/page-column:hidden")}
+      </div>
       {guide !== undefined && <div className="mb-6">{guide}</div>}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
@@ -294,7 +323,7 @@ export function TaskList({
                 sorting: taskDisplays[view].sorting,
               }
         }
-        emptyView={emptyView}
+        emptyView={renderEmptyView()}
       />
     </PageColumn>
   );

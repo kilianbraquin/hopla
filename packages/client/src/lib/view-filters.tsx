@@ -158,7 +158,7 @@ export function toTaskListQuery(
 }
 
 // From the most urgent one, the order the sorting by status lists them in.
-const ACTIVE_STATUSES_BY_URGENCY = [
+export const ACTIVE_STATUSES_BY_URGENCY = [
   "IN_PROGRESS",
   "TODO",
   "BACKLOG",

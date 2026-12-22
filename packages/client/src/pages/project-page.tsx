@@ -5,7 +5,6 @@ import { PageMessage } from "@/components/layout/page";
 import { EditablePageTitle } from "@/components/layout/page-header";
 import { ProjectColorPopover } from "@/components/project-color-popover";
 import { TaskList } from "@/components/task/task-list";
-import { WorkingDirectoryActions } from "@/components/working-directory-actions";
 import { type Project, updateProject } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { projectsQueryOptions } from "@/lib/projects";
@@ -49,7 +48,6 @@ export function ProjectPage() {
       view="project"
       filters={{ projectId: project.id, archived: false }}
       title={<ProjectPageTitle key={project.id} project={project} />}
-      headerActions={<WorkingDirectoryActions projectId={project.id} />}
     />
   );
 }

@@ -1,6 +1,7 @@
 ---
 paths:
   - "packages/client/src/components/task/task-filter-{menu,chips}.tsx"
+  - "packages/client/src/components/task/task-status-filter.tsx"
   - "packages/client/src/components/task/task-list-menu.tsx"
   - "packages/client/src/lib/view-filters.tsx"
 ---
