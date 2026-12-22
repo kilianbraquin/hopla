@@ -14,6 +14,7 @@ import {
   TaskProjectGroups,
 } from "@/components/task/task-project-groups";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
+import type { OpenTaskStatus } from "@/components/task/task-status-controls";
 import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
@@ -38,8 +39,8 @@ import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-disp
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
+  LEAST_URGENT_STATUS,
   toTaskListQuery,
-  type ActiveTaskStatus,
   useListedStatuses,
   useViewFilterControls,
 } from "@/lib/view-filters";
@@ -93,7 +94,7 @@ const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
   tag: m.tag_empty_description(),
 };
 
-const NO_LISTED_TASK_TITLES: Record<Exclude<ActiveTaskStatus, "BACKLOG">, string> = {
+const NO_LISTED_TASK_TITLES: Record<Exclude<OpenTaskStatus, typeof LEAST_URGENT_STATUS>, string> = {
   IN_PROGRESS: m.task_list_none_in_progress(),
   TODO: m.task_list_none_in_progress_or_todo(),
 };
@@ -182,7 +183,7 @@ function ViewTasks({
   // The Archive page alone lists tasks that pile up, so it shows them a page at a time.
   const isPaginated = view === "archive";
   const [shownTaskCount, setShownTaskCount] = useState(TASK_COUNT_PER_PAGE);
-  const shownTaskListQuery =
+  const limitedTaskListQuery =
     taskListQuery === undefined
       ? undefined
       : {
@@ -191,8 +192,9 @@ function ViewTasks({
           limit: isPaginated ? shownTaskCount + 1 : undefined,
         };
   const { data: tasks, error } = useQuery({
-    queryKey: ["tasks", shownTaskListQuery],
-    queryFn: shownTaskListQuery === undefined ? skipToken : () => fetchTasks(shownTaskListQuery),
+    queryKey: ["tasks", limitedTaskListQuery],
+    queryFn:
+      limitedTaskListQuery === undefined ? skipToken : () => fetchTasks(limitedTaskListQuery),
     placeholderData: keepPreviousData,
   });
   const { data: projects } = useQuery(projectsQueryOptions);
@@ -258,12 +260,12 @@ export function TaskList({
   guide,
 }: {
   view: TaskDisplayView;
-  filters: TaskFilters;
+  filters: TaskFilters & { archived: false };
   title: ReactNode;
   guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
-  const { listedStatuses, lastListedStatus, onLastListedStatusChange } = useListedStatuses();
+  const { anyOfStatuses, lastListedStatus, onLastListedStatusChange } = useListedStatuses();
 
   function renderStatusFilter(className: string) {
     return (
@@ -276,7 +278,7 @@ export function TaskList({
   }
 
   function renderEmptyView() {
-    if (lastListedStatus !== "BACKLOG") {
+    if (lastListedStatus !== LEAST_URGENT_STATUS) {
       return (
         <EmptyTaskList
           icon={<IconFilterOff aria-hidden />}
@@ -319,7 +321,7 @@ export function TaskList({
             ? undefined
             : {
                 ...filters,
-                anyOfStatuses: listedStatuses,
+                anyOfStatuses,
                 sorting: taskDisplays[view].sorting,
               }
         }

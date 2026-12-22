@@ -6,8 +6,12 @@ import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import { getProjectValue, parseProjectValue } from "@/components/task/task-project-controls";
-import { parseTaskStatus } from "@/components/task/task-status-controls";
-import type { TaskListQuery, TaskStatus } from "@/lib/api";
+import {
+  OPEN_STATUSES,
+  type OpenTaskStatus,
+  parseTaskStatus,
+} from "@/components/task/task-status-controls";
+import type { TaskListQuery } from "@/lib/api";
 import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
 import { projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
@@ -158,17 +162,14 @@ export function toTaskListQuery(
 }
 
 // From the most urgent one, the order the sorting by status lists them in.
-export const ACTIVE_STATUSES_BY_URGENCY = [
-  "IN_PROGRESS",
-  "TODO",
-  "BACKLOG",
-] as const satisfies TaskStatus[];
-export type ActiveTaskStatus = (typeof ACTIVE_STATUSES_BY_URGENCY)[number];
+export const OPEN_STATUSES_BY_URGENCY = OPEN_STATUSES.toReversed();
+export const LEAST_URGENT_STATUS = "BACKLOG" satisfies OpenTaskStatus;
 
-const LEAST_URGENT_STATUS: ActiveTaskStatus = "BACKLOG";
-
-function listStatusesDownTo(lastStatus: ActiveTaskStatus): ActiveTaskStatus[] {
-  return ACTIVE_STATUSES_BY_URGENCY.slice(0, ACTIVE_STATUSES_BY_URGENCY.indexOf(lastStatus) + 1);
+// The statuses a view is narrowed to once it lists its tasks down to one of them: none for the least urgent one, which leaves no task out.
+function listNarrowedStatuses(lastListedStatus: OpenTaskStatus): OpenTaskStatus[] {
+  return lastListedStatus === LEAST_URGENT_STATUS
+    ? []
+    : OPEN_STATUSES_BY_URGENCY.slice(0, OPEN_STATUSES_BY_URGENCY.indexOf(lastListedStatus) + 1);
 }
 
 function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
@@ -179,43 +180,34 @@ function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
 }
 
 // Statuses of the address that a view cannot show as listed are left out as a whole, so that no view filter applies without showing.
-function readLastListedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
+function readLastListedStatus(searchParams: URLSearchParams): OpenTaskStatus {
   const addressStatuses = searchParams.getAll("status");
   return (
-    ACTIVE_STATUSES_BY_URGENCY.find((status) =>
-      areSameStatuses(listStatusesDownTo(status), addressStatuses),
+    OPEN_STATUSES_BY_URGENCY.find((status) =>
+      areSameStatuses(listNarrowedStatuses(status), addressStatuses),
     ) ?? LEAST_URGENT_STATUS
   );
 }
 
-function withLastListedStatus(
-  searchParams: URLSearchParams,
-  lastListedStatus: ActiveTaskStatus,
-): URLSearchParams {
-  const filteredSearchParams = new URLSearchParams(searchParams);
-  filteredSearchParams.delete("status");
-  if (lastListedStatus !== LEAST_URGENT_STATUS) {
-    for (const status of listStatusesDownTo(lastListedStatus)) {
-      filteredSearchParams.append("status", status);
-    }
-  }
-  return filteredSearchParams;
-}
-
-// A view of active tasks lists them down to one of their statuses, and lists them all without a status in its address.
+// A view of active tasks has one view filter, the last status it lists, which its address holds as the statuses it is narrowed to.
 export function useListedStatuses() {
   const [searchParams, setSearchParams] = useSearchParams();
   const lastListedStatus = readLastListedStatus(searchParams);
 
-  function changeLastListedStatus(selectedStatus: ActiveTaskStatus) {
+  function changeLastListedStatus(selectedStatus: OpenTaskStatus) {
     setSearchParams(
-      (currentSearchParams) => withLastListedStatus(currentSearchParams, selectedStatus),
+      (currentSearchParams) =>
+        withViewFilters(currentSearchParams, {
+          status: listNarrowedStatuses(selectedStatus),
+          project: [],
+          tag: [],
+        }),
       { replace: true },
     );
   }
 
   return {
-    listedStatuses: listStatusesDownTo(lastListedStatus),
+    anyOfStatuses: listNarrowedStatuses(lastListedStatus),
     lastListedStatus,
     onLastListedStatusChange: changeLastListedStatus,
   };
