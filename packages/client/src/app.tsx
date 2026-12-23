@@ -36,9 +36,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       networkMode: BACKEND_NETWORK_MODE,
-      // The backend reads third parties, which need the network. A connection it just told as
-      // unreachable is still fresh: "always" reads it again too.
-      refetchOnReconnect: "always",
+      // This network mode turns it off, but the backend reads third parties, which need the network.
+      refetchOnReconnect: true,
       refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
       // The polling keeps a query fresh: a component that mounts reads it from the cache rather
       // than asking the backend again.

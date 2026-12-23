@@ -84,7 +84,6 @@ export function ReadLinkRow({
   service,
   reference,
   isPending,
-  isUnreachable,
   page,
   readAt,
   observedStatus,
@@ -95,9 +94,8 @@ export function ReadLinkRow({
   service: LinkStatus["service"];
   reference: string;
   isPending: boolean;
-  isUnreachable: boolean;
-  // Null when the page of the link cannot be read.
-  page: ReadLinkPage | null;
+  // Null when the page of the link is gone or refused, undefined until it is read.
+  page: ReadLinkPage | null | undefined;
   readAt: number;
 } & ComponentProps<"a">) {
   useObservationsKeptUpToDate({ observedStatus, observedChecks, page, readAt });
@@ -108,22 +106,21 @@ export function ReadLinkRow({
   // it only stands in for them until the link is observed.
   const status = observedStatus ?? page?.status;
   const checks = observedChecks ?? page?.checks;
-  const isUnavailable = !isPending && page === null;
+  const hasPage = page !== null && page !== undefined;
+  const isUnavailable = !isPending && !hasPage;
   // A page that is gone or refused leaves its observations as they were, which would show a status
-  // and checks that no longer hold: only the ones with a signal are still shown. A service out of
-  // reach tells nothing against them.
-  const mayObservationsHold = !isUnavailable || isUnreachable;
-  const hasStatus = mayObservationsHold
-    ? isPending || status !== undefined
-    : statusSignal !== undefined;
-  const hasChecks = mayObservationsHold || checksSignal !== undefined;
+  // and checks that no longer hold: only the ones with a signal are still shown. A page that was
+  // not read tells nothing against them.
+  const hasStatus =
+    isPending || (status !== undefined && (page !== null || statusSignal !== undefined));
+  const hasChecks = page !== null || checksSignal !== undefined;
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
           {isPending && <LinkSkeleton className="mr-0.5 inline-block h-3.5 w-32 align-middle" />}
-          {page !== null && <span className="mr-0.5">{page.title}</span>}{" "}
+          {hasPage && <span className="mr-0.5">{page.title}</span>}{" "}
           {isUnavailable ? (
             reference
           ) : (

@@ -72,6 +72,8 @@ export type TaskListQuery = TaskFilters & {
 
 export class NotFoundError extends Error {}
 
+// A failed read keeps what the cache holds, where a null would replace it: a third party out of
+// reach says nothing of what was read from it before.
 export class UnreachableError extends Error {}
 
 export class DuplicateLinkError extends Error {}
@@ -396,14 +398,6 @@ export async function fetchMachineRepositories(): Promise<MachineRepositories> {
 const NOT_FOUND = 404;
 const BAD_GATEWAY = 502;
 
-// A failed read keeps what the cache holds, where a null would replace it: a third party out of
-// reach says nothing of what was read from it before.
-function throwIfUnreachable({ status }: { status: string }, thirdParty: string): void {
-  if (status === "unreachable") {
-    throw new UnreachableError(`${thirdParty} is out of reach`);
-  }
-}
-
 // Claude Code only knows the sessions that ran on the machine of the backend: any other one is
 // shown without its info.
 export async function fetchClaudeCodeSessionInfo(
@@ -433,7 +427,9 @@ export async function fetchJiraIssue(site: string, key: string): Promise<JiraIss
     return null;
   }
   if (response.status === BAD_GATEWAY) {
-    throwIfUnreachable(await response.json(), site);
+    if ((await response.json()).status === "unreachable") {
+      throw new UnreachableError(`${site} is out of reach`);
+    }
     return null;
   }
   if (response.status !== 200) {
@@ -492,7 +488,9 @@ export async function fetchGithubPullRequest(
     return null;
   }
   if (response.status === BAD_GATEWAY) {
-    throwIfUnreachable(await response.json(), "GitHub");
+    if ((await response.json()).status === "unreachable") {
+      throw new UnreachableError("GitHub is out of reach");
+    }
     return null;
   }
   if (response.status !== 200) {
