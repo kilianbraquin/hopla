@@ -18,5 +18,6 @@ paths:
 - Show no tooltip of a link while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it in the dialog of a task and in the inbox, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.
 - Take the signals of the links from their dialog, never from `GET /api/inbox`: it stops listing a signal once it is seen.
-- Show in the dialog of a task the observed status of a Jira issue or a pull request (`linkStatuses`) and the observed checks of the latter (`linkChecks`), the ones read with its page only for a link not observed yet, and only the ones with a signal once its page cannot be read: the signals come from the observations, the page is not polled and can be older than them, and the observation of a page that cannot be read stays as it was.
+- Show in the dialog of a task the observed status and checks of a link (`linkStatuses`, `linkChecks`), and the ones read with its page only until they are observed: the signals come from the observations, and the page, which is not polled, can be older than them.
+- Show only the status and the checks that have a signal once the page of a link cannot be read: the observations of such a page stay as they were, and can no longer hold.
 - Show the checks of a pull request, merged and closed ones included, whether or not they are new and whatever `enabledSignalKinds` lists, as its status: they are a state of the pull request, which the user reads again after their signal is seen.

@@ -513,15 +513,31 @@ test("failing checks fixed and merged between two synchronizations no longer sig
   await synchronizer.synchronize();
   pullRequestObservationsReading = observedPullRequest("reviewNeeded", "failing");
   await synchronizer.synchronize();
-  expect(signaledStatuses()).toEqual([
-    { url: PULL_REQUEST_URL, value: { service: "github", state: "failing" } },
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "checks", value: { service: "github", state: "failing" } },
   ]);
 
   pullRequestObservationsReading = observedPullRequest("merged", "passing");
   await synchronizer.synchronize();
 
-  expect(signaledStatuses()).toEqual([
-    { url: PULL_REQUEST_URL, value: { service: "github", status: "merged" } },
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "status", value: { service: "github", status: "merged" } },
+  ]);
+});
+
+test("checks that finish once their pull request is merged signal their task", async () => {
+  const synchronizer = createTestSynchronizer();
+  pullRequestObservationsReading = observedPullRequest("merged", "passing");
+  await synchronizer.synchronize();
+  pullRequestObservationsReading = observedPullRequest("merged", "running");
+  await synchronizer.synchronize();
+  expect(listSignaledTasks(database)).toEqual([]);
+
+  pullRequestObservationsReading = observedPullRequest("merged", "failing");
+  await synchronizer.synchronize();
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "checks", value: { service: "github", state: "failing" } },
   ]);
 });
 
