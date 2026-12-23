@@ -47,17 +47,12 @@ function useMoveProject() {
   });
 }
 
-export function NavProjects({ onNewTaskOpen }: { onNewTaskOpen: (projectId: number) => void }) {
+export function NavProjects() {
   const isActiveProject = useIsActiveProject();
   const { setOpenMobile } = useSidebar();
   const projects = useProjects();
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
   const moveProject = useMoveProject();
-
-  function openNewTask(project: Project) {
-    setOpenMobile(false);
-    onNewTaskOpen(project.id);
-  }
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
@@ -80,7 +75,7 @@ export function NavProjects({ onNewTaskOpen }: { onNewTaskOpen: (projectId: numb
         onMove={(project, position) => moveProject.mutate({ project, position })}
       >
         {(project) => (
-          <ProjectContextMenu project={project} onNewTaskOpen={() => openNewTask(project)}>
+          <ProjectContextMenu project={project}>
             <div>
               <SidebarMenuButton
                 asChild

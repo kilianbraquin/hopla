@@ -24,7 +24,7 @@ export function AppSidebar({
   onNewTaskOpen,
 }: {
   onSearchOpen: () => void;
-  onNewTaskOpen: (projectId?: number) => void;
+  onNewTaskOpen: () => void;
 }) {
   const isNavigationLoaded = useIsNavigationLoaded();
 
@@ -44,7 +44,7 @@ export function AppSidebar({
         {isNavigationLoaded && (
           <>
             <NavMain />
-            <NavProjects onNewTaskOpen={onNewTaskOpen} />
+            <NavProjects />
             <NavTags />
           </>
         )}

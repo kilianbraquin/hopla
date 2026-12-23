@@ -1,7 +1,7 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -61,24 +61,18 @@ function useShownProjectId(): number | null {
 type NewTaskFields = { title: string; status: TaskStatus; projectId: number | null };
 
 function NewTaskForm({
-  titleFieldRef,
-  initialProjectId,
   save,
   onSaved,
 }: {
-  titleFieldRef: RefObject<HTMLInputElement | null>;
-  initialProjectId: number | undefined;
   save: (newTask: NewTaskFields) => Promise<void>;
   onSaved: () => void;
 }) {
   const queryClient = useQueryClient();
   const projects = useProjects();
   const shownProjectId = useShownProjectId();
-  // Undefined until a project is chosen, here or by what opens the dialog, so that the project of
-  // the page applies once the projects are loaded.
-  const [chosenProjectId, setChosenProjectId] = useState<number | null | undefined>(
-    initialProjectId,
-  );
+  // Undefined until the user chooses a project, so that the project of the page applies once the
+  // projects are loaded.
+  const [chosenProjectId, setChosenProjectId] = useState<number | null>();
   const projectId = chosenProjectId === undefined ? shownProjectId : chosenProjectId;
   const [status, setStatus] = useState<TaskStatus>("BACKLOG");
   const [title, setTitle] = useState("");
@@ -156,7 +150,7 @@ function NewTaskForm({
           </Select>
         </div>
         <Input
-          ref={titleFieldRef}
+          autoFocus
           autoComplete="off"
           aria-label={m.title_field()}
           placeholder={m.title_field()}
@@ -181,14 +175,11 @@ function NewTaskForm({
 export function NewTaskDialog({
   open,
   onOpenChange,
-  initialProjectId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialProjectId?: number;
 }) {
   const navigate = useNavigate();
-  const titleFieldRef = useRef<HTMLInputElement>(null);
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -207,22 +198,8 @@ export function NewTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        onOpenAutoFocus={(event) => {
-          // A context menu that opens the dialog still traps the focus when the field mounts, which
-          // `autoFocus` would lose to it.
-          event.preventDefault();
-          titleFieldRef.current?.focus();
-        }}
-      >
-        <NewTaskForm
-          titleFieldRef={titleFieldRef}
-          initialProjectId={initialProjectId}
-          save={createTaskAndSelectIt}
-          onSaved={() => onOpenChange(false)}
-        />
+      <DialogContent showCloseButton={false} aria-describedby={undefined}>
+        <NewTaskForm save={createTaskAndSelectIt} onSaved={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
