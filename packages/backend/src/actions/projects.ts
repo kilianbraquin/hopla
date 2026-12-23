@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { PROJECT_COLORS, type ProjectColor, projects, tasks } from "../database/schema.ts";
@@ -173,7 +173,7 @@ export function listProjects(database: Database) {
 // the projects with listProjects, without it.
 export function listProjectsWithActiveTaskCount(database: Database) {
   const activeTaskCounts = database
-    .select({ projectId: tasks.projectId, activeTaskCount: sql<number>`count(*)` })
+    .select({ projectId: tasks.projectId, activeTaskCount: count() })
     .from(tasks)
     .where(isTaskActive)
     .groupBy(tasks.projectId)
