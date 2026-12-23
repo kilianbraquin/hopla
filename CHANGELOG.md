@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.11.0](https://github.com/kilianbraquin/hopla/compare/v1.10.0...v1.11.0) (2026-12-23)
+
+
+### Features
+
+* keep the checks of an open pull request visible in the dialog of its task ([#74](https://github.com/kilianbraquin/hopla/issues/74)) ([9ef5d50](https://github.com/kilianbraquin/hopla/commit/9ef5d50245ee9b2323907a51b1b329107811d3d6))
+* recommend installing Hopla as an application ([#76](https://github.com/kilianbraquin/hopla/issues/76)) ([b1ba31c](https://github.com/kilianbraquin/hopla/commit/b1ba31ce25cce9441ebebc3c5df4f4fb8858e7d7))
+* replace the getting started guide with tasks ([#75](https://github.com/kilianbraquin/hopla/issues/75)) ([f0ab7d5](https://github.com/kilianbraquin/hopla/commit/f0ab7d5a173261db7cb566352ba50b79e4d06b32))
+
+
+### Bug Fixes
+
+* clarify the texts of the getting started tasks ([#77](https://github.com/kilianbraquin/hopla/issues/77)) ([7351544](https://github.com/kilianbraquin/hopla/commit/73515448aab3e05ca4783c38b3a69de879eedf0d))
+* hide the synchronization failure of a disabled integration ([#79](https://github.com/kilianbraquin/hopla/issues/79)) ([b928dc5](https://github.com/kilianbraquin/hopla/commit/b928dc543ef7cba971d66e9dd8c36bdad324843f))
+* keep the latest status of a link once its task is archived ([#81](https://github.com/kilianbraquin/hopla/issues/81)) ([44522d2](https://github.com/kilianbraquin/hopla/commit/44522d24ca87161da4f8da6837a9e9ba96fee9a7))
+* make the status filter of the task lists less prominent ([#73](https://github.com/kilianbraquin/hopla/issues/73)) ([a340546](https://github.com/kilianbraquin/hopla/commit/a340546b8183a9c5c1aed019e6f072a477e26c63))
+* move the empty links of a task to its properties ([#78](https://github.com/kilianbraquin/hopla/issues/78)) ([fe7dbff](https://github.com/kilianbraquin/hopla/commit/fe7dbffbcf652ae71bc43f8cf5d64d97c8ac857b))
+* open an integration without a flash of its row when enabling it ([#69](https://github.com/kilianbraquin/hopla/issues/69)) ([4f5cc49](https://github.com/kilianbraquin/hopla/commit/4f5cc49372ee86f253d796c92134691da45d146e))
+* stop showing the checks of a previous commit as the current ones ([#80](https://github.com/kilianbraquin/hopla/issues/80)) ([a7a797e](https://github.com/kilianbraquin/hopla/commit/a7a797ebd29d0a357b889f5f03debbf5979ca018))
+* tell the signals of a link in its task dialog as the lists do ([#72](https://github.com/kilianbraquin/hopla/issues/72)) ([db2fc20](https://github.com/kilianbraquin/hopla/commit/db2fc2005f0033b211191e9c75e19412e73b3aed))
+
 ## [1.10.0](https://github.com/kilianbraquin/hopla/compare/v1.9.0...v1.10.0) (2026-12-23)
 
 
