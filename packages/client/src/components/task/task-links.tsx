@@ -5,8 +5,9 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
+import { LINK_ROW_CLASS_NAME } from "@/components/task/task-link-row";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
-import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
+import { OtherLinkRow } from "@/components/task/task-other-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,11 +37,6 @@ function copyLink(url: string): void {
   );
 }
 
-const LINK_FIELD_CARD_CLASS_NAME = cn(
-  PANEL_CARD_CLASS_NAME,
-  "flex w-full min-w-0 gap-x-2 px-4 py-2.5 text-sm",
-);
-
 function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
   const queryClient = useQueryClient();
   const add = useMutation({
@@ -53,7 +49,7 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
     <LinkUrlField
       url=""
       placeholder={m.link_add()}
-      className={LINK_FIELD_CARD_CLASS_NAME}
+      className={cn(PANEL_CARD_CLASS_NAME, LINK_ROW_CLASS_NAME)}
       onSave={add.mutate}
       onCancel={onStopAdding}
     />
@@ -65,7 +61,6 @@ type LinkUrlChange = { url: string; newUrl: string };
 function LinkItem({
   taskId,
   url,
-  fieldClassName,
   isEditing,
   hasTooltip,
   onStartEditing,
@@ -75,7 +70,6 @@ function LinkItem({
 }: {
   taskId: number;
   url: string;
-  fieldClassName: string;
   isEditing: boolean;
   hasTooltip: boolean;
   onStartEditing: () => void;
@@ -97,7 +91,7 @@ function LinkItem({
         {isEditing && (
           <LinkUrlField
             url={url}
-            className={fieldClassName}
+            className={cn(LINK_ROW_CLASS_NAME, "ring-inset")}
             onSave={(newUrl) => onUpdate({ url, newUrl })}
             onCancel={onStopEditing}
           />
@@ -196,10 +190,10 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
   const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
 
   return (
-    <section aria-labelledby={headingId} className="@container flex min-w-0 flex-col gap-2">
-      {/* The label starts where the content of the cards does, after their padding and their border.
-          The buttons stand inside their ghost box: the header is closer to the edge on their side,
-          which lines their icons up with that content too. */}
+    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-2">
+      {/* The label starts where the content of the rows does, after the border of the list and their
+          padding. The buttons stand inside their ghost box: the header is closer to the edge on
+          their side, which lines their icons up with that content too. */}
       <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
         <h2 id={headingId} className="text-sm text-muted-foreground">
           {m.label_links()}
@@ -212,31 +206,23 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
         </div>
       </div>
       {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
-      {readLinks.length > 0 && (
-        <ul className="grid grid-cols-1 items-start gap-2 @lg:grid-cols-2">
-          {readLinks.map(({ url, renderCard }) => {
+      {sortedLinks.length > 0 && (
+        <ul className={cn(PANEL_CARD_CLASS_NAME, "flex flex-col divide-y overflow-hidden")}>
+          {readLinks.map(({ url, renderRow }) => {
             const observedStatus = task.linkStatuses.find(
               (linkStatus) => linkStatus.url === url,
             )?.status;
             return (
-              <LinkItem
-                key={url}
-                {...linkItemProps(url)}
-                fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
-              >
-                {renderCard({
+              <LinkItem key={url} {...linkItemProps(url)}>
+                {renderRow({
                   observedStatus,
                   signals: signals.filter((signal) => signal.url === url),
                 })}
               </LinkItem>
             );
           })}
-        </ul>
-      )}
-      {otherUrls.length > 0 && (
-        <ul className={cn(PANEL_CARD_CLASS_NAME, "flex flex-col px-4 py-1.5")}>
           {otherUrls.map((url) => (
-            <LinkItem key={url} {...linkItemProps(url)} fieldClassName={OTHER_LINK_BOX_CLASS_NAME}>
+            <LinkItem key={url} {...linkItemProps(url)}>
               <OtherLinkRow url={url} />
             </LinkItem>
           ))}

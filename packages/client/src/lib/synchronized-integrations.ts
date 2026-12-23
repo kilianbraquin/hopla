@@ -16,7 +16,6 @@ export type LinkStatusOf<Id extends SynchronizedIntegrationId> = {
 export type LinkStatusDescription = {
   label: string;
   className: string;
-  tintClassName: string;
   Icon: SvgIcon;
 };
 

@@ -31,8 +31,7 @@ export function LinkUrlField({
     <div
       className={cn(
         className,
-        // Positioned, so that the highlight of the next row does not cover its ring.
-        "relative items-start bg-muted ring-[3px] ring-ring/50 has-aria-invalid:ring-destructive/50",
+        "items-start bg-muted ring-[3px] ring-ring/50 has-aria-invalid:ring-destructive/50",
       )}
     >
       <span className="flex h-[1lh] shrink-0 items-center [&>svg]:size-4">

@@ -152,11 +152,6 @@ export function splitLinkAddress(url: string): { host: string; path: string } {
   return { host, path: pathname === "/" ? "" : pathname };
 }
 
-export function formatLinkAddress(url: string): string {
-  const { host, path } = splitLinkAddress(url);
-  return `${host}${path}`;
-}
-
 function compareLinks(firstUrl: string, secondUrl: string): number {
   const isFirstRecognized = recognizeLink(firstUrl) !== null;
   const isSecondRecognized = recognizeLink(secondUrl) !== null;

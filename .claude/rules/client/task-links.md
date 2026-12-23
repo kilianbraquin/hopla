@@ -3,7 +3,7 @@ paths:
   - "packages/client/src/components/task/task-link*.tsx"
   - "packages/client/src/components/task/task-other-links.tsx"
   - "packages/client/src/components/task/task-{signals,signal-dot}.tsx"
-  - "packages/client/src/components/task/task-*-card.tsx"
+  - "packages/client/src/components/task/task-*-link-row.tsx"
   - "packages/client/src/components/{read-links,*-read-link}.tsx"
   - "packages/client/src/lib/{links,link-pages,link-services,link-statuses,jira-issues,github-pull-requests,signals}.ts"
   - "packages/client/src/lib/{synchronized-integrations,*-synchronized-integration}.ts"
@@ -13,7 +13,7 @@ paths:
 
 - Tell what an address says of its page in `recognizeLink` (`src/lib/links.ts`), without asking its service, and read a Jira issue or a pull request from `@hopla/backend/link-addresses`, never again in the client.
 - List a new synchronized integration in both registries: `src/lib/synchronized-integrations.ts` holds what is told of it (its statuses, its signals, its task suggestions), and `src/components/read-links.tsx` the components that show its links.
-- Keep these two registries apart: the cards read the statuses, and a single registry would import itself.
+- Keep these two registries apart: the rows read the statuses, and a single registry would import itself.
 - Load a favicon from the site itself (`LinkFavicon`): the backend returns its address without fetching it.
 - Show no tooltip of a link while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.

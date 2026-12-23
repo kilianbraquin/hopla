@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
-import { ReadLinkCard, type ReadLinkProps } from "@/components/task/task-read-link-card";
+import { ReadLinkRow, type ReadLinkProps } from "@/components/task/task-read-link-row";
 import { useJiraIssue } from "@/lib/jira-issues";
 
-export function JiraIssueLinkCard({
+export function JiraIssueLinkRow({
   issueKey,
   ...props
 }: ReadLinkProps & { issueKey: string } & ComponentProps<"a">) {
@@ -13,7 +13,7 @@ export function JiraIssueLinkCard({
   } = useJiraIssue(new URL(props.url).hostname, issueKey);
   const isAvailable = issue !== undefined && issue !== null;
   return (
-    <ReadLinkCard
+    <ReadLinkRow
       {...props}
       service="jira"
       reference={issueKey}

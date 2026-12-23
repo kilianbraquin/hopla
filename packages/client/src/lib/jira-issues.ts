@@ -11,16 +11,6 @@ export const JIRA_STATUS_CATEGORY_CLASS_NAMES: Record<JiraIssue["status"]["categ
   done: "text-status-done",
 };
 
-export const JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES: Record<
-  JiraIssue["status"]["category"],
-  string
-> = {
-  new: "bg-foreground/10 text-foreground",
-  undefined: "bg-foreground/10 text-foreground",
-  indeterminate: "bg-jira-in-progress/15 text-jira-in-progress",
-  done: "bg-status-done/15 text-status-done",
-};
-
 export const JIRA_STATUS_CATEGORY_ICONS: Record<JiraIssue["status"]["category"], TablerIcon> = {
   new: IconCircle,
   undefined: IconCircle,
