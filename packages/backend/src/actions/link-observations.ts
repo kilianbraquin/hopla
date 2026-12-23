@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
@@ -10,7 +10,7 @@ import {
   type LinkFinishedChecks,
   linkStatusSchema,
 } from "../integrations/link-observation-schemas.ts";
-import { canonicalAddressOf } from "../links/addresses.ts";
+import { canonicalAddressOf, sharedAddressPartOf } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema, urlSchema } from "./schemas.ts";
 import { getSettings, type Settings } from "./settings.ts";
@@ -245,10 +245,14 @@ export function recordLinkObservationsOfPage(
   const { url, status } = recordLinkObservationsOfPageInput.parse(input);
   const canonicalAddress = canonicalAddressOf(url);
 
+  // Parsing the address of every link, archived tasks included, takes longer than reading them.
+  const mayLeadToPage = like(links.url, `%${sharedAddressPartOf(url)}%`);
+
   recordLinkObservations(database, {
     observations: database
       .select({ id: links.id, url: links.url })
       .from(links)
+      .where(mayLeadToPage)
       .all()
       .filter((link) => canonicalAddressOf(link.url) === canonicalAddress)
       .map((link) => ({ linkId: link.id, kind: "status", value: status })),
