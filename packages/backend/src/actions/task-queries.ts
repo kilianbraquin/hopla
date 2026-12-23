@@ -41,7 +41,9 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
       description,
       actors: actorsOfTask,
       linkStatuses: selectLinkStatuses(transaction, taskId),
-      linkChecks: selectLinkChecks(transaction, taskId),
+      // Reading the page of a link observes its status alone: nothing brings the checks of an
+      // archived task up to date.
+      linkChecks: task.archivedAt === null ? selectLinkChecks(transaction, taskId) : [],
     };
   });
 }

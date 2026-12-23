@@ -103,10 +103,8 @@ export function ReadLinkRow({
   const checksSignal = signals.find((signal) => signal.kind === "checks");
   const commentsSignal = signals.find((signal) => signal.kind === "comments");
   // The observed status is the one the signals of the link come from. The one read with the page,
-  // which is not polled, can be older: it only stands in for it until the link is observed. The
-  // dialog keeps a signal even once its status is outdated: it only tells the status of a link left
-  // without an observed one, as when its task is archived in the dialog.
-  const status = observedStatus ?? statusSignal?.value ?? page?.status;
+  // which is not polled, can be older: it only stands in for it until the link is observed.
+  const status = observedStatus ?? page?.status;
   // A page that cannot be read any longer leaves its observations as they were, which would show a
   // status and checks that no longer hold: only a signal still tells them.
   const isUnavailable = !isPending && page === null;

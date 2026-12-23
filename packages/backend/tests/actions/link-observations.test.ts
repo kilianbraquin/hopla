@@ -280,7 +280,7 @@ test("an archived task is no longer signaled", () => {
   expect(listSignaledTasks(database)).toEqual([]);
 });
 
-test("the observation of a link whose task was archived in the meantime is left out", () => {
+test("an observation of an archived task signals it once it is reopened and leaves its modification date", () => {
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
   const linkId = linkIdOf(PULL_REQUEST_URL);
   vi.setSystemTime("2026-03-01T10:00:00Z");
@@ -290,8 +290,9 @@ test("the observation of a link whose task was archived in the meantime is left 
   recordLinkObservations(database, { observations: [{ linkId, kind: "status", value: MERGED }] });
 
   expect(modificationDate()).toEqual(new Date("2026-03-01T10:00:00Z"));
+  expect(signaledTaskIds()).toEqual([]);
   updateTask(database, { actorId: ACTOR_ID, taskId, status: "IN_PROGRESS" });
-  expect(listSignaledTasks(database)).toEqual([]);
+  expect(signaledTaskIds()).toEqual([taskId]);
 });
 
 test("a link whose URL is replaced loses what was observed of the previous one", () => {
@@ -831,11 +832,11 @@ test("a task is read without a status for a link whose status was never observed
   expect(linkStatuses()).toEqual([{ url: ISSUE_URL, status: IN_REVIEW }]);
 });
 
-test("an archived task is read without the statuses of its links, which are no longer observed", () => {
+test("an archived task is read with the status observed last of each of its links", () => {
   observeStatus(PULL_REQUEST_URL, APPROVED);
   updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
 
-  expect(linkStatuses()).toEqual([]);
+  expect(linkStatuses()).toEqual([{ url: PULL_REQUEST_URL, status: APPROVED }]);
 });
 
 test("a task is read without the statuses of its links of a disabled integration", () => {
@@ -864,14 +865,13 @@ test("the status of a page is observed for every link that leads to it, whatever
   ]);
 });
 
-test("the status of a page is not observed for the links of an archived task", () => {
+test("the status of a page is observed for the links of an archived task too", () => {
   observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
   updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
 
   recordLinkObservationsOfPage(database, { url: PULL_REQUEST_URL, status: APPROVED });
 
-  updateTask(database, { actorId: ACTOR_ID, taskId, status: "TODO" });
-  expect(linkStatuses()).toEqual([{ url: PULL_REQUEST_URL, status: REVIEW_NEEDED }]);
+  expect(linkStatuses()).toEqual([{ url: PULL_REQUEST_URL, status: APPROVED }]);
 });
 
 test("a status observed with its page signals its task once, not again when it is observed later", () => {
@@ -946,7 +946,7 @@ test("a merged pull request leaves the checks of the other pull requests of its 
   expect(linkChecks()).toEqual([{ url: openPullRequestUrl, checks: FAILING }]);
 });
 
-test("an archived task is read without the checks of its links, which are no longer observed", () => {
+test("an archived task is read without the checks of its links, which nothing brings up to date", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
   updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
 
