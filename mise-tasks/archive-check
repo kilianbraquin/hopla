@@ -52,13 +52,13 @@ until address=$(sed -n 's/^Hopla backend listening on //p' "$backend_log") && [ 
   sleep 1
 done
 
-health=$(curl -fsS "$address/health")
+health=$(curl -fsS --max-time 10 "$address/health")
 [ "$health" = "{\"status\":\"ok\",\"version\":\"$version\"}" ] ||
   fail "The backend of the archive answered /health with $health"
 
-client_page=$(curl -fsS "$address/")
+client_page=$(curl -fsS --max-time 10 "$address/")
 script_path=$(echo "$client_page" | grep -o '/assets/[^"]*\.js' | head -n 1)
 [ -n "$script_path" ] || fail "The page of the client names no script"
-curl -fsS -o /dev/null "$address$script_path"
+curl -fsS --max-time 10 -o /dev/null "$address$script_path"
 
 echo "The backend of $(basename "$archive") starts and serves the client"
