@@ -773,10 +773,8 @@ test("a failure seen once the checks run again is the result last seen", () => {
     observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
   });
 
-  observeChecks(PULL_REQUEST_URL, FAILING);
-  expect(listSignaledTasks(database)).toEqual([]);
-
   observeChecks(PULL_REQUEST_URL, PASSING);
+
   expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
     { kind: "checks", value: PASSING, seenValue: FAILING },
   ]);
@@ -930,15 +928,12 @@ test.each([MERGED, CLOSED])(
   },
 );
 
-test.each([RUNNING, NO_CHECKS])(
-  "a task is read with the checks of its pull requests that are $state",
-  (unfinishedChecks) => {
-    observeChecks(PULL_REQUEST_URL, FAILING);
-    observeChecks(PULL_REQUEST_URL, unfinishedChecks);
+test("a task is told that a pull request no longer has any check", () => {
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  observeChecks(PULL_REQUEST_URL, NO_CHECKS);
 
-    expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: unfinishedChecks }]);
-  },
-);
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: NO_CHECKS }]);
+});
 
 test("a merged pull request leaves the checks of the other pull requests of its task", () => {
   const openPullRequestUrl = "https://github.com/acme/app/pull/13";

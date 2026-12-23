@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LinkStatus } from "../../actions/link-observations.ts";
+import type { LinkChecks, LinkStatus } from "../../actions/link-observations.ts";
 import { createLinkCommentsSchema } from "../link-comments-schema.ts";
 
 export const githubLinkStatusSchema = z.strictObject({
@@ -19,7 +19,8 @@ export const githubLinkChecksSchema = z.strictObject({
   state: z.enum(["passing", "failing", "running", "none"]),
 });
 
-export const githubLinkFinishedChecksSchema = z.strictObject({
-  service: z.literal("github"),
-  state: githubLinkChecksSchema.shape.state.extract(["passing", "failing"]),
-});
+export type LinkFinishedChecks = LinkChecks & { state: "passing" | "failing" };
+
+export function areChecksFinished(checks: LinkChecks): checks is LinkFinishedChecks {
+  return checks.state === "passing" || checks.state === "failing";
+}

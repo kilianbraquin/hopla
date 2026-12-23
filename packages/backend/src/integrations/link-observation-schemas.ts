@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   githubLinkChecksSchema,
   githubLinkCommentsSchema,
-  githubLinkFinishedChecksSchema,
   githubLinkStatusSchema,
 } from "./github/link-observation-schemas.ts";
 import { jiraLinkCommentsSchema, jiraLinkStatusSchema } from "./jira/link-observation-schemas.ts";
@@ -21,6 +20,8 @@ export const linkCommentsSchema = z.discriminatedUnion("service", [
 
 export const linkChecksSchema = githubLinkChecksSchema;
 
-export const linkFinishedChecksSchema = githubLinkFinishedChecksSchema;
-
-export { isMergedOrClosed } from "./github/link-observation-schemas.ts";
+export {
+  areChecksFinished,
+  isMergedOrClosed,
+  type LinkFinishedChecks,
+} from "./github/link-observation-schemas.ts";

@@ -3,10 +3,11 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import {
+  areChecksFinished,
   isMergedOrClosed,
   linkChecksSchema,
   linkCommentsSchema,
-  linkFinishedChecksSchema,
+  type LinkFinishedChecks,
   linkStatusSchema,
 } from "../integrations/link-observation-schemas.ts";
 import { canonicalAddressOf } from "../links/addresses.ts";
@@ -21,7 +22,6 @@ export type LinkStatus = z.infer<typeof linkStatusSchema>;
 /** @internal */
 export type LinkComments = z.infer<typeof linkCommentsSchema>;
 
-/** @internal */
 export type LinkChecks = z.infer<typeof linkChecksSchema>;
 
 const linkObservationKindSchema = z.enum(LINK_OBSERVATION_KINDS);
@@ -58,8 +58,6 @@ const observationValuesSchema = z.discriminatedUnion("kind", [
 
 type ObservationValues = z.infer<typeof observationValuesSchema>;
 
-type LinkFinishedChecks = z.infer<typeof linkFinishedChecksSchema>;
-
 type SignalValues =
   | Exclude<ObservationValues, { kind: "checks" }>
   | { kind: "checks"; value: LinkFinishedChecks; seenValue: LinkFinishedChecks };
@@ -70,10 +68,6 @@ function isSameValue(value: unknown, otherValue: unknown): boolean {
 
 function isLaterDate(date: string | null, otherDate: string | null): boolean {
   return date !== null && (otherDate === null || Date.parse(date) > Date.parse(otherDate));
-}
-
-function areChecksFinished(checks: LinkChecks): checks is LinkFinishedChecks {
-  return linkFinishedChecksSchema.safeParse(checks).success;
 }
 
 // A value that tells nothing the user has not seen is seen at once: a deleted or an answered
