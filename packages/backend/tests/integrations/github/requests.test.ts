@@ -67,6 +67,17 @@ test("a GitHub that cannot be reached is unreachable", async () => {
   expect(reading).toEqual({ status: "unreachable" });
 });
 
+test("requestGithub sends its request with a deadline", async () => {
+  const signals: unknown[] = [];
+
+  await requestGithub(TOKEN, USER_REQUEST, async (_input, init) => {
+    signals.push(init?.signal);
+    return Response.json({ login: "ada" });
+  });
+
+  expect(signals).toEqual([expect.any(AbortSignal)]);
+});
+
 test("a GitHub that does not answer in time is unreachable", async () => {
   const reading = await requestGithub(TOKEN, USER_REQUEST, async () => {
     throw new DOMException("The operation timed out", "TimeoutError");

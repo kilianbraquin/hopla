@@ -56,6 +56,17 @@ test("readLatestVersion cannot reach GitHub while it fails to answer", async () 
   expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
 });
 
+test("readLatestVersion sends its request with a deadline", async () => {
+  const signals: unknown[] = [];
+
+  await readLatestVersion(async (_input, init) => {
+    signals.push(init?.signal);
+    return releaseResponse("v1.8.0");
+  });
+
+  expect(signals).toEqual([expect.any(AbortSignal)]);
+});
+
 test("readLatestVersion cannot reach GitHub once the deadline passes while it reads the answer", async () => {
   const fetchRelease: typeof fetch = async () =>
     new Response(

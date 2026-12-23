@@ -121,6 +121,17 @@ test("a tag created after a deletion goes last and the tags left are still moved
   expect(listTagIds()).toEqual([bugId, scopingId, urgentId]);
 });
 
+test("deleting a tag closes the gap it leaves, so that the last one left is still moved", () => {
+  const refactoringId = createTag(database, { actorId: "agent-00000001", name: "refactoring" });
+  const bugId = createTag(database, { actorId: "agent-00000001", name: "bug" });
+  const urgentId = createTag(database, { actorId: "agent-00000001", name: "urgent" });
+
+  deleteTag(database, { actorId: "agent-00000001", tagId: refactoringId });
+  moveTag(database, { actorId: "agent-00000001", tagId: urgentId, position: 0 });
+
+  expect(listTagIds()).toEqual([urgentId, bugId]);
+});
+
 test("two tags cannot have the same name", () => {
   const bugId = createTag(database, { actorId: "agent-00000001", name: "bug" });
 

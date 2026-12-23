@@ -1,0 +1,64 @@
+#!/bin/sh
+#MISE description="Start the backend from the archive of a release and check that it answers"
+set -eu
+
+version=$(node -p 'require("./package.json").version')
+archive=$PWD/dist/hopla-$version.tar.gz
+
+# Outside of the checkout: Node also looks for a dependency in the parent folders, and would find
+# there one that the archive does not hold.
+check_folder=$(mktemp -d)
+backend_log=$check_folder/backend.log
+backend_pid=
+any_free_port=0
+
+stop_backend() {
+  exit_status=$?
+  if [ -n "$backend_pid" ]; then
+    kill "$backend_pid" 2>/dev/null || true
+    wait "$backend_pid" 2>/dev/null || true
+  fi
+  if [ "$exit_status" -ne 0 ] && [ -f "$backend_log" ]; then
+    echo "The log of the backend:" >&2
+    cat "$backend_log" >&2
+  fi
+  rm -rf "$check_folder"
+}
+trap stop_backend EXIT
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+tar -xzf "$archive" -C "$check_folder"
+touch "$backend_log"
+
+(
+  cd "$check_folder"
+  exec env -i PATH="$PATH" HOME="$check_folder" \
+    HOPLA_DATABASE_PATH="$check_folder/data/hopla.db" \
+    HOPLA_BACKUP_FOLDER="$check_folder/data/backups" \
+    HOPLA_PORT="$any_free_port" \
+    node hopla/packages/backend/src/index.ts
+) >"$backend_log" 2>&1 &
+backend_pid=$!
+
+remaining_seconds=30
+until address=$(sed -n 's/^Hopla backend listening on //p' "$backend_log") && [ -n "$address" ]; do
+  kill -0 "$backend_pid" 2>/dev/null || fail "The backend of the archive stopped before it listened"
+  [ "$remaining_seconds" -gt 0 ] || fail "The backend of the archive did not listen in time"
+  remaining_seconds=$((remaining_seconds - 1))
+  sleep 1
+done
+
+health=$(curl -fsS --max-time 10 "$address/health")
+[ "$health" = "{\"status\":\"ok\",\"version\":\"$version\"}" ] ||
+  fail "The backend of the archive answered /health with $health"
+
+client_page=$(curl -fsS --max-time 10 "$address/")
+script_path=$(echo "$client_page" | grep -o '/assets/[^"]*\.js' | head -n 1)
+[ -n "$script_path" ] || fail "The page of the client names no script"
+curl -fsS --max-time 10 -o /dev/null "$address$script_path"
+
+echo "The backend of $(basename "$archive") starts and serves the client"

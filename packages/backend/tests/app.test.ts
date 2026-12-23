@@ -16,6 +16,36 @@ test("GET /health responds with an ok status and the version of the root package
   expect(await response.json()).toEqual({ status: "ok", version: rootPackage.version });
 });
 
+const PROTECTED_PATHS = ["/api/projects", "/mcp"];
+const FOREIGN_ORIGINS = ["https://hopla.example.com", "null"];
+
+test.each(PROTECTED_PATHS)("GET %s is refused under a foreign host name", async (path) => {
+  const response = await createApp(openTestDatabase()).request(path, {
+    headers: { host: "hopla.example.com" },
+  });
+
+  expect(response.status).toBe(403);
+});
+
+test.each(PROTECTED_PATHS.flatMap((path) => FOREIGN_ORIGINS.map((origin) => ({ path, origin }))))(
+  "GET $path is refused to a page of the origin $origin",
+  async ({ path, origin }) => {
+    const response = await createApp(openTestDatabase()).request(path, {
+      headers: { host: TEST_HOST, origin },
+    });
+
+    expect(response.status).toBe(403);
+  },
+);
+
+test("GET /api/projects answers a page of the machine", async () => {
+  const response = await createApp(openTestDatabase()).request("/api/projects", {
+    headers: { host: TEST_HOST, origin: `http://${TEST_HOST}` },
+  });
+
+  expect(response.status).toBe(200);
+});
+
 let clientBuildFolder: string;
 
 function requestClientFile(path: string) {

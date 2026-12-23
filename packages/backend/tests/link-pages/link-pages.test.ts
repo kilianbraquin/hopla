@@ -87,6 +87,26 @@ test("readLinkPage reads the page the link redirects to", async () => {
   });
 });
 
+test("readLinkPage gives one deadline to the request of a page and to its redirects", async () => {
+  const signals: unknown[] = [];
+  const { fetchPage } = answerWith({
+    [LINK_URL]: redirectTo("/start"),
+    "https://docs.example.com/start": htmlResponse(PAGE_HTML),
+  });
+
+  await readLinkPage(
+    LINK_URL,
+    async (input, init) => {
+      signals.push(init?.signal);
+      return fetchPage(input, init);
+    },
+    findNetwork,
+  );
+
+  expect(signals).toEqual([expect.any(AbortSignal), expect.any(AbortSignal)]);
+  expect(signals[1]).toBe(signals[0]);
+});
+
 test("readLinkPage leaves out the title of a page of another site, which signs in", async () => {
   const reading = await readPage(LINK_URL, {
     [LINK_URL]: redirectTo("https://accounts.example.com/sign-in"),
