@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { CLIENT_ACTOR_ID } from "../src/actions/actors.ts";
+import { openDatabase } from "../src/database/client.ts";
 
 const BACKEND_FOLDER = fileURLToPath(new URL("..", import.meta.url));
 const DRIZZLE_KIT_EXECUTABLE = join(BACKEND_FOLDER, "node_modules/.bin/drizzle-kit");
@@ -153,12 +156,24 @@ test("removing the setting of the getting started guide deletes its stored value
   ]);
 });
 
-test("the schema has not changed since the last migration was generated", () => {
-  const plannedChanges = execFileSync(
+test("the migrations create the database that the schema describes", () => {
+  const databaseFolder = mkdtempSync(join(tmpdir(), "hopla-migrations-"));
+  onTestFinished(() => rmSync(databaseFolder, { recursive: true }));
+  const databasePath = join(databaseFolder, "hopla.db");
+  openDatabase(databasePath).$client.close();
+
+  const missingChanges = execFileSync(
     DRIZZLE_KIT_EXECUTABLE,
-    ["generate", "--explain", "--output", "json"],
+    [
+      "push",
+      "--explain",
+      "--output=json",
+      "--dialect=sqlite",
+      "--schema=src/database/schema.ts",
+      `--url=${databasePath}`,
+    ],
     { cwd: BACKEND_FOLDER, encoding: "utf8" },
   );
 
-  expect(JSON.parse(plannedChanges)).toEqual({ status: "no_changes", dialect: "sqlite" });
+  expect(JSON.parse(missingChanges)).toEqual({ status: "no_changes", dialect: "sqlite" });
 });
