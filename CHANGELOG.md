@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.10.0](https://github.com/kilianbraquin/hopla/compare/v1.9.0...v1.10.0) (2026-12-23)
+
+
+### Features
+
+* filter the tasks of a view by status in one click ([#58](https://github.com/kilianbraquin/hopla/issues/58)) ([1f09820](https://github.com/kilianbraquin/hopla/commit/1f0982007d83829faeb82b18322616303f8862f2))
+* make the project headers stand out from their tasks ([#61](https://github.com/kilianbraquin/hopla/issues/61)) ([f230006](https://github.com/kilianbraquin/hopla/commit/f23000624f6c2fce57f17d506b9a834592747c5b))
+* remove the hover cards of the jira and github links ([#62](https://github.com/kilianbraquin/hopla/issues/62)) ([1408d65](https://github.com/kilianbraquin/hopla/commit/1408d6565f6f7aa3ca018be9d4fc3e2afafb765b))
+* remove the new session action from the context menu of a project ([#59](https://github.com/kilianbraquin/hopla/issues/59)) ([48be042](https://github.com/kilianbraquin/hopla/commit/48be042fa0ffad176b63774637dccf04a0655f98))
+* show the links of a task in a single list ([#64](https://github.com/kilianbraquin/hopla/issues/64)) ([0cee188](https://github.com/kilianbraquin/hopla/commit/0cee1886e6e81120b02aee5f7d42a78ff70648cc))
+* show the signals of a task by ticket and pull request ([#65](https://github.com/kilianbraquin/hopla/issues/65)) ([c8f97cd](https://github.com/kilianbraquin/hopla/commit/c8f97cd6483ade096c78583ef28772f42ee1f2c8))
+
+
+### Bug Fixes
+
+* keep the title bar in place during a pinch zoom ([#66](https://github.com/kilianbraquin/hopla/issues/66)) ([cd779dd](https://github.com/kilianbraquin/hopla/commit/cd779dd176be142bf61be31fac5ccd30853ef1c1))
+* show the github labels in french in the french interface ([#67](https://github.com/kilianbraquin/hopla/issues/67)) ([f77aa51](https://github.com/kilianbraquin/hopla/commit/f77aa51d6d1057793ece57b985137685a0c8cac1))
+
 ## [1.9.0](https://github.com/kilianbraquin/hopla/compare/v1.8.0...v1.9.0) (2026-12-22)
 
 
