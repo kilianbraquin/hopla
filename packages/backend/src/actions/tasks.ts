@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "../database/client.ts";
+import type { Database, Transaction } from "../database/client.ts";
 import { FINAL_TASK_STATUSES, tasks, type TaskStatus } from "../database/schema.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
@@ -22,6 +22,26 @@ function isFinalStatus(status: TaskStatus): boolean {
   return FINAL_TASK_STATUSES.some((finalStatus) => finalStatus === status);
 }
 
+export function insertTask(
+  transaction: Transaction,
+  actorId: string,
+  fields: Pick<typeof tasks.$inferInsert, (typeof TASK_FIELDS)[number]>,
+): number {
+  const createdAt = new Date();
+  const task = transaction
+    .insert(tasks)
+    .values({
+      ...fields,
+      createdAt,
+      updatedAt: createdAt,
+      archivedAt: isFinalStatus(fields.status) ? createdAt : null,
+    })
+    .returning({ id: tasks.id })
+    .get();
+  registerTaskActorWithChange(transaction, task.id, actorId, createdAt);
+  return task.id;
+}
+
 export const createTaskInput = z.strictObject({
   actorId: actorIdSchema,
   title: taskTitleSchema,
@@ -37,29 +57,18 @@ export function createTask(database: Database, input: z.input<typeof createTaskI
 
   return database.transaction((transaction) => {
     requireActor(transaction, actorId);
-    const createdAt = new Date();
-    const task = transaction
-      .insert(tasks)
-      .values({
-        ...fields,
-        createdAt,
-        updatedAt: createdAt,
-        archivedAt: isFinalStatus(fields.status) ? createdAt : null,
-      })
-      .returning({ id: tasks.id })
-      .get();
-    registerTaskActorWithChange(transaction, task.id, actorId, createdAt);
+    const taskId = insertTask(transaction, actorId, fields);
 
     for (const url of links) {
-      insertLink(transaction, actorId, task.id, url);
+      insertLink(transaction, actorId, taskId, url);
     }
     if (projectId !== undefined) {
-      attachProject(transaction, actorId, { id: task.id, projectId: null }, projectId);
+      attachProject(transaction, actorId, { id: taskId, projectId: null }, projectId);
     }
     for (const tagId of tagIds) {
-      attachTag(transaction, actorId, task.id, tagId);
+      attachTag(transaction, actorId, taskId, tagId);
     }
-    return task.id;
+    return taskId;
   });
 }
 

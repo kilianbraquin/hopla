@@ -3,6 +3,10 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { CLIENT_ACTOR_ID } from "../actions/actors.ts";
 import { ProjectNotFoundError, TagNotFoundError, TaskNotFoundError } from "../actions/errors.ts";
+import {
+  createGettingStartedTasks,
+  createGettingStartedTasksInput,
+} from "../actions/getting-started-tasks.ts";
 import { dateTimeSchema, statusSchema, taskSortingSchema } from "../actions/schemas.ts";
 import { getTask, listTasks } from "../actions/task-queries.ts";
 import {
@@ -48,6 +52,8 @@ const newTaskBody = createTaskInput.pick({
   links: true,
 });
 
+const gettingStartedTasksBody = createGettingStartedTasksInput.pick({ locale: true });
+
 const taskChangesBody = updateTaskInput.pick({
   title: true,
   description: true,
@@ -79,6 +85,13 @@ export function createTaskRoutes(database: Database) {
         }
         throw error;
       }
+    })
+    .post("/getting-started-tasks", zValidator("json", gettingStartedTasksBody), (context) => {
+      createGettingStartedTasks(database, {
+        ...context.req.valid("json"),
+        mcpServerUrl: `${new URL(context.req.url).origin}/mcp`,
+      });
+      return context.body(null, 204);
     })
     .get("/tasks/:id", zValidator("param", taskParams), (context) => {
       try {
