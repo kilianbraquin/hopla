@@ -41,7 +41,7 @@ export function TaskStatusFilter({
       value={selectedStatus}
       onValueChange={changeSelectedStatus}
       aria-label={m.label_status()}
-      className={cn("bg-input/30 ring-1 ring-border ring-inset", className)}
+      className={cn("ring-1 ring-border ring-inset", className)}
     >
       {ACTIVE_STATUSES_BY_SORTING_RANK.map((status) => (
         <ToggleGroupItem
@@ -51,9 +51,10 @@ export function TaskStatusFilter({
           className={cn(
             "flex-auto gap-1.5 group-data-[spacing=0]/toggle-group:px-2.5",
             listedStatuses.includes(status)
-              ? "bg-input/60 text-foreground hover:bg-input/60 data-[state=on]:bg-input/60"
+              ? "bg-input/30 text-foreground/80 hover:bg-input/30 data-[state=on]:bg-input/30"
               : "text-muted-foreground hover:bg-transparent [&>svg]:opacity-40",
-            status === selectedStatus && "group-data-[spacing=0]/toggle-group:rounded-r-md",
+            status === selectedStatus &&
+              "group-data-[spacing=0]/toggle-group:rounded-r-md hover:text-foreground/80",
           )}
         >
           <TaskStatusLabel status={status} />
