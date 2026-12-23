@@ -3,7 +3,6 @@ import {
   GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
   GITHUB_PULL_REQUEST_STATUS_ICONS,
   GITHUB_PULL_REQUEST_STATUS_LABELS,
-  GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES,
 } from "@/lib/github-pull-requests";
 import type { SynchronizedIntegration } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -21,7 +20,6 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
   describeStatus: ({ status }) => ({
     label: GITHUB_PULL_REQUEST_STATUS_LABELS[status],
     className: GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[status],
-    tintClassName: GITHUB_PULL_REQUEST_STATUS_TINT_CLASS_NAMES[status],
     Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status],
   }),
   describeStatusSignal: ({ status }) => ({

@@ -2,9 +2,9 @@ import { cn } from "cn";
 import type { Signal } from "@/lib/api";
 import { describeSignal } from "@/lib/signals";
 
-export function TaskSignals({ signals, className }: { signals: Signal[]; className: string }) {
+export function TaskSignals({ signals }: { signals: Signal[] }) {
   return (
-    <span className={cn("flex min-w-0 flex-wrap gap-x-4 text-xs", className)}>
+    <span className="flex min-w-0 flex-wrap gap-x-4 text-xs text-muted-foreground">
       {signals.map((signal) => {
         const { label, className: iconClassName, Icon } = describeSignal(signal);
         return (

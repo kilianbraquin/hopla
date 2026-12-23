@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
+import { LINK_ROW_CLASS_NAME, LINK_ROW_ICON_CLASS_NAME } from "@/components/task/task-link-row";
 import { WrappingTextField } from "@/components/wrapping-text-field";
 import { recognizeLink } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
@@ -30,12 +31,12 @@ export function LinkUrlField({
   return (
     <div
       className={cn(
+        LINK_ROW_CLASS_NAME,
         className,
-        // Positioned, so that the highlight of the next row does not cover its ring.
-        "relative items-start bg-muted ring-[3px] ring-ring/50 has-aria-invalid:ring-destructive/50",
+        "bg-muted ring-[3px] ring-ring/50 has-aria-invalid:ring-destructive/50",
       )}
     >
-      <span className="flex h-[1lh] shrink-0 items-center [&>svg]:size-4">
+      <span className={LINK_ROW_ICON_CLASS_NAME}>
         {recognizedLink === null ? (
           <WebIcon />
         ) : (

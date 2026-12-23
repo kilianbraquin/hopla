@@ -165,6 +165,7 @@
   "link_edit_failed": "Impossible de modifier le lien",
   "link_copy_failed": "Impossible de copier le lien",
   "link_delete_failed": "Impossible de supprimer le lien",
+  "link_page_read_failed": "Impossible de lire la page",
   "label_unread": "À lire",
   "github_pull_request_draft": "Draft",
   "github_pull_request_review_needed": "Review needed",

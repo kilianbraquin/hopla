@@ -1,8 +1,4 @@
-import {
-  JIRA_STATUS_CATEGORY_CLASS_NAMES,
-  JIRA_STATUS_CATEGORY_ICONS,
-  JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES,
-} from "@/lib/jira-issues";
+import { JIRA_STATUS_CATEGORY_CLASS_NAMES, JIRA_STATUS_CATEGORY_ICONS } from "@/lib/jira-issues";
 import { LINK_SERVICES } from "@/lib/link-services";
 import type { SynchronizedIntegration } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -11,7 +7,6 @@ export const JIRA_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"jira"> = {
   describeStatus: ({ name, category }) => ({
     label: name,
     className: JIRA_STATUS_CATEGORY_CLASS_NAMES[category],
-    tintClassName: JIRA_STATUS_CATEGORY_TINT_CLASS_NAMES[category],
     Icon: JIRA_STATUS_CATEGORY_ICONS[category],
   }),
   // The logo of Jira, not the icon of the category of the status: its circle reads as the
