@@ -15,8 +15,19 @@ const TOOLTIP_DELAY_IN_MILLISECONDS = 600;
 
 export function AppLayout() {
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
+  const [newTaskProjectId, setNewTaskProjectId] = useState<number>();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { pathname } = useLocation();
+
+  function openNewTask(projectId?: number) {
+    setNewTaskProjectId(projectId);
+    setIsNewTaskOpen(true);
+  }
+
+  function changeNewTaskOpen(isOpen: boolean) {
+    setNewTaskProjectId(undefined);
+    setIsNewTaskOpen(isOpen);
+  }
 
   return (
     <TooltipProvider delayDuration={TOOLTIP_DELAY_IN_MILLISECONDS}>
@@ -25,10 +36,7 @@ export function AppLayout() {
       <SidebarProvider open style={SIDEBAR_STYLE} className="h-svh pt-titlebar">
         {/* The window is dragged by its title bar, which nothing else is drawn in. */}
         <div className="fixed inset-x-0 top-0 h-titlebar [app-region:drag]" />
-        <AppSidebar
-          onSearchOpen={() => setIsSearchOpen(true)}
-          onNewTaskOpen={() => setIsNewTaskOpen(true)}
-        />
+        <AppSidebar onSearchOpen={() => setIsSearchOpen(true)} onNewTaskOpen={openNewTask} />
         <SidebarInset className="min-w-0 overflow-hidden">
           {/* `relative` keeps absolutely positioned descendants (sr-only labels) scrolling with this container instead of stretching the document. */}
           <main className="relative min-h-0 flex-1 overflow-y-auto">
@@ -38,7 +46,11 @@ export function AppLayout() {
             </PageErrorBoundary>
           </main>
         </SidebarInset>
-        <NewTaskDialog open={isNewTaskOpen} onOpenChange={setIsNewTaskOpen} />
+        <NewTaskDialog
+          open={isNewTaskOpen}
+          onOpenChange={changeNewTaskOpen}
+          initialProjectId={newTaskProjectId}
+        />
         <Search open={isSearchOpen} onOpenChange={setIsSearchOpen} />
       </SidebarProvider>
     </TooltipProvider>
