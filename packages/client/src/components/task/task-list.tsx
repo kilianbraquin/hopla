@@ -265,12 +265,10 @@ export function TaskList({
   view,
   filters,
   title,
-  guide,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters & { archived: false };
   title: ReactNode;
-  guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const { selectedStatus, listedStatuses, onSelectedStatusChange } = useListedStatuses();
@@ -295,14 +293,13 @@ export function TaskList({
         />
       );
     }
-    // A guide tells how the tasks get here, which is what an empty view would say under it.
-    return guide === undefined ? (
+    return (
       <EmptyTaskList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={EMPTY_VIEW_DESCRIPTIONS[view]}
       />
-    ) : null;
+    );
   }
 
   return (
@@ -320,7 +317,6 @@ export function TaskList({
         {/* Next to the title of a narrow column, the filter would leave no room for the name of a project. */}
         {renderStatusFilter("w-full @2xl/page-column:hidden")}
       </div>
-      {guide !== undefined && <div className="mb-6">{guide}</div>}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}

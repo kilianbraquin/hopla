@@ -1,5 +1,6 @@
 import type { ApiRoutes } from "@hopla/backend/api";
 import { hc, type InferRequestType, type InferResponseType } from "hono/client";
+import type { Locale } from "@/paraglide/runtime.js";
 
 const client = hc<ApiRoutes>("/api");
 
@@ -138,6 +139,13 @@ export async function createTask(newTask: NewTask): Promise<number> {
     throw new Error(`Creating a task failed with status ${response.status}`);
   }
   return (await response.json()).id;
+}
+
+export async function createGettingStartedTasks(locale: Locale): Promise<void> {
+  const response = await client["getting-started-tasks"].$post({ json: { locale } });
+  if (response.status !== 204) {
+    throw new Error(`Creating the getting started tasks failed with status ${response.status}`);
+  }
 }
 
 export async function deleteTask(taskId: number): Promise<void> {
