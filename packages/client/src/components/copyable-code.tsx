@@ -4,7 +4,10 @@ import { Fragment, type ReactNode, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { m } from "@/paraglide/messages.js";
+
+const CLAUDE_CODE_NAME = "Claude Code";
 
 function copyCode(code: string) {
   navigator.clipboard.writeText(code).then(
@@ -74,9 +77,32 @@ export function InlineCopyableCode({ code }: { code: string }) {
   );
 }
 
-type CommandProps = { command: string; className?: string };
+// A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command.
+function CommandWords({ command }: { command: string }) {
+  return command.split(" ").map((word, wordIndex) => (
+    <Fragment key={wordIndex}>
+      {wordIndex > 0 && " "}
+      <span className="inline-block max-w-full">{word}</span>
+    </Fragment>
+  ));
+}
 
-function LabeledCommand({ label, command, className }: CommandProps & { label: string }) {
+export function ClaudeCodeCommand({ command }: { command: string }) {
+  return (
+    <div className="flex items-start gap-3 px-4 py-3">
+      <span title={CLAUDE_CODE_NAME} className="flex h-6 shrink-0 items-center">
+        <ClaudeIcon className="size-4 text-muted-foreground" aria-hidden />
+        <span className="sr-only">{CLAUDE_CODE_NAME}</span>
+      </span>
+      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">
+        <CommandWords command={command} />
+      </code>
+      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyCode(command)} />
+    </div>
+  );
+}
+
+export function TerminalCommand({ command, className }: { command: string; className?: string }) {
   return (
     <div
       className={cn(
@@ -85,28 +111,14 @@ function LabeledCommand({ label, command, className }: CommandProps & { label: s
       )}
     >
       <div className="flex items-center gap-1 pr-1">
-        <span className="min-w-0 flex-1 text-xs text-muted-foreground">{label}</span>
+        <span className="min-w-0 flex-1 text-xs text-muted-foreground">
+          {m.label_in_a_terminal()}
+        </span>
         <CopyCodeButton onCopy={() => copyCode(command)} />
       </div>
       <code className="block pr-3 font-mono text-xs wrap-anywhere">
-        {/* A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command. */}
-        {command.split(" ").map((word, wordIndex) => (
-          <Fragment key={wordIndex}>
-            {wordIndex > 0 && " "}
-            <span className="inline-block max-w-full">{word}</span>
-          </Fragment>
-        ))}
+        <CommandWords command={command} />
       </code>
     </div>
   );
-}
-
-export function ClaudeCodeCommand({ command, className }: CommandProps) {
-  return (
-    <LabeledCommand label={m.label_with_claude_code()} command={command} className={className} />
-  );
-}
-
-export function TerminalCommand({ command, className }: CommandProps) {
-  return <LabeledCommand label={m.label_in_a_terminal()} command={command} className={className} />;
 }
