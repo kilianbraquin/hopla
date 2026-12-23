@@ -1,11 +1,10 @@
+import {
+  CLAUDE_CODE_SETUP_WORKFLOW_COMMAND,
+  SETUP_WORKFLOW_PROMPT_NAME,
+} from "@hopla/backend/coding-agent-setup";
 import { ClaudeCodeCommand, InlineCopyableCode } from "@/components/copyable-code";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import {
-  CLAUDE_CODE_MCP_SERVER_COMMAND,
-  CLAUDE_CODE_SETUP_WORKFLOW_COMMAND,
-  MCP_SERVER_URL,
-  SETUP_WORKFLOW_PROMPT_NAME,
-} from "@/lib/coding-agent-setup";
+import { CLAUDE_CODE_MCP_SERVER_COMMAND, MCP_SERVER_URL } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 
 export function CodingAgentSetup() {

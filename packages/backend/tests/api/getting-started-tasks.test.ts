@@ -30,15 +30,6 @@ test("POST /api/getting-started-tasks creates the tasks with the address of the 
   expect(descriptions).toContainEqual(expect.stringContaining(`http://${TEST_HOST}/mcp`));
 });
 
-test("POST /api/getting-started-tasks answers 204 and creates nothing the second time", async () => {
-  await postGettingStartedTasks({ locale: "en" });
-
-  const response = await postGettingStartedTasks({ locale: "fr" });
-
-  expect(response.status).toBe(204);
-  expect(listTasks(database, {})).toHaveLength(3);
-});
-
 test("POST /api/getting-started-tasks refuses a language the interface does not have", async () => {
   const response = await postGettingStartedTasks({ locale: "de" });
 

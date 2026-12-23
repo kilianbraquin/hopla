@@ -5,9 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
+import { CLAUDE_CODE_NAME } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
-
-const CLAUDE_CODE_NAME = "Claude Code";
 
 function copyCode(code: string) {
   navigator.clipboard.writeText(code).then(
@@ -35,7 +34,7 @@ function CopyCodeButton({ onCopy, className }: { onCopy: () => void; className?:
   );
 }
 
-export function CopyableCodeBlock({ children }: { children: ReactNode }) {
+export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
   const codeRef = useRef<HTMLPreElement>(null);
 
   function copyBlock() {

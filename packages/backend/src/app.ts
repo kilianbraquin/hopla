@@ -4,6 +4,7 @@ import { createMcpHonoApp } from "@modelcontextprotocol/hono";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import type { Context, MiddlewareHandler } from "hono";
 import { createApiRoutes } from "./api/routes.ts";
+import { MCP_SERVER_PATH } from "./coding-agent-setup.ts";
 import type { Database } from "./database/client.ts";
 import { createMcpServer } from "./mcp/server.ts";
 import { createSynchronizer } from "./synchronization/synchronizer.ts";
@@ -44,7 +45,7 @@ export function createApp(
 
   return createMcpHonoApp()
     .get("/health", (context) => context.json({ status: "ok", version: HOPLA_VERSION }))
-    .all("/mcp", (context: Context) =>
+    .all(MCP_SERVER_PATH, (context: Context) =>
       mcpHandler.fetch(context.req.raw, { parsedBody: context.get("parsedBody") }),
     )
     .route("/api", createApiRoutes(database, synchronizer))

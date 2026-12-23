@@ -1,5 +1,4 @@
 import { beforeEach, expect, test } from "vitest";
-import { CLIENT_ACTOR_ID } from "../../src/actions/actors.ts";
 import { createGettingStartedTasks } from "../../src/actions/getting-started-tasks.ts";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, deleteTask } from "../../src/actions/tasks.ts";
@@ -7,6 +6,7 @@ import type { Database } from "../../src/database/client.ts";
 import { openTestDatabase } from "../test-database.ts";
 import { actorIdsThatChangedTask } from "./actors-that-changed-task.ts";
 
+const ACTOR_ID = "agent-00000001";
 const MCP_SERVER_URL = "http://localhost:2282/mcp";
 
 let database: Database;
@@ -16,7 +16,11 @@ beforeEach(() => {
 });
 
 function createEnglishTasks() {
-  createGettingStartedTasks(database, { locale: "en", mcpServerUrl: MCP_SERVER_URL });
+  createGettingStartedTasks(database, {
+    actorId: ACTOR_ID,
+    locale: "en",
+    mcpServerUrl: MCP_SERVER_URL,
+  });
 }
 
 function listTitles(): string[] {
@@ -34,7 +38,11 @@ test("a new database gets the getting started tasks, the connection of the agent
 });
 
 test("the getting started tasks are written in the language asked for", () => {
-  createGettingStartedTasks(database, { locale: "fr", mcpServerUrl: MCP_SERVER_URL });
+  createGettingStartedTasks(database, {
+    actorId: ACTOR_ID,
+    locale: "fr",
+    mcpServerUrl: MCP_SERVER_URL,
+  });
 
   expect(listTitles()).toEqual([
     "Connecter votre agent de code à Hopla",
@@ -55,11 +63,11 @@ test("the task that connects the agent names the MCP server and itself", () => {
   expect(description).toContain(`Hopla#${connectionTask.id}`);
 });
 
-test("the getting started tasks are created by the client", () => {
+test("creating the getting started tasks records who created them", () => {
   createEnglishTasks();
 
   for (const task of listTasks(database, {})) {
-    expect(actorIdsThatChangedTask(database, task.id)).toEqual([CLIENT_ACTOR_ID]);
+    expect(actorIdsThatChangedTask(database, task.id)).toEqual([ACTOR_ID]);
   }
 });
 
@@ -73,7 +81,7 @@ test("asking for the getting started tasks again creates none", () => {
 test("deleted getting started tasks are not created again", () => {
   createEnglishTasks();
   for (const task of listTasks(database, {})) {
-    deleteTask(database, { actorId: "agent-00000001", taskId: task.id });
+    deleteTask(database, { actorId: ACTOR_ID, taskId: task.id });
   }
 
   createEnglishTasks();
@@ -82,7 +90,7 @@ test("deleted getting started tasks are not created again", () => {
 });
 
 test("a database that already had a task gets no getting started task", () => {
-  createTask(database, { actorId: "agent-00000001", title: "Write the report" });
+  createTask(database, { actorId: ACTOR_ID, title: "Write the report" });
 
   createEnglishTasks();
 

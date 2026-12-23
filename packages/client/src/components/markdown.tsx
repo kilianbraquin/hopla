@@ -18,10 +18,6 @@ function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<
   );
 }
 
-function MarkdownCodeBlock({ children }: ComponentProps<"pre">) {
-  return <CopyableCodeBlock>{children}</CopyableCodeBlock>;
-}
-
 const INLINE_CODE_STYLE =
   "[&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-normal [&_:not(pre)>code]:before:content-none [&_:not(pre)>code]:after:content-none";
 const CODE_BLOCK_STYLE = "prose-pre:rounded-xl prose-pre:border prose-pre:bg-muted/50";
@@ -42,7 +38,7 @@ export function Markdown({ children, className }: { children: string; className?
         remarkPlugins={[remarkBreaks, remarkTaskReferences]}
         components={{
           a: MarkdownLink,
-          pre: MarkdownCodeBlock,
+          pre: CopyableCodeBlock,
         }}
       >
         {children}

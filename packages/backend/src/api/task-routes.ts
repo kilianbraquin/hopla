@@ -16,6 +16,7 @@ import {
   updateTask,
   updateTaskInput,
 } from "../actions/tasks.ts";
+import { MCP_SERVER_PATH } from "../coding-agent-setup.ts";
 import type { Database } from "../database/client.ts";
 import { booleanQueryParam, idQueryParam, repeatedQueryParam } from "./query-params.ts";
 import { taskParams } from "./task-params.ts";
@@ -89,7 +90,8 @@ export function createTaskRoutes(database: Database) {
     .post("/getting-started-tasks", zValidator("json", gettingStartedTasksBody), (context) => {
       createGettingStartedTasks(database, {
         ...context.req.valid("json"),
-        mcpServerUrl: `${new URL(context.req.url).origin}/mcp`,
+        actorId: CLIENT_ACTOR_ID,
+        mcpServerUrl: `${new URL(context.req.url).origin}${MCP_SERVER_PATH}`,
       });
       return context.body(null, 204);
     })

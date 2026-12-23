@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import { SETUP_WORKFLOW_PROMPT_NAME } from "../coding-agent-setup.ts";
 
 const SETUP_WORKFLOW_PROMPT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
 
@@ -55,7 +56,7 @@ Show me the whole text before you write it, with the rules you would remove from
 
 export function registerSetupWorkflowPrompt(server: McpServer): void {
   server.registerPrompt(
-    "setup-workflow",
+    SETUP_WORKFLOW_PROMPT_NAME,
     {
       title: "Set up the Hopla workflow",
       description:
