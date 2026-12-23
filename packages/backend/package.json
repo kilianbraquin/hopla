@@ -16,7 +16,7 @@
     "./link-addresses": "./src/links/addresses.ts"
   },
   "scripts": {
-    "dev": "../../bin/hopla --watch",
+    "dev": "node --watch src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc",
     "db:generate": "drizzle-kit generate",

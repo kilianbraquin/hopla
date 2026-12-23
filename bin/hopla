@@ -1,8 +1,0 @@
-#!/bin/sh
-# macOS names a login item after the program its LaunchAgent starts: this script
-# shows up as "hopla", where the node binary would show up as "Node.js Foundation".
-set -e
-
-# Its arguments are options of Node (`--watch` in development), not commands of Hopla, which
-# the launcher of the Homebrew formula takes.
-exec "$HOME/.local/share/mise/installs/node/26/bin/node" "$@" src/index.ts
