@@ -58,7 +58,13 @@ function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & Componen
           {path}
         </span>
       ) : (
-        <span className="truncate">{title}</span>
+        <>
+          <span className="truncate">{title}</span>
+          <span className="truncate text-xs text-muted-foreground">
+            {host}
+            {path}
+          </span>
+        </>
       )}
     </LinkRow>
   );
