@@ -1,14 +1,20 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createTask } from "../src/actions/tasks.ts";
-import { backUpDatabase, backUpDatabaseBeforeMigration } from "../src/database/backup.ts";
+import {
+  backUpDatabase,
+  backUpDatabaseBeforeMigration,
+  runDailyBackup,
+} from "../src/database/backup.ts";
 import { listPendingMigrationNames, type Database } from "../src/database/client.ts";
 import { openTestDatabase } from "./test-database.ts";
 
 const ACTOR_ID = "agent-00000001";
+const MIGRATIONS_FOLDER = fileURLToPath(new URL("../drizzle", import.meta.url));
 
 let folder: string;
 let databasePath: string;
@@ -22,6 +28,20 @@ function countTasks(path: string): number {
   } finally {
     backup.close();
   }
+}
+
+// SQLite only writes to the file before the end of a transaction once its cache is full, and a
+// crash then leaves a journal to roll back.
+function copyDatabaseDuringWrite(path: string): void {
+  database.$client.exec(`
+    pragma cache_size = 1;
+    begin;
+    delete from tasks;
+    create table filler as select zeroblob(1000000) as content;
+  `);
+  copyFileSync(databasePath, path);
+  copyFileSync(`${databasePath}-journal`, `${path}-journal`);
+  database.$client.exec("rollback");
 }
 
 beforeEach(() => {
@@ -94,6 +114,23 @@ test("a migration the database has not recorded is pending", () => {
   expect(listPendingMigrationNames(databasePath)).toEqual(["20261129155520_initial_schema"]);
 });
 
+test("a database that a crash left in the middle of a write is repaired and has no pending migration", () => {
+  const crashedDatabasePath = join(folder, "crashed.db");
+  copyDatabaseDuringWrite(crashedDatabasePath);
+
+  expect(listPendingMigrationNames(crashedDatabasePath)).toEqual([]);
+  expect(countTasks(crashedDatabasePath)).toBe(1);
+});
+
+test("every migration is pending in a database whose first start was interrupted", () => {
+  const emptyDatabasePath = join(folder, "empty.db");
+  writeFileSync(emptyDatabasePath, "");
+
+  expect(listPendingMigrationNames(emptyDatabasePath)).toEqual(
+    readdirSync(MIGRATIONS_FOLDER).toSorted(),
+  );
+});
+
 test("the copy taken before a migration is named after it and outlives the daily backups", async () => {
   await backUpDatabaseBeforeMigration(databasePath, backupFolder, "20270101000000_next");
   for (let day = 1; day <= 31; day += 1) {
@@ -103,6 +140,24 @@ test("the copy taken before a migration is named after it and outlives the daily
   const names = readdirSync(backupFolder);
   expect(names).toContain("hopla-before-20270101000000_next.db");
   expect(countTasks(join(backupFolder, "hopla-before-20270101000000_next.db"))).toBe(1);
+});
+
+test("a daily backup that fails is logged and does not reject", async () => {
+  const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+  writeFileSync(backupFolder, "a file where the folder should be");
+
+  await runDailyBackup(databasePath, backupFolder, new Date(2026, 10, 11, 9, 30));
+
+  expect(logError).toHaveBeenCalledWith("The daily backup failed", expect.any(Error));
+  logError.mockRestore();
+});
+
+test("a copy before a migration that fails rejects, so that the migration does not run", async () => {
+  writeFileSync(backupFolder, "a file where the folder should be");
+
+  await expect(
+    backUpDatabaseBeforeMigration(databasePath, backupFolder, "20270101000000_next"),
+  ).rejects.toThrow("EEXIST");
 });
 
 test("a second copy before the same migration replaces the first one", async () => {

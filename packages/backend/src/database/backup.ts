@@ -38,6 +38,7 @@ async function copyDatabase(
   renameSync(backupInProgressPath, join(backupFolder, backupName));
 }
 
+/** @internal */
 export async function backUpDatabase(
   databasePath: string,
   backupFolder: string,
@@ -55,6 +56,20 @@ export async function backUpDatabase(
     .toSorted();
   for (const name of backupNames.slice(0, -KEPT_BACKUPS)) {
     rmSync(join(backupFolder, name));
+  }
+}
+
+// Only the copy taken before a migration has to succeed: without the backup of the day, the
+// backend still works, and the next one tries again.
+export async function runDailyBackup(
+  databasePath: string,
+  backupFolder: string,
+  now: Date,
+): Promise<void> {
+  try {
+    await backUpDatabase(databasePath, backupFolder, now);
+  } catch (error) {
+    console.error("The daily backup failed", error);
   }
 }
 
