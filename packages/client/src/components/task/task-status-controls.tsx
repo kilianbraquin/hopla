@@ -4,10 +4,7 @@ import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { StatusIcon } from "@/components/status-icon";
 import { setTaskStatus, type TaskStatus, type TaskSummary } from "@/lib/api";
-import {
-  invalidateDatabaseQueries,
-  invalidateDatabaseQueriesOtherThanTask,
-} from "@/lib/database-queries";
+import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
@@ -28,7 +25,7 @@ export function parseTaskStatus(value: string): TaskStatus {
 
 export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | "links">) {
   const queryClient = useQueryClient();
-  const { mutateAsync: synchronize } = useSynchronizationMutation();
+  const { mutate: synchronize } = useSynchronizationMutation();
   const hasReadLinks = useReadLinksOfEnabledIntegrations(task.links).length > 0;
   const setStatus = useMutation({
     mutationFn: (status: TaskStatus) => setTaskStatus(task.id, status),
@@ -41,17 +38,12 @@ export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | 
         !ARCHIVED_STATUSES.includes(newStatus),
     }),
     onSuccess: (_nothing, _newStatus, { isReopeningWithReadLinks }) => {
-      if (!isReopeningWithReadLinks) {
-        return invalidateDatabaseQueries(queryClient);
+      // The synchronization leaves out the links of an archived task: the signals of a reopened one
+      // can be outdated until the next synchronization.
+      if (isReopeningWithReadLinks) {
+        synchronize();
       }
-      // The synchronization does not read the links of an archived task: the task itself is read
-      // again once it has read them, as what it observed of them before would be shown as their
-      // current status until then. A synchronization reads every query again once it succeeds, and
-      // tells its failure with its own toast.
-      return Promise.all([
-        invalidateDatabaseQueriesOtherThanTask(queryClient, task.id),
-        synchronize().catch(() => invalidateDatabaseQueries(queryClient)),
-      ]);
+      return invalidateDatabaseQueries(queryClient);
     },
     onError: () => toast.error(m.status_edit_failed()),
   });
