@@ -4,7 +4,10 @@ import { TaskDescription } from "@/components/task/task-description";
 import { NewLink, TaskLinks } from "@/components/task/task-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
-import { TaskPropertyAddButton } from "@/components/task/task-property-add-button";
+import {
+  PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME,
+  TaskPropertyAddButton,
+} from "@/components/task/task-property-add-button";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
@@ -22,12 +25,32 @@ function PropertyRow({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-function TaskPropertiesCard({ task }: { task: TaskDetails }) {
-  const tags = useTags();
-  const [isAddingLink, setIsAddingLink] = useState(false);
+function LinksPropertyRow({ task }: { task: TaskDetails }) {
+  const [isAdding, setIsAdding] = useState(false);
   // The field stays open when a link is added from elsewhere, so that what is typed in it is not
   // lost.
-  const hasLinkRow = task.links.length === 0 || isAddingLink;
+  if (task.links.length > 0 && !isAdding) {
+    return null;
+  }
+  return (
+    <PropertyRow label={m.label_links()}>
+      {isAdding ? (
+        <NewLink
+          taskId={task.id}
+          className={cn(PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME, "min-w-0 flex-1 py-1")}
+          onStopAdding={() => setIsAdding(false)}
+        />
+      ) : (
+        <TaskPropertyAddButton onClick={() => setIsAdding(true)}>
+          {m.link_add()}
+        </TaskPropertyAddButton>
+      )}
+    </PropertyRow>
+  );
+}
+
+function TaskPropertiesCard({ task }: { task: TaskDetails }) {
+  const tags = useTags();
   return (
     <div className={cn(PANEL_CARD_CLASS_NAME, "px-4 py-2")}>
       <PropertyRow label={m.label_status()}>
@@ -41,22 +64,7 @@ function TaskPropertiesCard({ task }: { task: TaskDetails }) {
           <TaskTags task={task} />
         </PropertyRow>
       )}
-      {hasLinkRow && (
-        <PropertyRow label={m.label_links()}>
-          {isAddingLink ? (
-            // The field puts its icon and its text where the ones of the button are.
-            <NewLink
-              taskId={task.id}
-              className="-mx-1.5 min-w-0 flex-1 gap-1.5 rounded-md px-1.5 py-1"
-              onStopAdding={() => setIsAddingLink(false)}
-            />
-          ) : (
-            <TaskPropertyAddButton onClick={() => setIsAddingLink(true)}>
-              {m.link_add()}
-            </TaskPropertyAddButton>
-          )}
-        </PropertyRow>
-      )}
+      <LinksPropertyRow task={task} />
     </div>
   );
 }
