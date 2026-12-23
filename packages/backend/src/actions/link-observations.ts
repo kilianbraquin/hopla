@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import {
+  isMergedOrClosed,
   linkChecksSchema,
   linkCommentsSchema,
   linkStatusSchema,
@@ -14,7 +15,6 @@ import { getSettings, type Settings } from "./settings.ts";
 import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
-/** @internal */
 export type LinkStatus = z.infer<typeof linkStatusSchema>;
 
 /** @internal */
@@ -122,10 +122,6 @@ export function selectLinkStatuses(transaction: Transaction, taskId: number) {
   return selectLinkObservationValues(transaction, taskId, "status")
     .map(({ url, value }) => ({ url, status: linkStatusSchema.parse(value) }))
     .filter(({ status }) => enabledIntegrations.includes(status.service));
-}
-
-function isMergedOrClosed(status: LinkStatus): boolean {
-  return status.service === "github" && (status.status === "merged" || status.status === "closed");
 }
 
 // The synchronization keeps the state the checks of a pull request finished in last once it is

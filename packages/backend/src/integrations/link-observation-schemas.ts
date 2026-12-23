@@ -19,3 +19,5 @@ export const linkCommentsSchema = z.discriminatedUnion("service", [
 ]);
 
 export const linkChecksSchema = githubLinkChecksSchema;
+
+export { isMergedOrClosed } from "./github/link-observation-schemas.ts";

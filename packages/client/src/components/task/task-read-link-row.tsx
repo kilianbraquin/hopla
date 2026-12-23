@@ -106,12 +106,11 @@ export function ReadLinkRow({
   // dialog keeps a signal even once its status is outdated: it only tells the status of a link left
   // without an observed one, as when its task is archived in the dialog.
   const status = observedStatus ?? statusSignal?.value ?? page?.status;
-  const checks = observedChecks ?? checksSignal?.value;
   // A page that cannot be read any longer leaves its observations as they were, which would show a
   // status and checks that no longer hold: only a signal still tells them.
   const isUnavailable = !isPending && page === null;
   const hasStatus = !isUnavailable || statusSignal !== undefined;
-  const hasChecks = !isUnavailable || checksSignal !== undefined;
+  const checks = isUnavailable ? checksSignal?.value : (observedChecks ?? checksSignal?.value);
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
@@ -138,7 +137,7 @@ export function ReadLinkRow({
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
       {hasStatus && <LinkStatusLine status={status} />}
-      {hasChecks && checks !== undefined && <ChecksLine {...checks} />}
+      {checks !== undefined && <ChecksLine {...checks} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>
   );
