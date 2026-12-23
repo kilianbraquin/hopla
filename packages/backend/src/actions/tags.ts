@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { tags, tasks, taskTags } from "../database/schema.ts";
@@ -165,7 +165,7 @@ export function listTags(database: Database) {
 // tags with listTags, without it.
 export function listTagsWithActiveTaskCount(database: Database) {
   const activeTaskCounts = database
-    .select({ tagId: taskTags.tagId, activeTaskCount: sql<number>`count(*)` })
+    .select({ tagId: taskTags.tagId, activeTaskCount: count() })
     .from(taskTags)
     .innerJoin(tasks, eq(tasks.id, taskTags.taskId))
     .where(isTaskActive)
