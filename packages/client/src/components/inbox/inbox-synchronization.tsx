@@ -5,7 +5,7 @@ import type { Synchronization } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
 import { integrationSettingsUrl } from "@/lib/settings-page";
 import { useSynchronizationMutation } from "@/lib/synchronization";
-import { SYNCHRONIZED_INTEGRATION_IDS } from "@/lib/synchronized-integrations";
+import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 // An integration that could not be read is told, so that an empty inbox is never taken for
@@ -16,7 +16,7 @@ export function InboxSynchronizationFailures({
 }: {
   synchronization: Synchronization | null;
 }) {
-  const failedServices = SYNCHRONIZED_INTEGRATION_IDS.filter((service) => {
+  const failedServices = useEnabledSynchronizedIntegrationIds().filter((service) => {
     const status = synchronization?.[service];
     return status !== undefined && status !== "synchronized";
   });
