@@ -10,7 +10,7 @@ import {
   type LinkComments,
   type LinkStatus,
 } from "../../src/actions/link-observations.ts";
-import { removeLink, updateLink } from "../../src/actions/links.ts";
+import { addLink, removeLink, updateLink } from "../../src/actions/links.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { type Settings, updateSettings } from "../../src/actions/settings.ts";
@@ -861,6 +861,17 @@ test.each([MERGED, CLOSED])(
     expect(linkChecks()).toEqual([]);
   },
 );
+
+test("a merged pull request leaves the checks of the other pull requests of its task", () => {
+  const openPullRequestUrl = "https://github.com/acme/app/pull/13";
+  addLink(database, { actorId: ACTOR_ID, taskId, url: openPullRequestUrl });
+  observeStatus(PULL_REQUEST_URL, MERGED);
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeStatus(openPullRequestUrl, APPROVED);
+  observeChecks(openPullRequestUrl, FAILING);
+
+  expect(linkChecks()).toEqual([{ url: openPullRequestUrl, checks: FAILING }]);
+});
 
 test("an archived task is read without the checks of its links, which are no longer observed", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
