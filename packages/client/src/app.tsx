@@ -12,7 +12,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { INBOX_PAGE } from "@/lib/inbox-page";
-import { BACKEND_NETWORK_MODE } from "@/lib/network-modes";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
@@ -25,6 +24,9 @@ import { TasksPage } from "@/pages/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
 const REFETCH_INTERVAL_IN_MILLISECONDS = 15_000;
+
+// The backend runs on the machine of the browser: it answers without a network.
+const BACKEND_NETWORK_MODE = "always";
 
 const queryClient = new QueryClient({
   defaultOptions: {
