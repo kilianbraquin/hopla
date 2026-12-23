@@ -8,12 +8,12 @@ import type { SynchronizedIntegration } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 const STATUS_SIGNAL_LABELS_IN_SENTENCE: Record<GithubPullRequest["status"], string> = {
-  draft: m.signal_pull_request_draft(),
-  reviewNeeded: m.signal_pull_request_review_needed(),
-  changesRequested: m.signal_pull_request_changes_requested(),
-  approved: m.signal_pull_request_approved(),
-  merged: m.signal_pull_request_merged(),
-  closed: m.signal_pull_request_closed(),
+  draft: m.signal_pull_request_draft_in_sentence(),
+  reviewNeeded: m.signal_pull_request_review_needed_in_sentence(),
+  changesRequested: m.signal_pull_request_changes_requested_in_sentence(),
+  approved: m.signal_pull_request_approved_in_sentence(),
+  merged: m.signal_pull_request_merged_in_sentence(),
+  closed: m.signal_pull_request_closed_in_sentence(),
 };
 
 export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> = {

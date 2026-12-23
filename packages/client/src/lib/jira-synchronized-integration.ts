@@ -8,7 +8,7 @@ export const JIRA_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"jira"> = {
     className: JIRA_STATUS_CATEGORY_CLASS_NAMES[category],
     Icon: JIRA_STATUS_CATEGORY_ICONS[category],
   }),
-  labelStatusSignalInSentence: ({ name }) => m.signal_jira_status({ status: name }),
+  labelStatusSignalInSentence: ({ name }) => m.signal_jira_status_in_sentence({ status: name }),
   commentsSignalLabel: m.signal_jira_comment(),
   commentsSignalLabelInSentence: m.signal_jira_comment_in_sentence(),
   taskSuggestionsTitle: m.inbox_assigned_issues(),
