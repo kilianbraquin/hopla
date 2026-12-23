@@ -46,22 +46,15 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
 
 type GithubChecksState = Extract<Signal, { kind: "checks" }>["value"]["state"];
 
-export function describeGithubChecks(state: GithubChecksState): {
-  label: string;
-  className: string;
-  Icon: TablerIcon;
-} {
-  switch (state) {
-    case "passing":
-      return {
-        label: m.github_checks_passing(),
-        className: "text-status-done",
-        Icon: IconCircleCheck,
-      };
-    case "failing":
-      return { label: m.github_checks_failing(), className: "text-destructive", Icon: IconCircleX };
-  }
-}
+export const GITHUB_CHECKS_CLASS_NAMES: Record<GithubChecksState, string> = {
+  passing: "text-status-done",
+  failing: "text-destructive",
+};
+
+export const GITHUB_CHECKS_ICONS: Record<GithubChecksState, TablerIcon> = {
+  passing: IconCircleCheck,
+  failing: IconCircleX,
+};
 
 export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<GithubChecksState, string> = {
   passing: m.github_checks_passing_in_sentence(),
