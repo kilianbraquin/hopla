@@ -5,7 +5,6 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
-import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
@@ -68,7 +67,7 @@ function LinkItem({
   url,
   fieldClassName,
   isEditing,
-  hasPreview,
+  hasTooltip,
   onStartEditing,
   onStopEditing,
   onUpdate,
@@ -78,7 +77,7 @@ function LinkItem({
   url: string;
   fieldClassName: string;
   isEditing: boolean;
-  hasPreview: boolean;
+  hasTooltip: boolean;
   onStartEditing: () => void;
   onStopEditing: () => void;
   onUpdate: (change: LinkUrlChange) => void;
@@ -103,8 +102,13 @@ function LinkItem({
             onCancel={onStopEditing}
           />
         )}
-        {!isEditing && hasPreview && <LinkPreview url={url}>{link}</LinkPreview>}
-        {!isEditing && !hasPreview && link}
+        {!isEditing && hasTooltip && (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent className="break-all">{url}</TooltipContent>
+          </Tooltip>
+        )}
+        {!isEditing && !hasTooltip && link}
         <ContextMenuContent
           onCloseAutoFocus={(event) => {
             // A closing menu gives the focus back to what had it before, which would take it from
@@ -172,15 +176,15 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
   });
   const sortedLinks = sortLinks(task.links);
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
-  // A preview opens over the links next to its own, where a field would be typed in.
-  const hasPreview = editedUrl === null && !isAdding;
+  // A tooltip opens over the links next to its own, where a field would be typed in.
+  const hasTooltip = editedUrl === null && !isAdding;
 
   function linkItemProps(url: string) {
     return {
       taskId: task.id,
       url,
       isEditing: url === editedUrl,
-      hasPreview,
+      hasTooltip,
       onStartEditing: () => setEditedUrl(url),
       onStopEditing: () => setEditedUrl(null),
       onUpdate: update.mutate,
