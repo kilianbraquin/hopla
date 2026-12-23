@@ -63,6 +63,11 @@ export function describeGithubChecks(state: GithubChecksState): {
   }
 }
 
+export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<GithubChecksState, string> = {
+  passing: m.github_checks_passing_in_sentence(),
+  failing: m.github_checks_failing_in_sentence(),
+};
+
 export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {
   review: m.github_pull_request_review(),
   comment: m.github_pull_request_comment(),

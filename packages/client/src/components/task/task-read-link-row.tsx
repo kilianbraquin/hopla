@@ -1,41 +1,18 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { LinkSkeleton } from "@/components/link-skeleton";
+import { LabelWithIcon } from "@/components/task/task-label-with-icon";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { LinkRow } from "@/components/task/task-link-row";
 import { SignalDot } from "@/components/task/task-signal-dot";
 import type { Signal } from "@/lib/api";
-import type { SvgIcon } from "@/lib/link-services";
 import {
   describeLinkStatus,
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import { describeSignal } from "@/lib/signals";
+import { describeSignal, type CommentsOrChecksSignal } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
-
-// A label wraps under itself rather than being cut: a project of Jira names its own statuses,
-// which can be longer than the row.
-function LabelWithIcon({
-  Icon,
-  iconClassName,
-  label,
-  className,
-}: {
-  Icon: SvgIcon;
-  iconClassName?: string;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <span className={cn("flex gap-1.5 text-xs", className)}>
-      <span className="flex h-4 shrink-0 items-center">
-        <Icon className={cn("size-3.5", iconClassName)} aria-hidden />
-      </span>
-      <span className="min-w-0 wrap-break-word">{label}</span>
-    </span>
-  );
-}
 
 function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
   if (status === undefined) {
@@ -49,7 +26,7 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
   return <LabelWithIcon Icon={Icon} label={label} className={cn("font-medium", className)} />;
 }
 
-function SignalLine({ signal }: { signal: Signal }) {
+function SignalLine({ signal }: { signal: CommentsOrChecksSignal }) {
   const { Icon, label, className } = describeSignal(signal);
   return <LabelWithIcon Icon={Icon} iconClassName={className} label={label} />;
 }
