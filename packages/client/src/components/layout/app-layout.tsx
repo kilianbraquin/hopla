@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { NewTaskDialog } from "@/components/task/new-task-dialog";
 import { PageErrorBoundary } from "@/components/layout/page-error-boundary";
+import { TitleBar } from "@/components/layout/title-bar";
 import { Search } from "@/components/search";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,8 +24,7 @@ export function AppLayout() {
       {/* `open` keeps the desktop sidebar expanded: its trigger is hidden from `md`, so the keyboard shortcut of the provider must not collapse it. */}
       {/* The provider holds the height of the viewport, so that the margins of the inset stay inside it. */}
       <SidebarProvider open style={SIDEBAR_STYLE} className="h-svh pt-titlebar">
-        {/* The window is dragged by its title bar, which nothing else is drawn in. */}
-        <div className="fixed inset-x-0 top-0 h-titlebar [app-region:drag]" />
+        <TitleBar />
         <AppSidebar
           onSearchOpen={() => setIsSearchOpen(true)}
           onNewTaskOpen={() => setIsNewTaskOpen(true)}
