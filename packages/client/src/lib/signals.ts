@@ -2,7 +2,8 @@ import { canonicalAddressOf } from "@hopla/backend/link-addresses";
 import { IconMessageCircle } from "@tabler/icons-react";
 import type { Signal } from "@/lib/api";
 import {
-  describeGithubChecksIcon,
+  GITHUB_CHECKS_CLASS_NAMES,
+  GITHUB_CHECKS_ICONS,
   GITHUB_CHECKS_LABELS_IN_SENTENCE,
 } from "@/lib/github-pull-requests";
 import type { SvgIcon } from "@/lib/link-services";
@@ -26,7 +27,10 @@ export function describeSignalIcon(signal: CommentsOrChecksSignal): SignalIconDe
     case "comments":
       return { className: "text-muted-foreground", Icon: IconMessageCircle };
     case "checks":
-      return describeGithubChecksIcon(signal.value.state);
+      return {
+        className: GITHUB_CHECKS_CLASS_NAMES[signal.value.state],
+        Icon: GITHUB_CHECKS_ICONS[signal.value.state],
+      };
   }
 }
 
