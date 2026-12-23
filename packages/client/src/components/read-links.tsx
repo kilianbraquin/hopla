@@ -10,9 +10,6 @@ import {
 export type ReadLink = {
   url: string;
   renderCard: (props: Omit<ReadLinkProps, "url">) => ReactNode;
-  renderHoverCard: (
-    props: Pick<ReadLinkProps, "observedStatus"> & { children: ReactNode },
-  ) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
 };
 

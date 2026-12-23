@@ -31,14 +31,10 @@ let readJiraIssues: { credentials: JiraCredentials; key: string }[];
 let keychainApiTokens: Map<string, string>;
 
 const JIRA_ISSUE: JiraIssue = {
-  key: "ACME-12",
   type: "Story",
   summary: "Track the watched episodes of a series",
   status: { name: "In Review", category: "indeterminate" },
   priority: "High",
-  assignee: { name: "Ada Lovelace", avatarUrl: "https://avatars.acme.test/ada.png" },
-  parent: { key: "ACME-10", summary: "Series tracking" },
-  updatedAt: "2026-11-23T09:15:30.123Z",
 };
 
 function createRoutes() {

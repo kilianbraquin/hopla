@@ -12,12 +12,9 @@ const PULL_REQUEST_ANSWER = {
   state: "OPEN",
   isDraft: false,
   reviewDecision: null,
-  author: { login: "ada", avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4" },
-  headRefName: "add-magic-link",
-  baseRefName: "main",
+  author: { login: "ada" },
   additions: 120,
   deletions: 34,
-  updatedAt: "2026-12-04T09:30:00Z",
 };
 
 async function readFoundToken(): Promise<GhTokenReading> {
@@ -70,7 +67,7 @@ test.each([
   expect(reading).toMatchObject({ status: "found", pullRequest: { status } });
 });
 
-test("readPullRequest returns the title, the author, the branches and the changed lines of the pull request", async () => {
+test("readPullRequest returns the title, the author and the changed lines of the pull request", async () => {
   const reading = await readPullRequest(
     REFERENCE,
     readFoundToken,
@@ -82,12 +79,9 @@ test("readPullRequest returns the title, the author, the branches and the change
     pullRequest: {
       title: "Add magic link sign-in",
       status: "reviewNeeded",
-      author: { login: "ada", avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4" },
-      headBranch: "add-magic-link",
-      baseBranch: "main",
+      author: { login: "ada" },
       additions: 120,
       deletions: 34,
-      updatedAt: "2026-12-04T09:30:00.000Z",
     },
   });
 });

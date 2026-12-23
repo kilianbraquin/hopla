@@ -5,7 +5,6 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
-import { LinkPreview } from "@/components/task/task-link-preview";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OTHER_LINK_BOX_CLASS_NAME, OtherLinkRow } from "@/components/task/task-other-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
@@ -27,7 +26,6 @@ import {
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useInbox } from "@/lib/inbox";
-import type { LinkStatus } from "@/lib/link-statuses";
 import { sortLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
@@ -67,10 +65,9 @@ type LinkUrlChange = { url: string; newUrl: string };
 function LinkItem({
   taskId,
   url,
-  observedStatus,
   fieldClassName,
   isEditing,
-  hasPreview,
+  hasTooltip,
   onStartEditing,
   onStopEditing,
   onUpdate,
@@ -78,10 +75,9 @@ function LinkItem({
 }: {
   taskId: number;
   url: string;
-  observedStatus?: LinkStatus;
   fieldClassName: string;
   isEditing: boolean;
-  hasPreview: boolean;
+  hasTooltip: boolean;
   onStartEditing: () => void;
   onStopEditing: () => void;
   onUpdate: (change: LinkUrlChange) => void;
@@ -106,12 +102,13 @@ function LinkItem({
             onCancel={onStopEditing}
           />
         )}
-        {!isEditing && hasPreview && (
-          <LinkPreview url={url} observedStatus={observedStatus}>
-            {link}
-          </LinkPreview>
+        {!isEditing && hasTooltip && (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent className="break-all">{url}</TooltipContent>
+          </Tooltip>
         )}
-        {!isEditing && !hasPreview && link}
+        {!isEditing && !hasTooltip && link}
         <ContextMenuContent
           onCloseAutoFocus={(event) => {
             // A closing menu gives the focus back to what had it before, which would take it from
@@ -179,15 +176,15 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
   });
   const sortedLinks = sortLinks(task.links);
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
-  // A preview opens over the links next to its own, where a field would be typed in.
-  const hasPreview = editedUrl === null && !isAdding;
+  // A tooltip opens over the links next to its own, where a field would be typed in.
+  const hasTooltip = editedUrl === null && !isAdding;
 
   function linkItemProps(url: string) {
     return {
       taskId: task.id,
       url,
       isEditing: url === editedUrl,
-      hasPreview,
+      hasTooltip,
       onStartEditing: () => setEditedUrl(url),
       onStopEditing: () => setEditedUrl(null),
       onUpdate: update.mutate,
@@ -225,7 +222,6 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
               <LinkItem
                 key={url}
                 {...linkItemProps(url)}
-                observedStatus={observedStatus}
                 fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
               >
                 {renderCard({

@@ -13,12 +13,6 @@ const ISSUE_FIELDS = {
   issuetype: { name: "Story" },
   status: { name: "In Review", statusCategory: { key: "indeterminate" } },
   priority: { name: "High" },
-  assignee: {
-    displayName: "Ada Lovelace",
-    avatarUrls: { "48x48": "https://avatars.acme.test/ada-48.png" },
-  },
-  parent: { key: "ACME-10", fields: { summary: "Series tracking" } },
-  updated: "2026-11-23T10:15:30.123+0100",
 };
 
 function answerWithIssue(fields: Record<string, unknown>): typeof fetch {
@@ -39,7 +33,7 @@ test("readIssue asks the site for the fields of the issue it shows", async () =>
 
   expect(requests).toHaveLength(1);
   expect(requests[0]?.url).toBe(
-    "https://acme.atlassian.net/rest/api/3/issue/ACME-12?fields=summary,issuetype,status,priority,assignee,parent,updated",
+    "https://acme.atlassian.net/rest/api/3/issue/ACME-12?fields=summary,issuetype,status,priority",
   );
   expect(requests[0]?.headers.get("authorization")).toBe(
     `Basic ${btoa("ada@acme.test:secret-token")}`,
@@ -50,31 +44,20 @@ test("readIssue returns the issue in the shape the client shows", async () => {
   expect(await readIssue(CREDENTIALS, "ACME-12", answerWithIssue(ISSUE_FIELDS))).toEqual({
     status: "found",
     issue: {
-      key: "ACME-12",
       type: "Story",
       summary: "Track the watched episodes of a series",
       status: { name: "In Review", category: "indeterminate" },
       priority: "High",
-      assignee: { name: "Ada Lovelace", avatarUrl: "https://avatars.acme.test/ada-48.png" },
-      parent: { key: "ACME-10", summary: "Series tracking" },
-      updatedAt: "2026-11-23T09:15:30.123Z",
     },
   });
 });
 
-test("readIssue returns an issue without priority, assignee or parent", async () => {
-  const { priority: _priority, parent: _parent, ...fields } = ISSUE_FIELDS;
+test("readIssue returns an issue without priority", async () => {
+  const { priority: _priority, ...fields } = ISSUE_FIELDS;
 
-  const reading = await readIssue(
-    CREDENTIALS,
-    "ACME-12",
-    answerWithIssue({ ...fields, assignee: null }),
-  );
+  const reading = await readIssue(CREDENTIALS, "ACME-12", answerWithIssue(fields));
 
-  expect(reading).toMatchObject({
-    status: "found",
-    issue: { priority: null, assignee: null, parent: null },
-  });
+  expect(reading).toMatchObject({ status: "found", issue: { priority: null } });
 });
 
 test.each([
