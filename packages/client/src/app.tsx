@@ -33,8 +33,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       networkMode: NETWORK_MODE,
-      // A page of a third party read without a network is kept as unavailable, and is fresh: only
-      // "always" reads it again once the network is back.
+      // A page of a third party that could not be read without a network is cached as unavailable:
+      // `true` would skip it once the network is back, as it is still fresh.
       refetchOnReconnect: "always",
       refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
       // The polling keeps a query fresh: a component that mounts reads it from the cache rather
