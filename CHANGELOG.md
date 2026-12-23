@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.1](https://github.com/kilianbraquin/hopla/compare/v1.11.0...v1.11.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep the page of a link when its service is unreachable ([#89](https://github.com/kilianbraquin/hopla/issues/89)) ([f7999a4](https://github.com/kilianbraquin/hopla/commit/f7999a4211031de6298d36007059affe825a0c8f))
+* read and save the data without a network connection ([#87](https://github.com/kilianbraquin/hopla/issues/87)) ([38918e9](https://github.com/kilianbraquin/hopla/commit/38918e9374f46e4bf6dc7093d6cfe13d324bf8c5))
+* show the current checks of a pull request, merged and closed ones included ([#88](https://github.com/kilianbraquin/hopla/issues/88)) ([51273ad](https://github.com/kilianbraquin/hopla/commit/51273ad93c4a60f36c514e36cb73b90636d1dbfa))
+* show the latest checks of a pull request when its task opens ([#84](https://github.com/kilianbraquin/hopla/issues/84)) ([51af29f](https://github.com/kilianbraquin/hopla/commit/51af29fa0e0c7502ba3d417f1ab4fe4fdb7f64da))
+* start the backend after an interrupted write or a failed daily backup ([#86](https://github.com/kilianbraquin/hopla/issues/86)) ([29bc988](https://github.com/kilianbraquin/hopla/commit/29bc98841e83146e87e5d01bc28b719cfeb08421))
+* widen the gaps between the title and the status filter of the task lists ([#82](https://github.com/kilianbraquin/hopla/issues/82)) ([30bb799](https://github.com/kilianbraquin/hopla/commit/30bb799a882bfba0377cc0dc77914febfc1dd362))
+
 ## [1.11.0](https://github.com/kilianbraquin/hopla/compare/v1.10.0...v1.11.0) (2026-12-23)
 
 
