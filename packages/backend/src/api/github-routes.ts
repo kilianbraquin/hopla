@@ -39,9 +39,11 @@ export function createGithubRoutes(
         const { owner, repository, number } = reference;
         const reading = await github.readPullRequest(reference);
         if (reading.status === "found") {
+          const { status, checksState } = reading.pullRequest;
           recordLinkObservationsOfPage(database, {
             url: `https://${GITHUB_HOST}/${owner}/${repository}/pull/${number}`,
-            status: { service: "github", status: reading.pullRequest.status },
+            status: { service: "github", status },
+            checks: checksState === null ? undefined : { service: "github", state: checksState },
           });
           return context.json(reading.pullRequest, 200);
         }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { githubLinkStatusSchema } from "./link-observation-schemas.ts";
+import type { githubLinkChecksSchema, githubLinkStatusSchema } from "./link-observation-schemas.ts";
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
@@ -29,18 +29,25 @@ const PULL_REQUEST_QUERY = `
         }
         additions
         deletions
+        statusCheckRollup {
+          state
+        }
       }
     }
   }
 `;
 
-export const pullRequestStatusAnswerSchema = z.object({
+export const pullRequestStatusAndChecksAnswerSchema = z.object({
   state: z.enum(["OPEN", "CLOSED", "MERGED"]),
   isDraft: z.boolean(),
   reviewDecision: z.enum(["APPROVED", "CHANGES_REQUESTED", "REVIEW_REQUIRED"]).nullable(),
+  // The checks of the head of a pull request, null without any check.
+  statusCheckRollup: z
+    .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
+    .nullable(),
 });
 
-const pullRequestAnswerSchema = pullRequestStatusAnswerSchema.extend({
+const pullRequestAnswerSchema = pullRequestStatusAndChecksAnswerSchema.extend({
   title: z.string(),
   // GitHub gives no author to a pull request whose account was deleted.
   author: z.object({ login: z.string() }).nullable(),
@@ -58,10 +65,14 @@ const repositoryAnswerSchema = z.object({
 
 export type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["status"];
 
+export type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
+
 /** @internal */
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;
+  // Null for a merged or a closed pull request.
+  checksState: GithubChecksState | null;
   author: { login: string } | null;
   additions: number;
   deletions: number;
@@ -75,7 +86,7 @@ export function statusOf({
   state,
   isDraft,
   reviewDecision,
-}: z.infer<typeof pullRequestStatusAnswerSchema>): GithubPullRequestStatus {
+}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubPullRequestStatus {
   if (state === "MERGED") {
     return "merged";
   }
@@ -94,6 +105,26 @@ export function statusOf({
   // GitHub gives no decision to a pull request that nobody reviewed in a repository that
   // requires no review: it waits for one all the same.
   return "reviewNeeded";
+}
+
+const CHECKS_STATES = {
+  SUCCESS: "passing",
+  PENDING: "running",
+  // A required check that has not reported yet.
+  EXPECTED: "running",
+  FAILURE: "failing",
+  ERROR: "failing",
+} as const satisfies Record<string, GithubChecksState>;
+
+// The checks of a merged or a closed pull request block nothing.
+export function checksStateOf({
+  state,
+  statusCheckRollup,
+}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubChecksState | null {
+  if (state !== "OPEN") {
+    return null;
+  }
+  return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export async function readPullRequest(
@@ -130,6 +161,7 @@ export async function readPullRequest(
     pullRequest: {
       title: pullRequestAnswer.title,
       status: statusOf(pullRequestAnswer),
+      checksState: checksStateOf(pullRequestAnswer),
       author: pullRequestAnswer.author,
       additions: pullRequestAnswer.additions,
       deletions: pullRequestAnswer.deletions,

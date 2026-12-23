@@ -15,6 +15,7 @@ const PULL_REQUEST_ANSWER = {
   author: { login: "ada" },
   additions: 120,
   deletions: 34,
+  statusCheckRollup: { state: "SUCCESS" },
 };
 
 async function readFoundToken(): Promise<GhTokenReading> {
@@ -29,7 +30,7 @@ function answerWithStatus(status: number): typeof fetch {
   return async () => new Response(null, { status });
 }
 
-test("readPullRequest asks GitHub for the state and the review decision of the pull request", async () => {
+test("readPullRequest asks GitHub for the state, the review decision and the checks of the pull request", async () => {
   const requests: Request[] = [];
 
   await readPullRequest(REFERENCE, readFoundToken, async (input, init) => {
@@ -43,7 +44,9 @@ test("readPullRequest asks GitHub for the state and the review decision of the p
   expect(requests[0]?.headers.get("authorization")).toBe("Bearer gho_token");
   const body: unknown = await requests[0]?.json();
   expect(body).toEqual({
-    query: expect.stringMatching(/pullRequest\(number: \$number\)[^}]*reviewDecision/),
+    query: expect.stringMatching(
+      /pullRequest\(number: \$number\)[^}]*reviewDecision[^]*statusCheckRollup/,
+    ),
     variables: { owner: "acme", repository: "web", number: 2104 },
   });
 });
@@ -67,6 +70,25 @@ test.each([
   expect(reading).toMatchObject({ status: "found", pullRequest: { status } });
 });
 
+test.each([
+  ["OPEN", { state: "FAILURE" }, "failing"],
+  ["OPEN", { state: "PENDING" }, "running"],
+  ["OPEN", null, "none"],
+  ["MERGED", { state: "SUCCESS" }, null],
+  ["CLOSED", { state: "FAILURE" }, null],
+] as const)(
+  "the checks of a pull request that is %s and answered with %o are %s",
+  async (state, statusCheckRollup, checksState) => {
+    const reading = await readPullRequest(
+      REFERENCE,
+      readFoundToken,
+      answerWithPullRequest({ ...PULL_REQUEST_ANSWER, state, statusCheckRollup }),
+    );
+
+    expect(reading).toMatchObject({ status: "found", pullRequest: { checksState } });
+  },
+);
+
 test("readPullRequest returns the title, the author and the changed lines of the pull request", async () => {
   const reading = await readPullRequest(
     REFERENCE,
@@ -79,6 +101,7 @@ test("readPullRequest returns the title, the author and the changed lines of the
     pullRequest: {
       title: "Add magic link sign-in",
       status: "reviewNeeded",
+      checksState: "passing",
       author: { login: "ada" },
       additions: 120,
       deletions: 34,

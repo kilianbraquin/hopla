@@ -946,11 +946,36 @@ test("a merged pull request leaves the checks of the other pull requests of its 
   expect(linkChecks()).toEqual([{ url: openPullRequestUrl, checks: FAILING }]);
 });
 
-test("an archived task is read without the checks of its links, which nothing brings up to date", () => {
+test("an archived task is read with the checks observed last of its pull requests", () => {
   observeChecks(PULL_REQUEST_URL, PASSING);
   updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
 
-  expect(linkChecks()).toEqual([]);
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: PASSING }]);
+});
+
+test("checks observed with their page while their task is archived are the ones it is reopened with, signaled", () => {
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+
+  recordLinkObservationsOfPage(database, {
+    url: PULL_REQUEST_URL,
+    status: APPROVED,
+    checks: FAILING,
+  });
+  expect(signaledTaskIds()).toEqual([]);
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "IN_PROGRESS" });
+
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: FAILING }]);
+  expect(signaledTaskIds()).toEqual([taskId]);
+});
+
+test("a page read without checks leaves the ones observed last", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+
+  recordLinkObservationsOfPage(database, { url: PULL_REQUEST_URL, status: APPROVED });
+
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: PASSING }]);
 });
 
 test("a task is read without the checks of its links while their integration is disabled", () => {
