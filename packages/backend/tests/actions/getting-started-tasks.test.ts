@@ -27,13 +27,14 @@ function listTitles(): string[] {
   return listTasks(database, { sorting: "status" }).map((task) => task.title);
 }
 
-test("a new database gets the getting started tasks, the connection of the agent first and the optional one in BACKLOG", () => {
+test("a new database gets the getting started tasks, the connection of the agent first and the optional ones in BACKLOG", () => {
   createEnglishTasks();
 
   expect(listTasks(database, { sorting: "status" })).toMatchObject([
     { title: "Connect your coding agent to Hopla", status: "TODO" },
     { title: "Choose which work gets a task", status: "TODO" },
     { title: "Enable Jira and GitHub", status: "BACKLOG" },
+    { title: "Install Hopla as an application", status: "BACKLOG" },
   ]);
 });
 
@@ -48,6 +49,7 @@ test("the getting started tasks are written in the language asked for", () => {
     "Connecter votre agent de code à Hopla",
     "Choisir quel travail devient une tâche",
     "Activer Jira et GitHub",
+    "Installer Hopla comme application",
   ]);
 });
 
@@ -75,7 +77,7 @@ test("asking for the getting started tasks again creates none", () => {
   createEnglishTasks();
   createEnglishTasks();
 
-  expect(listTitles()).toHaveLength(3);
+  expect(listTitles()).toHaveLength(4);
 });
 
 test("deleted getting started tasks are not created again", () => {

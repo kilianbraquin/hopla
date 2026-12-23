@@ -358,7 +358,7 @@ test("POST /api/getting-started-tasks creates the tasks with the address of the 
   const descriptions = listTasks(databaseWithoutTask, {}).map(
     (task) => getTask(databaseWithoutTask, { taskId: task.id }).description,
   );
-  expect(descriptions).toHaveLength(3);
+  expect(descriptions).toHaveLength(4);
   expect(descriptions).toContainEqual(expect.stringContaining(`http://${TEST_HOST}/mcp`));
 });
 

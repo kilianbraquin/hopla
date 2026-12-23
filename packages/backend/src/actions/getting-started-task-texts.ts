@@ -17,6 +17,7 @@ type GettingStartedTaskTexts = {
   };
   workflowChoice: TaskText;
   integrations: TaskText;
+  applicationInstallation: TaskText;
 };
 
 export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingStartedTaskTexts> = {
@@ -55,6 +56,15 @@ Your agent can then mark this task as done`,
 
 [Open the settings](/settings/integrations)`,
     },
+    applicationInstallation: {
+      title: "Install Hopla as an application",
+      description: `Hopla then opens in its own window, with its icon in the Dock, instead of a tab among the others
+
+- Chrome or Edge: the install icon of the address bar
+- Safari: File > Add to Dock
+
+Firefox cannot install it`,
+    },
   },
   fr: {
     agentConnection: {
@@ -90,6 +100,15 @@ Votre agent peut ensuite terminer cette tâche`,
       description: `Vos tâches montrent alors l'état de leurs tickets et de leurs pull requests, et la boîte de réception propose les tickets qui vous sont assignés et les reviews qu'on vous demande
 
 [Ouvrir les réglages](/settings/integrations)`,
+    },
+    applicationInstallation: {
+      title: "Installer Hopla comme application",
+      description: `Hopla s'ouvre alors dans sa propre fenêtre, avec son icône dans le Dock, au lieu d'un onglet parmi les autres
+
+- Chrome ou Edge : l'icône d'installation de la barre d'adresse
+- Safari : Fichier > Ajouter au Dock
+
+Firefox ne permet pas de l'installer`,
     },
   },
 };
