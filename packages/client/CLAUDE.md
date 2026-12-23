@@ -27,7 +27,7 @@ What only one feature of the client needs is a rule of `.claude/rules/client`: t
 ## Internationalization
 
 - The interface is in English and in French. Its texts are messages compiled by Paraglide JS: no text shown to the user is written in a component.
-- The messages live in `packages/client/messages/en.json` and `fr.json`. English is the base locale. A message is added to both files, under a snake_case key that starts with what it is about (`link_add_failed`), or with `label_`, `action_` or `prefix_` when several places share it.
+- The messages live in `packages/client/messages/en.json` and `fr.json`. English is the base locale. A message is added to both files, under a snake_case key that starts with what it is about (`link_add_failed`), or with `label_` or `action_` when several places share it.
 - A message is called from `@/paraglide/messages.js` (`m.task_create()`). The locale is read with `getLocale()` from `@/paraglide/runtime.js`: the dates and the alphabetical sorts take it.
 - The locale is read when the page loads and does not change afterwards, so a module constant can hold a message: choosing a language reloads the page.
 - A text that ends with a colon holds it, as French puts a space before it. The space that follows is written in the component.

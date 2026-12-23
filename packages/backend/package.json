@@ -1,7 +1,7 @@
 {
   "name": "@hopla/backend",
   "private": true,
-  "description": "Backend of Hopla: the SQLite database, the MCP server and the read API",
+  "description": "Backend of Hopla: the SQLite database, the MCP server and the API",
   "license": "MIT",
   "author": "Kilian Braquin",
   "repository": {
