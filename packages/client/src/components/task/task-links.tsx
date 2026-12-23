@@ -36,7 +36,15 @@ function copyLink(url: string): void {
   );
 }
 
-function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
+export function NewLink({
+  taskId,
+  className,
+  onStopAdding,
+}: {
+  taskId: number;
+  className: string;
+  onStopAdding: () => void;
+}) {
   const queryClient = useQueryClient();
   const add = useMutation({
     mutationFn: (url: string) => addLink(taskId, url),
@@ -48,7 +56,7 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
     <LinkUrlField
       url=""
       placeholder={m.link_add()}
-      className={PANEL_CARD_CLASS_NAME}
+      className={className}
       onSave={add.mutate}
       onCancel={onStopAdding}
     />
@@ -188,6 +196,12 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
   // The synchronization reads the links of the active tasks alone.
   const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
 
+  // The field stays open when the last link is removed from elsewhere, so that what is typed in it
+  // is not lost.
+  if (sortedLinks.length === 0 && !isAdding) {
+    return null;
+  }
+
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-2">
       {/* The label starts where the content of the rows does, after the border of the list and their
@@ -204,7 +218,13 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
           <AddLinkButton onClick={() => setIsAdding(true)} />
         </div>
       </div>
-      {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
+      {isAdding && (
+        <NewLink
+          taskId={task.id}
+          className={PANEL_CARD_CLASS_NAME}
+          onStopAdding={() => setIsAdding(false)}
+        />
+      )}
       {sortedLinks.length > 0 && (
         <ul className={cn(PANEL_CARD_CLASS_NAME, "divide-y overflow-hidden")}>
           {readLinks.map(({ url, renderRow }) => {
