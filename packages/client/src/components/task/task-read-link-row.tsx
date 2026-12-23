@@ -11,7 +11,7 @@ import {
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import { describeSignal, type SignalOtherThanStatus } from "@/lib/signals";
+import { describeSignal, type CommentsOrChecksSignal } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
 function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
@@ -26,7 +26,7 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
   return <LabelWithIcon Icon={Icon} label={label} className={cn("font-medium", className)} />;
 }
 
-function SignalLine({ signal }: { signal: SignalOtherThanStatus }) {
+function SignalLine({ signal }: { signal: CommentsOrChecksSignal }) {
   const { Icon, label, className } = describeSignal(signal);
   return <LabelWithIcon Icon={Icon} iconClassName={className} label={label} />;
 }

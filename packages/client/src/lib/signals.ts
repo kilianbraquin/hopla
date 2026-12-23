@@ -17,9 +17,9 @@ type SignalDescription = {
   Icon: SvgIcon;
 };
 
-export type SignalOtherThanStatus = Exclude<Signal, { kind: "status" }>;
+export type CommentsOrChecksSignal = Extract<Signal, { kind: "comments" | "checks" }>;
 
-export function describeSignal(signal: SignalOtherThanStatus): SignalDescription {
+export function describeSignal(signal: CommentsOrChecksSignal): SignalDescription {
   switch (signal.kind) {
     case "comments":
       return {
