@@ -1,6 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { fetchLatestVersion, fetchVersion } from "@/lib/api";
-import { THIRD_PARTY_NETWORK_MODE } from "@/lib/network-modes";
 
 export const versionQueryOptions = queryOptions({
   queryKey: ["version"],
@@ -16,7 +15,6 @@ export function useLatestVersion() {
   return useQuery({
     queryKey: ["latest-version"],
     queryFn: fetchLatestVersion,
-    networkMode: THIRD_PARTY_NETWORK_MODE,
     refetchInterval: false,
     retry: false,
   }).data;
