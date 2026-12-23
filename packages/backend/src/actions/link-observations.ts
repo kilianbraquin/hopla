@@ -6,6 +6,7 @@ import {
   isMergedOrClosed,
   linkChecksSchema,
   linkCommentsSchema,
+  linkFinishedChecksSchema,
   linkStatusSchema,
 } from "../integrations/link-observation-schemas.ts";
 import { canonicalAddressOf } from "../links/addresses.ts";
@@ -57,6 +58,12 @@ const observationValuesSchema = z.discriminatedUnion("kind", [
 
 type ObservationValues = z.infer<typeof observationValuesSchema>;
 
+type LinkFinishedChecks = z.infer<typeof linkFinishedChecksSchema>;
+
+type SignalValues =
+  | Exclude<ObservationValues, { kind: "checks" }>
+  | { kind: "checks"; value: LinkFinishedChecks; seenValue: LinkFinishedChecks };
+
 function isSameValue(value: unknown, otherValue: unknown): boolean {
   return JSON.stringify(value) === JSON.stringify(otherValue);
 }
@@ -65,19 +72,33 @@ function isLaterDate(date: string | null, otherDate: string | null): boolean {
   return date !== null && (otherDate === null || Date.parse(date) > Date.parse(otherDate));
 }
 
+function areChecksFinished(checks: LinkChecks): checks is LinkFinishedChecks {
+  return linkFinishedChecksSchema.safeParse(checks).success;
+}
+
 // A value that tells nothing the user has not seen is seen at once: a deleted or an answered
-// comment does not signal its link.
-function isWorthSignaling(values: ObservationValues): boolean {
+// comment does not signal its link. Checks that run leave the result last seen as it is, which the
+// next one is compared with.
+function isSeenValueKept(values: ObservationValues): boolean {
   switch (values.kind) {
     case "status":
-    case "checks":
       return true;
+    case "checks":
+      return areChecksFinished(values.seenValue);
     case "comments":
       return isLaterDate(
         values.value.latestUnansweredCommentAt,
         values.seenValue.latestUnansweredCommentAt,
       );
   }
+}
+
+function isSignal(values: ObservationValues): values is SignalValues {
+  return (
+    isSeenValueKept(values) &&
+    !isSameValue(values.value, values.seenValue) &&
+    (values.kind !== "checks" || areChecksFinished(values.value))
+  );
 }
 
 function isSignalEnabled(
@@ -124,8 +145,8 @@ export function selectLinkStatuses(transaction: Transaction, taskId: number) {
     .filter(({ status }) => enabledIntegrations.includes(status.service));
 }
 
-// The synchronization keeps the state the checks of a pull request finished in last once it is
-// merged or closed, where they block nothing any longer.
+// The synchronization keeps the checks it observed last of a pull request once it is merged or
+// closed, where they block nothing any longer.
 export function selectLinkChecks(transaction: Transaction, taskId: number) {
   const { enabledIntegrations } = getSettings(transaction);
   const mergedOrClosedUrls = selectLinkStatuses(transaction, taskId)
@@ -209,14 +230,17 @@ export function recordLinkObservations(
         value,
         seenValue: storedObservation.seenValue,
       });
-      const isSignal = isWorthSignaling(values) && !isSameValue(value, values.seenValue);
       transaction
         .update(linkObservations)
-        .set({ value, seenValue: isSignal ? values.seenValue : value, changedAt: observedAt })
+        .set({
+          value,
+          seenValue: isSeenValueKept(values) ? values.seenValue : value,
+          changedAt: observedAt,
+        })
         .where(isObservation)
         .run();
 
-      if (isSignal && isSignalEnabled(settings, values)) {
+      if (isSignal(values) && isSignalEnabled(settings, values)) {
         // A signaled task goes up the lists sorted by their latest modification.
         moveTaskModificationDate(transaction, taskId, observedAt);
       }
@@ -262,10 +286,10 @@ export function listSignaledTasks(database: Database) {
       .where(and(ne(linkObservations.value, linkObservations.seenValue), isTaskActive))
       .orderBy(sql`${linkObservations.changedAt} desc`, links.id)
       .all()
-      .map(({ taskId, kind, value, seenValue, ...signal }) => ({
-        taskId,
-        signal: { ...signal, ...observationValuesSchema.parse({ kind, value, seenValue }) },
-      }))
+      .flatMap(({ taskId, kind, value, seenValue, ...observation }) => {
+        const values = observationValuesSchema.parse({ kind, value, seenValue });
+        return isSignal(values) ? [{ taskId, signal: { ...observation, ...values } }] : [];
+      })
       .filter(({ signal }) => isSignalEnabled(settings, signal));
 
     const signalsByTaskId = Map.groupBy(signals, ({ taskId }) => taskId);
@@ -331,7 +355,7 @@ export function updateLinkObservationSeenValues(
       // An inbox read before the last synchronization gives comments later than the stored ones.
       transaction
         .update(linkObservations)
-        .set({ seenValue: isWorthSignaling(values) ? values.seenValue : values.value })
+        .set({ seenValue: isSeenValueKept(values) ? values.seenValue : values.value })
         .where(isObservation)
         .run();
     }

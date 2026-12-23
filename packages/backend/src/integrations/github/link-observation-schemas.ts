@@ -13,8 +13,13 @@ export function isMergedOrClosed(status: LinkStatus): boolean {
 
 export const githubLinkCommentsSchema = createLinkCommentsSchema("github");
 
-// The state the checks of a pull request finished in last: checks still running tell nothing yet.
+// The checks of the last commit of a pull request, which can have none.
 export const githubLinkChecksSchema = z.strictObject({
   service: z.literal("github"),
-  state: z.enum(["passing", "failing"]),
+  state: z.enum(["passing", "failing", "running", "none"]),
+});
+
+export const githubLinkFinishedChecksSchema = z.strictObject({
+  service: z.literal("github"),
+  state: githubLinkChecksSchema.shape.state.extract(["passing", "failing"]),
 });

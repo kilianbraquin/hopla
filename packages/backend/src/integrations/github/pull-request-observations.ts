@@ -89,7 +89,7 @@ type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
 type GithubPullRequestObservation = {
   status: GithubPullRequestStatus;
   latestUnansweredCommentAt: string | null;
-  // Null while the checks run, and for a pull request without any check, merged or closed.
+  // Null for a merged or a closed pull request.
   checksState: GithubChecksState | null;
 };
 
@@ -133,24 +133,24 @@ function latestUnansweredCommentAtOf(
   return new Date(latestComment.writtenAt).toISOString();
 }
 
-// Checks still running tell nothing yet: the state they finished in last is the one kept.
 const CHECKS_STATES = {
   SUCCESS: "passing",
-  PENDING: null,
+  PENDING: "running",
   // A required check that has not reported yet.
-  EXPECTED: null,
+  EXPECTED: "running",
   FAILURE: "failing",
   ERROR: "failing",
-} as const satisfies Record<string, GithubChecksState | null>;
+} as const satisfies Record<string, GithubChecksState>;
 
 // The checks of a merged or a closed pull request block nothing.
 function checksStateOf({
   state,
   statusCheckRollup,
 }: PullRequestObservationAnswer): GithubChecksState | null {
-  return state !== "OPEN" || statusCheckRollup === null
-    ? null
-    : CHECKS_STATES[statusCheckRollup.state];
+  if (state !== "OPEN") {
+    return null;
+  }
+  return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export type GithubPullRequestObservationsReading =

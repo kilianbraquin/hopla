@@ -54,7 +54,6 @@ export function createSynchronizedGithub(
             return [];
           }
           const { status, latestUnansweredCommentAt, checksState } = observation;
-          // Without finished checks, the state they finished in last is kept.
           const checksObservations: LinkObservation[] =
             checksState === null
               ? []

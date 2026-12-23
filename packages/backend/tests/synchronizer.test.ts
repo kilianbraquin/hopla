@@ -485,7 +485,7 @@ test("checks that fail between two synchronizations signal their task", async ()
   ]);
 });
 
-test("checks still running between two synchronizations keep the state they finished in last", async () => {
+test("checks still running between two synchronizations keep the result last seen", async () => {
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
@@ -497,7 +497,7 @@ test("checks still running between two synchronizations keep the state they fini
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: null },
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "running" },
     ],
   };
   await synchronizer.synchronize();

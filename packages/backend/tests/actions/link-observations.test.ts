@@ -638,6 +638,8 @@ test("giving answered comments the ones seen before does not list them again", (
 
 const PASSING: LinkChecks = { service: "github", state: "passing" };
 const FAILING: LinkChecks = { service: "github", state: "failing" };
+const RUNNING: LinkChecks = { service: "github", state: "running" };
+const NO_CHECKS: LinkChecks = { service: "github", state: "none" };
 
 function observeChecks(url: string, value: LinkChecks): void {
   recordLinkObservations(database, {
@@ -709,6 +711,72 @@ test("checks seen with a state they no longer have are still listed", () => {
     observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
   });
 
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "checks", value: PASSING, seenValue: FAILING },
+  ]);
+});
+
+test.each([RUNNING, NO_CHECKS])(
+  "a failure not seen yet is no longer listed once the checks are $state",
+  (unfinishedChecks) => {
+    observeChecks(PULL_REQUEST_URL, PASSING);
+    observeChecks(PULL_REQUEST_URL, FAILING);
+    vi.setSystemTime("2026-03-01T10:00:00Z");
+
+    observeChecks(PULL_REQUEST_URL, unfinishedChecks);
+
+    expect(listSignaledTasks(database)).toEqual([]);
+    expect(modificationDate()).toEqual(new Date("2026-03-01T09:00:00Z"));
+  },
+);
+
+test("checks that ran signal the result that is not the one last seen", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  observeChecks(PULL_REQUEST_URL, RUNNING);
+
+  observeChecks(PULL_REQUEST_URL, FAILING);
+
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "checks", value: FAILING, seenValue: PASSING },
+  ]);
+});
+
+test("checks that ran signal nothing when they finish with the result last seen", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  observeChecks(PULL_REQUEST_URL, RUNNING);
+
+  observeChecks(PULL_REQUEST_URL, PASSING);
+
+  expect(listSignaledTasks(database)).toEqual([]);
+});
+
+test("the first result of checks observed while they ran signals nothing, and the next one does", () => {
+  observeChecks(PULL_REQUEST_URL, NO_CHECKS);
+  observeChecks(PULL_REQUEST_URL, RUNNING);
+
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  expect(listSignaledTasks(database)).toEqual([]);
+
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
+    { kind: "checks", value: PASSING, seenValue: FAILING },
+  ]);
+});
+
+test("a failure seen once the checks run again is the result last seen", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  observeChecks(PULL_REQUEST_URL, RUNNING);
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
+  });
+
+  observeChecks(PULL_REQUEST_URL, FAILING);
+  expect(listSignaledTasks(database)).toEqual([]);
+
+  observeChecks(PULL_REQUEST_URL, PASSING);
   expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
     { kind: "checks", value: PASSING, seenValue: FAILING },
   ]);
@@ -859,6 +927,16 @@ test.each([MERGED, CLOSED])(
     observeStatus(PULL_REQUEST_URL, status);
 
     expect(linkChecks()).toEqual([]);
+  },
+);
+
+test.each([RUNNING, NO_CHECKS])(
+  "a task is read with the checks of its pull requests that are $state",
+  (unfinishedChecks) => {
+    observeChecks(PULL_REQUEST_URL, FAILING);
+    observeChecks(PULL_REQUEST_URL, unfinishedChecks);
+
+    expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: unfinishedChecks }]);
   },
 );
 
