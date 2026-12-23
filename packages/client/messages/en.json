@@ -256,7 +256,7 @@
   "integration_github_connection_check": "Check again",
   "integration_github_unreachable": "Couldn't reach GitHub",
   "integration_signals": "Signals",
-  "integration_signals_description": "What is shown on the tasks",
+  "integration_signals_description": "What is shown as new on the tasks",
   "integration_signal_status": "Status changes",
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
