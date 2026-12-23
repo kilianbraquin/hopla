@@ -5,9 +5,8 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
-import { LINK_ROW_CLASS_NAME } from "@/components/task/task-link-row";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
-import { OtherLinkRow } from "@/components/task/task-other-links";
+import { OtherLinkRow } from "@/components/task/task-other-link-row";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +48,7 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
     <LinkUrlField
       url=""
       placeholder={m.link_add()}
-      className={cn(PANEL_CARD_CLASS_NAME, LINK_ROW_CLASS_NAME)}
+      className={PANEL_CARD_CLASS_NAME}
       onSave={add.mutate}
       onCancel={onStopAdding}
     />
@@ -86,12 +85,12 @@ function LinkItem({
   });
   const link = <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>;
   return (
-    <li className="flex min-w-0">
+    <li>
       <ContextMenu>
         {isEditing && (
           <LinkUrlField
             url={url}
-            className={cn(LINK_ROW_CLASS_NAME, "ring-inset")}
+            className="ring-inset"
             onSave={(newUrl) => onUpdate({ url, newUrl })}
             onCancel={onStopEditing}
           />
@@ -207,7 +206,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
       </div>
       {isAdding && <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />}
       {sortedLinks.length > 0 && (
-        <ul className={cn(PANEL_CARD_CLASS_NAME, "flex flex-col divide-y overflow-hidden")}>
+        <ul className={cn(PANEL_CARD_CLASS_NAME, "divide-y overflow-hidden")}>
           {readLinks.map(({ url, renderRow }) => {
             const observedStatus = task.linkStatuses.find(
               (linkStatus) => linkStatus.url === url,

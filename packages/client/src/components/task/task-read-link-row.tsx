@@ -28,7 +28,7 @@ function LabelWithIcon({
   className?: string;
 }) {
   return (
-    <span className={cn("flex min-w-0 gap-1.5", className)}>
+    <span className={cn("flex gap-1.5 text-xs", className)}>
       <span className="flex h-4 shrink-0 items-center">
         <Icon className={cn("size-3.5", iconClassName)} aria-hidden />
       </span>
@@ -63,7 +63,6 @@ export type ReadLinkProps = {
 };
 
 export function ReadLinkRow({
-  url,
   service,
   reference,
   isPending,
@@ -71,7 +70,7 @@ export function ReadLinkRow({
   readAt,
   observedStatus,
   signals,
-  ...anchorProps
+  ...rowProps
 }: ReadLinkProps & {
   service: LinkStatus["service"];
   reference: string;
@@ -94,13 +93,8 @@ export function ReadLinkRow({
   const hasStatus = !isUnavailable || statusSignal !== undefined;
 
   return (
-    <LinkRow
-      {...anchorProps}
-      url={url}
-      icon={<LinkServiceIcon service={service} />}
-      aria-busy={isPending}
-    >
-      <span className="flex min-w-0 gap-2">
+    <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
+      <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
           {isPending && <LinkSkeleton className="mr-1.5 inline-block h-3.5 w-32 align-middle" />}
           {page !== null && <span className="mr-1.5">{page.title}</span>}
@@ -108,7 +102,7 @@ export function ReadLinkRow({
             reference
           ) : (
             // An inline block goes whole to the next line, where a text would break after a hyphen.
-            <span className="inline-block max-w-full text-xs leading-4 wrap-break-word text-muted-foreground">
+            <span className="inline-block max-w-full text-xs text-muted-foreground">
               {reference}
             </span>
           )}
@@ -119,15 +113,14 @@ export function ReadLinkRow({
           </span>
         )}
       </span>
-      <span className="flex min-w-0 flex-col gap-1 text-xs leading-4">
-        {isUnavailable && (
-          <span className="text-muted-foreground">{m.link_page_read_failed()}</span>
-        )}
-        {hasStatus && <LinkStatusLine status={status} />}
-        {otherSignals.map((signal) => (
-          <SignalLine key={signal.kind} signal={signal} />
-        ))}
-      </span>
+      {isUnavailable && (
+        // Muted, as red tells a status or failing checks in a row.
+        <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
+      )}
+      {hasStatus && <LinkStatusLine status={status} />}
+      {otherSignals.map((signal) => (
+        <SignalLine key={signal.kind} signal={signal} />
+      ))}
     </LinkRow>
   );
 }

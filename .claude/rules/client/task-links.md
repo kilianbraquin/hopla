@@ -1,7 +1,6 @@
 ---
 paths:
   - "packages/client/src/components/task/task-link*.tsx"
-  - "packages/client/src/components/task/task-other-links.tsx"
   - "packages/client/src/components/task/task-{signals,signal-dot}.tsx"
   - "packages/client/src/components/task/task-*-link-row.tsx"
   - "packages/client/src/components/{read-links,*-read-link}.tsx"

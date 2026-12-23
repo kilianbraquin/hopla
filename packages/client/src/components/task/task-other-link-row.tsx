@@ -29,7 +29,7 @@ function RecognizedLinkRow({
 }: { url: string; link: RecognizedLink } & ComponentProps<"a">) {
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={link.service} />}>
-      <span className="flex min-w-0 items-baseline gap-1.5">
+      <span className="flex items-baseline gap-1.5">
         <span className="truncate">{link.label}</span>
         {link.details !== undefined && (
           <span className="shrink-0 text-xs text-muted-foreground">{link.details}</span>

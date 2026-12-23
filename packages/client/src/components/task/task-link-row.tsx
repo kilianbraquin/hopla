@@ -2,7 +2,8 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
 // Shared with the field of a link, so that a row keeps its place while its link is edited.
-export const LINK_ROW_CLASS_NAME = "flex w-full min-w-0 gap-2.5 px-4 py-2.5 text-sm";
+export const LINK_ROW_CLASS_NAME = "flex gap-2.5 px-4 py-2.5 text-sm";
+export const LINK_ROW_ICON_CLASS_NAME = "flex h-5 shrink-0 items-center [&>svg]:size-4";
 
 export function LinkRow({
   url,
@@ -24,7 +25,7 @@ export function LinkRow({
         className,
       )}
     >
-      <span className="flex h-5 shrink-0 items-center [&>svg]:size-4">{icon}</span>
+      <span className={LINK_ROW_ICON_CLASS_NAME}>{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">{children}</span>
     </a>
   );

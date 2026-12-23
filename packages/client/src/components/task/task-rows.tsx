@@ -56,9 +56,7 @@ const TaskListItem = memo(function TaskListItem({
             ))}
           </span>
           {renderLineUnderTitle?.(task)}
-          {signals.length > 0 && (
-            <TaskSignals signals={signals} className="text-muted-foreground" />
-          )}
+          {signals.length > 0 && <TaskSignals signals={signals} />}
         </span>
       </Link>
     </div>
