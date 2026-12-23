@@ -153,7 +153,7 @@ test("removing the setting of the getting started guide deletes its stored value
   ]);
 });
 
-test("the migrations hold every change of the schema", () => {
+test("the schema has not changed since the last migration was generated", () => {
   const plannedChanges = execFileSync(
     DRIZZLE_KIT_EXECUTABLE,
     ["generate", "--explain", "--output", "json"],

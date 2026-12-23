@@ -10,6 +10,7 @@ archive=$PWD/dist/hopla-$version.tar.gz
 check_folder=$(mktemp -d)
 backend_log=$check_folder/backend.log
 backend_pid=
+any_free_port=0
 
 stop_backend() {
   exit_status=$?
@@ -35,11 +36,10 @@ touch "$backend_log"
 
 (
   cd "$check_folder"
-  # The system picks a free port for the port 0.
   exec env -i PATH="$PATH" HOME="$check_folder" \
     HOPLA_DATABASE_PATH="$check_folder/data/hopla.db" \
     HOPLA_BACKUP_FOLDER="$check_folder/data/backups" \
-    HOPLA_PORT=0 \
+    HOPLA_PORT="$any_free_port" \
     node hopla/packages/backend/src/index.ts
 ) >"$backend_log" 2>&1 &
 backend_pid=$!
