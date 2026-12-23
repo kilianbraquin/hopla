@@ -28,6 +28,7 @@ jobs:
       - run: pnpm knip
       # A release is published before its archive is built: a task that fails is found here first.
       - run: mise run archive
+      - run: mise run archive-check
 
   release:
     if: github.event_name == 'push'
@@ -57,6 +58,7 @@ jobs:
       - uses: jdx/mise-action@v5.6.2
       - run: pnpm install --frozen-lockfile
       - run: mise run archive
+      - run: mise run archive-check
       - run: gh release upload "$TAG_NAME" dist/hopla-*.tar.gz
         env:
           GH_TOKEN: ${{ github.token }}

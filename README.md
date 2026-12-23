@@ -196,6 +196,12 @@ Build the archive that a release ships, `dist/hopla-<version>.tar.gz`:
 mise run archive
 ```
 
+Start the backend from this archive, on a temporary database, and check that it answers:
+
+```sh
+mise run archive-check
+```
+
 A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attaches the archive to the GitHub release.
 
 Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it: update its `url` and its `sha256`, the digest that the release gives for the archive.

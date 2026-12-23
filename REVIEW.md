@@ -18,7 +18,7 @@ What no check of the repository tells:
 - A change of behavior of the backend that no test of `packages/backend/tests` covers.
 - A migration of `packages/backend/drizzle` that rebuilds `tasks`, `projects` or `tags`.
 - A `uses` of `.github/workflows` added or changed without `.github/workflows/actions.lock`.
-- A file the backend reads at runtime that the archive of a release does not hold.
+- A file that the archive of a release does not hold and that the backend reads after it started, which `mise run archive-check` does not tell.
 - A new word for a concept that the Vocabulary of `CLAUDE.md` or the code already names.
 - A task feature that fails or shows less with every integration disabled.
 - Code that shows or serves what an integration reads without checking that it is enabled (`useIsIntegrationEnabled`, `useEnabledSynchronizedIntegrationIds`, `useReadLinksOfEnabledIntegrations`, `requireEnabledIntegration`).

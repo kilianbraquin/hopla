@@ -47,7 +47,7 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 ## Release archive
 
-- The archive of a release (`mise run archive`) holds `packages/backend/src`, `packages/backend/drizzle`, the client build and the production dependencies, in the layout of the repository, and an installed Hopla runs the backend from it. A file the backend reads at runtime from another folder must be copied by the task: nothing fails without it but the installed application.
+- The archive of a release (`mise run archive`) holds `packages/backend/src`, `packages/backend/drizzle`, the client build and the production dependencies, in the layout of the repository, and an installed Hopla runs the backend from it. A file the backend reads at runtime from another folder must be copied by the task: `mise run archive-check`, which the CI runs, only fails without a file that the backend reads to start or to serve the client.
 - The archive is built once, on the runner of the CI, and runs on every Mac: a production dependency with a native binary would hold the one of the runner alone.
 
 ## Tests and seed
