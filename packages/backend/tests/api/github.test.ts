@@ -4,7 +4,6 @@ import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask } from "../../src/actions/tasks.ts";
 import { createGithubRoutes } from "../../src/api/github-routes.ts";
 import type { Database } from "../../src/database/client.ts";
-import { linkObservations } from "../../src/database/schema.ts";
 import type { GithubConnection } from "../../src/integrations/github/connection.ts";
 import type {
   GithubPullRequest,
@@ -106,19 +105,19 @@ test("GET /integrations/github/pull-requests/:owner/:repository/:number observes
   });
 });
 
-test("GET /integrations/github/pull-requests/:owner/:repository/:number observes no checks for a merged pull request", async () => {
-  createTaskWithPullRequest();
+test("GET /integrations/github/pull-requests/:owner/:repository/:number observes the checks of a merged pull request", async () => {
+  const taskId = createTaskWithPullRequest();
   githubPullRequestReading = {
     status: "found",
-    pullRequest: { ...PULL_REQUEST, status: "merged", checksState: null },
+    pullRequest: { ...PULL_REQUEST, status: "merged" },
   };
 
-  const response = await getGithubPullRequestResponse("acme/web/2104");
+  await getGithubPullRequestResponse("acme/web/2104");
 
-  expect(response.status).toBe(200);
-  expect(database.select({ kind: linkObservations.kind }).from(linkObservations).all()).toEqual([
-    { kind: "status" },
-  ]);
+  expect(getTask(database, { taskId })).toMatchObject({
+    linkStatuses: [{ url: PULL_REQUEST_URL, status: { service: "github", status: "merged" } }],
+    linkChecks: [{ url: PULL_REQUEST_URL, checks: { service: "github", state: "passing" } }],
+  });
 });
 
 test.each(["notFound", "unreachable"] as const)(

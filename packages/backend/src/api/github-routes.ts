@@ -43,7 +43,7 @@ export function createGithubRoutes(
           recordLinkObservationsOfPage(database, {
             url: `https://${GITHUB_HOST}/${owner}/${repository}/pull/${number}`,
             status: { service: "github", status },
-            checks: checksState === null ? undefined : { service: "github", state: checksState },
+            checks: { service: "github", state: checksState },
           });
           return context.json(reading.pullRequest, 200);
         }
