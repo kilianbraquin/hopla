@@ -84,6 +84,7 @@ export function ReadLinkRow({
   service,
   reference,
   isPending,
+  isUnreachable,
   page,
   readAt,
   observedStatus,
@@ -94,6 +95,7 @@ export function ReadLinkRow({
   service: LinkStatus["service"];
   reference: string;
   isPending: boolean;
+  isUnreachable: boolean;
   // Null when the page of the link cannot be read.
   page: ReadLinkPage | null;
   readAt: number;
@@ -106,11 +108,15 @@ export function ReadLinkRow({
   // it only stands in for them until the link is observed.
   const status = observedStatus ?? page?.status;
   const checks = observedChecks ?? page?.checks;
-  // A page that cannot be read any longer leaves its observations as they were, which would show a
-  // status and checks that no longer hold: only the ones with a signal are still shown.
   const isUnavailable = !isPending && page === null;
-  const hasStatus = !isUnavailable || statusSignal !== undefined;
-  const hasChecks = !isUnavailable || checksSignal !== undefined;
+  // A page that is gone or refused leaves its observations as they were, which would show a status
+  // and checks that no longer hold: only the ones with a signal are still shown. A service out of
+  // reach tells nothing against them.
+  const mayObservationsHold = !isUnavailable || isUnreachable;
+  const hasStatus = mayObservationsHold
+    ? isPending || status !== undefined
+    : statusSignal !== undefined;
+  const hasChecks = mayObservationsHold || checksSignal !== undefined;
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>

@@ -360,13 +360,10 @@ export async function fetchVersion(): Promise<Version> {
   return response.json();
 }
 
-// GitHub may refuse the requests without a token: the version is shown without the latest one.
-export async function fetchLatestVersion(): Promise<LatestVersion | null> {
+// GitHub refuses the requests without a token once they are too many, which passes: it fails as an
+// unreachable GitHub does, so that the latest version read before is kept.
+export async function fetchLatestVersion(): Promise<LatestVersion> {
   const response = await client.version.latest.$get();
-  if (response.status === BAD_GATEWAY) {
-    throwIfUnreachable(await response.json(), "GitHub");
-    return null;
-  }
   if (response.status !== 200) {
     throw new Error(`Reading the latest version failed with status ${response.status}`);
   }

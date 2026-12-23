@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { ReadLinkRow, type ReadLinkProps } from "@/components/task/task-read-link-row";
+import { UnreachableError } from "@/lib/api";
 import { useJiraIssue } from "@/lib/jira-issues";
 
 export function JiraIssueLinkRow({
@@ -9,6 +10,7 @@ export function JiraIssueLinkRow({
   const {
     data: issue,
     isPending,
+    error,
     dataUpdatedAt,
   } = useJiraIssue(new URL(props.url).hostname, issueKey);
   const isAvailable = issue !== undefined && issue !== null;
@@ -18,6 +20,7 @@ export function JiraIssueLinkRow({
       service="jira"
       reference={issueKey}
       isPending={isPending}
+      isUnreachable={error instanceof UnreachableError}
       readAt={dataUpdatedAt}
       page={
         isAvailable
