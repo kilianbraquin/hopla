@@ -102,14 +102,17 @@ export function ReadLinkRow({
   const statusSignal = signals.find((signal) => signal.kind === "status");
   const checksSignal = signals.find((signal) => signal.kind === "checks");
   const commentsSignal = signals.find((signal) => signal.kind === "comments");
-  // The observed status is the one the signals of the link come from. The one read with the page,
-  // which is not polled, can be older: it only stands in for it until the link is observed.
-  const status = observedStatus ?? page?.status;
+  // The signals of the link come from its observations. The page, which is not polled, can be older:
+  // it only stands in for them until the link is observed.
+  const { status, checks } =
+    observedStatus === undefined
+      ? { status: page?.status, checks: page?.checks }
+      : { status: observedStatus, checks: observedChecks };
   // A page that cannot be read any longer leaves its observations as they were, which would show a
-  // status and checks that no longer hold: only a signal still tells them.
+  // status and checks that no longer hold: only the ones with a signal are still shown.
   const isUnavailable = !isPending && page === null;
   const hasStatus = !isUnavailable || statusSignal !== undefined;
-  const checks = isUnavailable ? checksSignal?.value : (observedChecks ?? checksSignal?.value);
+  const hasChecks = !isUnavailable || checksSignal !== undefined;
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
@@ -136,7 +139,9 @@ export function ReadLinkRow({
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
       {hasStatus && <LinkStatusLine status={status} />}
-      {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
+      {hasChecks && checks !== undefined && checks.state !== "none" && (
+        <ChecksLine state={checks.state} />
+      )}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>
   );
