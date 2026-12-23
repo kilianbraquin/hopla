@@ -27,12 +27,12 @@ function countTasks(path: string): number {
 // SQLite only writes to the file before the end of a transaction once its cache is full, and a
 // crash then leaves a journal to roll back.
 function copyDatabaseDuringWrite(path: string): void {
-  database.$client.exec("pragma cache_size = 1; begin; delete from tasks");
-  database.$client.exec("create table filler (content text)");
-  const insertFiller = database.$client.prepare("insert into filler values (?)");
-  for (let row = 0; row < 100; row += 1) {
-    insertFiller.run("x".repeat(4096));
-  }
+  database.$client.exec(`
+    pragma cache_size = 1;
+    begin;
+    delete from tasks;
+    create table filler as select zeroblob(1000000) as content;
+  `);
   copyFileSync(databasePath, path);
   copyFileSync(`${databasePath}-journal`, `${path}-journal`);
   database.$client.exec("rollback");
