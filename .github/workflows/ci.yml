@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: jdx/mise-action@v5.6.2
@@ -43,7 +43,7 @@ jobs:
   archive:
     if: needs.release.outputs.release_created == 'true'
     needs: release
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
