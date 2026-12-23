@@ -1,7 +1,6 @@
 import type { TaskActor } from "@/lib/api";
+import { CLAUDE_CODE_NAME } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
-
-const CLAUDE_CODE_NAME = "Claude Code";
 
 // A session is named after its tool, when the tool has a name: its identifier tells the user
 // nothing.

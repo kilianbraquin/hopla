@@ -15,6 +15,14 @@ const WAITING_STATUS_REPLACEMENT = MIGRATIONS.filter(
   (migration) => migration.name === WAITING_STATUS_REPLACEMENT_NAME,
 );
 
+const GUIDE_SETTING_REMOVAL_NAME = "20261223194024_remove_getting_started_guide_setting";
+const MIGRATIONS_BEFORE_GUIDE_SETTING_REMOVAL = MIGRATIONS.filter(
+  (migration) => migration.name < GUIDE_SETTING_REMOVAL_NAME,
+);
+const GUIDE_SETTING_REMOVAL = MIGRATIONS.filter(
+  (migration) => migration.name === GUIDE_SETTING_REMOVAL_NAME,
+);
+
 const WAITING_TASK_WITH_LINK_TAG_AND_ACTOR = `
   insert into projects (id, name, color, position) values (1, 'billing', 'teal', 0);
   insert into tasks (id, title, description, status, project_id, created_at, updated_at) values (1, 'Review the invoice export', 'Cover the third quarter.', 'WAITING', 1, 1, 2);
@@ -125,4 +133,17 @@ test("replacing the waiting status gives no new task the id of a deleted one", (
     )
     .get();
   expect(newTask).toEqual({ id: 4 });
+});
+
+test("removing the setting of the getting started guide deletes its stored value and no other setting", () => {
+  applyMigrations(MIGRATIONS_BEFORE_GUIDE_SETTING_REMOVAL);
+  database.exec(`
+    insert into settings (key, value) values ('isGettingStartedGuideHidden', 'true'), ('newSessionPrompt', '"Resume {task}"');
+  `);
+
+  applyMigrations(GUIDE_SETTING_REMOVAL);
+
+  expect(database.prepare("select key, value from settings").all()).toEqual([
+    { key: "newSessionPrompt", value: '"Resume {task}"' },
+  ]);
 });

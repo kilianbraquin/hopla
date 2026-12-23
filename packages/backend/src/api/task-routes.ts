@@ -3,6 +3,10 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { CLIENT_ACTOR_ID } from "../actions/actors.ts";
 import { ProjectNotFoundError, TagNotFoundError, TaskNotFoundError } from "../actions/errors.ts";
+import {
+  createGettingStartedTasks,
+  createGettingStartedTasksInput,
+} from "../actions/getting-started-tasks.ts";
 import { dateTimeSchema, statusSchema, taskSortingSchema } from "../actions/schemas.ts";
 import { getTask, listTasks } from "../actions/task-queries.ts";
 import {
@@ -12,6 +16,7 @@ import {
   updateTask,
   updateTaskInput,
 } from "../actions/tasks.ts";
+import { MCP_SERVER_PATH } from "../coding-agent-setup.ts";
 import type { Database } from "../database/client.ts";
 import { booleanQueryParam, idQueryParam, repeatedQueryParam } from "./query-params.ts";
 import { taskParams } from "./task-params.ts";
@@ -48,6 +53,8 @@ const newTaskBody = createTaskInput.pick({
   links: true,
 });
 
+const gettingStartedTasksBody = createGettingStartedTasksInput.pick({ locale: true });
+
 const taskChangesBody = updateTaskInput.pick({
   title: true,
   description: true,
@@ -79,6 +86,14 @@ export function createTaskRoutes(database: Database) {
         }
         throw error;
       }
+    })
+    .post("/getting-started-tasks", zValidator("json", gettingStartedTasksBody), (context) => {
+      createGettingStartedTasks(database, {
+        ...context.req.valid("json"),
+        actorId: CLIENT_ACTOR_ID,
+        mcpServerUrl: `${new URL(context.req.url).origin}${MCP_SERVER_PATH}`,
+      });
+      return context.body(null, 204);
     })
     .get("/tasks/:id", zValidator("param", taskParams), (context) => {
       try {

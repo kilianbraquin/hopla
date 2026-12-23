@@ -261,8 +261,6 @@ for (const session of recentSessions) {
   seedRecentSession(database, projectIdsByName, session);
 }
 seedWorkingDirectories(database, projectIdsByName);
-// The sample database is the one of a user who is set up, who has hidden the guide.
-updateSettings(database, { isGettingStartedGuideHidden: true });
 seedInbox(database);
 mock.timers.reset();
 
