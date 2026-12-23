@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { INBOX_PAGE } from "@/lib/inbox-page";
+import { BACKEND_NETWORK_MODE } from "@/lib/network-modes";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
@@ -25,24 +26,17 @@ import { m } from "@/paraglide/messages.js";
 
 const REFETCH_INTERVAL_IN_MILLISECONDS = 15_000;
 
-// The backend runs on the machine of the browser: it answers without a network, where the default
-// mode would hold every request back until the browser is online.
-const NETWORK_MODE = "always";
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      networkMode: NETWORK_MODE,
-      // A page of a third party that could not be read without a network is cached as unavailable:
-      // `true` would skip it once the network is back, as it is still fresh.
-      refetchOnReconnect: "always",
+      networkMode: BACKEND_NETWORK_MODE,
       refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
       // The polling keeps a query fresh: a component that mounts reads it from the cache rather
       // than asking the backend again.
       staleTime: REFETCH_INTERVAL_IN_MILLISECONDS,
       retry: (failureCount, error) => !(error instanceof NotFoundError) && failureCount < 3,
     },
-    mutations: { networkMode: NETWORK_MODE },
+    mutations: { networkMode: BACKEND_NETWORK_MODE },
   },
 });
 
