@@ -1,12 +1,29 @@
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import ReactMarkdown, { type ExtraProps } from "react-markdown";
-import { Link } from "react-router";
+import { Link, useLinkClickHandler } from "react-router";
 import remarkBreaks from "remark-breaks";
 import { CopyableCodeBlock } from "@/components/copyable-code";
 import { remarkTaskReferences } from "@/lib/remark-task-references";
+import { useSelectedTaskPathOnCurrentPage } from "@/lib/selected-task";
+import { parseTaskPath, taskPath } from "@/lib/task-reference";
+
+// A click selects the task over the current page, while a new tab opens the address of the task.
+function TaskLink({ taskId, children }: { taskId: number; children: ReactNode }) {
+  const selectedTaskPathOnCurrentPage = useSelectedTaskPathOnCurrentPage();
+  const selectTask = useLinkClickHandler(selectedTaskPathOnCurrentPage(taskId));
+  return (
+    <a href={taskPath(taskId)} onClick={selectTask}>
+      {children}
+    </a>
+  );
+}
 
 function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<"a"> & ExtraProps) {
+  const linkedTaskId = href === undefined ? null : parseTaskPath(href);
+  if (linkedTaskId !== null) {
+    return <TaskLink taskId={linkedTaskId}>{children}</TaskLink>;
+  }
   const leadsToAPageOfTheClient = href !== undefined && href.startsWith("/");
   if (leadsToAPageOfTheClient) {
     return <Link to={href}>{children}</Link>;

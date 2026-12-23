@@ -1,7 +1,7 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -38,7 +38,7 @@ import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { STATUS_LABELS } from "@/lib/format";
 import { useProjects } from "@/lib/projects";
-import { selectedTaskPath } from "@/lib/selected-task";
+import { useSelectedTaskPathOnCurrentPage } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
@@ -64,8 +64,8 @@ function NewTaskForm({
   save,
   onSaved,
 }: {
-  save: (newTask: NewTaskFields) => Promise<void>;
-  onSaved: () => void;
+  save: (newTask: NewTaskFields) => Promise<number>;
+  onSaved: (createdTaskId: number) => void;
 }) {
   const queryClient = useQueryClient();
   const projects = useProjects();
@@ -78,9 +78,9 @@ function NewTaskForm({
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
-    onSuccess: async () => {
+    onSuccess: async (createdTaskId) => {
       await invalidateDatabaseQueries(queryClient);
-      onSaved();
+      onSaved(createdTaskId);
     },
     onError: () => toast.error(m.task_create_failed()),
   });
@@ -172,6 +172,10 @@ function NewTaskForm({
   );
 }
 
+function createTaskFromFields({ title, status, projectId }: NewTaskFields): Promise<number> {
+  return createTask({ title, status, projectId: projectId ?? undefined });
+}
+
 export function NewTaskDialog({
   open,
   onOpenChange,
@@ -180,6 +184,18 @@ export function NewTaskDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
+  const selectedTaskPathOnCurrentPage = useSelectedTaskPathOnCurrentPage();
+
+  function selectTask(taskId: number) {
+    void navigate(selectedTaskPathOnCurrentPage(taskId));
+  }
+
+  // The toast of a created task outlives the page the task was created from: it selects the task
+  // over the page shown when it is clicked.
+  const selectTaskRef = useRef(selectTask);
+  useEffect(() => {
+    selectTaskRef.current = selectTask;
+  });
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -187,19 +203,17 @@ export function NewTaskDialog({
     }
   });
 
-  async function createTaskAndSelectIt({ title, status, projectId }: NewTaskFields) {
-    const createdTaskId = await createTask({
-      title,
-      status,
-      projectId: projectId ?? undefined,
+  function closeAndOfferToOpenTask(createdTaskId: number) {
+    onOpenChange(false);
+    toast(m.task_created(), {
+      action: { label: m.task_open(), onClick: () => selectTaskRef.current(createdTaskId) },
     });
-    await navigate(selectedTaskPath(createdTaskId, projectId));
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} aria-describedby={undefined}>
-        <NewTaskForm save={createTaskAndSelectIt} onSaved={() => onOpenChange(false)} />
+        <NewTaskForm save={createTaskFromFields} onSaved={closeAndOfferToOpenTask} />
       </DialogContent>
     </Dialog>
   );

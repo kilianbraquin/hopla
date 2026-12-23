@@ -27,7 +27,7 @@ import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
 import { SETTINGS_PAGE } from "@/lib/settings-page";
-import { selectedTaskPath } from "@/lib/selected-task";
+import { useSelectedTaskPathOnCurrentPage } from "@/lib/selected-task";
 import { useTags } from "@/lib/tags";
 import { taskQueryOptions } from "@/lib/task-query";
 import { parseTaskReference } from "@/lib/task-reference";
@@ -196,6 +196,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   });
   const fuse = useMemo(() => new Fuse(activeTasks ?? [], TASK_FUSE_OPTIONS), [activeTasks]);
   const pageGroups = useSearchablePageGroups();
+  const selectedTaskPathOnCurrentPage = useSelectedTaskPathOnCurrentPage();
 
   const trimmedQuery = query.trim();
   const isSearching = trimmedQuery !== "";
@@ -273,7 +274,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
         {listedTasks.length > 0 && (
           <CommandGroup heading={isSearching ? m.search_tasks() : m.search_recently_modified()}>
             {listedTasks.map((task) => {
-              const path = selectedTaskPath(task.id, task.project?.id ?? null);
+              const path = selectedTaskPathOnCurrentPage(task.id);
               return (
                 <SearchItem
                   key={task.id}
