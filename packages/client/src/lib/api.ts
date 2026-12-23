@@ -426,13 +426,10 @@ export async function fetchJiraIssue(site: string, key: string): Promise<JiraIss
     param: { key },
     query: { site },
   });
-  if (response.status === NOT_FOUND) {
-    return null;
+  if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
+    throw new UnreachableError(`${site} is out of reach`);
   }
-  if (response.status === BAD_GATEWAY) {
-    if ((await response.json()).status === "unreachable") {
-      throw new UnreachableError(`${site} is out of reach`);
-    }
+  if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }
   if (response.status !== 200) {
@@ -487,13 +484,10 @@ export async function fetchGithubPullRequest(
   const response = await client.integrations.github["pull-requests"][":owner"][":repository"][
     ":number"
   ].$get({ param: { owner, repository, number: String(number) } });
-  if (response.status === NOT_FOUND) {
-    return null;
+  if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
+    throw new UnreachableError("GitHub is out of reach");
   }
-  if (response.status === BAD_GATEWAY) {
-    if ((await response.json()).status === "unreachable") {
-      throw new UnreachableError("GitHub is out of reach");
-    }
+  if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }
   if (response.status !== 200) {

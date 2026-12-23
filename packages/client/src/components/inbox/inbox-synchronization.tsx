@@ -1,6 +1,6 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
 import { onlineManager } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
 import type { Synchronization } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
@@ -28,18 +28,12 @@ export function InboxSynchronizationFailures({
     (service) => synchronization?.[service] === "unreachable",
   );
   const { mutate: synchronize } = useSynchronizationMutation();
+  const isOnline = useSyncExternalStore(onlineManager.subscribe, () => onlineManager.isOnline());
   useEffect(() => {
-    if (!hasUnreachableService) {
-      return undefined;
+    if (hasUnreachableService && isOnline) {
+      synchronize();
     }
-    function synchronizeWhenOnline() {
-      if (onlineManager.isOnline()) {
-        synchronize();
-      }
-    }
-    synchronizeWhenOnline();
-    return onlineManager.subscribe(synchronizeWhenOnline);
-  }, [hasUnreachableService, synchronize]);
+  }, [hasUnreachableService, isOnline, synchronize]);
 
   if (failedServices.length === 0) {
     return null;

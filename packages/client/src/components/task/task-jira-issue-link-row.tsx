@@ -1,20 +1,22 @@
 import type { ComponentProps } from "react";
 import { ReadLinkRow, type ReadLinkProps } from "@/components/task/task-read-link-row";
-import { isFirstReadPending } from "@/lib/first-reads";
 import { useJiraIssue } from "@/lib/jira-issues";
 
 export function JiraIssueLinkRow({
   issueKey,
   ...props
 }: ReadLinkProps & { issueKey: string } & ComponentProps<"a">) {
-  const issueQuery = useJiraIssue(new URL(props.url).hostname, issueKey);
-  const { data: issue, dataUpdatedAt } = issueQuery;
+  const {
+    data: issue,
+    isFetched,
+    dataUpdatedAt,
+  } = useJiraIssue(new URL(props.url).hostname, issueKey);
   return (
     <ReadLinkRow
       {...props}
       service="jira"
       reference={issueKey}
-      isPending={isFirstReadPending(issueQuery)}
+      isPending={!isFetched}
       readAt={dataUpdatedAt}
       page={
         issue === undefined || issue === null
