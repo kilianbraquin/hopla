@@ -82,6 +82,16 @@ function observedIssue(
   return { key, status, latestUnansweredCommentAt };
 }
 
+function observedPullRequest(
+  status: GithubPullRequest["status"],
+  checksState: GithubPullRequest["checksState"],
+): GithubPullRequestObservationsReading {
+  return {
+    status: "found",
+    pullRequestObservations: [{ status, latestUnansweredCommentAt: null, checksState }],
+  };
+}
+
 function signaledStatuses() {
   return listSignaledTasks(database).flatMap((task) =>
     task.signals.map((signal) => ({ url: signal.url, value: signal.value })),
@@ -463,21 +473,11 @@ test("a comment written between two synchronizations signals its task", async ()
 });
 
 test("checks that fail between two synchronizations signal their task", async () => {
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
-    ],
-  };
+  pullRequestObservationsReading = observedPullRequest("reviewNeeded", "passing");
   const synchronizer = createTestSynchronizer();
   await synchronizer.synchronize();
 
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "failing" },
-    ],
-  };
+  pullRequestObservationsReading = observedPullRequest("reviewNeeded", "failing");
   await synchronizer.synchronize();
 
   expect(listSignaledTasks(database)[0]?.signals).toMatchObject([
@@ -490,7 +490,7 @@ test("checks that fail between two synchronizations signal their task", async ()
   ]);
 });
 
-test("a synchronization records running checks, and the ones of a pull request once merged", async () => {
+test("a synchronization records running checks", async () => {
   function storedChecks() {
     return database
       .select({ value: linkObservations.value })
@@ -499,57 +499,30 @@ test("a synchronization records running checks, and the ones of a pull request o
       .all();
   }
   const synchronizer = createTestSynchronizer();
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "failing" },
-    ],
-  };
+  pullRequestObservationsReading = observedPullRequest("reviewNeeded", "failing");
   await synchronizer.synchronize();
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "running" },
-    ],
-  };
+  pullRequestObservationsReading = observedPullRequest("reviewNeeded", "running");
   await synchronizer.synchronize();
+
   expect(storedChecks()).toEqual([{ value: { service: "github", state: "running" } }]);
-
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "merged", latestUnansweredCommentAt: null, checksState: "passing" },
-    ],
-  };
-  await synchronizer.synchronize();
-
-  expect(storedChecks()).toEqual([{ value: { service: "github", state: "passing" } }]);
 });
 
 test("failing checks fixed and merged between two synchronizations no longer signal their task", async () => {
-  function observedPullRequest(
-    status: GithubPullRequest["status"],
-    checksState: GithubPullRequest["checksState"],
-  ): GithubPullRequestObservationsReading {
-    return {
-      status: "found",
-      pullRequestObservations: [{ status, latestUnansweredCommentAt: null, checksState }],
-    };
-  }
-  function signalKinds() {
-    return listSignaledTasks(database).flatMap((task) => task.signals.map((signal) => signal.kind));
-  }
   const synchronizer = createTestSynchronizer();
   pullRequestObservationsReading = observedPullRequest("reviewNeeded", "passing");
   await synchronizer.synchronize();
   pullRequestObservationsReading = observedPullRequest("reviewNeeded", "failing");
   await synchronizer.synchronize();
-  expect(signalKinds()).toEqual(["checks"]);
+  expect(signaledStatuses()).toEqual([
+    { url: PULL_REQUEST_URL, value: { service: "github", state: "failing" } },
+  ]);
 
   pullRequestObservationsReading = observedPullRequest("merged", "passing");
   await synchronizer.synchronize();
 
-  expect(signalKinds()).toEqual(["status"]);
+  expect(signaledStatuses()).toEqual([
+    { url: PULL_REQUEST_URL, value: { service: "github", status: "merged" } },
+  ]);
 });
 
 test("a comment written on an issue between two synchronizations signals its task", async () => {

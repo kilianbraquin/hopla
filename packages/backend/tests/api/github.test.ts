@@ -105,21 +105,6 @@ test("GET /integrations/github/pull-requests/:owner/:repository/:number observes
   });
 });
 
-test("GET /integrations/github/pull-requests/:owner/:repository/:number observes the checks of a merged pull request", async () => {
-  const taskId = createTaskWithPullRequest();
-  githubPullRequestReading = {
-    status: "found",
-    pullRequest: { ...PULL_REQUEST, status: "merged" },
-  };
-
-  await getGithubPullRequestResponse("acme/web/2104");
-
-  expect(getTask(database, { taskId })).toMatchObject({
-    linkStatuses: [{ url: PULL_REQUEST_URL, status: { service: "github", status: "merged" } }],
-    linkChecks: [{ url: PULL_REQUEST_URL, checks: { service: "github", state: "passing" } }],
-  });
-});
-
 test.each(["notFound", "unreachable"] as const)(
   "GET /integrations/github/pull-requests/:owner/:repository/:number observes nothing when the reading is %s",
   async (status) => {

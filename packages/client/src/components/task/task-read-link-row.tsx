@@ -104,10 +104,8 @@ export function ReadLinkRow({
   const commentsSignal = signals.find((signal) => signal.kind === "comments");
   // The signals of the link come from its observations. The page, which is not polled, can be older:
   // it only stands in for them until the link is observed.
-  const { status, checks } =
-    observedStatus === undefined
-      ? { status: page?.status, checks: page?.checks }
-      : { status: observedStatus, checks: observedChecks };
+  const status = observedStatus ?? page?.status;
+  const checks = observedChecks ?? page?.checks;
   // A page that cannot be read any longer leaves its observations as they were, which would show a
   // status and checks that no longer hold: only the ones with a signal are still shown.
   const isUnavailable = !isPending && page === null;
