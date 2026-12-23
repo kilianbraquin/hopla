@@ -211,10 +211,14 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
             const observedStatus = task.linkStatuses.find(
               (linkStatus) => linkStatus.url === url,
             )?.status;
+            const observedChecks = task.linkChecks.find(
+              (linkChecks) => linkChecks.url === url,
+            )?.checks;
             return (
               <LinkItem key={url} {...linkItemProps(url)}>
                 {renderRow({
                   observedStatus,
+                  observedChecks,
                   signals: signals.filter((signal) => signal.url === url),
                 })}
               </LinkItem>

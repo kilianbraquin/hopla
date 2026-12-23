@@ -256,7 +256,7 @@
   "integration_github_connection_check": "Vérifier à nouveau",
   "integration_github_unreachable": "Impossible de joindre GitHub",
   "integration_signals": "Signaux",
-  "integration_signals_description": "Ce qui s'affiche sur les tâches",
+  "integration_signals_description": "Ce qui est signalé comme nouveau sur les tâches",
   "integration_signal_status": "Changements de statut",
   "integration_signal_comments": "Commentaires sans réponse",
   "integration_signal_checks": "CI qui réussit ou échoue",
