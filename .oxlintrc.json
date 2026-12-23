@@ -11,7 +11,7 @@
   "ignorePatterns": ["packages/client/src/components/ui", "packages/client/src/hooks"],
   "overrides": [
     {
-      "files": ["packages/backend/src/links/**"],
+      "files": ["packages/backend/src/links/**", "packages/backend/src/coding-agent-setup.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",

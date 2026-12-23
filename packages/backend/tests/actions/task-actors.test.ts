@@ -22,7 +22,7 @@ function actorsOf(taskId: number) {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(CREATED_AT);
   database = openTestDatabase();
   taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });

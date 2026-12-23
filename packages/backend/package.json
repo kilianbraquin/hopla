@@ -1,7 +1,7 @@
 {
   "name": "@hopla/backend",
   "private": true,
-  "description": "Backend of Hopla: the SQLite database, the MCP server and the read API",
+  "description": "Backend of Hopla: the SQLite database, the MCP server and the API",
   "license": "MIT",
   "author": "Kilian Braquin",
   "repository": {
@@ -16,7 +16,7 @@
     "./link-addresses": "./src/links/addresses.ts"
   },
   "scripts": {
-    "dev": "../../bin/hopla --watch",
+    "dev": "node --watch src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc",
     "db:generate": "drizzle-kit generate",
