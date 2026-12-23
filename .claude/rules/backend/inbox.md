@@ -9,8 +9,8 @@ paths:
 # Inbox: observations, signals and task suggestions
 
 - Record a link observed for the first time as seen, so that a link just added signals nothing.
-- Record as seen a new value that tells nothing the user has not seen (`isSeenValueKept`): a status always tells something, and comments only a comment written after the one last seen, so that a deleted comment or one the user answered signals nothing.
-- Signal the checks of a pull request only once they finished, and leave the result last seen as it is while they run or are none, as the next result is compared with it: a synchronization reads them while they run or not depending on when it runs, which would signal one push and not the next.
+- Record as seen a status or comments that tell nothing the user has not seen (`isSeenValueKept`): a status always tells something, and comments only a comment written after the one last seen, so that a deleted comment or one the user answered signals nothing.
+- Signal the checks of a pull request only once they finished, and never record running or none in place of a result last seen, which the next result is compared with: whether a synchronization reads the checks while they run depends on when it runs, which would signal one push and not the next. Record the first result of a link as seen.
 - Record the status that a route reads with the page of a link as an observation of every link of an active task to that page (`recordLinkObservationsOfPage`): a status the user sees before it is observed is signaled as new by the next synchronization.
 - Move the modification date of the task of an observation that becomes a signal of an enabled kind (`moveTaskModificationDate`), without recording a change: its task goes up the lists sorted by that date, and the synchronization is not an actor.
 - Keep whether a suggestion is ignored when `replaceTaskSuggestions` makes it again, and delete one that is no longer made, so that it is listed again if it comes back.
