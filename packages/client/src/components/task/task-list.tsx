@@ -304,11 +304,11 @@ export function TaskList({
 
   return (
     <PageColumn>
-      <div className="mb-6 flex flex-col gap-3">
+      <div className="mb-6 flex flex-col gap-4">
         <PageHeader>
           {title}
           <PageActions>
-            {renderStatusFilter("@max-2xl/page-column:hidden")}
+            {renderStatusFilter("ml-4 @max-2xl/page-column:hidden")}
             {taskDisplays !== undefined && (
               <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
             )}
