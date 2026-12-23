@@ -112,6 +112,17 @@ test("a project created after a deletion goes last and the projects left are sti
   expect(listProjectIds()).toEqual([billingId, backendId, mobileId]);
 });
 
+test("deleting a project closes the gap it leaves, so that the last one left is still moved", () => {
+  const websiteId = createProject(database, { actorId: "agent-00000001", name: "website" });
+  const billingId = createProject(database, { actorId: "agent-00000001", name: "billing" });
+  const mobileId = createProject(database, { actorId: "agent-00000001", name: "mobile" });
+
+  deleteProject(database, { actorId: "agent-00000001", projectId: websiteId });
+  moveProject(database, { actorId: "agent-00000001", projectId: mobileId, position: 0 });
+
+  expect(listProjectIds()).toEqual([mobileId, billingId]);
+});
+
 test("a project is renamed and keeps its tasks", () => {
   const projectId = createProject(database, { actorId: "agent-00000001", name: "billing" });
   assignProject(database, { actorId: "agent-00000001", taskId, projectId });

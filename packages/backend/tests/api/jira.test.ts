@@ -29,6 +29,7 @@ let checkedJiraCredentials: JiraCredentials[];
 let jiraIssueReading: JiraIssueReading;
 let readJiraIssues: { credentials: JiraCredentials; key: string }[];
 let keychainApiTokens: Map<string, string>;
+let keychainFailure: Error | undefined;
 
 const JIRA_ISSUE: JiraIssue = {
   type: "Story",
@@ -55,6 +56,9 @@ function createRoutes() {
     },
     readApiToken: async (connection) => keychainApiTokens.get(keychainKeyOf(connection)),
     writeApiToken: async ({ apiToken, ...connection }) => {
+      if (keychainFailure !== undefined) {
+        throw keychainFailure;
+      }
       keychainApiTokens.set(keychainKeyOf(connection), apiToken);
     },
   });
@@ -104,6 +108,7 @@ beforeEach(() => {
   jiraIssueReading = { status: "found", issue: JIRA_ISSUE };
   readJiraIssues = [];
   keychainApiTokens = new Map();
+  keychainFailure = undefined;
 });
 
 test("GET /integrations/jira/connection returns nothing until Jira is connected", async () => {
@@ -182,6 +187,15 @@ test("PUT /integrations/jira/connection stores the cloud id of the credentials J
   expect(response.status).toBe(204);
   expect(getJiraConnection(database)).toEqual({ ...JIRA_CONNECTION, cloudId: CLOUD_ID });
   expect([...keychainApiTokens]).toEqual([[keychainKeyOf(JIRA_CONNECTION), "stored-token"]]);
+});
+
+test("PUT /integrations/jira/connection stores no connection when the keychain does not take its token", async () => {
+  keychainFailure = new Error("The keychain is locked");
+
+  const response = await putJiraConnection(JIRA_CREDENTIALS);
+
+  expect(response.status).toBe(500);
+  expect(getJiraConnection(database)).toBeUndefined();
 });
 
 test("PUT /integrations/jira/connection refuses a cloud id, which the site alone tells", async () => {
