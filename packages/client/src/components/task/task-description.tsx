@@ -8,9 +8,10 @@ import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { m } from "@/paraglide/messages.js";
 
 function isClickOnTheTextItself(event: MouseEvent<HTMLElement>): boolean {
-  const isOnLink = event.target instanceof Element && event.target.closest("a") !== null;
+  const isOnLinkOrButton =
+    event.target instanceof Element && event.target.closest("a, button") !== null;
   const endsTextSelection = window.getSelection()?.isCollapsed === false;
-  return !isOnLink && !endsTextSelection;
+  return !isOnLinkOrButton && !endsTextSelection;
 }
 
 function DescriptionField({

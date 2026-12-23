@@ -1,6 +1,6 @@
 import { IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Fragment } from "react";
+import { Fragment, type ReactNode, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -10,6 +10,47 @@ function copyCode(code: string) {
   navigator.clipboard.writeText(code).then(
     () => toast.success(m.code_copied()),
     () => toast.error(m.code_copy_failed()),
+  );
+}
+
+function CopyCodeButton({ onCopy, className }: { onCopy: () => void; className?: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className={className}
+          aria-label={m.action_copy()}
+          onClick={onCopy}
+        >
+          <IconCopy aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{m.action_copy()}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function CopyableCodeBlock({ children }: { children: ReactNode }) {
+  const codeRef = useRef<HTMLPreElement>(null);
+
+  function copyBlock() {
+    if (codeRef.current !== null) {
+      copyCode(codeRef.current.textContent.trimEnd());
+    }
+  }
+
+  return (
+    <div className="relative my-4 first:mt-0 last:mb-0">
+      <pre ref={codeRef} className="my-0 pr-10 whitespace-pre-wrap">
+        {children}
+      </pre>
+      <CopyCodeButton
+        className="absolute top-1.5 right-1.5 text-muted-foreground"
+        onCopy={copyBlock}
+      />
+    </div>
   );
 }
 
@@ -45,19 +86,7 @@ function LabeledCommand({ label, command, className }: CommandProps & { label: s
     >
       <div className="flex items-center gap-1 pr-1">
         <span className="min-w-0 flex-1 text-xs text-muted-foreground">{label}</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={m.action_copy()}
-              onClick={() => copyCode(command)}
-            >
-              <IconCopy aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{m.action_copy()}</TooltipContent>
-        </Tooltip>
+        <CopyCodeButton onCopy={() => copyCode(command)} />
       </div>
       <code className="block pr-3 font-mono text-xs wrap-anywhere">
         {/* A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command. */}

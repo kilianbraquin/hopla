@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import ReactMarkdown, { type ExtraProps } from "react-markdown";
 import { Link } from "react-router";
 import remarkBreaks from "remark-breaks";
+import { CopyableCodeBlock } from "@/components/copyable-code";
 import { remarkTaskReferences } from "@/lib/remark-task-references";
 
 function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<"a"> & ExtraProps) {
@@ -15,6 +16,10 @@ function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<
       {children}
     </a>
   );
+}
+
+function MarkdownCodeBlock({ children }: ComponentProps<"pre">) {
+  return <CopyableCodeBlock>{children}</CopyableCodeBlock>;
 }
 
 const INLINE_CODE_STYLE =
@@ -35,7 +40,10 @@ export function Markdown({ children, className }: { children: string; className?
     >
       <ReactMarkdown
         remarkPlugins={[remarkBreaks, remarkTaskReferences]}
-        components={{ a: MarkdownLink }}
+        components={{
+          a: MarkdownLink,
+          pre: MarkdownCodeBlock,
+        }}
       >
         {children}
       </ReactMarkdown>
