@@ -52,6 +52,8 @@ curl http://127.0.0.1:2282/health
 hopla open
 ```
 
+Install it as an application from the browser, so that it opens in its own window instead of a tab among the others: with the install icon of the address bar in Chrome or Edge, or with File > Add to Dock in Safari 17 or later. Firefox cannot install it.
+
 ## Claude Code
 
 Declare the MCP server of the service for every project:

@@ -29,7 +29,8 @@ export function createGettingStartedTasks(
   input: z.input<typeof createGettingStartedTasksInput>,
 ): void {
   const { actorId, locale, mcpServerUrl } = createGettingStartedTasksInput.parse(input);
-  const { agentConnection, workflowChoice, integrations } = GETTING_STARTED_TASK_TEXTS[locale];
+  const { agentConnection, workflowChoice, integrations, applicationInstallation } =
+    GETTING_STARTED_TASK_TEXTS[locale];
 
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
@@ -38,6 +39,7 @@ export function createGettingStartedTasks(
     }
 
     // A list shows the last created task first among the ones of a status.
+    insertTask(transaction, actorId, { ...applicationInstallation, status: "BACKLOG" });
     insertTask(transaction, actorId, { ...integrations, status: "BACKLOG" });
     insertTask(transaction, actorId, { ...workflowChoice, status: "TODO" });
     const taskId = insertTask(transaction, actorId, {
