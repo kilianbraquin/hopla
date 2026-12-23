@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
-import { backUpDatabase, backUpDatabaseBeforeMigration } from "./database/backup.ts";
+import { backUpDatabaseBeforeMigration, runDailyBackup } from "./database/backup.ts";
 import { listPendingMigrationNames, openDatabase } from "./database/client.ts";
 import { requireBackendPort, requireEnvironmentVariable } from "./environment.ts";
 import { isTestedNodeVersion, TESTED_NODE_MAJOR } from "./node-version.ts";
@@ -33,10 +33,10 @@ export async function startBackend(): Promise<void> {
     if (nextMigrationName !== undefined) {
       await backUpDatabaseBeforeMigration(databasePath, backupFolder, nextMigrationName);
     }
-    await backUpDatabase(databasePath, backupFolder, new Date());
+    await runDailyBackup(databasePath, backupFolder, new Date());
   }
   setInterval(
-    () => void backUpDatabase(databasePath, backupFolder, new Date()),
+    () => void runDailyBackup(databasePath, backupFolder, new Date()),
     BACKUP_INTERVAL_IN_MILLISECONDS,
   );
 
