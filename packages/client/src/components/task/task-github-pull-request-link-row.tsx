@@ -28,10 +28,7 @@ export function GithubPullRequestLinkRow({
           ? {
               title: pullRequest.title,
               status: { service: "github", status: pullRequest.status },
-              checks:
-                pullRequest.checksState === null
-                  ? undefined
-                  : { service: "github", state: pullRequest.checksState },
+              checks: { service: "github", state: pullRequest.checksState },
             }
           : null
       }

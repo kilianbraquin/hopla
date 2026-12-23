@@ -116,7 +116,7 @@ test("the observations follow the pull requests they were asked for", async () =
     status: "found",
     pullRequestObservations: [
       { status: "approved", latestUnansweredCommentAt: null, checksState: "none" },
-      { status: "merged", latestUnansweredCommentAt: null, checksState: null },
+      { status: "merged", latestUnansweredCommentAt: null, checksState: "none" },
     ],
   });
 });
@@ -208,7 +208,7 @@ function answerWithChecks(state: string, checksState: string | null): typeof fet
 async function readChecksState(
   state: string,
   checksState: string | null,
-): Promise<string | null | undefined> {
+): Promise<string | undefined> {
   const reading = await readPullRequestObservations(
     TOKEN,
     [WEB_PULL_REQUEST],
@@ -232,9 +232,11 @@ test("an open pull request without any check is told as having none", async () =
   expect(await readChecksState("OPEN", null)).toBe("none");
 });
 
-test("the checks of a merged or a closed pull request have no state", async () => {
-  expect(await readChecksState("MERGED", "FAILURE")).toBeNull();
-  expect(await readChecksState("CLOSED", "FAILURE")).toBeNull();
+test("the checks of a merged or a closed pull request keep their state", async () => {
+  expect(await readChecksState("MERGED", "SUCCESS")).toBe("passing");
+  expect(await readChecksState("MERGED", "PENDING")).toBe("running");
+  expect(await readChecksState("CLOSED", "FAILURE")).toBe("failing");
+  expect(await readChecksState("CLOSED", null)).toBe("none");
 });
 
 test("the latest comment of someone else is unanswered", async () => {
