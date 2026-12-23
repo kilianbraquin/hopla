@@ -1,9 +1,13 @@
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { TaskDescription } from "@/components/task/task-description";
-import { TaskLinks } from "@/components/task/task-links";
+import { NewLink, TaskLinks } from "@/components/task/task-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
+import {
+  PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME,
+  TaskPropertyAddButton,
+} from "@/components/task/task-property-add-button";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
@@ -18,6 +22,30 @@ function PropertyRow({ label, children }: { label: string; children: ReactNode }
       <div className="flex h-8 items-center text-sm text-muted-foreground">{label}</div>
       <div className="flex min-h-8 min-w-0 items-center">{children}</div>
     </div>
+  );
+}
+
+function LinksPropertyRow({ task }: { task: TaskDetails }) {
+  const [isAdding, setIsAdding] = useState(false);
+  // The field stays open when a link is added from elsewhere, so that what is typed in it is not
+  // lost.
+  if (task.links.length > 0 && !isAdding) {
+    return null;
+  }
+  return (
+    <PropertyRow label={m.label_links()}>
+      {isAdding ? (
+        <NewLink
+          taskId={task.id}
+          className={cn(PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME, "min-w-0 flex-1 py-1")}
+          onStopAdding={() => setIsAdding(false)}
+        />
+      ) : (
+        <TaskPropertyAddButton onClick={() => setIsAdding(true)}>
+          {m.link_add()}
+        </TaskPropertyAddButton>
+      )}
+    </PropertyRow>
   );
 }
 
@@ -36,6 +64,7 @@ function TaskPropertiesCard({ task }: { task: TaskDetails }) {
           <TaskTags task={task} />
         </PropertyRow>
       )}
+      <LinksPropertyRow task={task} />
     </div>
   );
 }
