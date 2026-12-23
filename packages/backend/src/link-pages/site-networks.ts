@@ -5,7 +5,7 @@ import { BlockList, isIP } from "node:net";
 // nowhere, when its name leads to no address.
 export type SiteNetwork = "public" | "private" | "notFound";
 
-type HostnameResolver = (hostname: string) => Promise<string[]>;
+type HostnameLookup = (hostname: string, options: { all: true }) => Promise<{ address: string }[]>;
 
 const UNRESOLVED_HOSTNAME_ERROR_CODES = ["ENOTFOUND", "EAI_AGAIN"];
 
@@ -43,9 +43,12 @@ function isUnresolvedHostnameError(error: unknown): boolean {
   );
 }
 
-async function resolveHostname(hostname: string): Promise<string[]> {
+async function resolveHostname(
+  hostname: string,
+  lookUpHostname: HostnameLookup,
+): Promise<string[]> {
   try {
-    const addresses = await lookup(hostname, { all: true });
+    const addresses = await lookUpHostname(hostname, { all: true });
     return addresses.map(({ address }) => address);
   } catch (error) {
     if (isUnresolvedHostnameError(error)) {
@@ -64,10 +67,11 @@ function hostnameWithoutBrackets({ hostname }: URL): string {
 // may reach any of them.
 export async function findSiteNetwork(
   url: URL,
-  resolve: HostnameResolver = resolveHostname,
+  lookUpHostname: HostnameLookup = lookup,
 ): Promise<SiteNetwork> {
   const hostname = hostnameWithoutBrackets(url);
-  const addresses = isIP(hostname) === 0 ? await resolve(hostname) : [hostname];
+  const addresses =
+    isIP(hostname) === 0 ? await resolveHostname(hostname, lookUpHostname) : [hostname];
   if (addresses.length === 0) {
     return "notFound";
   }

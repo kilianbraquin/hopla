@@ -1,12 +1,18 @@
 import { expect, test } from "vitest";
 import { findSiteNetwork } from "../../src/link-pages/site-networks.ts";
 
-function resolveTo(...addresses: string[]) {
-  return async () => addresses;
+function findAddresses(...addresses: string[]) {
+  return async () => addresses.map((address) => ({ address }));
 }
 
-async function refuseToResolve(hostname: string): Promise<string[]> {
-  throw new Error(`The name ${hostname} was resolved although it is an address`);
+function failWithCode(code: string) {
+  return async () => {
+    throw Object.assign(new Error(`The lookup failed with ${code}`), { code });
+  };
+}
+
+async function refuseToLookUp(hostname: string): Promise<never> {
+  throw new Error(`The name ${hostname} was looked up although it is an address`);
 }
 
 test.each([
@@ -27,7 +33,7 @@ test.each([
   "http://[fe80::1]/",
   "http://[::ffff:192.168.1.1]/",
 ])("findSiteNetwork tells that the address of %s is private", async (url) => {
-  expect(await findSiteNetwork(new URL(url), refuseToResolve)).toBe("private");
+  expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("private");
 });
 
 test.each([
@@ -36,22 +42,22 @@ test.each([
   "http://100.128.0.1/",
   "https://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/",
 ])("findSiteNetwork tells that the address of %s is public", async (url) => {
-  expect(await findSiteNetwork(new URL(url), refuseToResolve)).toBe("public");
+  expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("public");
 });
 
-test("findSiteNetwork resolves the name of the site", async () => {
-  const resolvedHostnames: string[] = [];
+test("findSiteNetwork looks up the name of the site", async () => {
+  const lookedUpHostnames: string[] = [];
 
   const network = await findSiteNetwork(
     new URL("https://docs.example.com:8443/start"),
     async (hostname) => {
-      resolvedHostnames.push(hostname);
-      return ["93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"];
+      lookedUpHostnames.push(hostname);
+      return [{ address: "93.184.215.14" }, { address: "2606:2800:21f:cb07:6820:80da:af6b:8b2c" }];
     },
   );
 
   expect(network).toBe("public");
-  expect(resolvedHostnames).toEqual(["docs.example.com"]);
+  expect(lookedUpHostnames).toEqual(["docs.example.com"]);
 });
 
 test.each([["127.0.0.1"], ["::1"], ["192.168.1.20"], ["93.184.215.14", "10.0.0.5"]])(
@@ -59,7 +65,7 @@ test.each([["127.0.0.1"], ["::1"], ["192.168.1.20"], ["93.184.215.14", "10.0.0.5
   async (...addresses) => {
     const network = await findSiteNetwork(
       new URL("https://intranet.example.com/"),
-      resolveTo(...addresses),
+      findAddresses(...addresses),
     );
 
     expect(network).toBe("private");
@@ -67,7 +73,7 @@ test.each([["127.0.0.1"], ["::1"], ["192.168.1.20"], ["93.184.215.14", "10.0.0.5
 );
 
 test("findSiteNetwork finds no network for a name that leads to no address", async () => {
-  const network = await findSiteNetwork(new URL("https://nowhere.example.com/"), resolveTo());
+  const network = await findSiteNetwork(new URL("https://nowhere.example.com/"), findAddresses());
 
   expect(network).toBe("notFound");
 });
@@ -76,6 +82,20 @@ test("findSiteNetwork finds localhost on the machine of the backend", async () =
   expect(await findSiteNetwork(new URL("http://localhost:2282/"))).toBe("private");
 });
 
-test("findSiteNetwork finds no network for a name that does not exist", async () => {
-  expect(await findSiteNetwork(new URL("https://nowhere.invalid/"))).toBe("notFound");
+test.each(["ENOTFOUND", "EAI_AGAIN"])(
+  "findSiteNetwork finds no network for a name whose lookup fails with %s",
+  async (code) => {
+    const network = await findSiteNetwork(
+      new URL("https://nowhere.example.com/"),
+      failWithCode(code),
+    );
+
+    expect(network).toBe("notFound");
+  },
+);
+
+test("findSiteNetwork throws for a failure of the lookup that says nothing about the name", async () => {
+  await expect(
+    findSiteNetwork(new URL("https://docs.example.com/"), failWithCode("EMFILE")),
+  ).rejects.toThrow("The lookup failed with EMFILE");
 });
