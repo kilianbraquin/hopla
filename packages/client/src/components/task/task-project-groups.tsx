@@ -31,10 +31,10 @@ function TaskGroupRows({
   }
   return (
     <section>
-      <h2 className="mb-1 border-b pb-2">
+      <h2 className="mb-2 border-b pb-2.5">
         <Link
           to={`/projects/${taskGroup.headerProject.id}`}
-          className="flex items-center gap-3 rounded-sm text-sm font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-4 [&>svg]:shrink-0"
+          className="flex items-center gap-2 rounded-sm text-lg leading-6 font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-5 [&>svg]:shrink-0"
         >
           <ProjectIcon project={taskGroup.headerProject} />
           <span className="min-w-0 truncate">{taskGroup.headerProject.name}</span>
@@ -53,7 +53,7 @@ export function TaskProjectGroups({
   renderLineUnderTitle?: (task: TaskSummary) => ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       {taskGroups.map((taskGroup) => (
         <TaskGroupRows
           key={taskGroup.headerProject === null ? "without-header" : taskGroup.headerProject.id}
