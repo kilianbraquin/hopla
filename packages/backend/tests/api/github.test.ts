@@ -15,12 +15,9 @@ import { openTestDatabase } from "../test-database.ts";
 const PULL_REQUEST: GithubPullRequest = {
   title: "Add magic link sign-in",
   status: "approved",
-  author: { login: "ada", avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4" },
-  headBranch: "add-magic-link",
-  baseBranch: "main",
+  author: { login: "ada" },
   additions: 120,
   deletions: 34,
-  updatedAt: "2026-12-04T09:30:00.000Z",
 };
 
 const PULL_REQUEST_URL = "https://github.com/acme/web/pull/2104";

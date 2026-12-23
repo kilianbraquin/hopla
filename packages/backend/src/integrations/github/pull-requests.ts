@@ -26,13 +26,9 @@ const PULL_REQUEST_QUERY = `
         reviewDecision
         author {
           login
-          avatarUrl
         }
-        headRefName
-        baseRefName
         additions
         deletions
-        updatedAt
       }
     }
   }
@@ -47,12 +43,9 @@ export const pullRequestStatusAnswerSchema = z.object({
 const pullRequestAnswerSchema = pullRequestStatusAnswerSchema.extend({
   title: z.string(),
   // GitHub gives no author to a pull request whose account was deleted.
-  author: z.object({ login: z.string(), avatarUrl: z.url() }).nullable(),
-  headRefName: z.string(),
-  baseRefName: z.string(),
+  author: z.object({ login: z.string() }).nullable(),
   additions: z.number().int(),
   deletions: z.number().int(),
-  updatedAt: z.string(),
 });
 
 // GitHub answers a repository or a pull request that the token is not allowed to see as one
@@ -69,12 +62,9 @@ export type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["st
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;
-  author: { login: string; avatarUrl: string } | null;
-  headBranch: string;
-  baseBranch: string;
+  author: { login: string } | null;
   additions: number;
   deletions: number;
-  updatedAt: string;
 };
 
 export type GithubPullRequestReading =
@@ -141,11 +131,8 @@ export async function readPullRequest(
       title: pullRequestAnswer.title,
       status: statusOf(pullRequestAnswer),
       author: pullRequestAnswer.author,
-      headBranch: pullRequestAnswer.headRefName,
-      baseBranch: pullRequestAnswer.baseRefName,
       additions: pullRequestAnswer.additions,
       deletions: pullRequestAnswer.deletions,
-      updatedAt: new Date(pullRequestAnswer.updatedAt).toISOString(),
     },
   };
 }

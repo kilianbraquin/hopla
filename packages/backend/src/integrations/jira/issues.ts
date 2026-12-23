@@ -2,15 +2,7 @@ import { z } from "zod";
 import { isRefusal, type JiraCredentials, requestJira, sendToJira } from "./requests.ts";
 
 const NOT_FOUND = 404;
-const ISSUE_FIELDS = [
-  "summary",
-  "issuetype",
-  "status",
-  "priority",
-  "assignee",
-  "parent",
-  "updated",
-];
+const ISSUE_FIELDS = ["summary", "issuetype", "status", "priority"];
 
 export const statusAnswerSchema = z.object({
   name: z.string(),
@@ -18,18 +10,12 @@ export const statusAnswerSchema = z.object({
 });
 
 const issueAnswerSchema = z.object({
-  key: z.string(),
   fields: z.object({
     summary: z.string(),
     issuetype: z.object({ name: z.string() }),
     status: statusAnswerSchema,
     // A project whose priorities are turned off returns no priority.
     priority: z.object({ name: z.string() }).nullish(),
-    assignee: z
-      .object({ displayName: z.string(), avatarUrls: z.object({ "48x48": z.url() }) })
-      .nullable(),
-    parent: z.object({ key: z.string(), fields: z.object({ summary: z.string() }) }).optional(),
-    updated: z.string(),
   }),
 });
 
@@ -38,14 +24,10 @@ export type IssueStatus = { name: string; category: IssueStatusCategory };
 
 /** @internal */
 export type JiraIssue = {
-  key: string;
   type: string;
   summary: string;
   status: IssueStatus;
   priority: string | null;
-  assignee: { name: string; avatarUrl: string } | null;
-  parent: { key: string; summary: string } | null;
-  updatedAt: string;
 };
 
 export type JiraIssueReading =
@@ -79,24 +61,14 @@ export async function readIssue(
     throw new Error(`Jira answered the reading of issue ${key} with status ${response.status}`);
   }
 
-  const { key: issueKey, fields } = issueAnswerSchema.parse(await response.json());
+  const { fields } = issueAnswerSchema.parse(await response.json());
   return {
     status: "found",
     issue: {
-      key: issueKey,
       type: fields.issuetype.name,
       summary: fields.summary,
       status: { name: fields.status.name, category: fields.status.statusCategory.key },
       priority: fields.priority?.name ?? null,
-      assignee:
-        fields.assignee === null
-          ? null
-          : { name: fields.assignee.displayName, avatarUrl: fields.assignee.avatarUrls["48x48"] },
-      parent:
-        fields.parent === undefined
-          ? null
-          : { key: fields.parent.key, summary: fields.parent.fields.summary },
-      updatedAt: new Date(fields.updated).toISOString(),
     },
   };
 }
