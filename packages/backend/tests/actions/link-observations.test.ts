@@ -10,7 +10,7 @@ import {
   type LinkComments,
   type LinkStatus,
 } from "../../src/actions/link-observations.ts";
-import { removeLink, updateLink } from "../../src/actions/links.ts";
+import { addLink, removeLink, updateLink } from "../../src/actions/links.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { type Settings, updateSettings } from "../../src/actions/settings.ts";
@@ -24,6 +24,7 @@ const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
 const REVIEW_NEEDED: LinkStatus = { service: "github", status: "reviewNeeded" };
 const APPROVED: LinkStatus = { service: "github", status: "approved" };
 const MERGED: LinkStatus = { service: "github", status: "merged" };
+const CLOSED: LinkStatus = { service: "github", status: "closed" };
 const IN_REVIEW: LinkStatus = { service: "jira", name: "In review", category: "indeterminate" };
 const DONE: LinkStatus = { service: "jira", name: "Done", category: "done" };
 
@@ -820,4 +821,68 @@ test("a status observed with its page signals its task once, not again when it i
   observeStatus(PULL_REQUEST_URL, APPROVED);
 
   expect(signaledTaskIds()).toEqual([]);
+});
+
+function linkChecks() {
+  return getTask(database, { taskId }).linkChecks;
+}
+
+test("a task is read with the checks observed last of its pull requests, signaled or seen", () => {
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeChecks(PULL_REQUEST_URL, FAILING);
+
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: FAILING }]);
+
+  updateLinkObservationSeenValues(database, {
+    observations: [{ linkId: linkIdOf(PULL_REQUEST_URL), kind: "checks", seenValue: FAILING }],
+  });
+
+  expect(listSignaledTasks(database)).toEqual([]);
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: FAILING }]);
+});
+
+test("a task is read with the checks of its pull requests while their signals are not enabled", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+
+  updateSettings(database, GITHUB_STATUS_ONLY);
+
+  expect(linkChecks()).toEqual([{ url: PULL_REQUEST_URL, checks: PASSING }]);
+});
+
+test.each([MERGED, CLOSED])(
+  "a task is read without the checks of a pull request that is $status",
+  (status) => {
+    observeStatus(PULL_REQUEST_URL, APPROVED);
+    observeChecks(PULL_REQUEST_URL, PASSING);
+
+    observeStatus(PULL_REQUEST_URL, status);
+
+    expect(linkChecks()).toEqual([]);
+  },
+);
+
+test("a merged pull request leaves the checks of the other pull requests of its task", () => {
+  const openPullRequestUrl = "https://github.com/acme/app/pull/13";
+  addLink(database, { actorId: ACTOR_ID, taskId, url: openPullRequestUrl });
+  observeStatus(PULL_REQUEST_URL, MERGED);
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  observeStatus(openPullRequestUrl, APPROVED);
+  observeChecks(openPullRequestUrl, FAILING);
+
+  expect(linkChecks()).toEqual([{ url: openPullRequestUrl, checks: FAILING }]);
+});
+
+test("an archived task is read without the checks of its links, which are no longer observed", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+
+  expect(linkChecks()).toEqual([]);
+});
+
+test("a task is read without the checks of its links while their integration is disabled", () => {
+  observeChecks(PULL_REQUEST_URL, PASSING);
+  updateSettings(database, { enabledIntegrations: ["jira"] });
+
+  expect(linkChecks()).toEqual([]);
 });

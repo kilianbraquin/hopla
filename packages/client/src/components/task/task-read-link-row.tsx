@@ -1,3 +1,4 @@
+import { IconMessageCircle } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { LinkSkeleton } from "@/components/link-skeleton";
@@ -7,16 +8,18 @@ import { LinkRow } from "@/components/task/task-link-row";
 import { SignalDot } from "@/components/task/task-signal-dot";
 import type { Signal } from "@/lib/api";
 import {
+  GITHUB_CHECKS_CLASS_NAMES,
+  GITHUB_CHECKS_ICONS,
+  GITHUB_CHECKS_LABELS_IN_SENTENCE,
+  type LinkChecks,
+} from "@/lib/github-pull-requests";
+import type { SvgIcon } from "@/lib/link-services";
+import {
   describeLinkStatus,
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import {
-  type CommentsOrChecksSignal,
-  describeSignalIcon,
-  labelSignalInSentence,
-  sortSignalsByKind,
-} from "@/lib/signals";
+import { labelSignalInSentence } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
 function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
@@ -31,13 +34,38 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
   return <LabelWithIcon Icon={Icon} label={label} className={cn("font-medium", className)} />;
 }
 
-function SignalLine({ signal }: { signal: CommentsOrChecksSignal }) {
-  const { Icon, className } = describeSignalIcon(signal);
+function CapitalizedLine({
+  labelInSentence,
+  ...iconProps
+}: {
+  labelInSentence: string;
+  Icon: SvgIcon;
+  iconClassName: string;
+}) {
   return (
     <LabelWithIcon
-      Icon={Icon}
-      iconClassName={className}
-      label={<span className="block first-letter:uppercase">{labelSignalInSentence(signal)}</span>}
+      {...iconProps}
+      label={<span className="block first-letter:uppercase">{labelInSentence}</span>}
+    />
+  );
+}
+
+function ChecksLine({ state }: LinkChecks) {
+  return (
+    <CapitalizedLine
+      Icon={GITHUB_CHECKS_ICONS[state]}
+      iconClassName={GITHUB_CHECKS_CLASS_NAMES[state]}
+      labelInSentence={GITHUB_CHECKS_LABELS_IN_SENTENCE[state]}
+    />
+  );
+}
+
+function CommentsSignalLine({ signal }: { signal: Signal }) {
+  return (
+    <CapitalizedLine
+      Icon={IconMessageCircle}
+      iconClassName="text-muted-foreground"
+      labelInSentence={labelSignalInSentence(signal)}
     />
   );
 }
@@ -47,6 +75,7 @@ type ReadLinkPage = { title: string; status: LinkStatus };
 export type ReadLinkProps = {
   url: string;
   observedStatus: LinkStatus | undefined;
+  observedChecks: LinkChecks | undefined;
   signals: Signal[];
 };
 
@@ -57,6 +86,7 @@ export function ReadLinkRow({
   page,
   readAt,
   observedStatus,
+  observedChecks,
   signals,
   ...rowProps
 }: ReadLinkProps & {
@@ -69,16 +99,18 @@ export function ReadLinkRow({
 } & ComponentProps<"a">) {
   useObservedStatusKeptUpToDate({ observedStatus, readStatus: page?.status, readAt });
   const statusSignal = signals.find((signal) => signal.kind === "status");
-  const otherSignals = sortSignalsByKind(signals).filter((signal) => signal.kind !== "status");
+  const checksSignal = signals.find((signal) => signal.kind === "checks");
+  const commentsSignal = signals.find((signal) => signal.kind === "comments");
   // The observed status is the one the signals of the link come from. The one read with the page,
   // which is not polled, can be older: it only stands in for it until the link is observed. The
   // dialog keeps a signal even once its status is outdated: it only tells the status of a link left
   // without an observed one, as when its task is archived in the dialog.
   const status = observedStatus ?? statusSignal?.value ?? page?.status;
-  // A page that cannot be read any longer leaves its observation as it was, which would show a
-  // status that no longer holds: only a signal still tells one.
+  // A page that cannot be read any longer leaves its observations as they were, which would show a
+  // status and checks that no longer hold: only a signal still tells them.
   const isUnavailable = !isPending && page === null;
   const hasStatus = !isUnavailable || statusSignal !== undefined;
+  const checks = isUnavailable ? checksSignal?.value : (observedChecks ?? checksSignal?.value);
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
@@ -105,9 +137,8 @@ export function ReadLinkRow({
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
       {hasStatus && <LinkStatusLine status={status} />}
-      {otherSignals.map((signal) => (
-        <SignalLine key={signal.kind} signal={signal} />
-      ))}
+      {checks !== undefined && <ChecksLine {...checks} />}
+      {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>
   );
 }

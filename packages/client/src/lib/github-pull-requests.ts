@@ -44,7 +44,9 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   closed: IconGitPullRequestClosed,
 };
 
-type GithubChecksState = Extract<Signal, { kind: "checks" }>["value"]["state"];
+export type LinkChecks = Extract<Signal, { kind: "checks" }>["value"];
+
+type GithubChecksState = LinkChecks["state"];
 
 export const GITHUB_CHECKS_CLASS_NAMES: Record<GithubChecksState, string> = {
   passing: "text-status-done",
