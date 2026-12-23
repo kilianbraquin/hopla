@@ -164,6 +164,7 @@
   "github_pull_request_comment": "Comment",
   "github_checks_passing_in_sentence": "checks passing",
   "github_checks_failing_in_sentence": "checks failing",
+  "github_checks_running_in_sentence": "checks running",
   "slack_message": "Message",
   "slack_channel": "Channel",
   "actor_me": "Me",

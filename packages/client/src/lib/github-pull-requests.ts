@@ -1,6 +1,7 @@
 import {
   IconCheck,
   IconCircleCheck,
+  IconCircleDot,
   IconCircleX,
   IconEye,
   IconFileDiff,
@@ -10,7 +11,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchGithubPullRequest, type GithubPullRequest, type Signal } from "@/lib/api";
+import { fetchGithubPullRequest, type GithubPullRequest, type TaskDetails } from "@/lib/api";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import type { GithubPullRequestPart } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
@@ -44,23 +45,26 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   closed: IconGitPullRequestClosed,
 };
 
-export type LinkChecks = Extract<Signal, { kind: "checks" }>["value"];
+export type LinkChecks = TaskDetails["linkChecks"][number]["checks"];
 
-type GithubChecksState = LinkChecks["state"];
+export type ExistingChecksState = Exclude<LinkChecks["state"], "none">;
 
-export const GITHUB_CHECKS_CLASS_NAMES: Record<GithubChecksState, string> = {
+export const GITHUB_CHECKS_CLASS_NAMES: Record<ExistingChecksState, string> = {
   passing: "text-status-done",
   failing: "text-destructive",
+  running: "text-muted-foreground",
 };
 
-export const GITHUB_CHECKS_ICONS: Record<GithubChecksState, TablerIcon> = {
+export const GITHUB_CHECKS_ICONS: Record<ExistingChecksState, TablerIcon> = {
   passing: IconCircleCheck,
   failing: IconCircleX,
+  running: IconCircleDot,
 };
 
-export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<GithubChecksState, string> = {
+export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<ExistingChecksState, string> = {
   passing: m.github_checks_passing_in_sentence(),
   failing: m.github_checks_failing_in_sentence(),
+  running: m.github_checks_running_in_sentence(),
 };
 
 export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {
