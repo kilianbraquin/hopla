@@ -115,7 +115,7 @@ test("the observations follow the pull requests they were asked for", async () =
   expect(reading).toEqual({
     status: "found",
     pullRequestObservations: [
-      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+      { status: "approved", latestUnansweredCommentAt: null, checksState: "none" },
       { status: "merged", latestUnansweredCommentAt: null, checksState: null },
     ],
   });
@@ -140,7 +140,7 @@ test("a pull request or a repository the token cannot see has no observation", a
   expect(reading).toEqual({
     status: "found",
     pullRequestObservations: [
-      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+      { status: "approved", latestUnansweredCommentAt: null, checksState: "none" },
       null,
       null,
     ],
@@ -223,13 +223,13 @@ test("the checks of an open pull request pass or fail once they finished", async
   expect(await readChecksState("OPEN", "ERROR")).toBe("failing");
 });
 
-test("checks still running have no state yet", async () => {
-  expect(await readChecksState("OPEN", "PENDING")).toBeNull();
-  expect(await readChecksState("OPEN", "EXPECTED")).toBeNull();
+test("the checks of an open pull request run until they finished", async () => {
+  expect(await readChecksState("OPEN", "PENDING")).toBe("running");
+  expect(await readChecksState("OPEN", "EXPECTED")).toBe("running");
 });
 
-test("a pull request without any check has no state of its checks", async () => {
-  expect(await readChecksState("OPEN", null)).toBeNull();
+test("an open pull request without any check is told as having none", async () => {
+  expect(await readChecksState("OPEN", null)).toBe("none");
 });
 
 test("the checks of a merged or a closed pull request have no state", async () => {

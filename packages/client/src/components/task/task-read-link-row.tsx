@@ -8,6 +8,7 @@ import { LinkRow } from "@/components/task/task-link-row";
 import { SignalDot } from "@/components/task/task-signal-dot";
 import type { Signal } from "@/lib/api";
 import {
+  type ExistingChecksState,
   GITHUB_CHECKS_CLASS_NAMES,
   GITHUB_CHECKS_ICONS,
   GITHUB_CHECKS_LABELS_IN_SENTENCE,
@@ -50,7 +51,7 @@ function CapitalizedLine({
   );
 }
 
-function ChecksLine({ state }: LinkChecks) {
+function ChecksLine({ state }: { state: ExistingChecksState }) {
   return (
     <CapitalizedLine
       Icon={GITHUB_CHECKS_ICONS[state]}
@@ -137,7 +138,7 @@ export function ReadLinkRow({
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
       {hasStatus && <LinkStatusLine status={status} />}
-      {checks !== undefined && <ChecksLine {...checks} />}
+      {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>
   );

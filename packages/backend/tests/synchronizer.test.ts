@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { updateJiraConnection } from "../src/actions/jira-connection.ts";
 import { listSignaledTasks } from "../src/actions/link-observations.ts";
@@ -5,6 +6,7 @@ import { updateSettings } from "../src/actions/settings.ts";
 import { listTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import type { Database } from "../src/database/client.ts";
+import { linkObservations } from "../src/database/schema.ts";
 import type { GithubPullRequestObservationsReading } from "../src/integrations/github/pull-request-observations.ts";
 import type { GithubPullRequestReference } from "../src/integrations/github/pull-requests.ts";
 import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
@@ -485,32 +487,40 @@ test("checks that fail between two synchronizations signal their task", async ()
   ]);
 });
 
-test("checks still running between two synchronizations keep the state they finished in last", async () => {
-  pullRequestObservationsReading = {
-    status: "found",
-    pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
-    ],
-  };
+test("a synchronization records running checks, and leaves the ones of a pull request once merged", async () => {
+  function storedChecks() {
+    return database
+      .select({ value: linkObservations.value })
+      .from(linkObservations)
+      .where(eq(linkObservations.kind, "checks"))
+      .all();
+  }
   const synchronizer = createTestSynchronizer();
+  pullRequestObservationsReading = {
+    status: "found",
+    pullRequestObservations: [
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "failing" },
+    ],
+  };
   await synchronizer.synchronize();
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: null },
+      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "running" },
     ],
   };
   await synchronizer.synchronize();
+  expect(storedChecks()).toEqual([{ value: { service: "github", state: "running" } }]);
 
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
-      { status: "reviewNeeded", latestUnansweredCommentAt: null, checksState: "passing" },
+      { status: "merged", latestUnansweredCommentAt: null, checksState: null },
     ],
   };
   await synchronizer.synchronize();
 
-  expect(listSignaledTasks(database)).toEqual([]);
+  expect(storedChecks()).toEqual([{ value: { service: "github", state: "running" } }]);
 });
 
 test("a comment written on an issue between two synchronizations signals its task", async () => {
