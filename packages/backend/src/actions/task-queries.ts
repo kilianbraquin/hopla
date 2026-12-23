@@ -5,7 +5,7 @@ import { actors, links, taskActors, tasks, taskTags } from "../database/schema.t
 import { findGithubPullRequest } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive, isTaskArchived } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
-import { selectLinkStatuses } from "./link-observations.ts";
+import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
@@ -41,6 +41,7 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
       description,
       actors: actorsOfTask,
       linkStatuses: selectLinkStatuses(transaction, taskId),
+      linkChecks: selectLinkChecks(transaction, taskId),
     };
   });
 }

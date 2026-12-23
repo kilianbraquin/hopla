@@ -100,20 +100,47 @@ export function listActiveTaskLinks(database: Database) {
     .all();
 }
 
-// The synchronization no longer reads the links of an archived task: the status it observed last
-// is the one the link had when its task was archived.
-export function selectLinkStatuses(transaction: Transaction, taskId: number) {
-  const { enabledIntegrations } = getSettings(transaction);
+// The synchronization no longer reads the links of an archived task: the values it observed last
+// are the ones the link had when its task was archived.
+function selectLinkObservationValues(
+  transaction: Transaction,
+  taskId: number,
+  kind: ObservationValues["kind"],
+) {
   return transaction
-    .select({ url: links.url, status: linkObservations.value })
+    .select({ url: links.url, value: linkObservations.value })
     .from(linkObservations)
     .innerJoin(links, eq(links.id, linkObservations.linkId))
     .innerJoin(tasks, eq(tasks.id, links.taskId))
-    .where(and(eq(links.taskId, taskId), eq(linkObservations.kind, "status"), isTaskActive))
+    .where(and(eq(links.taskId, taskId), eq(linkObservations.kind, kind), isTaskActive))
     .orderBy(links.id)
-    .all()
-    .map(({ url, status }) => ({ url, status: linkStatusSchema.parse(status) }))
+    .all();
+}
+
+export function selectLinkStatuses(transaction: Transaction, taskId: number) {
+  const { enabledIntegrations } = getSettings(transaction);
+  return selectLinkObservationValues(transaction, taskId, "status")
+    .map(({ url, value }) => ({ url, status: linkStatusSchema.parse(value) }))
     .filter(({ status }) => enabledIntegrations.includes(status.service));
+}
+
+function isMergedOrClosed(status: LinkStatus): boolean {
+  return status.service === "github" && (status.status === "merged" || status.status === "closed");
+}
+
+// The synchronization keeps the state the checks of a pull request finished in last once it is
+// merged or closed, where they block nothing any longer.
+export function selectLinkChecks(transaction: Transaction, taskId: number) {
+  const { enabledIntegrations } = getSettings(transaction);
+  const mergedOrClosedUrls = selectLinkStatuses(transaction, taskId)
+    .filter(({ status }) => isMergedOrClosed(status))
+    .map(({ url }) => url);
+  return selectLinkObservationValues(transaction, taskId, "checks")
+    .map(({ url, value }) => ({ url, checks: linkChecksSchema.parse(value) }))
+    .filter(
+      ({ url, checks }) =>
+        enabledIntegrations.includes(checks.service) && !mergedOrClosedUrls.includes(url),
+    );
 }
 
 export const recordLinkObservationsInput = z.strictObject({

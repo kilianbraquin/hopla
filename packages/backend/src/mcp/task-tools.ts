@@ -58,6 +58,7 @@ export const taskTools: ToolRegistration[] = [
       const {
         actors: _actors,
         linkStatuses: _linkStatuses,
+        linkChecks: _linkChecks,
         description,
         ...taskSummary
       } = getTask(database, {
