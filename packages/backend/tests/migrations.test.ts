@@ -1,8 +1,15 @@
+import { execFile } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { beforeEach, expect, test } from "vitest";
 import { CLIENT_ACTOR_ID } from "../src/actions/actors.ts";
+
+const BACKEND_FOLDER = fileURLToPath(new URL("..", import.meta.url));
+const DRIZZLE_KIT_EXECUTABLE = fileURLToPath(
+  new URL("../node_modules/.bin/drizzle-kit", import.meta.url),
+);
 
 const MIGRATIONS = readMigrationFiles({
   migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)),
@@ -146,4 +153,14 @@ test("removing the setting of the getting started guide deletes its stored value
   expect(database.prepare("select key, value from settings").all()).toEqual([
     { key: "newSessionPrompt", value: '"Resume {task}"' },
   ]);
+});
+
+test("the migrations hold every change of the schema", async () => {
+  const { stdout } = await promisify(execFile)(
+    DRIZZLE_KIT_EXECUTABLE,
+    ["generate", "--explain", "--output", "json"],
+    { cwd: BACKEND_FOLDER },
+  );
+
+  expect(JSON.parse(stdout)).toEqual({ status: "no_changes", dialect: "sqlite" });
 });
