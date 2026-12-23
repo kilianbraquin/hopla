@@ -19,16 +19,11 @@ export type LinkStatusDescription = {
   Icon: SvgIcon;
 };
 
-export type SignalDescription = {
-  label: string;
-  className?: string;
-  Icon: SvgIcon;
-};
-
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   describeStatus: (status: LinkStatusOf<Id>) => LinkStatusDescription;
-  describeStatusSignal: (status: LinkStatusOf<Id>) => SignalDescription;
+  labelStatusSignalInSentence: (status: LinkStatusOf<Id>) => string;
   commentsSignalLabel: string;
+  commentsSignalLabelInSentence: string;
   taskSuggestionsTitle: string;
   taskSuggestionsDescription: string;
 };

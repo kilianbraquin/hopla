@@ -1,23 +1,32 @@
-import { cn } from "cn";
 import type { Signal } from "@/lib/api";
-import { describeSignal } from "@/lib/signals";
+import { LINK_SERVICES } from "@/lib/link-services";
+import { labelSignalInSentence, listSignaledPages, type SignaledPage } from "@/lib/signals";
+import { getLocale } from "@/paraglide/runtime.js";
+
+const signalsFormat = new Intl.ListFormat(getLocale(), { type: "conjunction" });
+
+function SignaledPageLine({ service, reference, signals }: SignaledPage) {
+  const { Icon, name } = LINK_SERVICES[service];
+  return (
+    <span className="flex gap-1.5">
+      <span className="flex h-4 shrink-0 items-center">
+        <Icon className="size-3.5" aria-hidden />
+        <span className="sr-only">{name}</span>
+      </span>
+      <span className="min-w-0 wrap-break-word">
+        {reference} {signalsFormat.format(signals.map(labelSignalInSentence))}
+      </span>
+    </span>
+  );
+}
 
 export function TaskSignals({ signals }: { signals: Signal[] }) {
   return (
-    <span className="flex min-w-0 flex-wrap gap-x-4 text-xs text-muted-foreground">
-      {signals.map((signal) => {
-        const { label, className: iconClassName, Icon } = describeSignal(signal);
-        return (
-          <span
-            key={`${signal.linkId}-${signal.kind}`}
-            className="flex h-5 min-w-0 items-center gap-1.5"
-          >
-            <Icon className={cn("size-3.5 shrink-0", iconClassName)} aria-hidden />
-            {/* A project of Jira names its own statuses, which can be longer than the row. */}
-            <span className="truncate">{label}</span>
-          </span>
-        );
-      })}
+    // The lines are closer to each other than to the title: they would else read as more of it.
+    <span className="mt-1.5 mb-0.5 flex flex-col gap-0.5 text-xs leading-4 text-muted-foreground">
+      {listSignaledPages(signals).map((signaledPage) => (
+        <SignaledPageLine key={signaledPage.address} {...signaledPage} />
+      ))}
     </span>
   );
 }

@@ -15,6 +15,6 @@ paths:
 - Keep these two registries apart: the rows read the statuses, and a single registry would import itself.
 - Load a favicon from the site itself (`LinkFavicon`): the backend returns its address without fetching it.
 - Show no tooltip of a link while a field of the links is open: it would open over the field.
-- Give a status the colour its service gives it, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.
+- Give a status the colour its service gives it in the dialog of a task and in the inbox, and a status of Jira the icon of its category (`JIRA_STATUS_CATEGORY_ICONS`), as each project of Jira names its own statuses.
 - Take the signals of the links from their dialog, never from `GET /api/inbox`: it stops listing a signal once it is seen.
 - Show in the dialog of a task the observed status of a Jira issue or a pull request (`linkStatuses`), the one read with its page only for a link not observed yet, and only its signals once its page cannot be read: the signals come from the observations, the page is not polled and its status can be older than the observed one, and the observation of a page that cannot be read stays as it was.

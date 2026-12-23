@@ -11,7 +11,7 @@ import {
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import { describeSignal } from "@/lib/signals";
+import { describeSignal, type SignalOtherThanStatus } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
 // A label wraps under itself rather than being cut: a project of Jira names its own statuses,
@@ -49,7 +49,7 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
   return <LabelWithIcon Icon={Icon} label={label} className={cn("font-medium", className)} />;
 }
 
-function SignalLine({ signal }: { signal: Signal }) {
+function SignalLine({ signal }: { signal: SignalOtherThanStatus }) {
   const { Icon, label, className } = describeSignal(signal);
   return <LabelWithIcon Icon={Icon} iconClassName={className} label={label} />;
 }
