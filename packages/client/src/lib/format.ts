@@ -38,7 +38,7 @@ function countElapsedMinutes(isoDateTime: string): number {
   return Math.floor((Date.now() - new Date(isoDateTime).getTime()) / MILLISECONDS_IN_A_MINUTE);
 }
 
-export function formatElapsedTime(isoDateTime: string): string {
+function formatElapsedTime(isoDateTime: string): string {
   const elapsedMinutes = countElapsedMinutes(isoDateTime);
   if (elapsedMinutes > LONGEST_ELAPSED_TIME_IN_DAYS * MINUTES_IN_A_DAY) {
     return m.elapsed_over_days({ count: LONGEST_ELAPSED_TIME_IN_DAYS });

@@ -27,7 +27,6 @@ import {
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useInbox } from "@/lib/inbox";
-import type { LinkStatus } from "@/lib/link-statuses";
 import { sortLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
@@ -67,7 +66,6 @@ type LinkUrlChange = { url: string; newUrl: string };
 function LinkItem({
   taskId,
   url,
-  observedStatus,
   fieldClassName,
   isEditing,
   hasPreview,
@@ -78,7 +76,6 @@ function LinkItem({
 }: {
   taskId: number;
   url: string;
-  observedStatus?: LinkStatus;
   fieldClassName: string;
   isEditing: boolean;
   hasPreview: boolean;
@@ -106,11 +103,7 @@ function LinkItem({
             onCancel={onStopEditing}
           />
         )}
-        {!isEditing && hasPreview && (
-          <LinkPreview url={url} observedStatus={observedStatus}>
-            {link}
-          </LinkPreview>
-        )}
+        {!isEditing && hasPreview && <LinkPreview url={url}>{link}</LinkPreview>}
         {!isEditing && !hasPreview && link}
         <ContextMenuContent
           onCloseAutoFocus={(event) => {
@@ -225,7 +218,6 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
               <LinkItem
                 key={url}
                 {...linkItemProps(url)}
-                observedStatus={observedStatus}
                 fieldClassName={LINK_FIELD_CARD_CLASS_NAME}
               >
                 {renderCard({
