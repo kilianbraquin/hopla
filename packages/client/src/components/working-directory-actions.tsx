@@ -26,7 +26,7 @@ import { projectSettingsUrl } from "@/lib/settings-page";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
-function claudeUrl(workingDirectory: string, prompt?: string): string {
+function claudeUrl(workingDirectory: string, prompt: string | undefined): string {
   const newSessionUrl = `claude://code/new?folder=${encodeURIComponent(workingDirectory)}`;
   return prompt === undefined ? newSessionUrl : `${newSessionUrl}&q=${encodeURIComponent(prompt)}`;
 }
@@ -162,7 +162,7 @@ function AppContextMenuItem({
   );
 }
 
-function getWorkingDirectoryApps(claudePrompt?: string): WorkingDirectoryApp[] {
+function getWorkingDirectoryApps(claudePrompt: string | undefined): WorkingDirectoryApp[] {
   return [
     {
       label: m.app_claude_new_session(),
@@ -205,7 +205,7 @@ export function WorkingDirectoryContextMenuItems({
   claudePrompt,
 }: {
   workingDirectories: string[];
-  claudePrompt?: string;
+  claudePrompt: string | undefined;
 }) {
   return getWorkingDirectoryApps(claudePrompt).map((app) => (
     <AppContextMenuItem key={app.label} app={app} workingDirectories={workingDirectories} />
