@@ -73,24 +73,25 @@ function isLaterDate(date: string | null, otherDate: string | null): boolean {
 // A value that tells nothing the user has not seen is seen at once: a deleted or an answered
 // comment does not signal its link. Checks that run leave the result last seen as it is, which the
 // next one is compared with.
-function isSeenValueKept(values: ObservationValues): boolean {
+function seenValueToStore(values: ObservationValues): ObservationValues["seenValue"] {
   switch (values.kind) {
     case "status":
-      return true;
+      return values.seenValue;
     case "checks":
-      return areChecksFinished(values.seenValue);
+      return areChecksFinished(values.seenValue) ? values.seenValue : values.value;
     case "comments":
       return isLaterDate(
         values.value.latestUnansweredCommentAt,
         values.seenValue.latestUnansweredCommentAt,
-      );
+      )
+        ? values.seenValue
+        : values.value;
   }
 }
 
 function isSignal(values: ObservationValues): values is SignalValues {
   return (
-    isSeenValueKept(values) &&
-    !isSameValue(values.value, values.seenValue) &&
+    !isSameValue(values.value, seenValueToStore(values)) &&
     (values.kind !== "checks" || areChecksFinished(values.value))
   );
 }
@@ -226,11 +227,7 @@ export function recordLinkObservations(
       });
       transaction
         .update(linkObservations)
-        .set({
-          value,
-          seenValue: isSeenValueKept(values) ? values.seenValue : value,
-          changedAt: observedAt,
-        })
+        .set({ value, seenValue: seenValueToStore(values), changedAt: observedAt })
         .where(isObservation)
         .run();
 
@@ -349,7 +346,7 @@ export function updateLinkObservationSeenValues(
       // An inbox read before the last synchronization gives comments later than the stored ones.
       transaction
         .update(linkObservations)
-        .set({ seenValue: isSeenValueKept(values) ? values.seenValue : values.value })
+        .set({ seenValue: seenValueToStore(values) })
         .where(isObservation)
         .run();
     }
