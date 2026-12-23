@@ -26,6 +26,16 @@ export async function startBackend(): Promise<void> {
   const backupFolder = requireEnvironmentVariable("HOPLA_BACKUP_FOLDER");
   const port = requireBackendPort();
 
+  // The copy taken before a migration is the only one that has to succeed: without the backup of
+  // the day, the backend still works, and the next one tries again.
+  async function runDailyBackup(): Promise<void> {
+    try {
+      await backUpDatabase(databasePath, backupFolder, new Date());
+    } catch (error) {
+      console.error("The daily backup failed", error);
+    }
+  }
+
   // A migration can only be undone from a copy taken right before it: the backup of the day
   // can be hours older than the database.
   if (existsSync(databasePath)) {
@@ -33,12 +43,9 @@ export async function startBackend(): Promise<void> {
     if (nextMigrationName !== undefined) {
       await backUpDatabaseBeforeMigration(databasePath, backupFolder, nextMigrationName);
     }
-    await backUpDatabase(databasePath, backupFolder, new Date());
+    await runDailyBackup();
   }
-  setInterval(
-    () => void backUpDatabase(databasePath, backupFolder, new Date()),
-    BACKUP_INTERVAL_IN_MILLISECONDS,
-  );
+  setInterval(() => void runDailyBackup(), BACKUP_INTERVAL_IN_MILLISECONDS);
 
   mkdirSync(dirname(databasePath), { recursive: true });
   const database = openDatabase(databasePath);

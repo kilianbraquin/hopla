@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -22,6 +22,20 @@ function countTasks(path: string): number {
   } finally {
     backup.close();
   }
+}
+
+// SQLite only writes to the file before the end of a transaction once its cache is full, and a
+// crash then leaves a journal to roll back.
+function copyDatabaseDuringWrite(path: string): void {
+  database.$client.exec("pragma cache_size = 1; begin; delete from tasks");
+  database.$client.exec("create table filler (content text)");
+  const insertFiller = database.$client.prepare("insert into filler values (?)");
+  for (let row = 0; row < 100; row += 1) {
+    insertFiller.run("x".repeat(4096));
+  }
+  copyFileSync(databasePath, path);
+  copyFileSync(`${databasePath}-journal`, `${path}-journal`);
+  database.$client.exec("rollback");
 }
 
 beforeEach(() => {
@@ -92,6 +106,21 @@ test("a migration the database has not recorded is pending", () => {
   );
 
   expect(listPendingMigrationNames(databasePath)).toEqual(["20261129155520_initial_schema"]);
+});
+
+test("a database that a crash left in the middle of a write is repaired and has no pending migration", () => {
+  const crashedDatabasePath = join(folder, "crashed.db");
+  copyDatabaseDuringWrite(crashedDatabasePath);
+
+  expect(listPendingMigrationNames(crashedDatabasePath)).toEqual([]);
+  expect(countTasks(crashedDatabasePath)).toBe(1);
+});
+
+test("every migration is pending in a database whose first start was interrupted", () => {
+  const emptyDatabasePath = join(folder, "empty.db");
+  writeFileSync(emptyDatabasePath, "");
+
+  expect(listPendingMigrationNames(emptyDatabasePath)).toContain("20261129155520_initial_schema");
 });
 
 test("the copy taken before a migration is named after it and outlives the daily backups", async () => {

@@ -29,15 +29,28 @@ export function openDatabase(path: string) {
   return database;
 }
 
+function listAppliedMigrationNames(database: DatabaseSync): (SQLOutputValue | undefined)[] {
+  const migrationsTable = database
+    .prepare(
+      "select name from sqlite_master where type = 'table' and name = '__drizzle_migrations'",
+    )
+    .get();
+  // A first start that was interrupted leaves a database without this table.
+  if (migrationsTable === undefined) {
+    return [];
+  }
+  return database
+    .prepare("select name from __drizzle_migrations")
+    .all()
+    .map((migration) => migration.name);
+}
+
 export function listPendingMigrationNames(path: string): string[] {
-  const database = new DatabaseSync(path, { readOnly: true });
+  // Not read-only: SQLite has to write to the database to roll back a write that a crash
+  // interrupted, and refuses to read it until then.
+  const database = new DatabaseSync(path, { timeout: BUSY_TIMEOUT_IN_MILLISECONDS });
   try {
-    const appliedMigrationNames = new Set(
-      database
-        .prepare("select name from __drizzle_migrations")
-        .all()
-        .map((migration) => migration.name),
-    );
+    const appliedMigrationNames = new Set(listAppliedMigrationNames(database));
     return readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER })
       .map((migration) => migration.name)
       .filter((name) => !appliedMigrationNames.has(name));
