@@ -1,15 +1,13 @@
-import { execFile } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { beforeEach, expect, test } from "vitest";
 import { CLIENT_ACTOR_ID } from "../src/actions/actors.ts";
 
 const BACKEND_FOLDER = fileURLToPath(new URL("..", import.meta.url));
-const DRIZZLE_KIT_EXECUTABLE = fileURLToPath(
-  new URL("../node_modules/.bin/drizzle-kit", import.meta.url),
-);
+const DRIZZLE_KIT_EXECUTABLE = join(BACKEND_FOLDER, "node_modules/.bin/drizzle-kit");
 
 const MIGRATIONS = readMigrationFiles({
   migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)),
@@ -155,12 +153,12 @@ test("removing the setting of the getting started guide deletes its stored value
   ]);
 });
 
-test("the migrations hold every change of the schema", async () => {
-  const { stdout } = await promisify(execFile)(
+test("the migrations hold every change of the schema", () => {
+  const plannedChanges = execFileSync(
     DRIZZLE_KIT_EXECUTABLE,
     ["generate", "--explain", "--output", "json"],
-    { cwd: BACKEND_FOLDER },
+    { cwd: BACKEND_FOLDER, encoding: "utf8" },
   );
 
-  expect(JSON.parse(stdout)).toEqual({ status: "no_changes", dialect: "sqlite" });
+  expect(JSON.parse(plannedChanges)).toEqual({ status: "no_changes", dialect: "sqlite" });
 });

@@ -30,18 +30,13 @@ fail() {
   exit 1
 }
 
-read_backend_address() {
-  sed -n 's/^Hopla backend listening on //p' "$backend_log"
-}
-
 tar -xzf "$archive" -C "$check_folder"
-mkdir "$check_folder/home"
 touch "$backend_log"
 
 (
   cd "$check_folder"
   # The system picks a free port for the port 0.
-  exec env -i PATH="$PATH" HOME="$check_folder/home" \
+  exec env -i PATH="$PATH" HOME="$check_folder" \
     HOPLA_DATABASE_PATH="$check_folder/data/hopla.db" \
     HOPLA_BACKUP_FOLDER="$check_folder/data/backups" \
     HOPLA_PORT=0 \
@@ -50,13 +45,12 @@ touch "$backend_log"
 backend_pid=$!
 
 remaining_seconds=30
-until [ -n "$(read_backend_address)" ]; do
+until address=$(sed -n 's/^Hopla backend listening on //p' "$backend_log") && [ -n "$address" ]; do
   kill -0 "$backend_pid" 2>/dev/null || fail "The backend of the archive stopped before it listened"
   [ "$remaining_seconds" -gt 0 ] || fail "The backend of the archive did not listen in time"
   remaining_seconds=$((remaining_seconds - 1))
   sleep 1
 done
-address=$(read_backend_address)
 
 health=$(curl -fsS "$address/health")
 [ "$health" = "{\"status\":\"ok\",\"version\":\"$version\"}" ] ||
