@@ -27,7 +27,7 @@ export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingSta
       describe: ({
         taskId,
         mcpServerUrl,
-      }) => `Your agent creates your tasks and keeps them up to date while it works. To connect it to Hopla, send it this message:
+      }) => `Once connected to Hopla, your agent can create your tasks and keep them up to date while it works. To connect it, send it this message:
 
 \`\`\`
 Add the HTTP MCP server ${mcpServerUrl} to your user configuration, under the name ${MCP_SERVER_NAME}
@@ -43,21 +43,23 @@ If the connection works, this task moves to the archive`,
     },
     workflowChoice: {
       title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. The \`${SETUP_WORKFLOW_PROMPT_NAME}\` prompt of the Hopla MCP server asks you these questions, then your agent saves your answers in its instructions
+      description: `When to create a task, what to write in it, who archives it: you decide. In a new session, run the \`${SETUP_WORKFLOW_PROMPT_NAME}\` prompt of the Hopla MCP server: it asks you these questions, then your agent saves your answers in its instructions
 
-With Claude Code, in a new session:
+With Claude Code:
 
 \`\`\`
 ${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
 \`\`\`
 
-With another agent, look for \`${SETUP_WORKFLOW_PROMPT_NAME}\` among its commands (it must support MCP prompts)`,
+With another agent, look for it among its commands (it must support MCP prompts)
+
+Once your answers are saved, ask your agent to mark this task as done`,
     },
     integrations: {
       title: "Enable Claude Code, Jira and GitHub",
       description: `Enable the integrations of the tools you use:
 
-- [Claude Code](/settings/integrations/claude-code): open a session from a task
+- [Claude Code](/settings/integrations/claude-code): open a session from a task that is in a project
 - [Jira](/settings/integrations/jira): follow your tickets, and find the ones assigned to you in the inbox
 - [GitHub](/settings/integrations/github): follow your pull requests, and find the ones to review in the inbox`,
     },
@@ -77,7 +79,7 @@ Firefox cannot install it`,
       describe: ({
         taskId,
         mcpServerUrl,
-      }) => `Votre agent crée vos tâches et les tient à jour pendant qu'il travaille. Pour le connecter à Hopla, envoyez-lui ce message :
+      }) => `Une fois connecté à Hopla, votre agent peut créer vos tâches et les tenir à jour pendant qu'il travaille. Pour le connecter, envoyez-lui ce message :
 
 \`\`\`
 Ajoute le serveur MCP HTTP ${mcpServerUrl} à ta configuration utilisateur, sous le nom ${MCP_SERVER_NAME}
@@ -93,21 +95,23 @@ Si la connexion fonctionne, cette tâche part dans les archives`,
     },
     workflowChoice: {
       title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Le prompt \`${SETUP_WORKFLOW_PROMPT_NAME}\` du serveur MCP de Hopla vous pose ces questions, puis votre agent enregistre vos réponses dans ses instructions
+      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Dans une nouvelle session, lancez le prompt \`${SETUP_WORKFLOW_PROMPT_NAME}\` du serveur MCP de Hopla : il vous pose ces questions, puis votre agent enregistre vos réponses dans ses instructions
 
-Avec Claude Code, dans une nouvelle session :
+Avec Claude Code :
 
 \`\`\`
 ${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
 \`\`\`
 
-Avec un autre agent, cherchez \`${SETUP_WORKFLOW_PROMPT_NAME}\` parmi ses commandes (il doit prendre en charge les prompts MCP)`,
+Avec un autre agent, cherchez-le parmi ses commandes (il doit prendre en charge les prompts MCP)
+
+Une fois vos réponses enregistrées, demandez à votre agent de marquer cette tâche comme terminée`,
     },
     integrations: {
       title: "Activer Claude Code, Jira et GitHub",
       description: `Activez les intégrations des outils que vous utilisez :
 
-- [Claude Code](/settings/integrations/claude-code) : ouvrir une session depuis une tâche
+- [Claude Code](/settings/integrations/claude-code) : ouvrir une session depuis une tâche rangée dans un projet
 - [Jira](/settings/integrations/jira) : suivre vos tickets, et retrouver dans « À traiter » ceux qui vous sont assignés
 - [GitHub](/settings/integrations/github) : suivre vos pull requests, et retrouver dans « À traiter » celles à relire`,
     },
