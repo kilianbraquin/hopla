@@ -22,7 +22,6 @@ export type LinkStatusDescription = {
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   describeStatus: (status: LinkStatusOf<Id>) => LinkStatusDescription;
   labelStatusSignalInSentence: (status: LinkStatusOf<Id>) => string;
-  commentsSignalLabel: string;
   commentsSignalLabelInSentence: string;
   taskSuggestionsTitle: string;
   taskSuggestionsDescription: string;

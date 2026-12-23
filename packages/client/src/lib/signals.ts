@@ -1,7 +1,10 @@
 import { canonicalAddressOf } from "@hopla/backend/link-addresses";
 import { IconMessageCircle } from "@tabler/icons-react";
 import type { Signal } from "@/lib/api";
-import { describeGithubChecks, GITHUB_CHECKS_LABELS_IN_SENTENCE } from "@/lib/github-pull-requests";
+import {
+  describeGithubChecksIcon,
+  GITHUB_CHECKS_LABELS_IN_SENTENCE,
+} from "@/lib/github-pull-requests";
 import type { SvgIcon } from "@/lib/link-services";
 import { recognizeLink, sortLinks } from "@/lib/links";
 import {
@@ -11,24 +14,19 @@ import {
   type SynchronizedIntegrationId,
 } from "@/lib/synchronized-integrations";
 
-type SignalDescription = {
-  label: string;
+type SignalIconDescription = {
   className: string;
   Icon: SvgIcon;
 };
 
 export type CommentsOrChecksSignal = Extract<Signal, { kind: "comments" | "checks" }>;
 
-export function describeSignal(signal: CommentsOrChecksSignal): SignalDescription {
+export function describeSignalIcon(signal: CommentsOrChecksSignal): SignalIconDescription {
   switch (signal.kind) {
     case "comments":
-      return {
-        label: SYNCHRONIZED_INTEGRATIONS[signal.value.service].commentsSignalLabel,
-        className: "text-muted-foreground",
-        Icon: IconMessageCircle,
-      };
+      return { className: "text-muted-foreground", Icon: IconMessageCircle };
     case "checks":
-      return describeGithubChecks(signal.value.state);
+      return describeGithubChecksIcon(signal.value.state);
   }
 }
 
@@ -58,7 +56,7 @@ export type SignaledPage = {
 
 const SIGNAL_KIND_RANKS: Record<Signal["kind"], number> = { status: 0, comments: 1, checks: 2 };
 
-function sortSignalsByKind(signals: Signal[]): Signal[] {
+export function sortSignalsByKind(signals: Signal[]): Signal[] {
   return signals.toSorted(
     (signal, otherSignal) => SIGNAL_KIND_RANKS[signal.kind] - SIGNAL_KIND_RANKS[otherSignal.kind],
   );
