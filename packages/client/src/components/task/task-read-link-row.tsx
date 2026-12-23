@@ -96,8 +96,8 @@ export function ReadLinkRow({
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
-          {isPending && <LinkSkeleton className="mr-1.5 inline-block h-3.5 w-32 align-middle" />}
-          {page !== null && <span className="mr-1.5">{page.title}</span>}
+          {isPending && <LinkSkeleton className="mr-0.5 inline-block h-3.5 w-32 align-middle" />}
+          {page !== null && <span className="mr-0.5">{page.title}</span>}{" "}
           {isUnavailable ? (
             reference
           ) : (
@@ -114,7 +114,6 @@ export function ReadLinkRow({
         )}
       </span>
       {isUnavailable && (
-        // Muted, as red tells a status or failing checks in a row.
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
       {hasStatus && <LinkStatusLine status={status} />}
