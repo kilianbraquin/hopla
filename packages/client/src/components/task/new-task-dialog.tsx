@@ -11,7 +11,7 @@ import {
 } from "@/components/task/task-project-controls";
 import { TaskProjectSelectContent } from "@/components/task/task-project-select";
 import {
-  OPEN_STATUSES,
+  ACTIVE_STATUSES,
   parseTaskStatus,
   TaskStatusLabel,
   TaskStatusOptions,
@@ -136,7 +136,7 @@ function NewTaskForm({
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <TaskStatusOptions statuses={OPEN_STATUSES} RadioItem={SelectItem} />
+                <TaskStatusOptions statuses={ACTIVE_STATUSES} RadioItem={SelectItem} />
               </SelectGroup>
             </SelectContent>
           </Select>

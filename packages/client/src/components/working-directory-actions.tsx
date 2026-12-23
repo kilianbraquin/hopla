@@ -178,7 +178,7 @@ export function WorkingDirectoryActions({
   claudePrompt,
 }: {
   projectId: number;
-  claudePrompt?: string;
+  claudePrompt: string | undefined;
 }) {
   const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
   const workingDirectories = useProjectWorkingDirectories(projectId);

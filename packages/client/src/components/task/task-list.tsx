@@ -14,6 +14,8 @@ import {
   TaskProjectGroups,
 } from "@/components/task/task-project-groups";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
+import type { ActiveTaskStatus } from "@/components/task/task-status-controls";
+import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
   EmptyDescription,
@@ -37,9 +39,10 @@ import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-disp
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
+  LAST_RANKED_ACTIVE_STATUS,
   toTaskListQuery,
+  useListedStatuses,
   useViewFilterControls,
-  type ViewFilters,
 } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
@@ -50,14 +53,14 @@ function EmptyTaskList({
 }: {
   icon: ReactNode;
   title: string;
-  description: string;
+  description?: string;
 }) {
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        {description !== undefined && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>
     </Empty>
   );
@@ -85,11 +88,18 @@ function renderArchivingDateAndProject(task: TaskSummary) {
 
 const TASK_COUNT_PER_PAGE = 100;
 
-const EMPTY_VIEW_DESCRIPTIONS: Record<TaskListView, string> = {
+const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
   tasks: m.task_list_empty_description(),
   project: m.project_empty_description(),
   tag: m.tag_empty_description(),
-  archive: m.archive_empty_description(),
+};
+
+const NO_LISTED_TASK_TITLES: Record<
+  Exclude<ActiveTaskStatus, typeof LAST_RANKED_ACTIVE_STATUS>,
+  string
+> = {
+  IN_PROGRESS: m.task_list_none_in_progress(),
+  TODO: m.task_list_none_in_progress_or_todo(),
 };
 
 function TaskRowsEnd({ onReached }: { onReached: () => void }) {
@@ -111,7 +121,6 @@ function ViewTaskRows({
   tasks,
   taskGroups,
   error,
-  viewFilters,
   emptyView,
   onRowsEndReached,
 }: {
@@ -119,7 +128,6 @@ function ViewTaskRows({
   tasks: TaskSummary[] | undefined;
   taskGroups: TaskGroup[] | undefined;
   error: Error | null;
-  viewFilters: ViewFilters | undefined;
   emptyView: ReactNode;
   onRowsEndReached: (() => void) | undefined;
 }) {
@@ -129,20 +137,12 @@ function ViewTaskRows({
   if (error !== null) {
     return <p className="text-destructive">{m.tasks_load_failed()}</p>;
   }
-  if (tasks === undefined || viewFilters === undefined) {
+  if (tasks === undefined) {
     return null;
   }
   // The tasks tell an empty view, not their groups: a task has none until its project is read.
   if (tasks.length === 0) {
-    return hasViewFilters(viewFilters) ? (
-      <EmptyTaskList
-        icon={<IconFilterOff aria-hidden />}
-        title={m.task_list_no_match_title()}
-        description={m.task_list_no_match_description()}
-      />
-    ) : (
-      emptyView
-    );
+    return emptyView;
   }
   if (taskGroups === undefined) {
     return null;
@@ -176,33 +176,32 @@ function groupViewTasks(
 
 function ViewTasks({
   view,
-  filters,
-  sorting,
-  viewFilters,
+  taskListQuery,
   emptyView,
 }: {
   view: TaskListView;
-  filters: TaskFilters;
-  sorting: TaskListQuery["sorting"];
-  viewFilters: ViewFilters | undefined;
+  taskListQuery: TaskListQuery | undefined;
   emptyView: ReactNode;
 }) {
   // The Archive page alone lists tasks that pile up, so it shows them a page at a time.
   const isPaginated = view === "archive";
   const [shownTaskCount, setShownTaskCount] = useState(TASK_COUNT_PER_PAGE);
-  const taskListQuery =
-    sorting === undefined || viewFilters === undefined
+  const limitedTaskListQuery =
+    taskListQuery === undefined
       ? undefined
       : {
-          ...filters,
-          ...toTaskListQuery(viewFilters),
-          sorting,
+          ...taskListQuery,
           // One task more than the shown ones tells whether the view has more of them.
           limit: isPaginated ? shownTaskCount + 1 : undefined,
         };
-  const { data: tasks, error } = useQuery({
-    queryKey: ["tasks", taskListQuery],
-    queryFn: taskListQuery === undefined ? skipToken : () => fetchTasks(taskListQuery),
+  const {
+    data: tasks,
+    error,
+    isPlaceholderData,
+  } = useQuery({
+    queryKey: ["tasks", limitedTaskListQuery],
+    queryFn:
+      limitedTaskListQuery === undefined ? skipToken : () => fetchTasks(limitedTaskListQuery),
     placeholderData: keepPreviousData,
   });
   const { data: projects } = useQuery(projectsQueryOptions);
@@ -223,8 +222,8 @@ function ViewTasks({
         tasks={shownTasks}
         taskGroups={taskGroups}
         error={error}
-        viewFilters={viewFilters}
-        emptyView={emptyView}
+        // The previous tasks do not tell whether the view that loads is empty.
+        emptyView={isPlaceholderData ? null : emptyView}
         onRowsEndReached={showMoreTasks}
       />
       {/* The dialog stays while the rows give way to an empty state, as when its task was the last one of the view. */}
@@ -266,26 +265,45 @@ export function TaskList({
   view,
   filters,
   title,
-  headerActions,
   guide,
 }: {
-  view: TaskListView;
-  filters: TaskFilters;
+  view: TaskDisplayView;
+  filters: TaskFilters & { archived: false };
   title: ReactNode;
-  headerActions?: ReactNode;
   guide?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
-  const filterControls = useViewFilterControls(filters);
-  // A guide tells how the tasks get here, which is what an empty view would say under it.
-  const emptyView =
-    guide === undefined ? (
+  const { selectedStatus, listedStatuses, onSelectedStatusChange } = useListedStatuses();
+
+  function renderStatusFilter(className: string) {
+    return (
+      <TaskStatusFilter
+        selectedStatus={selectedStatus}
+        listedStatuses={listedStatuses}
+        onSelectedStatusChange={onSelectedStatusChange}
+        className={className}
+      />
+    );
+  }
+
+  function renderEmptyView() {
+    if (selectedStatus !== LAST_RANKED_ACTIVE_STATUS) {
+      return (
+        <EmptyTaskList
+          icon={<IconFilterOff aria-hidden />}
+          title={NO_LISTED_TASK_TITLES[selectedStatus]}
+        />
+      );
+    }
+    // A guide tells how the tasks get here, which is what an empty view would say under it.
+    return guide === undefined ? (
       <EmptyTaskList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={EMPTY_VIEW_DESCRIPTIONS[view]}
       />
     ) : null;
+  }
 
   return (
     <PageColumn>
@@ -293,23 +311,74 @@ export function TaskList({
         <PageHeader>
           {title}
           <PageActions>
-            {headerActions}
-            {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
-            {view !== "archive" && taskDisplays !== undefined && (
+            {renderStatusFilter("@max-2xl/page-column:hidden")}
+            {taskDisplays !== undefined && (
               <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
             )}
           </PageActions>
         </PageHeader>
-        {filterControls !== undefined && <TaskFilterChips controls={filterControls} />}
+        {/* Next to the title of a narrow column, the filter would leave no room for the name of a project. */}
+        {renderStatusFilter("w-full @2xl/page-column:hidden")}
       </div>
       {guide !== undefined && <div className="mb-6">{guide}</div>}
-      {/* The rows of a view stay while it loads other view filters, another sorting or more tasks: a key per view keeps them from staying under another view. */}
+      {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}
         view={view}
-        filters={filters}
-        sorting={view === "archive" ? "archivingDate" : taskDisplays?.[view].sorting}
-        viewFilters={filterControls?.viewFilters}
+        taskListQuery={
+          taskDisplays === undefined
+            ? undefined
+            : {
+                ...filters,
+                anyOfStatuses: listedStatuses,
+                sorting: taskDisplays[view].sorting,
+              }
+        }
+        emptyView={renderEmptyView()}
+      />
+    </PageColumn>
+  );
+}
+
+export function ArchivedTaskList({ title }: { title: ReactNode }) {
+  const filterControls = useViewFilterControls();
+  const emptyView =
+    filterControls !== undefined && hasViewFilters(filterControls.viewFilters) ? (
+      <EmptyTaskList
+        icon={<IconFilterOff aria-hidden />}
+        title={m.task_list_no_match_title()}
+        description={m.task_list_no_match_description()}
+      />
+    ) : (
+      <EmptyTaskList
+        icon={TASKS_PAGE.icon}
+        title={m.task_list_empty_title()}
+        description={m.archive_empty_description()}
+      />
+    );
+
+  return (
+    <PageColumn>
+      <div className="mb-6 flex flex-col gap-3">
+        <PageHeader>
+          {title}
+          <PageActions>
+            {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
+          </PageActions>
+        </PageHeader>
+        {filterControls !== undefined && <TaskFilterChips controls={filterControls} />}
+      </div>
+      <ViewTasks
+        view="archive"
+        taskListQuery={
+          filterControls === undefined
+            ? undefined
+            : {
+                archived: true,
+                ...toTaskListQuery(filterControls.viewFilters),
+                sorting: "archivingDate",
+              }
+        }
         emptyView={emptyView}
       />
     </PageColumn>
