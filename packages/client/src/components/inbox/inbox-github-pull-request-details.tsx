@@ -3,6 +3,7 @@ import {
   TaskSuggestionDetail,
   TaskSuggestionDetails,
 } from "@/components/inbox/inbox-task-suggestion-details";
+import { isFirstReadPending } from "@/lib/first-reads";
 import { useGithubPullRequest } from "@/lib/github-pull-requests";
 import { formatGithubPullRequestReference } from "@/lib/links";
 import { getLocale } from "@/paraglide/runtime.js";
@@ -19,11 +20,12 @@ function ChangedLines({ additions, deletions }: { additions: number; deletions: 
 }
 
 export function GithubPullRequestDetails({ reference }: { reference: GithubPullRequestReference }) {
-  const { data: pullRequest, isPending } = useGithubPullRequest(reference);
+  const pullRequestQuery = useGithubPullRequest(reference);
+  const { data: pullRequest } = pullRequestQuery;
   return (
     <TaskSuggestionDetails
       label={formatGithubPullRequestReference(reference)}
-      isPending={isPending}
+      isPending={isFirstReadPending(pullRequestQuery)}
     >
       {pullRequest !== undefined && pullRequest !== null && (
         <>

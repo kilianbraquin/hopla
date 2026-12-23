@@ -13,7 +13,14 @@ import { m } from "@/paraglide/messages.js";
 function JiraState() {
   const { data: connection, error, isPending } = useJiraConnection();
   const isConnected = error === null && connection?.status === "connected";
-  return <ConnectionState isPending={isPending} isConnected={isConnected} />;
+  const isUnreachable = error === null && connection?.status === "unreachable";
+  return (
+    <ConnectionState
+      isPending={isPending}
+      isConnected={isConnected}
+      isUnreachable={isUnreachable}
+    />
+  );
 }
 
 function JiraOptions() {

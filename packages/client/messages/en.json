@@ -213,6 +213,7 @@
   "integration_enable": "Enable {name}",
   "integration_enabled": "Enabled",
   "integration_not_connected": "Not connected",
+  "integration_unreachable": "Unreachable",
   "integration_disabled_hint": "Enable the integration to see its options",
   "integration_connection": "Account",
   "integration_claude_code_summary": "Open a session from a task",

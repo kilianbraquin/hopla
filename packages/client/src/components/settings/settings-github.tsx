@@ -64,7 +64,14 @@ function GithubConnectionOption() {
 function GithubState() {
   const { data: connection, error, isPending } = useGithubConnection();
   const isConnected = error === null && connection?.status === "connected";
-  return <ConnectionState isPending={isPending} isConnected={isConnected} />;
+  const isUnreachable = error === null && connection?.status === "unreachable";
+  return (
+    <ConnectionState
+      isPending={isPending}
+      isConnected={isConnected}
+      isUnreachable={isUnreachable}
+    />
+  );
 }
 
 function GithubOptions() {

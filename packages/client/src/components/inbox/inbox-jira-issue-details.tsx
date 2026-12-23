@@ -4,6 +4,7 @@ import {
   TaskSuggestionDetails,
 } from "@/components/inbox/inbox-task-suggestion-details";
 import type { JiraIssue } from "@/lib/api";
+import { isFirstReadPending } from "@/lib/first-reads";
 import { useJiraIssue } from "@/lib/jira-issues";
 import { describeLinkStatus } from "@/lib/link-statuses";
 
@@ -18,9 +19,10 @@ function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
 }
 
 export function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: string }) {
-  const { data: issue, isPending } = useJiraIssue(new URL(url).hostname, issueKey);
+  const issueQuery = useJiraIssue(new URL(url).hostname, issueKey);
+  const { data: issue } = issueQuery;
   return (
-    <TaskSuggestionDetails label={issueKey} isPending={isPending}>
+    <TaskSuggestionDetails label={issueKey} isPending={isFirstReadPending(issueQuery)}>
       {issue !== undefined && issue !== null && (
         <>
           <TaskSuggestionDetail>{issue.type}</TaskSuggestionDetail>

@@ -11,9 +11,10 @@ export const versionQueryOptions = queryOptions({
 // The backend keeps the latest release for an hour, which a staleTime of the client would only
 // delay. It keeps no failure: while GitHub refuses the requests without a token or is out of
 // reach, polling or retrying would have it asked again every few seconds.
-export function useLatestVersion() {
+export function useLatestVersion(installedVersion: string) {
   return useQuery({
-    queryKey: ["latest-version"],
+    // Whether the latest version is newer is told of the installed one: an upgrade makes it false.
+    queryKey: ["latest-version", installedVersion],
     queryFn: fetchLatestVersion,
     refetchInterval: false,
     retry: false,
