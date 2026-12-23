@@ -12,7 +12,8 @@ import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
-export const OPEN_STATUSES: TaskStatus[] = ["BACKLOG", "TODO", "IN_PROGRESS"];
+export const ACTIVE_STATUSES = ["BACKLOG", "TODO", "IN_PROGRESS"] as const satisfies TaskStatus[];
+export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
 
 function isTaskStatus(value: string): value is TaskStatus {
   return value in STATUS_LABELS;
@@ -76,7 +77,7 @@ export function TaskStatusOptions({
   statuses,
   RadioItem,
 }: {
-  statuses: TaskStatus[];
+  statuses: readonly TaskStatus[];
   RadioItem: ComponentType<{ value: string; children: ReactNode }>;
 }) {
   return statuses.map((status) => (

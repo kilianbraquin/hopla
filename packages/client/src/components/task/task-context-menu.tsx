@@ -10,7 +10,7 @@ import {
 import { ClaudeCodeSessionMenuItems } from "@/components/task/task-session-menu-items";
 import { useTaskTagControls } from "@/components/task/task-tag-controls";
 import {
-  OPEN_STATUSES,
+  ACTIVE_STATUSES,
   TaskStatusOptions,
   useTaskStatusControls,
 } from "@/components/task/task-status-controls";
@@ -88,7 +88,7 @@ function TaskMenuItems({ task, onDelete }: { task: MenuTask; onDelete: () => voi
         </ContextMenuSubTrigger>
         <ContextMenuSubContent>
           <ContextMenuRadioGroup value={status} onValueChange={changeStatus}>
-            <TaskStatusOptions statuses={OPEN_STATUSES} RadioItem={ContextMenuRadioItem} />
+            <TaskStatusOptions statuses={ACTIVE_STATUSES} RadioItem={ContextMenuRadioItem} />
             <ContextMenuSeparator />
             <TaskStatusOptions statuses={ARCHIVED_STATUSES} RadioItem={ContextMenuRadioItem} />
           </ContextMenuRadioGroup>

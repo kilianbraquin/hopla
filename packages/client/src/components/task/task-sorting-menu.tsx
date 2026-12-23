@@ -12,7 +12,7 @@ export function TaskSortingMenu({
   onSortingChange: (sorting: TaskSorting) => void;
 }) {
   return (
-    <TaskListMenu icon={<IconArrowsSort aria-hidden />} label={m.task_list_sort()}>
+    <TaskListMenu icon={<IconArrowsSort aria-hidden />} label={m.task_list_sort()} isIconOnly>
       <DropdownMenuRadioGroup
         value={sorting}
         onValueChange={(selectedValue) => onSortingChange(parseTaskSorting(selectedValue))}
