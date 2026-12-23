@@ -1,4 +1,4 @@
-import { matchPath, useLocation, useParams } from "react-router";
+import { matchPath, useLocation, useParams, useSearchParams } from "react-router";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
@@ -56,11 +56,12 @@ function useHasTaskDialogOnCurrentPage(): boolean {
 // A task is selected over the current page, whether its rows list the task or not. A page without
 // the dialog of a task gives way to the one its address leads to.
 export function useSelectedTaskPathOnCurrentPage(): (taskId: number) => string {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
   const hasTaskDialogOnCurrentPage = useHasTaskDialogOnCurrentPage();
 
   return (taskId) =>
     hasTaskDialogOnCurrentPage
-      ? `${pathname}?${withSelectedTask(new URLSearchParams(search), taskId)}`
+      ? `${pathname}?${withSelectedTask(searchParams, taskId)}`
       : taskPath(taskId);
 }

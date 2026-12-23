@@ -117,7 +117,7 @@ function searchTasks(fuse: Fuse<TaskSummary>, query: string): TaskSummary[] {
   return fuse.search(query, { limit: LISTED_TASK_COUNT }).map((result) => result.item);
 }
 
-type ListedTask = Pick<TaskSummary, "id" | "title" | "status" | "project">;
+type ListedTask = Pick<TaskSummary, "id" | "title" | "status">;
 
 // The backend refuses any other id or number of a pull request, which nothing has.
 function isPositiveSafeInteger(value: number): boolean {
