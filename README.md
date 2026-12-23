@@ -11,7 +11,7 @@ Personal task tracker that coding agents write through an MCP server, with a web
 - The to-do list of all the work of a developer who codes with agents, the work without an agent included (a message to send, a review, a meeting to prepare).
 - The agents write the tasks and keep them up to date. A task has a status, a description, links, a project and tags: a coding agent finds, creates and updates the tasks through the MCP server while it works, and the web client is where you see what to do next, correct a task by hand and create one from its title alone.
 - Hopla does not decide how the agent tracks the work: the instructions of the agent do, and a prompt of the MCP server helps to write them (see [Claude Code](#claude-code)).
-- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task or a project. Jira and GitHub read the status and the comments of the links of a task, tell what changed on the row of the task, and suggest as tasks, in an inbox, the Jira issues assigned to you and the pull requests you are asked to review.
+- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task. Jira and GitHub read the status and the comments of the links of a task, tell what changed on the row of the task, and suggest as tasks, in an inbox, the Jira issues assigned to you and the pull requests you are asked to review.
 
 ## What Hopla is not
 
@@ -68,7 +68,7 @@ Hopla does not decide when your agent tracks a piece of work, what it writes in 
 
 The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Run it again to revise them, or edit the file by hand.
 
-Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task or a project.
+Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task.
 
 ## Service
 
