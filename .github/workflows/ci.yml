@@ -3,7 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+  # GitHub holds the run of a pull request of release-please until it is approved, and fails it at
+  # the merge otherwise. The push to main takes no such filter: its run creates the release.
   pull_request:
+    paths-ignore:
+      - .release-please-manifest.json
+      - CHANGELOG.md
+      - package.json
 
 permissions:
   contents: read
