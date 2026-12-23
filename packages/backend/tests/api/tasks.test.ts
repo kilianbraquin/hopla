@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
+import { createApp } from "../../src/app.ts";
 import type { Database } from "../../src/database/client.ts";
 import { actorIdsThatChangedTask } from "../actions/actors-that-changed-task.ts";
 import { TEST_HOST } from "../test-app.ts";
+import { openTestDatabase } from "../test-database.ts";
 import { ACTOR_ID, openApiWithSampleTasks, type SampleApi } from "./sample-api.ts";
 
 let app: SampleApi["app"];
@@ -15,6 +18,14 @@ let billingProjectId: number;
 
 async function postTask(body: unknown): Promise<Response> {
   return app.request("/api/tasks", {
+    method: "POST",
+    headers: { host: TEST_HOST, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function postGettingStartedTasks(databaseWithoutTask: Database, body: unknown) {
+  return createApp(databaseWithoutTask).request(`http://${TEST_HOST}/api/getting-started-tasks`, {
     method: "POST",
     headers: { host: TEST_HOST, "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -336,4 +347,26 @@ test("DELETE /api/tasks/:id answers 404 for a task that does not exist", async (
   const response = await deleteTask(9999);
 
   expect(response.status).toBe(404);
+});
+
+test("POST /api/getting-started-tasks creates the tasks with the address of the MCP server on the origin of the request", async () => {
+  const databaseWithoutTask = openTestDatabase();
+
+  const response = await postGettingStartedTasks(databaseWithoutTask, { locale: "en" });
+
+  expect(response.status).toBe(204);
+  const descriptions = listTasks(databaseWithoutTask, {}).map(
+    (task) => getTask(databaseWithoutTask, { taskId: task.id }).description,
+  );
+  expect(descriptions).toHaveLength(3);
+  expect(descriptions).toContainEqual(expect.stringContaining(`http://${TEST_HOST}/mcp`));
+});
+
+test("POST /api/getting-started-tasks refuses a language the interface does not have", async () => {
+  const databaseWithoutTask = openTestDatabase();
+
+  const response = await postGettingStartedTasks(databaseWithoutTask, { locale: "de" });
+
+  expect(response.status).toBe(400);
+  expect(listTasks(databaseWithoutTask, {})).toEqual([]);
 });

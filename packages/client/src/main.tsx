@@ -13,7 +13,7 @@ if (root === null) {
 }
 
 // The backend cannot tell the language of the user. Waiting for it keeps a new user from seeing an
-// empty list first, and a failure leaves the application to show its own errors.
+// empty list first, and a failure must not keep the application from rendering.
 await createGettingStartedTasks(getLocale()).catch((error: unknown) => {
   console.error("Creating the getting started tasks failed", error);
 });

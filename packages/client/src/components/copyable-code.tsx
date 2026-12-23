@@ -44,8 +44,8 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <div className="relative my-4 first:mt-0 last:mb-0">
-      <pre ref={codeRef} className="my-0 pr-10 whitespace-pre-wrap">
+    <div className="relative my-5 first:mt-0 last:mb-0">
+      <pre ref={codeRef} className="my-0! pr-10 whitespace-pre-wrap">
         {children}
       </pre>
       <CopyCodeButton
