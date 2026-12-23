@@ -98,13 +98,7 @@ export function ReadLinkRow({
   page: ReadLinkPage | null;
   readAt: number;
 } & ComponentProps<"a">) {
-  useObservationsKeptUpToDate({
-    observedStatus,
-    observedChecks,
-    readStatus: page?.status,
-    readChecks: page?.checks,
-    readAt,
-  });
+  useObservationsKeptUpToDate({ observedStatus, observedChecks, page, readAt });
   const statusSignal = signals.find((signal) => signal.kind === "status");
   const checksSignal = signals.find((signal) => signal.kind === "checks");
   const commentsSignal = signals.find((signal) => signal.kind === "comments");

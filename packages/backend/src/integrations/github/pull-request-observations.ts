@@ -2,9 +2,8 @@ import { z } from "zod";
 import { sliceInGroups } from "../item-groups.ts";
 import {
   checksStateOf,
-  type GithubChecksState,
+  type GithubPullRequest,
   type GithubPullRequestReference,
-  type GithubPullRequestStatus,
   pullRequestStatusAndChecksAnswerSchema,
   statusOf,
 } from "./pull-requests.ts";
@@ -81,11 +80,8 @@ const pullRequestObservationsAnswerSchema = z.object({
     .catchall(z.object({ pullRequest: pullRequestObservationAnswerSchema.nullable() }).nullable()),
 });
 
-type GithubPullRequestObservation = {
-  status: GithubPullRequestStatus;
+type GithubPullRequestObservation = Pick<GithubPullRequest, "status" | "checksState"> & {
   latestUnansweredCommentAt: string | null;
-  // Null for a merged or a closed pull request.
-  checksState: GithubChecksState | null;
 };
 
 // GitHub refuses a review that comments or requests changes without a comment, and an approval

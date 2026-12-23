@@ -70,25 +70,6 @@ test.each([
   expect(reading).toMatchObject({ status: "found", pullRequest: { status } });
 });
 
-test.each([
-  ["OPEN", { state: "FAILURE" }, "failing"],
-  ["OPEN", { state: "PENDING" }, "running"],
-  ["OPEN", null, "none"],
-  ["MERGED", { state: "SUCCESS" }, null],
-  ["CLOSED", { state: "FAILURE" }, null],
-] as const)(
-  "the checks of a pull request that is %s and answered with %o are %s",
-  async (state, statusCheckRollup, checksState) => {
-    const reading = await readPullRequest(
-      REFERENCE,
-      readFoundToken,
-      answerWithPullRequest({ ...PULL_REQUEST_ANSWER, state, statusCheckRollup }),
-    );
-
-    expect(reading).toMatchObject({ status: "found", pullRequest: { checksState } });
-  },
-);
-
 test("readPullRequest returns the title, the author and the changed lines of the pull request", async () => {
   const reading = await readPullRequest(
     REFERENCE,

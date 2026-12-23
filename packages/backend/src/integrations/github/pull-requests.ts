@@ -63,11 +63,10 @@ const repositoryAnswerSchema = z.object({
   }),
 });
 
-export type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["status"];
+type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["status"];
 
-export type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
+type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
 
-/** @internal */
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;

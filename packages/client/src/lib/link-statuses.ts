@@ -24,26 +24,20 @@ export function describeLinkStatus<Id extends SynchronizedIntegrationId>(
 export function useObservationsKeptUpToDate({
   observedStatus,
   observedChecks,
-  readStatus,
-  readChecks,
+  page,
   readAt,
 }: {
   observedStatus: LinkStatus | undefined;
   observedChecks: LinkChecks | undefined;
-  readStatus: LinkStatus | undefined;
-  readChecks: LinkChecks | undefined;
+  page: { status: LinkStatus; checks?: LinkChecks } | null;
   readAt: number;
 }): void {
   const queryClient = useQueryClient();
   const readDatabaseAgainOnNewObservation = useEffectEvent(() => {
-    const isReadStatusDifferent =
-      observedStatus !== undefined &&
-      readStatus !== undefined &&
-      hashKey([readStatus]) !== hashKey([observedStatus]);
-    // Unlike the status, the checks read with the page never stand in for the observed ones.
-    const areReadChecksDifferent =
-      readChecks !== undefined && hashKey([readChecks]) !== hashKey([observedChecks]);
-    if (isReadStatusDifferent || areReadChecksDifferent) {
+    const isPageDifferent =
+      page !== null &&
+      hashKey([page.status, page.checks]) !== hashKey([observedStatus, observedChecks]);
+    if (isPageDifferent) {
       void invalidateDatabaseQueries(queryClient);
     }
   });
