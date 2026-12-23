@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { useTransition } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { CLAUDE_CODE_INTEGRATION } from "@/components/settings/settings-claude-code";
 import { SettingsDetailHeader } from "@/components/settings/settings-detail-header";
@@ -8,6 +9,7 @@ import { JIRA_INTEGRATION } from "@/components/settings/settings-jira";
 import { SettingsLinkRow, SettingsList } from "@/components/settings/settings-surface";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import type { IntegrationId } from "@/lib/api";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { integrationSettingsUrl, SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
@@ -63,10 +65,36 @@ function DisabledIntegrationRow({
   );
 }
 
-export function IntegrationSettingsList() {
-  const enabledIntegrations = useSettings()?.enabledIntegrations;
+function IntegrationRow({
+  integration,
+  enabledIntegrations,
+}: {
+  integration: SettingsIntegration;
+  enabledIntegrations: IntegrationId[];
+}) {
   const updateSettings = useUpdateSettings();
   const navigate = useNavigate();
+  const [isOpeningSettings, startOpeningSettings] = useTransition();
+  const { id } = integration;
+
+  // The router navigates in a transition, which React renders after the changed settings: the row
+  // would show as enabled for an instant before the page of the integration replaces the list.
+  if (enabledIntegrations.includes(id) && !isOpeningSettings) {
+    return <EnabledIntegrationRow integration={integration} />;
+  }
+  return (
+    <DisabledIntegrationRow
+      integration={integration}
+      onEnable={() => {
+        updateSettings.mutate({ enabledIntegrations: [...enabledIntegrations, id] });
+        startOpeningSettings(() => navigate(integrationSettingsUrl(id)));
+      }}
+    />
+  );
+}
+
+export function IntegrationSettingsList() {
+  const enabledIntegrations = useSettings()?.enabledIntegrations;
 
   if (enabledIntegrations === undefined) {
     return null;
@@ -75,19 +103,7 @@ export function IntegrationSettingsList() {
     <SettingsList>
       {INTEGRATIONS.map((integration) => (
         <li key={integration.id}>
-          {enabledIntegrations.includes(integration.id) ? (
-            <EnabledIntegrationRow integration={integration} />
-          ) : (
-            <DisabledIntegrationRow
-              integration={integration}
-              onEnable={() => {
-                updateSettings.mutate({
-                  enabledIntegrations: [...enabledIntegrations, integration.id],
-                });
-                void navigate(integrationSettingsUrl(integration.id));
-              }}
-            />
-          )}
+          <IntegrationRow integration={integration} enabledIntegrations={enabledIntegrations} />
         </li>
       ))}
     </SettingsList>
