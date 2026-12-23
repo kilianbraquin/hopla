@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { sliceInGroups } from "../item-groups.ts";
-import type { githubLinkChecksSchema } from "./link-observation-schemas.ts";
 import {
+  checksStateOf,
+  type GithubPullRequest,
   type GithubPullRequestReference,
-  type GithubPullRequestStatus,
-  pullRequestStatusAnswerSchema,
+  pullRequestStatusAndChecksAnswerSchema,
   statusOf,
 } from "./pull-requests.ts";
 import { requestGithub } from "./requests.ts";
@@ -62,16 +62,12 @@ const reviewAnswerSchema = z.object({
   submittedAt: z.string().nullable(),
 });
 
-const pullRequestObservationAnswerSchema = pullRequestStatusAnswerSchema.extend({
+const pullRequestObservationAnswerSchema = pullRequestStatusAndChecksAnswerSchema.extend({
   comments: z.object({
     nodes: z.array(z.object({ author: commentAuthorAnswerSchema, createdAt: z.string() })),
   }),
   // GitHub types the reviews of a pull request as optional.
   reviews: z.object({ nodes: z.array(reviewAnswerSchema) }).nullable(),
-  // The checks of the head of a pull request, null without any check.
-  statusCheckRollup: z
-    .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
-    .nullable(),
 });
 
 type PullRequestObservationAnswer = z.infer<typeof pullRequestObservationAnswerSchema>;
@@ -84,13 +80,8 @@ const pullRequestObservationsAnswerSchema = z.object({
     .catchall(z.object({ pullRequest: pullRequestObservationAnswerSchema.nullable() }).nullable()),
 });
 
-type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
-
-type GithubPullRequestObservation = {
-  status: GithubPullRequestStatus;
+type GithubPullRequestObservation = Pick<GithubPullRequest, "status" | "checksState"> & {
   latestUnansweredCommentAt: string | null;
-  // Null for a merged or a closed pull request.
-  checksState: GithubChecksState | null;
 };
 
 // GitHub refuses a review that comments or requests changes without a comment, and an approval
@@ -131,26 +122,6 @@ function latestUnansweredCommentAtOf(
     return null;
   }
   return new Date(latestComment.writtenAt).toISOString();
-}
-
-const CHECKS_STATES = {
-  SUCCESS: "passing",
-  PENDING: "running",
-  // A required check that has not reported yet.
-  EXPECTED: "running",
-  FAILURE: "failing",
-  ERROR: "failing",
-} as const satisfies Record<string, GithubChecksState>;
-
-// The checks of a merged or a closed pull request block nothing.
-function checksStateOf({
-  state,
-  statusCheckRollup,
-}: PullRequestObservationAnswer): GithubChecksState | null {
-  if (state !== "OPEN") {
-    return null;
-  }
-  return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export type GithubPullRequestObservationsReading =

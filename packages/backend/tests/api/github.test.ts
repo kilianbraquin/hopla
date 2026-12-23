@@ -4,6 +4,7 @@ import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask } from "../../src/actions/tasks.ts";
 import { createGithubRoutes } from "../../src/api/github-routes.ts";
 import type { Database } from "../../src/database/client.ts";
+import { linkObservations } from "../../src/database/schema.ts";
 import type { GithubConnection } from "../../src/integrations/github/connection.ts";
 import type {
   GithubPullRequest,
@@ -15,6 +16,7 @@ import { openTestDatabase } from "../test-database.ts";
 const PULL_REQUEST: GithubPullRequest = {
   title: "Add magic link sign-in",
   status: "approved",
+  checksState: "passing",
   author: { login: "ada" },
   additions: 120,
   deletions: 34,
@@ -93,13 +95,29 @@ test("GET /integrations/github/pull-requests/:owner/:repository/:number returns 
   expect(readGithubPullRequests).toEqual([{ owner: "acme", repository: "web", number: 2104 }]);
 });
 
-test("GET /integrations/github/pull-requests/:owner/:repository/:number observes the status of the pull request for its links", async () => {
+test("GET /integrations/github/pull-requests/:owner/:repository/:number observes the status and the checks of the pull request for its links", async () => {
   const taskId = createTaskWithPullRequest();
 
   await getGithubPullRequestResponse("acme/web/2104");
 
-  expect(getTask(database, { taskId }).linkStatuses).toEqual([
-    { url: PULL_REQUEST_URL, status: { service: "github", status: "approved" } },
+  expect(getTask(database, { taskId })).toMatchObject({
+    linkStatuses: [{ url: PULL_REQUEST_URL, status: { service: "github", status: "approved" } }],
+    linkChecks: [{ url: PULL_REQUEST_URL, checks: { service: "github", state: "passing" } }],
+  });
+});
+
+test("GET /integrations/github/pull-requests/:owner/:repository/:number observes no checks for a merged pull request", async () => {
+  createTaskWithPullRequest();
+  githubPullRequestReading = {
+    status: "found",
+    pullRequest: { ...PULL_REQUEST, status: "merged", checksState: null },
+  };
+
+  const response = await getGithubPullRequestResponse("acme/web/2104");
+
+  expect(response.status).toBe(200);
+  expect(database.select({ kind: linkObservations.kind }).from(linkObservations).all()).toEqual([
+    { kind: "status" },
   ]);
 });
 
@@ -111,7 +129,7 @@ test.each(["notFound", "unreachable"] as const)(
 
     await getGithubPullRequestResponse("acme/web/2104");
 
-    expect(getTask(database, { taskId }).linkStatuses).toEqual([]);
+    expect(getTask(database, { taskId })).toMatchObject({ linkStatuses: [], linkChecks: [] });
   },
 );
 

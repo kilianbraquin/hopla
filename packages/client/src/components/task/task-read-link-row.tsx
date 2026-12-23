@@ -18,7 +18,7 @@ import type { SvgIcon } from "@/lib/link-services";
 import {
   describeLinkStatus,
   type LinkStatus,
-  useObservedStatusKeptUpToDate,
+  useObservationsKeptUpToDate,
 } from "@/lib/link-statuses";
 import { labelSignalInSentence } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
@@ -71,7 +71,7 @@ function CommentsSignalLine({ signal }: { signal: Signal }) {
   );
 }
 
-type ReadLinkPage = { title: string; status: LinkStatus };
+type ReadLinkPage = { title: string; status: LinkStatus; checks?: LinkChecks };
 
 export type ReadLinkProps = {
   url: string;
@@ -98,7 +98,7 @@ export function ReadLinkRow({
   page: ReadLinkPage | null;
   readAt: number;
 } & ComponentProps<"a">) {
-  useObservedStatusKeptUpToDate({ observedStatus, readStatus: page?.status, readAt });
+  useObservationsKeptUpToDate({ observedStatus, observedChecks, page, readAt });
   const statusSignal = signals.find((signal) => signal.kind === "status");
   const checksSignal = signals.find((signal) => signal.kind === "checks");
   const commentsSignal = signals.find((signal) => signal.kind === "comments");

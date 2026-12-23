@@ -2,6 +2,7 @@ import { hashKey, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 import type { Signal } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import type { LinkChecks } from "@/lib/github-pull-requests";
 import {
   type LinkStatusDescription,
   type LinkStatusOf,
@@ -17,31 +18,32 @@ export function describeLinkStatus<Id extends SynchronizedIntegrationId>(
   return SYNCHRONIZED_INTEGRATIONS[status.service].describeStatus(status);
 }
 
-// The backend records the status it reads with a page as an observation before it answers. Reading
-// the database after each page would read it once per link each time a task opens, for nothing
-// unless that status differs from the observed one.
-export function useObservedStatusKeptUpToDate({
+// The backend records the status and the checks it reads with a page as observations before it
+// answers. Reading the database after each page would read it once per link each time a task opens,
+// for nothing unless one of them differs from the observed one.
+export function useObservationsKeptUpToDate({
   observedStatus,
-  readStatus,
+  observedChecks,
+  page,
   readAt,
 }: {
   observedStatus: LinkStatus | undefined;
-  readStatus: LinkStatus | undefined;
+  observedChecks: LinkChecks | undefined;
+  page: { status: LinkStatus; checks?: LinkChecks } | null;
   readAt: number;
 }): void {
   const queryClient = useQueryClient();
-  const readDatabaseAgainOnNewStatus = useEffectEvent(() => {
-    const isReadStatusDifferent =
-      observedStatus !== undefined &&
-      readStatus !== undefined &&
-      hashKey([readStatus]) !== hashKey([observedStatus]);
-    if (isReadStatusDifferent) {
+  const readDatabaseAgainOnNewObservation = useEffectEvent(() => {
+    const isPageDifferent =
+      page !== null &&
+      hashKey([page.status, page.checks]) !== hashKey([observedStatus, observedChecks]);
+    if (isPageDifferent) {
       void invalidateDatabaseQueries(queryClient);
     }
   });
 
-  // An observed status that changes on its own is newer than the page: only a read page counts.
+  // An observation that changes on its own is newer than the page: only a read page counts.
   useEffect(() => {
-    readDatabaseAgainOnNewStatus();
+    readDatabaseAgainOnNewObservation();
   }, [readAt]);
 }

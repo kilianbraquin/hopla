@@ -236,13 +236,14 @@ export function recordLinkObservations(
 export const recordLinkObservationsOfPageInput = z.strictObject({
   url: urlSchema,
   status: linkStatusSchema,
+  checks: linkChecksSchema.optional(),
 });
 
 export function recordLinkObservationsOfPage(
   database: Database,
   input: z.input<typeof recordLinkObservationsOfPageInput>,
 ): void {
-  const { url, status } = recordLinkObservationsOfPageInput.parse(input);
+  const { url, status, checks } = recordLinkObservationsOfPageInput.parse(input);
   const canonicalAddress = canonicalAddressOf(url);
 
   // Parsing the address of every link, archived tasks included, takes longer than reading them.
@@ -255,7 +256,10 @@ export function recordLinkObservationsOfPage(
       .where(mayLeadToPage)
       .all()
       .filter((link) => canonicalAddressOf(link.url) === canonicalAddress)
-      .map((link) => ({ linkId: link.id, kind: "status", value: status })),
+      .flatMap(({ id: linkId }): LinkObservation[] => [
+        { linkId, kind: "status", value: status },
+        ...(checks === undefined ? [] : [{ linkId, kind: "checks" as const, value: checks }]),
+      ]),
   });
 }
 
