@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
@@ -10,7 +10,7 @@ import {
   type LinkFinishedChecks,
   linkStatusSchema,
 } from "../integrations/link-observation-schemas.ts";
-import { canonicalAddressOf } from "../links/addresses.ts";
+import { canonicalAddressOf, sharedAddressPartOf } from "../links/addresses.ts";
 import { inJsonArray, isTaskActive } from "./conditions.ts";
 import { idSchema, urlSchema } from "./schemas.ts";
 import { getSettings, type Settings } from "./settings.ts";
@@ -116,8 +116,6 @@ export function listActiveTaskLinks(database: Database) {
     .all();
 }
 
-// The synchronization no longer reads the links of an archived task: the values it observed last
-// are the ones the link had when its task was archived.
 function selectLinkObservationValues(
   transaction: Transaction,
   taskId: number,
@@ -127,8 +125,7 @@ function selectLinkObservationValues(
     .select({ url: links.url, value: linkObservations.value })
     .from(linkObservations)
     .innerJoin(links, eq(links.id, linkObservations.linkId))
-    .innerJoin(tasks, eq(tasks.id, links.taskId))
-    .where(and(eq(links.taskId, taskId), eq(linkObservations.kind, kind), isTaskActive))
+    .where(and(eq(links.taskId, taskId), eq(linkObservations.kind, kind)))
     .orderBy(links.id)
     .all();
 }
@@ -176,28 +173,25 @@ export function recordLinkObservations(
   database.transaction((transaction) => {
     const observedAt = new Date();
     const settings = getSettings(transaction);
-    const activeTaskIdsByLinkId = new Map(
+    const tasksByLinkId = new Map(
       transaction
-        .select({ id: links.id, taskId: links.taskId })
+        .select({ linkId: links.id, id: tasks.id, archivedAt: tasks.archivedAt })
         .from(links)
         .innerJoin(tasks, eq(tasks.id, links.taskId))
         .where(
-          and(
-            inJsonArray(
-              links.id,
-              observations.map((observation) => observation.linkId),
-            ),
-            isTaskActive,
+          inJsonArray(
+            links.id,
+            observations.map((observation) => observation.linkId),
           ),
         )
         .all()
-        .map((link) => [link.id, link.taskId]),
+        .map(({ linkId, ...task }) => [linkId, task]),
     );
 
     for (const { linkId, kind, value } of observations) {
-      const taskId = activeTaskIdsByLinkId.get(linkId);
-      // A link can be removed, or its task archived, while its page is being read.
-      if (taskId === undefined) {
+      const task = tasksByLinkId.get(linkId);
+      // A link can be removed while its page is being read.
+      if (task === undefined) {
         continue;
       }
       const isObservation = and(
@@ -231,9 +225,9 @@ export function recordLinkObservations(
         .where(isObservation)
         .run();
 
-      if (isSignal(values) && isSignalEnabled(settings, values)) {
+      if (task.archivedAt === null && isSignal(values) && isSignalEnabled(settings, values)) {
         // A signaled task goes up the lists sorted by their latest modification.
-        moveTaskModificationDate(transaction, taskId, observedAt);
+        moveTaskModificationDate(transaction, task.id, observedAt);
       }
     }
   });
@@ -251,8 +245,15 @@ export function recordLinkObservationsOfPage(
   const { url, status } = recordLinkObservationsOfPageInput.parse(input);
   const canonicalAddress = canonicalAddressOf(url);
 
+  // Parsing the address of every link, archived tasks included, takes longer than reading them.
+  const mayLeadToPage = like(links.url, `%${sharedAddressPartOf(url)}%`);
+
   recordLinkObservations(database, {
-    observations: listActiveTaskLinks(database)
+    observations: database
+      .select({ id: links.id, url: links.url })
+      .from(links)
+      .where(mayLeadToPage)
+      .all()
       .filter((link) => canonicalAddressOf(link.url) === canonicalAddress)
       .map((link) => ({ linkId: link.id, kind: "status", value: status })),
   });
