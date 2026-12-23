@@ -19,11 +19,11 @@ function ChangedLines({ additions, deletions }: { additions: number; deletions: 
 }
 
 export function GithubPullRequestDetails({ reference }: { reference: GithubPullRequestReference }) {
-  const { data: pullRequest, isPending } = useGithubPullRequest(reference);
+  const { data: pullRequest, isFetched } = useGithubPullRequest(reference);
   return (
     <TaskSuggestionDetails
       label={formatGithubPullRequestReference(reference)}
-      isPending={isPending}
+      isPending={!isFetched}
     >
       {pullRequest !== undefined && pullRequest !== null && (
         <>

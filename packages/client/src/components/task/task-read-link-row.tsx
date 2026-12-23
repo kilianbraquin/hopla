@@ -93,9 +93,11 @@ export function ReadLinkRow({
 }: ReadLinkProps & {
   service: LinkStatus["service"];
   reference: string;
+  // Until a first read answers or fails. The isPending of a query is true again at each read that
+  // follows a failed one, and the skeleton would take the place of the failure.
   isPending: boolean;
-  // Null when the page of the link cannot be read.
-  page: ReadLinkPage | null;
+  // Null when the page of the link is gone or refused, undefined until it is read.
+  page: ReadLinkPage | null | undefined;
   readAt: number;
 } & ComponentProps<"a">) {
   useObservationsKeptUpToDate({ observedStatus, observedChecks, page, readAt });
@@ -104,20 +106,23 @@ export function ReadLinkRow({
   const commentsSignal = signals.find((signal) => signal.kind === "comments");
   // The signals of the link come from its observations. The page, which is not polled, can be older:
   // it only stands in for them until the link is observed.
-  const status = observedStatus ?? page?.status;
-  const checks = observedChecks ?? page?.checks;
-  // A page that cannot be read any longer leaves its observations as they were, which would show a
-  // status and checks that no longer hold: only the ones with a signal are still shown.
-  const isUnavailable = !isPending && page === null;
-  const hasStatus = !isUnavailable || statusSignal !== undefined;
-  const hasChecks = !isUnavailable || checksSignal !== undefined;
+  // A page that is gone or refused leaves its observations as they were, which would show a status
+  // and checks that no longer hold: only the ones with a signal are still shown. A page that was
+  // not read tells nothing against them.
+  const isGoneOrRefused = page === null;
+  const status =
+    isGoneOrRefused && statusSignal === undefined ? undefined : (observedStatus ?? page?.status);
+  const checks =
+    isGoneOrRefused && checksSignal === undefined ? undefined : (observedChecks ?? page?.checks);
+  const hasPage = page !== null && page !== undefined;
+  const isUnavailable = !isPending && !hasPage;
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
           {isPending && <LinkSkeleton className="mr-0.5 inline-block h-3.5 w-32 align-middle" />}
-          {page !== null && <span className="mr-0.5">{page.title}</span>}{" "}
+          {hasPage && <span className="mr-0.5">{page.title}</span>}{" "}
           {isUnavailable ? (
             reference
           ) : (
@@ -136,10 +141,8 @@ export function ReadLinkRow({
       {isUnavailable && (
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
-      {hasStatus && <LinkStatusLine status={status} />}
-      {hasChecks && checks !== undefined && checks.state !== "none" && (
-        <ChecksLine state={checks.state} />
-      )}
+      {(isPending || status !== undefined) && <LinkStatusLine status={status} />}
+      {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>
   );

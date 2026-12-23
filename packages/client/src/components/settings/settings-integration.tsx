@@ -1,3 +1,4 @@
+import { IconCloudOff } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
@@ -49,15 +50,25 @@ export function EnabledState() {
 export function ConnectionState({
   isPending,
   isConnected,
+  isUnreachable,
 }: {
   isPending: boolean;
   isConnected: boolean;
+  isUnreachable: boolean;
 }) {
   if (isPending) {
     return <Skeleton className="h-4 w-16 shrink-0" aria-hidden />;
   }
   if (isConnected) {
     return <EnabledState />;
+  }
+  if (isUnreachable) {
+    return (
+      <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
+        <IconCloudOff className="size-4" aria-hidden />
+        {m.integration_unreachable()}
+      </span>
+    );
   }
   return (
     <span className="flex shrink-0 items-center gap-2 text-destructive">

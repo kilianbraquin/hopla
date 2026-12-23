@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageMessage } from "@/components/layout/page";
@@ -9,7 +9,7 @@ import {
 } from "@/components/settings/settings-integrations";
 import { ProjectSettings, ProjectSettingsList } from "@/components/settings/settings-projects";
 import { Toaster } from "@/components/ui/sonner";
-import { NotFoundError } from "@/lib/api";
+import { NotFoundError, UnreachableError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { INBOX_PAGE } from "@/lib/inbox-page";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
@@ -28,15 +28,22 @@ const REFETCH_INTERVAL_IN_MILLISECONDS = 15_000;
 // The backend runs on the machine of the browser: it answers without a network.
 const BACKEND_NETWORK_MODE = "always";
 
+// TanStack Query takes a page loaded without a network for an online one, and would not read again
+// once the network is back.
+onlineManager.setOnline(navigator.onLine);
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       networkMode: BACKEND_NETWORK_MODE,
+      // This network mode turns it off, but the backend reads third parties, which need the network.
+      refetchOnReconnect: true,
       refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
       // The polling keeps a query fresh: a component that mounts reads it from the cache rather
       // than asking the backend again.
       staleTime: REFETCH_INTERVAL_IN_MILLISECONDS,
-      retry: (failureCount, error) => !(error instanceof NotFoundError) && failureCount < 3,
+      retry: (failureCount, error) =>
+        !(error instanceof NotFoundError || error instanceof UnreachableError) && failureCount < 3,
     },
     mutations: { networkMode: BACKEND_NETWORK_MODE },
   },

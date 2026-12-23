@@ -8,24 +8,23 @@ export function JiraIssueLinkRow({
 }: ReadLinkProps & { issueKey: string } & ComponentProps<"a">) {
   const {
     data: issue,
-    isPending,
+    isFetched,
     dataUpdatedAt,
   } = useJiraIssue(new URL(props.url).hostname, issueKey);
-  const isAvailable = issue !== undefined && issue !== null;
   return (
     <ReadLinkRow
       {...props}
       service="jira"
       reference={issueKey}
-      isPending={isPending}
+      isPending={!isFetched}
       readAt={dataUpdatedAt}
       page={
-        isAvailable
-          ? {
+        issue === undefined || issue === null
+          ? issue
+          : {
               title: issue.summary,
               status: { service: "jira", ...issue.status },
             }
-          : null
       }
     />
   );

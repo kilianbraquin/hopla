@@ -25,7 +25,7 @@ function VersionNumber({ version }: { version: string }) {
 }
 
 function HomebrewVersion({ version }: { version: string }) {
-  const latestVersion = useLatestVersion();
+  const latestVersion = useLatestVersion(version);
   const newerVersion = latestVersion?.isNewer === true ? latestVersion.version : undefined;
 
   return (

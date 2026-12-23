@@ -1,5 +1,6 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { onlineManager } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
 import type { Synchronization } from "@/lib/api";
 import { LINK_SERVICES } from "@/lib/link-services";
@@ -21,17 +22,18 @@ export function InboxSynchronizationFailures({
     return status !== undefined && status !== "synchronized";
   });
 
-  // A machine that wakes up synchronizes before its network is back: the inbox asks once for
-  // another synchronization when it finds a service that could not be reached.
+  // A machine that wakes up synchronizes before its network is back: the inbox asks for another
+  // synchronization when it finds a service that could not be reached, or once the network is back.
   const hasUnreachableService = failedServices.some(
     (service) => synchronization?.[service] === "unreachable",
   );
   const { mutate: synchronize } = useSynchronizationMutation();
+  const isOnline = useSyncExternalStore(onlineManager.subscribe, () => onlineManager.isOnline());
   useEffect(() => {
-    if (hasUnreachableService) {
+    if (hasUnreachableService && isOnline) {
       synchronize();
     }
-  }, [hasUnreachableService, synchronize]);
+  }, [hasUnreachableService, isOnline, synchronize]);
 
   if (failedServices.length === 0) {
     return null;

@@ -72,6 +72,10 @@ export type TaskListQuery = TaskFilters & {
 
 export class NotFoundError extends Error {}
 
+// A failed read keeps what the cache holds, where a null would replace it: a third party out of
+// reach says nothing of what was read from it before.
+export class UnreachableError extends Error {}
+
 export class DuplicateLinkError extends Error {}
 
 export class DuplicateTagError extends Error {}
@@ -358,12 +362,12 @@ export async function fetchVersion(): Promise<Version> {
   return response.json();
 }
 
-// GitHub may be out of reach or refuse the requests without a token: the version is shown
-// without the latest one.
-export async function fetchLatestVersion(): Promise<LatestVersion | null> {
+// GitHub refuses the requests without a token once they are too many, which passes: it is then as
+// good as out of reach, and the latest version read before is kept.
+export async function fetchLatestVersion(): Promise<LatestVersion> {
   const response = await client.version.latest.$get();
   if (response.status === BAD_GATEWAY) {
-    return null;
+    throw new UnreachableError("The latest version is out of reach");
   }
   if (response.status !== 200) {
     throw new Error(`Reading the latest version failed with status ${response.status}`);
@@ -416,13 +420,15 @@ export async function fetchClaudeCodeSessionInfo(
   return response.json();
 }
 
-// Jira may not hold the issue, refuse the connection or be out of reach: the link is shown
-// without it.
+// Jira may not hold the issue or refuse the connection: the link is shown without it.
 export async function fetchJiraIssue(site: string, key: string): Promise<JiraIssue | null> {
   const response = await client.integrations.jira.issues[":key"].$get({
     param: { key },
     query: { site },
   });
+  if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
+    throw new UnreachableError(`${site} is out of reach`);
+  }
   if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }
@@ -445,12 +451,15 @@ export async function updateJiraConnection(
   throw new Error(`Changing the Jira connection failed with status ${response.status}`);
 }
 
-// The site of a link may be out of reach or on a private network, which the backend does not
-// read: the link is shown without its page.
+// The site of a link may be on a private network, which the backend does not read: the link is
+// shown without its page.
 export async function fetchLinkPage(url: string): Promise<LinkPage | null> {
   const response = await client["link-pages"].$get({ query: { url } });
-  if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
+  if (response.status === NOT_FOUND) {
     return null;
+  }
+  if (response.status === BAD_GATEWAY) {
+    throw new UnreachableError(`${url} is out of reach`);
   }
   if (response.status !== 200) {
     throw new Error(`Reading the page of the link ${url} failed with status ${response.status}`);
@@ -466,8 +475,7 @@ export async function fetchGithubConnection(): Promise<GithubConnection> {
   return response.json();
 }
 
-// GitHub may not hold the pull request, refuse the token of gh or be out of reach: the link
-// is shown without it.
+// GitHub may not hold the pull request or refuse the token of gh: the link is shown without it.
 export async function fetchGithubPullRequest(
   owner: string,
   repository: string,
@@ -476,6 +484,9 @@ export async function fetchGithubPullRequest(
   const response = await client.integrations.github["pull-requests"][":owner"][":repository"][
     ":number"
   ].$get({ param: { owner, repository, number: String(number) } });
+  if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
+    throw new UnreachableError("GitHub is out of reach");
+  }
   if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }

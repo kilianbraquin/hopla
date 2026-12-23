@@ -29,13 +29,14 @@ export function useObservationsKeptUpToDate({
 }: {
   observedStatus: LinkStatus | undefined;
   observedChecks: LinkChecks | undefined;
-  page: { status: LinkStatus; checks?: LinkChecks } | null;
+  page: { status: LinkStatus; checks?: LinkChecks } | null | undefined;
   readAt: number;
 }): void {
   const queryClient = useQueryClient();
   const readDatabaseAgainOnNewObservation = useEffectEvent(() => {
     const isPageDifferent =
       page !== null &&
+      page !== undefined &&
       hashKey([page.status, page.checks]) !== hashKey([observedStatus, observedChecks]);
     if (isPageDifferent) {
       void invalidateDatabaseQueries(queryClient);
