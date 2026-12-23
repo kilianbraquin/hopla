@@ -53,8 +53,6 @@ function useHasTaskDialogOnCurrentPage(): boolean {
   );
 }
 
-// A task is selected over the current page, whether its rows list the task or not. A page without
-// the dialog of a task gives way to the one its address leads to.
 export function useSelectedTaskPathOnCurrentPage(): (taskId: number) => string {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
