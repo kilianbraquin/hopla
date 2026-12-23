@@ -35,7 +35,8 @@ function listAppliedMigrationNames(database: DatabaseSync): (SQLOutputValue | un
       "select name from sqlite_master where type = 'table' and name = '__drizzle_migrations'",
     )
     .get();
-  // A first start that was interrupted leaves a database without this table.
+  // SQLite creates the file before the first migration creates this table: a crash in between
+  // leaves a database without it.
   if (migrationsTable === undefined) {
     return [];
   }
