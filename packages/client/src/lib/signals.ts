@@ -50,17 +50,23 @@ export function labelSignalInSentence(signal: Signal): string {
 }
 
 export type SignaledPage = {
-  address: string;
+  canonicalAddress: string;
   service: SynchronizedIntegrationId;
   reference: string;
   signals: Signal[];
 };
 
-const SIGNAL_KINDS: Signal["kind"][] = ["status", "comments", "checks"];
+const SIGNAL_KIND_RANKS: Record<Signal["kind"], number> = { status: 0, comments: 1, checks: 2 };
 
-function findSignalOfEachKind(signals: Signal[]): Signal[] {
-  return SIGNAL_KINDS.map((kind) => signals.find((signal) => signal.kind === kind)).filter(
-    (signal) => signal !== undefined,
+function sortSignalsByKind(signals: Signal[]): Signal[] {
+  return signals.toSorted(
+    (signal, otherSignal) => SIGNAL_KIND_RANKS[signal.kind] - SIGNAL_KIND_RANKS[otherSignal.kind],
+  );
+}
+
+function keepOneSignalOfEachKind(signals: Signal[]): Signal[] {
+  return signals.filter(
+    (signal) => signals.find((otherSignal) => otherSignal.kind === signal.kind) === signal,
   );
 }
 
@@ -78,14 +84,16 @@ function listSignaledPagesOfService(
 ): SignaledPage[] {
   const signalsOfService = signals.filter((signal) => signal.value.service === service);
   const sortedUrls = sortLinks(signalsOfService.map((signal) => signal.url));
-  const urlByAddress = new Map(sortedUrls.map((url) => [canonicalAddressOf(url), url]));
-  return Array.from(urlByAddress, ([address, url]) => ({
-    address,
+  const urlByCanonicalAddress = new Map(sortedUrls.map((url) => [canonicalAddressOf(url), url]));
+  return Array.from(urlByCanonicalAddress, ([canonicalAddress, url]) => ({
+    canonicalAddress,
     service,
     // From the URL of a link, as the canonical address loses the case of a repository.
     reference: labelSignaledLink(url),
-    signals: findSignalOfEachKind(
-      signalsOfService.filter((signal) => canonicalAddressOf(signal.url) === address),
+    signals: sortSignalsByKind(
+      keepOneSignalOfEachKind(
+        signalsOfService.filter((signal) => canonicalAddressOf(signal.url) === canonicalAddress),
+      ),
     ),
   }));
 }
