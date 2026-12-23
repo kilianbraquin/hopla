@@ -25,15 +25,24 @@ import { m } from "@/paraglide/messages.js";
 
 const REFETCH_INTERVAL_IN_MILLISECONDS = 15_000;
 
+// The backend runs on the machine of the browser: it answers without a network, where the default
+// mode would hold every request back until the browser is online.
+const NETWORK_MODE = "always";
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      networkMode: NETWORK_MODE,
+      // A page of a third party read without a network is kept as unavailable, and is fresh: only
+      // "always" reads it again once the network is back.
+      refetchOnReconnect: "always",
       refetchInterval: REFETCH_INTERVAL_IN_MILLISECONDS,
       // The polling keeps a query fresh: a component that mounts reads it from the cache rather
       // than asking the backend again.
       staleTime: REFETCH_INTERVAL_IN_MILLISECONDS,
       retry: (failureCount, error) => !(error instanceof NotFoundError) && failureCount < 3,
     },
+    mutations: { networkMode: NETWORK_MODE },
   },
 });
 
