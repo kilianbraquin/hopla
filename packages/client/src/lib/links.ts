@@ -149,7 +149,8 @@ export function recognizeLink(url: string): RecognizedLink | null {
 
 export function splitLinkAddress(url: string): { host: string; path: string } {
   const { host, pathname } = new URL(url);
-  return { host, path: pathname === "/" ? "" : pathname };
+  const readablePath = pathname.split("/").map(decodePathSegment).join("/");
+  return { host, path: readablePath === "/" ? "" : readablePath };
 }
 
 function compareLinks(firstUrl: string, secondUrl: string): number {
