@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchGithubPullRequest, type GithubPullRequest, type TaskDetails } from "@/lib/api";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import type { GithubPullRequestPart } from "@/lib/links";
+import { THIRD_PARTY_NETWORK_MODE } from "@/lib/network-modes";
 import { m } from "@/paraglide/messages.js";
 
 const PULL_REQUEST_FRESHNESS_IN_MILLISECONDS = 60_000;
@@ -76,6 +77,7 @@ export function useGithubPullRequest({ owner, repository, number }: GithubPullRe
   return useQuery({
     queryKey: ["github-pull-request", owner, repository, number],
     queryFn: () => fetchGithubPullRequest(owner, repository, number),
+    networkMode: THIRD_PARTY_NETWORK_MODE,
     staleTime: PULL_REQUEST_FRESHNESS_IN_MILLISECONDS,
     // Each read runs gh and asks GitHub: the polling of the other queries would do it every
     // few seconds.
