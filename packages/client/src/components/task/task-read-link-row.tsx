@@ -11,7 +11,12 @@ import {
   type LinkStatus,
   useObservedStatusKeptUpToDate,
 } from "@/lib/link-statuses";
-import { describeSignal, type CommentsOrChecksSignal } from "@/lib/signals";
+import {
+  type CommentsOrChecksSignal,
+  describeSignalIcon,
+  labelSignalInSentence,
+  sortSignalsByKind,
+} from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
 function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
@@ -27,8 +32,14 @@ function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
 }
 
 function SignalLine({ signal }: { signal: CommentsOrChecksSignal }) {
-  const { Icon, label, className } = describeSignal(signal);
-  return <LabelWithIcon Icon={Icon} iconClassName={className} label={label} />;
+  const { Icon, className } = describeSignalIcon(signal);
+  return (
+    <LabelWithIcon
+      Icon={Icon}
+      iconClassName={className}
+      label={<span className="block first-letter:uppercase">{labelSignalInSentence(signal)}</span>}
+    />
+  );
 }
 
 type ReadLinkPage = { title: string; status: LinkStatus };
@@ -58,7 +69,7 @@ export function ReadLinkRow({
 } & ComponentProps<"a">) {
   useObservedStatusKeptUpToDate({ observedStatus, readStatus: page?.status, readAt });
   const statusSignal = signals.find((signal) => signal.kind === "status");
-  const otherSignals = signals.filter((signal) => signal.kind !== "status");
+  const otherSignals = sortSignalsByKind(signals).filter((signal) => signal.kind !== "status");
   // The observed status is the one the signals of the link come from. The one read with the page,
   // which is not polled, can be older: it only stands in for it until the link is observed. The
   // dialog keeps a signal even once its status is outdated: it only tells the status of a link left

@@ -23,7 +23,6 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
     Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status],
   }),
   labelStatusSignalInSentence: ({ status }) => STATUS_SIGNAL_LABELS_IN_SENTENCE[status],
-  commentsSignalLabel: m.signal_pull_request_comment(),
   commentsSignalLabelInSentence: m.signal_pull_request_comment_in_sentence(),
   taskSuggestionsTitle: m.inbox_pull_requests_to_review(),
   taskSuggestionsDescription: m.inbox_pull_requests_to_review_in_sentence(),
