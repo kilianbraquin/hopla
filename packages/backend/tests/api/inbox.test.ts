@@ -65,7 +65,7 @@ beforeEach(() => {
   pullRequestObservationsReading = {
     status: "found",
     pullRequestObservations: [
-      { status: "approved", latestUnansweredCommentAt: null, checksState: null },
+      { status: "approved", latestUnansweredCommentAt: null, checksState: "none" },
     ],
   };
   routes = createInboxRoutes(

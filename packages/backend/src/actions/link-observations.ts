@@ -4,7 +4,6 @@ import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, linkObservations, links, tasks } from "../database/schema.ts";
 import {
   areChecksFinished,
-  isMergedOrClosed,
   linkChecksSchema,
   linkCommentsSchema,
   type LinkFinishedChecks,
@@ -17,6 +16,7 @@ import { getSettings, type Settings } from "./settings.ts";
 import { moveTaskModificationDate } from "./task-changes.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
+/** @internal */
 export type LinkStatus = z.infer<typeof linkStatusSchema>;
 
 /** @internal */
@@ -137,19 +137,11 @@ export function selectLinkStatuses(transaction: Transaction, taskId: number) {
     .filter(({ status }) => enabledIntegrations.includes(status.service));
 }
 
-// The synchronization keeps the checks it observed last of a pull request once it is merged or
-// closed, where they block nothing any longer.
 export function selectLinkChecks(transaction: Transaction, taskId: number) {
   const { enabledIntegrations } = getSettings(transaction);
-  const mergedOrClosedUrls = selectLinkStatuses(transaction, taskId)
-    .filter(({ status }) => isMergedOrClosed(status))
-    .map(({ url }) => url);
   return selectLinkObservationValues(transaction, taskId, "checks")
     .map(({ url, value }) => ({ url, checks: linkChecksSchema.parse(value) }))
-    .filter(
-      ({ url, checks }) =>
-        enabledIntegrations.includes(checks.service) && !mergedOrClosedUrls.includes(url),
-    );
+    .filter(({ checks }) => enabledIntegrations.includes(checks.service));
 }
 
 export const recordLinkObservationsInput = z.strictObject({

@@ -70,8 +70,7 @@ type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;
-  // Null for a merged or a closed pull request.
-  checksState: GithubChecksState | null;
+  checksState: GithubChecksState;
   author: { login: string } | null;
   additions: number;
   deletions: number;
@@ -115,14 +114,9 @@ const CHECKS_STATES = {
   ERROR: "failing",
 } as const satisfies Record<string, GithubChecksState>;
 
-// The checks of a merged or a closed pull request block nothing.
 export function checksStateOf({
-  state,
   statusCheckRollup,
-}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubChecksState | null {
-  if (state !== "OPEN") {
-    return null;
-  }
+}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubChecksState {
   return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 
