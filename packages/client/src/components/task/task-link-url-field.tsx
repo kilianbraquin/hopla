@@ -33,7 +33,9 @@ export function LinkUrlField({
 }) {
   const [draft, setDraft] = useState(url);
   const [isInvalid, setIsInvalid] = useState(false);
-  const newUrl = completeScheme(draft.trim());
+  const address = draft.trim();
+  // A saved link can have no scheme: completing it would save a change the user did not make.
+  const newUrl = address === url ? url : completeScheme(address);
   const recognizedLink = isUrl(newUrl) ? recognizeLink(newUrl) : null;
   return (
     <div
