@@ -1,13 +1,11 @@
 import {
   IconCheck,
-  IconCircleCheck,
-  IconCircleDot,
-  IconCircleX,
-  IconEye,
-  IconFileDiff,
   IconGitMerge,
+  IconGitPullRequest,
   IconGitPullRequestClosed,
   IconGitPullRequestDraft,
+  IconProgress,
+  IconX,
   type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,9 +36,9 @@ export const GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES: Record<GithubPullRequest["s
 
 export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"], TablerIcon> = {
   draft: IconGitPullRequestDraft,
-  reviewNeeded: IconEye,
-  changesRequested: IconFileDiff,
-  approved: IconCheck,
+  reviewNeeded: IconGitPullRequest,
+  changesRequested: IconGitPullRequest,
+  approved: IconGitPullRequest,
   merged: IconGitMerge,
   closed: IconGitPullRequestClosed,
 };
@@ -56,9 +54,9 @@ export const GITHUB_CHECKS_CLASS_NAMES: Record<ExistingChecksState, string> = {
 };
 
 export const GITHUB_CHECKS_ICONS: Record<ExistingChecksState, TablerIcon> = {
-  passing: IconCircleCheck,
-  failing: IconCircleX,
-  running: IconCircleDot,
+  passing: IconCheck,
+  failing: IconX,
+  running: IconProgress,
 };
 
 export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<ExistingChecksState, string> = {

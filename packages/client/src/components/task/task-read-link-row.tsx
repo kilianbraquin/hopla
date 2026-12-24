@@ -5,7 +5,6 @@ import { LinkSkeleton } from "@/components/link-skeleton";
 import { LabelWithIcon } from "@/components/task/task-label-with-icon";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { LinkRow } from "@/components/task/task-link-row";
-import { SignalDot } from "@/components/task/task-signal-dot";
 import type { Signal } from "@/lib/api";
 import {
   type ExistingChecksState,
@@ -23,16 +22,27 @@ import {
 import { labelSignalInSentence } from "@/lib/signals";
 import { m } from "@/paraglide/messages.js";
 
-function LinkStatusLine({ status }: { status: LinkStatus | undefined }) {
-  if (status === undefined) {
-    return (
-      <span className="flex h-4 items-center">
-        <LinkSkeleton className="h-3 w-20" />
-      </span>
-    );
+const SIGNALED_LINK_CLASS_NAME = "bg-foreground/7 hover:bg-foreground/11";
+
+function ReadLinkIcon({
+  service,
+  status,
+}: {
+  service: LinkStatus["service"];
+  status: LinkStatus | undefined;
+}) {
+  const description = status === undefined ? undefined : describeLinkStatus(status);
+  if (description?.Icon === undefined) {
+    return <LinkServiceIcon service={service} />;
   }
-  const { Icon, label, className } = describeLinkStatus(status);
-  return <LabelWithIcon Icon={Icon} label={label} className={cn("font-medium", className)} />;
+  return <description.Icon className={cn("shrink-0", description.className)} aria-hidden />;
+}
+
+function LinkStatusLabel({ status }: { status: LinkStatus }) {
+  const { label, className } = describeLinkStatus(status);
+  return (
+    <span className={cn("max-w-1/2 shrink-0 text-right wrap-break-word", className)}>{label}</span>
+  );
 }
 
 function CapitalizedLine({
@@ -41,11 +51,12 @@ function CapitalizedLine({
 }: {
   labelInSentence: string;
   Icon: SvgIcon;
-  iconClassName: string;
+  iconClassName?: string;
 }) {
   return (
     <LabelWithIcon
       {...iconProps}
+      className="text-muted-foreground"
       label={<span className="block first-letter:uppercase">{labelInSentence}</span>}
     />
   );
@@ -63,11 +74,7 @@ function ChecksLine({ state }: { state: ExistingChecksState }) {
 
 function CommentsSignalLine({ signal }: { signal: Signal }) {
   return (
-    <CapitalizedLine
-      Icon={IconMessageCircle}
-      iconClassName="text-muted-foreground"
-      labelInSentence={labelSignalInSentence(signal)}
-    />
+    <CapitalizedLine Icon={IconMessageCircle} labelInSentence={labelSignalInSentence(signal)} />
   );
 }
 
@@ -89,6 +96,7 @@ export function ReadLinkRow({
   observedStatus,
   observedChecks,
   signals,
+  className,
   ...rowProps
 }: ReadLinkProps & {
   service: LinkStatus["service"];
@@ -117,25 +125,31 @@ export function ReadLinkRow({
   const isUnavailable = !isPending && (page === null || page === undefined);
 
   return (
-    <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
-      <span className="flex gap-2">
-        <span className="min-w-0 flex-1 wrap-break-word">
-          {isPending ? (
-            <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />
-          ) : (
-            (page?.title ?? reference)
-          )}
+    <LinkRow
+      {...rowProps}
+      icon={<ReadLinkIcon service={service} status={status} />}
+      className={cn(signals.length > 0 && SIGNALED_LINK_CLASS_NAME, className)}
+      aria-busy={isPending}
+    >
+      <span className="wrap-break-word">
+        {isPending ? (
+          <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />
+        ) : (
+          (page?.title ?? reference)
+        )}
+        {signals.length > 0 && <span className="sr-only"> {m.label_unread()}</span>}
+      </span>
+      <span className="flex justify-between gap-3 text-xs text-muted-foreground">
+        <span className="min-w-0 wrap-break-word">
+          {isUnavailable ? m.link_page_read_failed() : reference}
         </span>
-        {signals.length > 0 && (
-          <span className="flex h-5 items-center">
-            <SignalDot />
+        {status !== undefined && <LinkStatusLabel status={status} />}
+        {status === undefined && isPending && (
+          <span className="flex h-4 shrink-0 items-center">
+            <LinkSkeleton className="h-3 w-16" />
           </span>
         )}
       </span>
-      <span className="text-xs wrap-break-word text-muted-foreground">
-        {isUnavailable ? m.link_page_read_failed() : reference}
-      </span>
-      {(isPending || status !== undefined) && <LinkStatusLine status={status} />}
       {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
     </LinkRow>

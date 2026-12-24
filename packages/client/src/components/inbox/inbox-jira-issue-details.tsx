@@ -4,11 +4,12 @@ import {
   TaskSuggestionDetails,
 } from "@/components/inbox/inbox-task-suggestion-details";
 import type { JiraIssue } from "@/lib/api";
-import { useJiraIssue } from "@/lib/jira-issues";
+import { JIRA_STATUS_CATEGORY_ICONS, useJiraIssue } from "@/lib/jira-issues";
 import { describeLinkStatus } from "@/lib/link-statuses";
 
 function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
-  const { label, className, Icon } = describeLinkStatus({ service: "jira", ...status });
+  const { label, className } = describeLinkStatus({ service: "jira", ...status });
+  const Icon = JIRA_STATUS_CATEGORY_ICONS[status.category];
   return (
     <TaskSuggestionDetail>
       <Icon className={cn("size-3.5", className)} aria-hidden />
