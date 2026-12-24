@@ -9,7 +9,7 @@ export function findSelectedTaskId(searchParams: URLSearchParams): string | null
 // The address of a task leads to the page of its project, or to the Tasks page without one.
 export function selectedTaskPath(taskId: number, projectId: number | null): string {
   const viewPath = projectId === null ? `/${TASKS_PAGE.section}` : `/projects/${projectId}`;
-  return `${viewPath}?${withSelectedTask(new URLSearchParams(), taskId)}`;
+  return selectedTaskPathOnPage({ pathname: viewPath, search: "" }, taskId);
 }
 
 export function withSelectedTask(searchParams: URLSearchParams, taskId: number): URLSearchParams {

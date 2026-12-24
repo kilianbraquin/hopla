@@ -6,16 +6,24 @@ import remarkBreaks from "remark-breaks";
 import { CopyableCodeBlock } from "@/components/copyable-code";
 import { remarkTaskReferences } from "@/lib/remark-task-references";
 import { withSelectedTask } from "@/lib/selected-task";
-import { parseTaskPath, taskPath } from "@/lib/task-reference";
+import { parseTaskPath } from "@/lib/task-reference";
 
 // A click selects the task over the current page, while a new tab opens the address of the task.
-function TaskLink({ taskId, children }: { taskId: number; children: ReactNode }) {
+function TaskLink({
+  href,
+  taskId,
+  children,
+}: {
+  href: string;
+  taskId: number;
+  children: ReactNode;
+}) {
   const [searchParams] = useSearchParams();
   const selectTask = useLinkClickHandler({
     search: withSelectedTask(searchParams, taskId).toString(),
   });
   return (
-    <a href={taskPath(taskId)} onClick={selectTask}>
+    <a href={href} onClick={selectTask}>
       {children}
     </a>
   );
@@ -28,7 +36,9 @@ function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<
     return linkedTaskId === null ? (
       <Link to={href}>{children}</Link>
     ) : (
-      <TaskLink taskId={linkedTaskId}>{children}</TaskLink>
+      <TaskLink href={href} taskId={linkedTaskId}>
+        {children}
+      </TaskLink>
     );
   }
   return (

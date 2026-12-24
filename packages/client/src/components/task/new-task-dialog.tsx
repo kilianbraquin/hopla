@@ -58,7 +58,7 @@ function useShownProjectId(): number | null {
   return shownProject?.id ?? null;
 }
 
-type NewTaskFields = { title: string; status: TaskStatus; projectId: number | null };
+type NewTaskFields = { title: string; status: TaskStatus; projectId: number | undefined };
 
 function NewTaskForm({
   save,
@@ -95,7 +95,7 @@ function NewTaskForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          creating.mutate({ title: trimmedTitle, status, projectId });
+          creating.mutate({ title: trimmedTitle, status, projectId: projectId ?? undefined });
         }
       }}
       onKeyDownCapture={(event) => {
@@ -172,10 +172,6 @@ function NewTaskForm({
   );
 }
 
-function createTaskFromFields({ title, status, projectId }: NewTaskFields): Promise<number> {
-  return createTask({ title, status, projectId: projectId ?? undefined });
-}
-
 export function NewTaskDialog({
   open,
   onOpenChange,
@@ -207,7 +203,7 @@ export function NewTaskDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} aria-describedby={undefined}>
-        <NewTaskForm save={createTaskFromFields} onSaved={closeAndOfferToOpenTask} />
+        <NewTaskForm save={createTask} onSaved={closeAndOfferToOpenTask} />
       </DialogContent>
     </Dialog>
   );
