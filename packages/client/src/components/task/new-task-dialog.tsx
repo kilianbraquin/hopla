@@ -2,7 +2,7 @@ import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import {
   getProjectValue,
@@ -38,7 +38,7 @@ import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { STATUS_LABELS } from "@/lib/format";
 import { useProjects } from "@/lib/projects";
-import { selectedTaskPathOnPage } from "@/lib/selected-task";
+import { withSelectedTask } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
@@ -179,7 +179,7 @@ export function NewTaskDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -187,23 +187,15 @@ export function NewTaskDialog({
     }
   });
 
-  function selectTask(taskId: number) {
-    // The toast outlives the page the task was created from, which the location of a render would
-    // lead back to.
-    void navigate(selectedTaskPathOnPage(window.location, taskId));
-  }
-
-  function closeAndOfferToOpenTask(createdTaskId: number) {
+  function closeAndSelectTask(createdTaskId: number) {
     onOpenChange(false);
-    toast(m.task_created(), {
-      action: { label: m.task_open(), onClick: () => selectTask(createdTaskId) },
-    });
+    setSearchParams((searchParams) => withSelectedTask(searchParams, createdTaskId));
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} aria-describedby={undefined}>
-        <NewTaskForm save={createTask} onSaved={closeAndOfferToOpenTask} />
+        <NewTaskForm save={createTask} onSaved={closeAndSelectTask} />
       </DialogContent>
     </Dialog>
   );

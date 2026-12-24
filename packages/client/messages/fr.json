@@ -58,8 +58,6 @@
   "code_copied": "Copié",
   "code_copy_failed": "Impossible de copier",
   "task_create": "Créer une tâche",
-  "task_created": "Tâche créée",
-  "task_open": "Ouvrir",
   "task_create_failed": "Impossible de créer la tâche",
   "task_not_found": "Cette tâche n'existe pas",
   "task_load_failed": "Impossible de charger la tâche",

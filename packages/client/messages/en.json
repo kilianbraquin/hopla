@@ -58,8 +58,6 @@
   "code_copied": "Copied",
   "code_copy_failed": "Couldn't copy",
   "task_create": "Create task",
-  "task_created": "Task created",
-  "task_open": "Open",
   "task_create_failed": "Couldn't create the task",
   "task_not_found": "This task doesn't exist",
   "task_load_failed": "Couldn't load the task",
