@@ -6,24 +6,27 @@ import {
   type GithubPullRequestReference,
   pathSegmentsOf,
 } from "@hopla/backend/link-addresses";
+import { formatCalendarDayAndTime } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
 export type LinkService = "jira" | "github" | "figma" | "confluence" | "slack";
-// The details are what the address tells of the page besides its label, such as the workspace of
-// a Slack message.
-export type RecognizedLink = {
-  service: LinkService;
-  label: string;
-  details?: string;
-};
+export type RecognizedLink = { service: LinkService; label: string };
 export type GithubPullRequestPart = "review" | "comment";
 
 const FIGMA_HOSTS = ["figma.com", "www.figma.com"];
 const GITHUB_REVIEW_HASH = /^#pullrequestreview-\d+$/;
 const GITHUB_COMMENT_HASH = /^#(issuecomment-|discussion_r)\d+$/;
+const GITHUB_COMMIT_SHA = /^[0-9a-f]{7,40}$/i;
+const SHORT_COMMIT_SHA_LENGTH = 7;
+// The address of a project, of a team or of a page of the community has an id where the one of a
+// file has its name.
+const FIGMA_ID = /^\d+$/;
 const SLACK_HOST_SUFFIX = ".slack.com";
 const SLACK_APP_HOST = "app.slack.com";
+// The id of a message is the time it was sent at: its seconds, then its microseconds.
+const SLACK_MESSAGE_ID = /^p(\d{10})\d{6}$/;
+const MILLISECONDS_IN_A_SECOND = 1000;
 
 // A path written by hand can hold a "%" that starts no escape sequence.
 function decodePathSegment(segment: string): string {
@@ -65,24 +68,53 @@ export function formatGithubPullRequestReference({
   return `${repository}#${number}`;
 }
 
+function labelGithubRepositoryPage(repository: string, pageSegments: string[]): string | null {
+  const [page, ...segments] = pageSegments;
+  const [firstSegment, ...otherSegments] = segments;
+  if (firstSegment === undefined) {
+    return null;
+  }
+  if (page === "issues") {
+    return `${repository}#${firstSegment}`;
+  }
+  if (page === "commit" && GITHUB_COMMIT_SHA.test(firstSegment)) {
+    return m.github_commit({ sha: firstSegment.slice(0, SHORT_COMMIT_SHA_LENGTH) });
+  }
+  if (page === "releases" && firstSegment === "tag" && otherSegments.length > 0) {
+    return m.github_release({ tag: otherSegments.map(decodePathSegment).join("/") });
+  }
+  const fileName = otherSegments.at(-1);
+  return page === "blob" && fileName !== undefined ? decodePathSegment(fileName) : null;
+}
+
 function labelGithubLink(url: string, segments: string[]): string {
   const pullRequest = findGithubPullRequest(url);
   if (pullRequest !== null) {
     return formatGithubPullRequestReference(pullRequest);
   }
-  const [owner, repository, page, number] = segments;
+  const [owner, repository, ...pageSegments] = segments;
   if (owner === undefined || repository === undefined) {
     return "GitHub";
   }
-  if (page === "issues" && number !== undefined) {
-    return `${repository}#${number}`;
-  }
-  return `${owner}/${repository}`;
+  return labelGithubRepositoryPage(repository, pageSegments) ?? `${owner}/${repository}`;
 }
 
+// The address of a file is /design/<file>/<name>, and the one of a branch of a file
+// /design/<file>/branch/<branch>/<name>.
 function labelFigmaLink(segments: string[]): string {
-  const fileName = segments[2];
-  return fileName === undefined ? "Figma" : decodePathSegment(fileName).replaceAll("-", " ");
+  const fileName = segments[2] === "branch" ? segments[4] : segments[2];
+  return fileName === undefined || FIGMA_ID.test(fileName)
+    ? "Figma"
+    : decodePathSegment(fileName).replaceAll("-", " ");
+}
+
+function labelSlackMessage(messageId: string): string {
+  const sentAtInSeconds = SLACK_MESSAGE_ID.exec(messageId)?.[1];
+  if (sentAtInSeconds === undefined) {
+    return m.slack_message();
+  }
+  const sentAt = new Date(Number(sentAtInSeconds) * MILLISECONDS_IN_A_SECOND);
+  return m.slack_message_sent_at({ dayAndTime: formatCalendarDayAndTime(sentAt.toISOString()) });
 }
 
 // The address of a channel is /archives/<channel>, the one of a message
@@ -92,8 +124,9 @@ function labelSlackWorkspacePage(segments: string[]): string | null {
   if (page === "archives" && pageSegments.length === 1) {
     return m.slack_channel();
   }
-  if (page === "archives" && pageSegments.length === 2) {
-    return m.slack_message();
+  const messageId = pageSegments[1];
+  if (page === "archives" && pageSegments.length === 2 && messageId !== undefined) {
+    return labelSlackMessage(messageId);
   }
   const fileName = pageSegments[2];
   if (page === "files" && fileName !== undefined) {
@@ -102,22 +135,11 @@ function labelSlackWorkspacePage(segments: string[]): string | null {
   return null;
 }
 
-function recognizeSlackWorkspaceLink(hostname: string, segments: string[]): RecognizedLink {
-  const workspace = hostname.slice(0, -SLACK_HOST_SUFFIX.length);
-  const pageLabel = labelSlackWorkspacePage(segments);
-  return pageLabel === null
-    ? { service: "slack", label: workspace }
-    : { service: "slack", label: pageLabel, details: workspace };
-}
-
-// The address of a page of the Slack application names its workspace by an id, not by its name.
-function recognizeSlackAppLink(segments: string[]): RecognizedLink {
+function labelSlackAppLink(segments: string[]): string {
   const [page, , channelId, ...channelPageSegments] = segments;
   const isChannel =
     page === "client" && channelId !== undefined && channelPageSegments.length === 0;
-  return isChannel
-    ? { service: "slack", label: m.slack_channel(), details: SLACK_APP_HOST }
-    : { service: "slack", label: "Slack" };
+  return isChannel ? m.slack_channel() : "Slack";
 }
 
 export function recognizeLink(url: string): RecognizedLink | null {
@@ -139,10 +161,11 @@ export function recognizeLink(url: string): RecognizedLink | null {
     return { service: "figma", label: labelFigmaLink(segments) };
   }
   if (parsedUrl.hostname === SLACK_APP_HOST) {
-    return recognizeSlackAppLink(segments);
+    return { service: "slack", label: labelSlackAppLink(segments) };
   }
   if (parsedUrl.hostname.endsWith(SLACK_HOST_SUFFIX)) {
-    return recognizeSlackWorkspaceLink(parsedUrl.hostname, segments);
+    const workspace = parsedUrl.hostname.slice(0, -SLACK_HOST_SUFFIX.length);
+    return { service: "slack", label: labelSlackWorkspacePage(segments) ?? workspace };
   }
   return null;
 }
