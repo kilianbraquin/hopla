@@ -165,6 +165,7 @@
   "github_checks_passing_in_sentence": "checks passing",
   "github_checks_failing_in_sentence": "checks failing",
   "github_checks_running_in_sentence": "checks running",
+  "github_issue": "Issue #{number}",
   "github_commit": "Commit {sha}",
   "github_release": "Release {tag}",
   "slack_message": "Message",

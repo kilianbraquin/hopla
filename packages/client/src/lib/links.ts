@@ -17,6 +17,7 @@ export type GithubPullRequestPart = "review" | "comment";
 const FIGMA_HOSTS = ["figma.com", "www.figma.com"];
 const GITHUB_REVIEW_HASH = /^#pullrequestreview-\d+$/;
 const GITHUB_COMMENT_HASH = /^#(issuecomment-|discussion_r)\d+$/;
+const GITHUB_ISSUE_NUMBER = /^\d+$/;
 const GITHUB_COMMIT_SHA = /^[0-9a-f]{7,40}$/i;
 const SHORT_COMMIT_SHA_LENGTH = 7;
 // The addresses of the projects and of the teams start with /files, and hold an id or a word where
@@ -68,13 +69,13 @@ export function formatGithubPullRequestReference({
   return `${repository}#${number}`;
 }
 
-function labelGithubRepositoryPage(repository: string, pageSegments: string[]): string | null {
+function labelGithubRepositoryPage(pageSegments: string[]): string | null {
   const [page, firstSegment, ...otherSegments] = pageSegments;
   if (firstSegment === undefined) {
     return null;
   }
-  if (page === "issues") {
-    return `${repository}#${firstSegment}`;
+  if (page === "issues" && GITHUB_ISSUE_NUMBER.test(firstSegment)) {
+    return m.github_issue({ number: firstSegment });
   }
   if (page === "commit" && GITHUB_COMMIT_SHA.test(firstSegment)) {
     return m.github_commit({ sha: firstSegment.slice(0, SHORT_COMMIT_SHA_LENGTH) });
@@ -95,7 +96,7 @@ function labelGithubLink(url: string, segments: string[]): string {
   if (owner === undefined || repository === undefined) {
     return "GitHub";
   }
-  return labelGithubRepositoryPage(repository, pageSegments) ?? `${owner}/${repository}`;
+  return labelGithubRepositoryPage(pageSegments) ?? `${owner}/${repository}`;
 }
 
 // The address of a file is /design/<file>/<name>, and the one of a branch of a file
