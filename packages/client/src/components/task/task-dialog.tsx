@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { NotFoundError, type TaskDetails } from "@/lib/api";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
+import { formatTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 function isTextField(element: EventTarget | null): boolean {
@@ -110,7 +111,9 @@ function TaskDialog({
           }
         }}
       >
-        <DialogTitle className="sr-only">{task?.title}</DialogTitle>
+        <DialogTitle className="sr-only">
+          {task?.title ?? formatTaskReference(Number(taskId))}
+        </DialogTitle>
         {/* The header is as far from its edges as the body, and the ghost buttons at its ends reach
             into it by the space their icon stands inside them, which lines the drawings of these
             icons up with the title and with the right edge of the cards. */}

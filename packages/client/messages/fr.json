@@ -75,6 +75,7 @@
   "title_edit_failed": "Impossible de modifier le titre",
   "description_add": "Ajouter une description",
   "description_field": "Description de la tâche",
+  "description_edit_hint": "Appuyez sur Entrée pour modifier",
   "description_add_failed": "Impossible d'ajouter la description",
   "description_edit_failed": "Impossible de modifier la description",
   "project_edit_current": "Modifier le projet : {project}",

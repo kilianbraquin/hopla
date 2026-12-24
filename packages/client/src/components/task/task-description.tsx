@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Markdown } from "@/components/markdown";
@@ -75,6 +75,7 @@ export function TaskDescription({
   description: string | null;
 }) {
   const queryClient = useQueryClient();
+  const editHintId = useId();
   const [isEditing, setIsEditing] = useState(false);
   const save = useMutation({
     mutationFn: (newDescription: string | null) => setTaskDescription(taskId, newDescription),
@@ -108,6 +109,9 @@ export function TaskDescription({
   }
   return (
     <div
+      role="group"
+      aria-label={m.description_field()}
+      aria-describedby={editHintId}
       tabIndex={0}
       className="-mx-2 cursor-default rounded-lg px-2 py-1 outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
       onClick={(event) => {
@@ -122,6 +126,9 @@ export function TaskDescription({
       }}
     >
       <Markdown>{description}</Markdown>
+      <span id={editHintId} hidden>
+        {m.description_edit_hint()}
+      </span>
     </div>
   );
 }

@@ -75,6 +75,7 @@
   "title_edit_failed": "Couldn't edit the title",
   "description_add": "Add description",
   "description_field": "Task description",
+  "description_edit_hint": "Press Enter to edit",
   "description_add_failed": "Couldn't add the description",
   "description_edit_failed": "Couldn't edit the description",
   "project_edit_current": "Edit project: {project}",
