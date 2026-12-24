@@ -26,16 +26,17 @@ function isToday(isoDateTime: string): boolean {
   return startOfDay(new Date(isoDateTime)).getTime() === startOfDay(new Date()).getTime();
 }
 
+function appendTime(day: string, isoDateTime: string): string {
+  return m.day_and_time({ day, time: timeFormat.format(new Date(isoDateTime)) });
+}
+
 export function formatCalendarDayAndTime(isoDateTime: string): string {
-  const time = timeFormat.format(new Date(isoDateTime));
-  return m.day_and_time({ day: formatDay(isoDateTime), time });
+  return appendTime(formatDay(isoDateTime), isoDateTime);
 }
 
 export function formatDayAndTime(isoDateTime: string): string {
-  const time = timeFormat.format(new Date(isoDateTime));
-  return isToday(isoDateTime)
-    ? m.day_and_time({ day: relativeTimeFormat.format(0, "day"), time })
-    : formatCalendarDayAndTime(isoDateTime);
+  const day = isToday(isoDateTime) ? relativeTimeFormat.format(0, "day") : formatDay(isoDateTime);
+  return appendTime(day, isoDateTime);
 }
 
 const MILLISECONDS_IN_A_MINUTE = 60_000;

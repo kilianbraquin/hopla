@@ -131,12 +131,9 @@ export function ReadLinkRow({
           </span>
         )}
       </span>
-      {!isUnavailable && (
-        <span className="text-xs wrap-break-word text-muted-foreground">{reference}</span>
-      )}
-      {isUnavailable && (
-        <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
-      )}
+      <span className="text-xs wrap-break-word text-muted-foreground">
+        {isUnavailable ? m.link_page_read_failed() : reference}
+      </span>
       {(isPending || status !== undefined) && <LinkStatusLine status={status} />}
       {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}

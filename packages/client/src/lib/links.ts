@@ -19,9 +19,9 @@ const GITHUB_REVIEW_HASH = /^#pullrequestreview-\d+$/;
 const GITHUB_COMMENT_HASH = /^#(issuecomment-|discussion_r)\d+$/;
 const GITHUB_COMMIT_SHA = /^[0-9a-f]{7,40}$/i;
 const SHORT_COMMIT_SHA_LENGTH = 7;
-// The address of a project, of a team or of a page of the community has an id where the one of a
-// file has its name.
-const FIGMA_ID = /^\d+$/;
+// The addresses of the projects and of the teams start with /files, and hold an id or a word where
+// the one of a file has its name, as the ones of the community do.
+const FIGMA_PAGES_OTHER_THAN_FILES = ["files", "community"];
 const SLACK_HOST_SUFFIX = ".slack.com";
 const SLACK_APP_HOST = "app.slack.com";
 // The id of a message is the time it was sent at: its seconds, then its microseconds.
@@ -69,8 +69,7 @@ export function formatGithubPullRequestReference({
 }
 
 function labelGithubRepositoryPage(repository: string, pageSegments: string[]): string | null {
-  const [page, ...segments] = pageSegments;
-  const [firstSegment, ...otherSegments] = segments;
+  const [page, firstSegment, ...otherSegments] = pageSegments;
   if (firstSegment === undefined) {
     return null;
   }
@@ -102,10 +101,12 @@ function labelGithubLink(url: string, segments: string[]): string {
 // The address of a file is /design/<file>/<name>, and the one of a branch of a file
 // /design/<file>/branch/<branch>/<name>.
 function labelFigmaLink(segments: string[]): string {
-  const fileName = segments[2] === "branch" ? segments[4] : segments[2];
-  return fileName === undefined || FIGMA_ID.test(fileName)
-    ? "Figma"
-    : decodePathSegment(fileName).replaceAll("-", " ");
+  const [page, , branchMarkerOrFileName, , branchFileName] = segments;
+  if (page === undefined || FIGMA_PAGES_OTHER_THAN_FILES.includes(page)) {
+    return "Figma";
+  }
+  const fileName = branchMarkerOrFileName === "branch" ? branchFileName : branchMarkerOrFileName;
+  return fileName === undefined ? "Figma" : decodePathSegment(fileName).replaceAll("-", " ");
 }
 
 function labelSlackMessage(messageId: string): string {
