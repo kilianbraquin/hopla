@@ -383,12 +383,12 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
         {/* One field that moves under the title in a narrow column: two fields, one of them hidden, would lose the focus when the width changes. */}
         <PageHeader className="flex-wrap gap-y-3">
           {title}
-          <TaskSearchField
-            query={query}
-            onQueryChange={onQueryChange}
-            className="@max-2xl/page-column:order-1 @2xl/page-column:ml-auto @2xl/page-column:w-60"
-          />
-          <PageActions className="@2xl/page-column:ml-0">
+          <PageActions className="@max-2xl/page-column:w-full">
+            <TaskSearchField
+              query={query}
+              onQueryChange={onQueryChange}
+              className="@2xl/page-column:w-60"
+            />
             {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
           </PageActions>
         </PageHeader>
