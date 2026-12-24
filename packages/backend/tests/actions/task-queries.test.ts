@@ -429,6 +429,71 @@ test("tasks are filtered by the number of a pull request they link to, in any re
   expect(listTasks(database, { pullRequestNumber: 7 })).toEqual([]);
 });
 
+test("a query keeps the tasks that have each of its words in their title or in one of their links", () => {
+  expect(ids(listTasks(database, { query: "invoice" }))).toEqual([cleanupTaskId, invoiceTaskId]);
+  expect(ids(listTasks(database, { query: "export  invoice" }))).toEqual([invoiceTaskId]);
+  expect(ids(listTasks(database, { query: "report proj-7" }))).toEqual([reportTaskId]);
+  expect(listTasks(database, { query: "report invoice" })).toEqual([]);
+});
+
+test("a query matches a part of a word, in a title and in a link", () => {
+  expect(ids(listTasks(database, { query: "quart" }))).toEqual([reportTaskId]);
+  expect(ids(listTasks(database, { query: "acme/app/pull/1" }))).toEqual([invoiceTaskId]);
+});
+
+test("a query matches a title whatever the case and the accents of either", () => {
+  const pinningTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Épingler la tâche",
+  });
+
+  expect(ids(listTasks(database, { query: "epingler TACHE" }))).toEqual([pinningTaskId]);
+  expect(ids(listTasks(database, { query: "éxport" }))).toEqual([invoiceTaskId]);
+});
+
+test("a query matches the encoded characters of a link, typed as they are shown or copied from its URL", () => {
+  const demoTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Prepare the demo",
+    links: ["https://acme.atlassian.net/wiki/spaces/APP/pages/12/R%C3%A9union+produit"],
+  });
+
+  expect(ids(listTasks(database, { query: "réunion" }))).toEqual([demoTaskId]);
+  expect(ids(listTasks(database, { query: "REUNION produit" }))).toEqual([demoTaskId]);
+  expect(ids(listTasks(database, { query: "R%C3%A9union+produit" }))).toEqual([demoTaskId]);
+});
+
+test("a query matches a link that holds a character encoded otherwise than in UTF-8, or a lone %", () => {
+  const discountTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Announce the discount",
+    links: ["https://acme.example.com/caf%E9/100%/r%C3%A9duction"],
+  });
+
+  expect(ids(listTasks(database, { query: "réduction" }))).toEqual([discountTaskId]);
+  expect(ids(listTasks(database, { query: "caf%E9/100%" }))).toEqual([discountTaskId]);
+});
+
+test("the characters of a query are matched as they are", () => {
+  expect(listTasks(database, { query: "100%" })).toEqual([]);
+  expect(listTasks(database, { query: "pull_12" })).toEqual([]);
+});
+
+test("a query combines with the other filters, the sorting and the limit", () => {
+  expect(ids(listTasks(database, { query: "invoice", archived: true }))).toEqual([cleanupTaskId]);
+  expect(ids(listTasks(database, { query: "invoice", anyOfStatuses: ["TODO"] }))).toEqual([
+    invoiceTaskId,
+  ]);
+  expect(ids(listTasks(database, { query: "i", sorting: "title", limit: 2 }))).toEqual([
+    cleanupTaskId,
+    invoiceTaskId,
+  ]);
+});
+
+test("listing the tasks with a blank query fails", () => {
+  expect(() => listTasks(database, { query: "  " })).toThrow(ZodError);
+});
+
 test("more tasks than a query of SQLite takes variables are listed with their links, tags and project", () => {
   const urgentTagId = createTag(database, { actorId: "agent-00000001", name: "urgent" });
   insertTasksBeyondSqliteVariableLimit(database, {

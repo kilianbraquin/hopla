@@ -1,7 +1,7 @@
 import { IconFolders, IconProgress } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
@@ -138,6 +138,30 @@ export function useViewFilterControls(): ViewFilterControls | undefined {
     onViewFiltersChange: changeViewFilters,
     options,
   };
+}
+
+const QUERY_SEARCH_PARAM = "query";
+
+// The address holds the query as it is typed: without the space that ends it, the field would lose this space before the next word.
+export function useViewQuery() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
+
+  // The query is reported after a pause, by when a click can have changed the address without the page being rendered again yet: writing from the rendered address would undo that click.
+  function changeQuery(query: string) {
+    if (window.location.pathname !== pathname) {
+      return;
+    }
+    const addressSearchParams = new URLSearchParams(window.location.search);
+    if (query === "") {
+      addressSearchParams.delete(QUERY_SEARCH_PARAM);
+    } else {
+      addressSearchParams.set(QUERY_SEARCH_PARAM, query);
+    }
+    setSearchParams(addressSearchParams, { replace: true });
+  }
+
+  return { query: searchParams.get(QUERY_SEARCH_PARAM) ?? "", onQueryChange: changeQuery };
 }
 
 export function listSelectedValues(

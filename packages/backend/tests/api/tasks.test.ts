@@ -153,6 +153,12 @@ test("GET /api/tasks filters on the number of a pull request", async () => {
   expect(await response.json()).toMatchObject([{ id: releaseTaskId }]);
 });
 
+test("GET /api/tasks filters on the words of a query", async () => {
+  const response = await get("/api/tasks?query=invoice%20old&archived=true");
+
+  expect(await response.json()).toMatchObject([{ id: cleanupTaskId }]);
+});
+
 test("GET /api/tasks sorts the tasks and keeps the first ones of the sorting", async () => {
   const response = await get("/api/tasks?sorting=title&limit=2");
 
@@ -170,6 +176,7 @@ test("GET /api/tasks answers 400 for a sorting, a limit or a value of a filter i
   expect((await get("/api/tasks?anyOfTagIds=bug")).status).toBe(400);
   expect((await get("/api/tasks?pullRequestNumber=0")).status).toBe(400);
   expect((await get("/api/tasks?pullRequestNumber=abc")).status).toBe(400);
+  expect((await get("/api/tasks?query=%20")).status).toBe(400);
 });
 
 test("GET /api/tasks filters on the date of the last modification", async () => {

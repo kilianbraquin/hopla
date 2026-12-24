@@ -3,7 +3,13 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { actors, links, taskActors, tasks, taskTags } from "../database/schema.ts";
 import { findGithubPullRequest } from "../links/addresses.ts";
-import { inJsonArray, isTaskActive, isTaskArchived } from "./conditions.ts";
+import {
+  containsText,
+  containsUrlPart,
+  inJsonArray,
+  isTaskActive,
+  isTaskArchived,
+} from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
@@ -74,6 +80,24 @@ function hasPullRequestLink(transaction: Transaction, pullRequestNumber: number)
   return inJsonArray(tasks.id, taskIds);
 }
 
+function hasTitleOrLinkWithText(transaction: Transaction, text: string): SQL | undefined {
+  return or(
+    containsText(tasks.title, text),
+    inArray(
+      tasks.id,
+      transaction
+        .select({ taskId: links.taskId })
+        .from(links)
+        .where(containsUrlPart(links.url, text)),
+    ),
+  );
+}
+
+function matchesEveryWord(transaction: Transaction, query: string): SQL | undefined {
+  const words = query.split(/\s+/);
+  return and(...words.map((word) => hasTitleOrLinkWithText(transaction, word)));
+}
+
 export const listTasksInput = z.strictObject({
   archived: z.boolean().optional(),
   projectId: idSchema.optional(),
@@ -100,6 +124,14 @@ export const listTasksInput = z.strictObject({
     .describe(
       "Number of a GitHub pull request: keeps the tasks with a link to a pull request of that number, in any repository",
     ),
+  query: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe(
+      "Words, whole or in part: keeps the tasks that have each of them in their title or in one of their links, whatever the case and the accents",
+    ),
   sorting: taskSortingSchema.default("modificationDate"),
   limit: z
     .int()
@@ -118,6 +150,7 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     anyOfProjectIds = [],
     anyOfTagIds = [],
     pullRequestNumber,
+    query,
     sorting,
     limit,
   } = listTasksInput.parse(input);
@@ -164,6 +197,9 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     }
     if (pullRequestNumber !== undefined) {
       conditions.push(hasPullRequestLink(transaction, pullRequestNumber));
+    }
+    if (query !== undefined) {
+      conditions.push(matchesEveryWord(transaction, query));
     }
 
     return selectTaskSummaries(transaction, and(...conditions), { sorting, limit });

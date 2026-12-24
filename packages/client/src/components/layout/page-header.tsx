@@ -61,6 +61,8 @@ export function EditablePageTitle({
   );
 }
 
-export function PageActions({ children }: { children: ReactNode }) {
-  return <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>;
+export function PageActions({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("ml-auto flex shrink-0 items-center gap-2", className)}>{children}</div>
+  );
 }
