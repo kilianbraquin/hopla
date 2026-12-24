@@ -386,7 +386,7 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
           <TaskSearchField
             query={query}
             onQueryChange={onQueryChange}
-            className="order-1 @2xl/page-column:order-none @2xl/page-column:ml-auto @2xl/page-column:w-60"
+            className="@max-2xl/page-column:order-1 @2xl/page-column:ml-auto @2xl/page-column:w-60"
           />
           <PageActions className="@2xl/page-column:ml-0">
             {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
