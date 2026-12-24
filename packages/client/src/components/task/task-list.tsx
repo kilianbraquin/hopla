@@ -380,7 +380,7 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
   return (
     <PageColumn>
       <div className="mb-6 flex flex-col gap-3">
-        {/* One field that moves under the title in a narrow column: two fields, one of them hidden, would lose the focus when the width changes. */}
+        {/* The actions move under the title in a narrow column: a second search field, one of the two hidden, would lose the focus when the width changes. */}
         <PageHeader className="flex-wrap gap-y-3">
           {title}
           <PageActions className="@max-2xl/page-column:w-full">
