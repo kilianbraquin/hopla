@@ -8,6 +8,10 @@ export const isTaskActive = inArray(tasks.status, [...ACTIVE_TASK_STATUSES]);
 // unary plus keeps SQLite from using it, and the Archive page reads them in the order of its index.
 export const isTaskArchived = inArray(sql`+${tasks.status}`, [...FINAL_TASK_STATUSES]);
 
+export function containsText(column: Column, text: string): SQL {
+  return sql`instr(sort_key(${column}), sort_key(${text})) > 0`;
+}
+
 export function inJsonArray(column: Column, values: number[]): SQL {
   return sql`${column} in (select value from json_each(${JSON.stringify(values)}))`;
 }

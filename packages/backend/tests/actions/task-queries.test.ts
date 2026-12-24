@@ -429,6 +429,48 @@ test("tasks are filtered by the number of a pull request they link to, in any re
   expect(listTasks(database, { pullRequestNumber: 7 })).toEqual([]);
 });
 
+test("a query keeps the tasks that have each of its words in their title or in one of their links", () => {
+  expect(ids(listTasks(database, { query: "invoice" }))).toEqual([cleanupTaskId, invoiceTaskId]);
+  expect(ids(listTasks(database, { query: "export  invoice" }))).toEqual([invoiceTaskId]);
+  expect(ids(listTasks(database, { query: "report proj-7" }))).toEqual([reportTaskId]);
+  expect(listTasks(database, { query: "report invoice" })).toEqual([]);
+});
+
+test("a query matches a part of a word, in a title and in a link", () => {
+  expect(ids(listTasks(database, { query: "quart" }))).toEqual([reportTaskId]);
+  expect(ids(listTasks(database, { query: "acme/app/pull/1" }))).toEqual([invoiceTaskId]);
+});
+
+test("a query matches a title whatever the case and the accents of either", () => {
+  const pinningTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Épingler la tâche",
+  });
+
+  expect(ids(listTasks(database, { query: "epingler TACHE" }))).toEqual([pinningTaskId]);
+  expect(ids(listTasks(database, { query: "éxport" }))).toEqual([invoiceTaskId]);
+});
+
+test("the characters of a query are matched as they are", () => {
+  expect(listTasks(database, { query: "100%" })).toEqual([]);
+  expect(listTasks(database, { query: "pull_12" })).toEqual([]);
+});
+
+test("a query combines with the other filters, the sorting and the limit", () => {
+  expect(ids(listTasks(database, { query: "invoice", archived: true }))).toEqual([cleanupTaskId]);
+  expect(ids(listTasks(database, { query: "invoice", anyOfStatuses: ["TODO"] }))).toEqual([
+    invoiceTaskId,
+  ]);
+  expect(ids(listTasks(database, { query: "i", sorting: "title", limit: 2 }))).toEqual([
+    cleanupTaskId,
+    invoiceTaskId,
+  ]);
+});
+
+test("listing the tasks with a blank query fails", () => {
+  expect(() => listTasks(database, { query: "  " })).toThrow(ZodError);
+});
+
 test("more tasks than a query of SQLite takes variables are listed with their links, tags and project", () => {
   const urgentTagId = createTag(database, { actorId: "agent-00000001", name: "urgent" });
   insertTasksBeyondSqliteVariableLimit(database, {

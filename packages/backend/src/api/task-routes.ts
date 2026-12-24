@@ -8,7 +8,7 @@ import {
   createGettingStartedTasksInput,
 } from "../actions/getting-started-tasks.ts";
 import { dateTimeSchema, statusSchema, taskSortingSchema } from "../actions/schemas.ts";
-import { getTask, listTasks } from "../actions/task-queries.ts";
+import { getTask, listTasks, listTasksInput } from "../actions/task-queries.ts";
 import {
   createTask,
   createTaskInput,
@@ -42,6 +42,7 @@ const listTasksQuery = z.strictObject({
   anyOfProjectIds: repeatedQueryParam(projectIdOrNullQueryParam).optional(),
   anyOfTagIds: repeatedQueryParam(tagIdOrNullQueryParam).optional(),
   pullRequestNumber: idQueryParam.optional(),
+  query: listTasksInput.shape.query,
   sorting: taskSortingSchema.optional(),
   limit: z.coerce.number().pipe(z.int().positive()).optional(),
 });
