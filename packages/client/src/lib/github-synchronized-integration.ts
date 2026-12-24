@@ -20,7 +20,7 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
   describeStatus: ({ status }) => ({
     label: GITHUB_PULL_REQUEST_STATUS_LABELS[status],
     className: GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES[status],
-    Icon: GITHUB_PULL_REQUEST_STATUS_ICONS[status],
+    IconReplacingLogo: GITHUB_PULL_REQUEST_STATUS_ICONS[status],
   }),
   labelStatusSignalInSentence: ({ status }) => STATUS_SIGNAL_LABELS_IN_SENTENCE[status],
   commentsSignalLabelInSentence: m.signal_pull_request_comment_in_sentence(),
