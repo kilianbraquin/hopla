@@ -32,10 +32,11 @@ function ReadLinkIcon({
   status: LinkStatus | undefined;
 }) {
   const description = status === undefined ? undefined : describeLinkStatus(status);
-  if (description?.Icon === undefined) {
+  if (description?.IconReplacingLogo === undefined) {
     return <LinkServiceIcon service={service} />;
   }
-  return <description.Icon className={cn("shrink-0", description.className)} aria-hidden />;
+  const { IconReplacingLogo, className } = description;
+  return <IconReplacingLogo className={cn("shrink-0", className)} aria-hidden />;
 }
 
 function LinkStatusLabel({ status }: { status: LinkStatus }) {

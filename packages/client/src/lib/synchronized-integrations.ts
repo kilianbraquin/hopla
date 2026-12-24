@@ -16,8 +16,7 @@ export type LinkStatusOf<Id extends SynchronizedIntegrationId> = {
 export type LinkStatusDescription = {
   label: string;
   className: string;
-  // Stands for the logo of the service on a link. Without it, the link keeps the logo.
-  Icon?: SvgIcon;
+  IconReplacingLogo?: SvgIcon;
 };
 
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
