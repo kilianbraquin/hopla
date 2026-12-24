@@ -7,6 +7,13 @@ import { WrappingTextField } from "@/components/wrapping-text-field";
 import { recognizeLink } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
+// Tested before the text is parsed: `URL` takes the host of `example.com:8080` for a scheme.
+const ADDRESS_WITHOUT_SCHEME = /^[^\s:/?#@.]+(?:\.[^\s:/?#@.]+)+(?::\d+)?(?:[/?#]\S*)?$/;
+
+function completeScheme(address: string): string {
+  return ADDRESS_WITHOUT_SCHEME.test(address) ? `https://${address}` : address;
+}
+
 function isUrl(value: string): boolean {
   return URL.canParse(value);
 }
@@ -26,7 +33,7 @@ export function LinkUrlField({
 }) {
   const [draft, setDraft] = useState(url);
   const [isInvalid, setIsInvalid] = useState(false);
-  const newUrl = draft.trim();
+  const newUrl = completeScheme(draft.trim());
   const recognizedLink = isUrl(newUrl) ? recognizeLink(newUrl) : null;
   return (
     <div
