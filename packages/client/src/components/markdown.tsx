@@ -1,15 +1,45 @@
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import ReactMarkdown, { type ExtraProps } from "react-markdown";
-import { Link } from "react-router";
+import { Link, useLinkClickHandler, useSearchParams } from "react-router";
 import remarkBreaks from "remark-breaks";
 import { CopyableCodeBlock } from "@/components/copyable-code";
 import { remarkTaskReferences } from "@/lib/remark-task-references";
+import { withSelectedTask } from "@/lib/selected-task";
+import { parseTaskPath } from "@/lib/task-reference";
+
+// A new tab has no current page to keep: it opens the address of the task, which leads to its project.
+function TaskLink({
+  href,
+  taskId,
+  children,
+}: {
+  href: string;
+  taskId: number;
+  children: ReactNode;
+}) {
+  const [searchParams] = useSearchParams();
+  const selectTask = useLinkClickHandler({
+    search: withSelectedTask(searchParams, taskId).toString(),
+  });
+  return (
+    <a href={href} onClick={selectTask}>
+      {children}
+    </a>
+  );
+}
 
 function MarkdownLink({ node: _node, href, children, ...props }: ComponentProps<"a"> & ExtraProps) {
   const leadsToAPageOfTheClient = href !== undefined && href.startsWith("/");
   if (leadsToAPageOfTheClient) {
-    return <Link to={href}>{children}</Link>;
+    const linkedTaskId = parseTaskPath(href);
+    return linkedTaskId === null ? (
+      <Link to={href}>{children}</Link>
+    ) : (
+      <TaskLink href={href} taskId={linkedTaskId}>
+        {children}
+      </TaskLink>
+    );
   }
   return (
     <a href={href} target="_blank" rel="noreferrer" {...props}>

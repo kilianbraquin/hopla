@@ -2,7 +2,7 @@ import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import {
   getProjectValue,
@@ -38,7 +38,7 @@ import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { STATUS_LABELS } from "@/lib/format";
 import { useProjects } from "@/lib/projects";
-import { selectedTaskPath } from "@/lib/selected-task";
+import { withSelectedTask } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
@@ -58,14 +58,12 @@ function useShownProjectId(): number | null {
   return shownProject?.id ?? null;
 }
 
-type NewTaskFields = { title: string; status: TaskStatus; projectId: number | null };
-
 function NewTaskForm({
   save,
   onSaved,
 }: {
-  save: (newTask: NewTaskFields) => Promise<void>;
-  onSaved: () => void;
+  save: typeof createTask;
+  onSaved: (createdTaskId: number) => void;
 }) {
   const queryClient = useQueryClient();
   const projects = useProjects();
@@ -78,9 +76,9 @@ function NewTaskForm({
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
-    onSuccess: async () => {
+    onSuccess: async (createdTaskId) => {
       await invalidateDatabaseQueries(queryClient);
-      onSaved();
+      onSaved(createdTaskId);
     },
     onError: () => toast.error(m.task_create_failed()),
   });
@@ -95,7 +93,7 @@ function NewTaskForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          creating.mutate({ title: trimmedTitle, status, projectId });
+          creating.mutate({ title: trimmedTitle, status, projectId: projectId ?? undefined });
         }
       }}
       onKeyDownCapture={(event) => {
@@ -179,7 +177,7 @@ export function NewTaskDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -187,19 +185,15 @@ export function NewTaskDialog({
     }
   });
 
-  async function createTaskAndSelectIt({ title, status, projectId }: NewTaskFields) {
-    const createdTaskId = await createTask({
-      title,
-      status,
-      projectId: projectId ?? undefined,
-    });
-    await navigate(selectedTaskPath(createdTaskId, projectId));
+  function closeAndSelectTask(createdTaskId: number) {
+    onOpenChange(false);
+    setSearchParams((searchParams) => withSelectedTask(searchParams, createdTaskId));
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} aria-describedby={undefined}>
-        <NewTaskForm save={createTaskAndSelectIt} onSaved={() => onOpenChange(false)} />
+        <NewTaskForm save={createTask} onSaved={closeAndSelectTask} />
       </DialogContent>
     </Dialog>
   );

@@ -14,6 +14,17 @@ export function parseTaskReference(text: string): number | null {
   return taskId === undefined ? null : Number(taskId);
 }
 
+export function taskPath(taskId: number): string {
+  return `/tasks/${taskId}`;
+}
+
+const TASK_PATH = /^\/tasks\/(?<taskId>\d+)$/;
+
+export function parseTaskPath(path: string): number | null {
+  const taskId = TASK_PATH.exec(path)?.groups?.taskId;
+  return taskId === undefined ? null : Number(taskId);
+}
+
 export function copyTaskReference(taskId: number): void {
   const reference = formatTaskReference(taskId);
   navigator.clipboard.writeText(reference).then(
