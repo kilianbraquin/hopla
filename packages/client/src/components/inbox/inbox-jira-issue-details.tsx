@@ -4,15 +4,21 @@ import {
   TaskSuggestionDetails,
 } from "@/components/inbox/inbox-task-suggestion-details";
 import type { JiraIssue } from "@/lib/api";
-import { useJiraIssue } from "@/lib/jira-issues";
-import { describeLinkStatus } from "@/lib/link-statuses";
+import {
+  JIRA_STATUS_CATEGORY_CLASS_NAMES,
+  JIRA_STATUS_CATEGORY_ICONS,
+  useJiraIssue,
+} from "@/lib/jira-issues";
 
 function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
-  const { label, className, Icon } = describeLinkStatus({ service: "jira", ...status });
+  const Icon = JIRA_STATUS_CATEGORY_ICONS[status.category];
   return (
     <TaskSuggestionDetail>
-      <Icon className={cn("size-3.5", className)} aria-hidden />
-      {label}
+      <Icon
+        className={cn("size-3.5", JIRA_STATUS_CATEGORY_CLASS_NAMES[status.category])}
+        aria-hidden
+      />
+      {status.name}
     </TaskSuggestionDetail>
   );
 }
