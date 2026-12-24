@@ -122,13 +122,14 @@ export function ReadLinkRow({
     isGoneOrRefused && statusSignal === undefined ? undefined : (observedStatus ?? page?.status);
   const checks =
     isGoneOrRefused && checksSignal === undefined ? undefined : (observedChecks ?? page?.checks);
+  const isSignaled = signals.length > 0;
   const isUnavailable = !isPending && (page === null || page === undefined);
 
   return (
     <LinkRow
       {...rowProps}
       icon={<ReadLinkIcon service={service} status={status} />}
-      className={cn(signals.length > 0 && SIGNALED_LINK_CLASS_NAME, className)}
+      className={cn(isSignaled && SIGNALED_LINK_CLASS_NAME, className)}
       aria-busy={isPending}
     >
       <span className="wrap-break-word">
@@ -137,7 +138,7 @@ export function ReadLinkRow({
         ) : (
           (page?.title ?? reference)
         )}
-        {signals.length > 0 && <span className="sr-only"> {m.label_unread()}</span>}
+        {isSignaled && <span className="sr-only"> {m.label_unread()}</span>}
       </span>
       <span className="flex justify-between gap-3 text-xs text-muted-foreground">
         <span className="min-w-0 wrap-break-word">
