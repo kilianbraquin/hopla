@@ -2,7 +2,7 @@ import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import Fuse, { type IFuseOptions } from "fuse.js";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TagIcon } from "@/components/tag-icon";
@@ -27,7 +27,7 @@ import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
 import { SETTINGS_PAGE } from "@/lib/settings-page";
-import { selectedTaskPath } from "@/lib/selected-task";
+import { withSelectedTask } from "@/lib/selected-task";
 import { useTags } from "@/lib/tags";
 import { taskQueryOptions } from "@/lib/task-query";
 import { parseTaskReference } from "@/lib/task-reference";
@@ -117,7 +117,7 @@ function searchTasks(fuse: Fuse<TaskSummary>, query: string): TaskSummary[] {
   return fuse.search(query, { limit: LISTED_TASK_COUNT }).map((result) => result.item);
 }
 
-type ListedTask = Pick<TaskSummary, "id" | "title" | "status" | "project">;
+type ListedTask = Pick<TaskSummary, "id" | "title" | "status">;
 
 // The backend refuses any other id or number of a pull request, which nothing has.
 function isPositiveSafeInteger(value: number): boolean {
@@ -196,6 +196,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   });
   const fuse = useMemo(() => new Fuse(activeTasks ?? [], TASK_FUSE_OPTIONS), [activeTasks]);
   const pageGroups = useSearchablePageGroups();
+  const [searchParams] = useSearchParams();
 
   const trimmedQuery = query.trim();
   const isSearching = trimmedQuery !== "";
@@ -273,14 +274,14 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
         {listedTasks.length > 0 && (
           <CommandGroup heading={isSearching ? m.search_tasks() : m.search_recently_modified()}>
             {listedTasks.map((task) => {
-              const path = selectedTaskPath(task.id, task.project?.id ?? null);
+              const selectedTaskSearch = `?${withSelectedTask(searchParams, task.id)}`;
               return (
                 <SearchItem
                   key={task.id}
-                  optionValue={nameOption(path)}
+                  optionValue={nameOption(selectedTaskSearch)}
                   icon={<LabelledStatusIcon status={task.status} />}
                   title={task.title}
-                  onSelect={() => onPageShow(path)}
+                  onSelect={() => onPageShow(selectedTaskSearch)}
                 />
               );
             })}

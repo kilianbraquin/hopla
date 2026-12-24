@@ -86,7 +86,7 @@ export function InboxPage() {
       ) : (
         <InboxTaskSuggestions taskSuggestions={taskSuggestions} />
       )}
-      <SelectedTaskDialog renderNavigation={() => null} />
+      <SelectedTaskDialog />
     </PageColumn>
   );
 }

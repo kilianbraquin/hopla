@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate, useParams } from "react-router";
 import { PageMessage } from "@/components/layout/page";
 import { NotFoundError } from "@/lib/api";
-import { selectedTaskPath } from "@/lib/selected-task";
+import { withSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
+import { TASKS_PAGE } from "@/lib/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskRedirect() {
@@ -23,5 +24,9 @@ export function TaskRedirect() {
     return null;
   }
 
-  return <Navigate to={selectedTaskPath(task.id, task.project?.id ?? null)} replace />;
+  const viewPath =
+    task.project === null ? `/${TASKS_PAGE.section}` : `/projects/${task.project.id}`;
+  return (
+    <Navigate to={`${viewPath}?${withSelectedTask(new URLSearchParams(), task.id)}`} replace />
+  );
 }

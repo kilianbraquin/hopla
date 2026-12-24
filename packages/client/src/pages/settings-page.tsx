@@ -5,6 +5,7 @@ import { LanguageSetting } from "@/components/settings/settings-language";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { TaskSortingSetting } from "@/components/settings/settings-task-sorting";
 import { VersionInformation } from "@/components/settings/settings-version";
+import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -30,6 +31,7 @@ export function SettingsPage() {
         ))}
       </nav>
       <Outlet />
+      <SelectedTaskDialog />
     </PageColumn>
   );
 }

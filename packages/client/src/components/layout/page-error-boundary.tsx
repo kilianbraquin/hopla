@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { PageMessage } from "@/components/layout/page";
+import { PageMessageWithoutTaskDialog } from "@/components/layout/page";
 import { m } from "@/paraglide/messages.js";
 
 type PageErrorBoundaryState = { hasFailed: boolean };
@@ -13,7 +13,13 @@ export class PageErrorBoundary extends Component<{ children: ReactNode }, PageEr
 
   render() {
     if (this.state.hasFailed) {
-      return <PageMessage className="text-destructive">{m.page_display_failed()}</PageMessage>;
+      // The dialog of the selected task can be what failed: showing it again would fail outside of
+      // the boundary, and leave the application blank.
+      return (
+        <PageMessageWithoutTaskDialog className="text-destructive">
+          {m.page_display_failed()}
+        </PageMessageWithoutTaskDialog>
+      );
     }
     return this.props.children;
   }

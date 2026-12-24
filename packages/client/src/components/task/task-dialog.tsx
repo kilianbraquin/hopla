@@ -140,7 +140,7 @@ function TaskDialog({
 export function SelectedTaskDialog({
   renderNavigation,
 }: {
-  renderNavigation: (selectedTaskId: string) => ReactNode;
+  renderNavigation?: (selectedTaskId: string) => ReactNode;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTaskId = findSelectedTaskId(searchParams);
@@ -150,7 +150,7 @@ export function SelectedTaskDialog({
   return (
     <TaskDialog
       taskId={selectedTaskId}
-      navigation={renderNavigation(selectedTaskId)}
+      navigation={renderNavigation?.(selectedTaskId) ?? null}
       onClose={() => setSearchParams(withoutSelectedTask)}
     />
   );

@@ -14,6 +14,7 @@ What only one feature of the client needs is a rule of `.claude/rules/client`: t
 
 - A page starts with its header (`PageHeader` in `components/layout/page-header.tsx`), which it gives its title with its icon (`PageTitle`, or `EditablePageTitle` where it is edited in place) and its actions (`PageActions`).
 - A page that only shows a message is a `PageMessage` (`components/layout/page.tsx`).
+- Give every page the dialog of the selected task (`SelectedTaskDialog`), which `PageMessage` and the task lists already hold: the search and the creation of a task select a task over the current page, and nothing opens on a page without it. The message of `PageErrorBoundary` alone goes without, as the dialog can be what failed.
 - The projects and the tags are shown in their order wherever they are listed: the sidebar, the groups of a task list, the menu that puts a task in a project or a tag on a task, and the tags of a task.
 
 ## Colors

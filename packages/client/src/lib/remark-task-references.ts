@@ -1,4 +1,4 @@
-import { formatTaskReference } from "@/lib/task-reference";
+import { formatTaskReference, taskPath } from "@/lib/task-reference";
 
 type MarkdownNode = {
   type: string;
@@ -14,7 +14,7 @@ const LINK_NODE_TYPES = new Set(["link", "linkReference"]);
 function linkToTask(taskId: number): MarkdownNode {
   return {
     type: "link",
-    url: `/tasks/${taskId}`,
+    url: taskPath(taskId),
     children: [{ type: "text", value: formatTaskReference(taskId) }],
   };
 }
