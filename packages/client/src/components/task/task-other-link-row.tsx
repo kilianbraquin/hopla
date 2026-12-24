@@ -23,18 +23,25 @@ function LinkFavicon({ url }: { url: string }) {
   );
 }
 
+function LinkAddress({ url }: { url: string }) {
+  const { host, path } = splitLinkAddress(url);
+  return (
+    <span className="truncate text-xs text-muted-foreground">
+      {host}
+      {path}
+    </span>
+  );
+}
+
 function RecognizedLinkRow({
+  url,
   link,
   ...rowProps
 }: { url: string; link: RecognizedLink } & ComponentProps<"a">) {
   return (
-    <LinkRow {...rowProps} icon={<LinkServiceIcon service={link.service} />}>
-      <span className="flex items-baseline gap-1.5">
-        <span className="truncate">{link.label}</span>
-        {link.details !== undefined && (
-          <span className="shrink-0 text-xs text-muted-foreground">{link.details}</span>
-        )}
-      </span>
+    <LinkRow {...rowProps} url={url} icon={<LinkServiceIcon service={link.service} />}>
+      <span className="truncate">{link.label}</span>
+      <LinkAddress url={url} />
     </LinkRow>
   );
 }
@@ -60,10 +67,7 @@ function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & Componen
       ) : (
         <>
           <span className="truncate">{title}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            {host}
-            {path}
-          </span>
+          <LinkAddress url={url} />
         </>
       )}
     </LinkRow>

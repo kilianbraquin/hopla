@@ -114,22 +114,16 @@ export function ReadLinkRow({
     isGoneOrRefused && statusSignal === undefined ? undefined : (observedStatus ?? page?.status);
   const checks =
     isGoneOrRefused && checksSignal === undefined ? undefined : (observedChecks ?? page?.checks);
-  const hasPage = page !== null && page !== undefined;
-  const isUnavailable = !isPending && !hasPage;
+  const isUnavailable = !isPending && (page === null || page === undefined);
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
-          {isPending && <LinkSkeleton className="mr-0.5 inline-block h-3.5 w-32 align-middle" />}
-          {hasPage && <span className="mr-0.5">{page.title}</span>}{" "}
-          {isUnavailable ? (
-            reference
+          {isPending ? (
+            <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />
           ) : (
-            // An inline block goes whole to the next line, where a text would break after a hyphen.
-            <span className="inline-block max-w-full text-xs text-muted-foreground">
-              {reference}
-            </span>
+            (page?.title ?? reference)
           )}
         </span>
         {signals.length > 0 && (
@@ -138,9 +132,9 @@ export function ReadLinkRow({
           </span>
         )}
       </span>
-      {isUnavailable && (
-        <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
-      )}
+      <span className="text-xs wrap-break-word text-muted-foreground">
+        {isUnavailable ? m.link_page_read_failed() : reference}
+      </span>
       {(isPending || status !== undefined) && <LinkStatusLine status={status} />}
       {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
       {commentsSignal !== undefined && <CommentsSignalLine signal={commentsSignal} />}
