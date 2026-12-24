@@ -114,16 +114,17 @@ export function ReadLinkRow({
     isGoneOrRefused && statusSignal === undefined ? undefined : (observedStatus ?? page?.status);
   const checks =
     isGoneOrRefused && checksSignal === undefined ? undefined : (observedChecks ?? page?.checks);
-  const hasPage = page !== null && page !== undefined;
-  const isUnavailable = !isPending && !hasPage;
+  const isUnavailable = !isPending && (page === null || page === undefined);
 
   return (
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
-          {isPending && <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />}
-          {hasPage && page.title}
-          {isUnavailable && reference}
+          {isPending ? (
+            <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />
+          ) : (
+            (page?.title ?? reference)
+          )}
         </span>
         {signals.length > 0 && (
           <span className="flex h-5 items-center">

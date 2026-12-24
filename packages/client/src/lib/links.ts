@@ -139,7 +139,7 @@ function labelSlackWorkspacePage(segments: string[]): string | null {
     return m.slack_channel();
   }
   const messageId = pageSegments[1];
-  if (page === "archives" && pageSegments.length === 2 && messageId !== undefined) {
+  if (page === "archives" && messageId !== undefined) {
     return labelSlackMessage(messageId);
   }
   const fileName = pageSegments[2];
