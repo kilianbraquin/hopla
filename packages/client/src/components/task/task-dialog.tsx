@@ -18,6 +18,10 @@ function isTextField(element: EventTarget | null): boolean {
   return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
 }
 
+function isInToast(element: EventTarget | null): boolean {
+  return element instanceof Element && element.closest("[data-sonner-toast]") !== null;
+}
+
 // The row of a task is the link that selects it.
 function findRowLink(taskId: string): HTMLAnchorElement | undefined {
   const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[role="listitem"] a');
@@ -103,6 +107,13 @@ function TaskDialog({
             elementToFocus.focus();
           }
         }}
+        onPointerDownOutside={(event) => {
+          // The dialog closes after the click on a toast is handled, which would undo the selection
+          // of the task that the toast opens.
+          if (isInToast(event.target)) {
+            event.preventDefault();
+          }
+        }}
         onEscapeKeyDown={(event) => {
           // Escape gives a field its saved value back before it closes the dialog.
           if (isTextField(event.target)) {
@@ -140,7 +151,7 @@ function TaskDialog({
 export function SelectedTaskDialog({
   renderNavigation,
 }: {
-  renderNavigation: (selectedTaskId: string) => ReactNode;
+  renderNavigation?: (selectedTaskId: string) => ReactNode;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTaskId = findSelectedTaskId(searchParams);
@@ -150,7 +161,7 @@ export function SelectedTaskDialog({
   return (
     <TaskDialog
       taskId={selectedTaskId}
-      navigation={renderNavigation(selectedTaskId)}
+      navigation={renderNavigation?.(selectedTaskId) ?? null}
       onClose={() => setSearchParams(withoutSelectedTask)}
     />
   );

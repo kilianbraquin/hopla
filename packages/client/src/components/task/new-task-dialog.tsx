@@ -1,7 +1,7 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -38,7 +38,7 @@ import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { STATUS_LABELS } from "@/lib/format";
 import { useProjects } from "@/lib/projects";
-import { useSelectedTaskPathOnCurrentPage } from "@/lib/selected-task";
+import { selectedTaskPathOnPage } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
@@ -184,18 +184,6 @@ export function NewTaskDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const selectedTaskPathOnCurrentPage = useSelectedTaskPathOnCurrentPage();
-
-  function selectTask(taskId: number) {
-    void navigate(selectedTaskPathOnCurrentPage(taskId));
-  }
-
-  // The toast of a created task outlives the page the task was created from: it selects the task
-  // over the page shown when it is clicked.
-  const selectTaskRef = useRef(selectTask);
-  useEffect(() => {
-    selectTaskRef.current = selectTask;
-  });
 
   useHotkey(NEW_TASK_HOTKEY, () => {
     if (!isAnotherDialogOpen()) {
@@ -203,10 +191,16 @@ export function NewTaskDialog({
     }
   });
 
+  function selectTask(taskId: number) {
+    // The toast outlives the page the task was created from, which the location of a render would
+    // lead back to.
+    void navigate(selectedTaskPathOnPage(window.location, taskId));
+  }
+
   function closeAndOfferToOpenTask(createdTaskId: number) {
     onOpenChange(false);
     toast(m.task_created(), {
-      action: { label: m.task_open(), onClick: () => selectTaskRef.current(createdTaskId) },
+      action: { label: m.task_open(), onClick: () => selectTask(createdTaskId) },
     });
   }
 

@@ -86,7 +86,8 @@ export function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-      <Toaster theme="dark" />
+      {/* An open dialog turns off the pointer events of the body, which the toasts are in: a click on one would go through it. */}
+      <Toaster theme="dark" className="pointer-events-auto" />
     </QueryClientProvider>
   );
 }

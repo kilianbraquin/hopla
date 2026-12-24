@@ -1,10 +1,3 @@
-import { matchPath, useLocation, useParams, useSearchParams } from "react-router";
-import { ARCHIVE_PAGE } from "@/lib/archive-page";
-import { useIsInboxAvailable } from "@/lib/inbox";
-import { INBOX_PAGE } from "@/lib/inbox-page";
-import { useProjects } from "@/lib/projects";
-import { useTags } from "@/lib/tags";
-import { taskPath } from "@/lib/task-reference";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 
 const SELECTED_TASK_SEARCH_PARAM = "task";
@@ -31,35 +24,9 @@ export function withoutSelectedTask(searchParams: URLSearchParams): URLSearchPar
   return otherSearchParams;
 }
 
-// A page that only shows a message, as the one of a deleted project does, has no dialog.
-function useHasTaskDialogOnCurrentPage(): boolean {
-  const { pathname } = useLocation();
-  const { projectId, tagId } = useParams();
-  const projects = useProjects();
-  const tags = useTags();
-  const isInboxAvailable = useIsInboxAvailable();
-
-  if (projectId !== undefined) {
-    return projects.some((project) => String(project.id) === projectId);
-  }
-  if (tagId !== undefined) {
-    return tags.some((tag) => String(tag.id) === tagId);
-  }
-  if (matchPath(`/${INBOX_PAGE.section}`, pathname) !== null) {
-    return isInboxAvailable;
-  }
-  return [TASKS_PAGE, ARCHIVE_PAGE].some(
-    (page) => matchPath(`/${page.section}`, pathname) !== null,
-  );
-}
-
-export function useSelectedTaskPathOnCurrentPage(): (taskId: number) => string {
-  const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
-  const hasTaskDialogOnCurrentPage = useHasTaskDialogOnCurrentPage();
-
-  return (taskId) =>
-    hasTaskDialogOnCurrentPage
-      ? `${pathname}?${withSelectedTask(searchParams, taskId)}`
-      : taskPath(taskId);
+export function selectedTaskPathOnPage(
+  { pathname, search }: { pathname: string; search: string },
+  taskId: number,
+): string {
+  return `${pathname}?${withSelectedTask(new URLSearchParams(search), taskId)}`;
 }
