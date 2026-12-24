@@ -207,6 +207,7 @@
   "settings_version_load_failed": "Impossible de charger la version",
   "settings_sorting": "Tri des tâches",
   "settings_sorting_description": "L'ordre des tâches sur chaque page",
+  "settings_load_failed": "Impossible de charger les réglages",
   "settings_update_failed": "Impossible d'enregistrer le réglage",
   "settings_projects_description": "La description guide votre agent vers le bon projet",
   "settings_projects_none": "Aucun projet, créez-en un depuis la barre latérale",

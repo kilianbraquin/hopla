@@ -207,6 +207,7 @@
   "settings_version_load_failed": "Couldn't load the version",
   "settings_sorting": "Task sorting",
   "settings_sorting_description": "How tasks are sorted on each page",
+  "settings_load_failed": "Couldn't load the settings",
   "settings_update_failed": "Couldn't save the setting",
   "settings_projects_description": "The description points your agent to the right project",
   "settings_projects_none": "No projects, create one from the sidebar",
