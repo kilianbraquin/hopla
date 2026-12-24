@@ -121,16 +121,9 @@ export function ReadLinkRow({
     <LinkRow {...rowProps} icon={<LinkServiceIcon service={service} />} aria-busy={isPending}>
       <span className="flex gap-2">
         <span className="min-w-0 flex-1 wrap-break-word">
-          {isPending && <LinkSkeleton className="mr-0.5 inline-block h-3.5 w-32 align-middle" />}
-          {hasPage && <span className="mr-0.5">{page.title}</span>}{" "}
-          {isUnavailable ? (
-            reference
-          ) : (
-            // An inline block goes whole to the next line, where a text would break after a hyphen.
-            <span className="inline-block max-w-full text-xs text-muted-foreground">
-              {reference}
-            </span>
-          )}
+          {isPending && <LinkSkeleton className="inline-block h-3.5 w-32 align-middle" />}
+          {hasPage && page.title}
+          {isUnavailable && reference}
         </span>
         {signals.length > 0 && (
           <span className="flex h-5 items-center">
@@ -138,6 +131,9 @@ export function ReadLinkRow({
           </span>
         )}
       </span>
+      {!isUnavailable && (
+        <span className="text-xs wrap-break-word text-muted-foreground">{reference}</span>
+      )}
       {isUnavailable && (
         <span className="text-xs text-muted-foreground">{m.link_page_read_failed()}</span>
       )}
