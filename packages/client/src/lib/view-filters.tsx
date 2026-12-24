@@ -140,6 +140,31 @@ export function useViewFilterControls(): ViewFilterControls | undefined {
   };
 }
 
+const QUERY_SEARCH_PARAM = "query";
+
+function withQuery(searchParams: URLSearchParams, query: string): URLSearchParams {
+  const queriedSearchParams = new URLSearchParams(searchParams);
+  if (query === "") {
+    queriedSearchParams.delete(QUERY_SEARCH_PARAM);
+  } else {
+    queriedSearchParams.set(QUERY_SEARCH_PARAM, query);
+  }
+  return queriedSearchParams;
+}
+
+// The address holds the query as it is typed: without the space that ends it, the field would lose this space before the next word.
+export function useViewQuery() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  function changeQuery(query: string) {
+    setSearchParams((currentSearchParams) => withQuery(currentSearchParams, query), {
+      replace: true,
+    });
+  }
+
+  return { query: searchParams.get(QUERY_SEARCH_PARAM) ?? "", onQueryChange: changeQuery };
+}
+
 export function listSelectedValues(
   property: ViewFilterProperty,
   { viewFilters, options }: ViewFilterControls,

@@ -1,4 +1,4 @@
-import { IconFilterOff } from "@tabler/icons-react";
+import { IconFilterOff, IconSearchOff } from "@tabler/icons-react";
 import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { PageColumn } from "@/components/layout/page";
@@ -13,6 +13,7 @@ import {
   type TaskGroup,
   TaskProjectGroups,
 } from "@/components/task/task-project-groups";
+import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
 import type { ActiveTaskStatus } from "@/components/task/task-status-controls";
 import { TaskStatusFilter } from "@/components/task/task-status-filter";
@@ -43,6 +44,7 @@ import {
   toTaskListQuery,
   useListedStatuses,
   useViewFilterControls,
+  useViewQuery,
 } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
@@ -338,27 +340,55 @@ export function TaskList({
 
 export function ArchivedTaskList({ title }: { title: ReactNode }) {
   const filterControls = useViewFilterControls();
-  const emptyView =
-    filterControls !== undefined && hasViewFilters(filterControls.viewFilters) ? (
-      <EmptyTaskList
-        icon={<IconFilterOff aria-hidden />}
-        title={m.task_list_no_match_title()}
-        description={m.task_list_no_match_description()}
-      />
-    ) : (
+  const { query, onQueryChange } = useViewQuery();
+  const trimmedQuery = query.trim();
+  const isSearching = trimmedQuery !== "";
+  const isFiltered = filterControls !== undefined && hasViewFilters(filterControls.viewFilters);
+
+  function renderEmptyView() {
+    if (isSearching) {
+      return (
+        <EmptyTaskList
+          icon={<IconSearchOff aria-hidden />}
+          title={m.task_list_no_match_title()}
+          description={
+            isFiltered
+              ? m.task_list_no_match_search_and_filter_description()
+              : m.task_list_no_match_search_description()
+          }
+        />
+      );
+    }
+    if (isFiltered) {
+      return (
+        <EmptyTaskList
+          icon={<IconFilterOff aria-hidden />}
+          title={m.task_list_no_match_title()}
+          description={m.task_list_no_match_description()}
+        />
+      );
+    }
+    return (
       <EmptyTaskList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={m.archive_empty_description()}
       />
     );
+  }
 
   return (
     <PageColumn>
       <div className="mb-6 flex flex-col gap-3">
-        <PageHeader>
+        {/* One field that moves under the title in a narrow column: two fields, one of them hidden, would lose the focus when the width changes. */}
+        <PageHeader className="flex-wrap gap-y-3">
           {title}
-          <PageActions>
+          <TaskSearchField
+            query={query}
+            onQueryChange={onQueryChange}
+            className="order-1 @2xl/page-column:order-none @2xl/page-column:ml-auto @2xl/page-column:w-60"
+          />
+          <PageActions className="@2xl/page-column:ml-0">
             {filterControls !== undefined && <TaskFilterMenu controls={filterControls} />}
           </PageActions>
         </PageHeader>
@@ -372,10 +402,11 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
             : {
                 archived: true,
                 ...toTaskListQuery(filterControls.viewFilters),
+                query: isSearching ? trimmedQuery : undefined,
                 sorting: "archivingDate",
               }
         }
-        emptyView={emptyView}
+        emptyView={renderEmptyView()}
       />
     </PageColumn>
   );
