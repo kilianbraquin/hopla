@@ -20,8 +20,8 @@ export function useSettings(): Settings | undefined {
 export function useHasSettingsLoadFailed(): boolean {
   // `isLoadingError` turns false while the settings are read again, which every component that
   // mounts with them does after a failure: the message would come and go.
-  const { data: settings, errorUpdateCount } = useQuery(settingsQueryOptions);
-  return settings === undefined && errorUpdateCount > 0;
+  const { data: settings, isFetched } = useQuery(settingsQueryOptions);
+  return isFetched && settings === undefined;
 }
 
 export function useIsIntegrationEnabled(integrationId: IntegrationId): boolean {
@@ -38,10 +38,10 @@ export function useUpdateSettings() {
       queryClient.setQueryData(settingsQueryOptions.queryKey, (settings) =>
         settings === undefined ? undefined : { ...settings, ...changedSettings },
       );
-      return { previousSettings };
+      return previousSettings;
     },
-    onError: (_error, _changedSettings, context) => {
-      queryClient.setQueryData(settingsQueryOptions.queryKey, context?.previousSettings);
+    onError: (_error, _changedSettings, previousSettings) => {
+      queryClient.setQueryData(settingsQueryOptions.queryKey, previousSettings);
       toast.error(m.settings_update_failed());
     },
     onSettled: () => {
