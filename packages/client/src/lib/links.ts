@@ -6,7 +6,7 @@ import {
   type GithubPullRequestReference,
   pathSegmentsOf,
 } from "@hopla/backend/link-addresses";
-import { formatCalendarDayAndTime } from "@/lib/format";
+import { formatDayAndTime } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -17,7 +17,7 @@ export type GithubPullRequestPart = "review" | "comment";
 const FIGMA_HOSTS = ["figma.com", "www.figma.com"];
 const GITHUB_REVIEW_HASH = /^#pullrequestreview-\d+$/;
 const GITHUB_COMMENT_HASH = /^#(issuecomment-|discussion_r)\d+$/;
-const GITHUB_ISSUE_NUMBER = /^\d+$/;
+const GITHUB_ISSUE_OR_DISCUSSION_NUMBER = /^\d+$/;
 const GITHUB_COMMIT_SHA = /^[0-9a-f]{7,40}$/i;
 const SHORT_COMMIT_SHA_LENGTH = 7;
 // The addresses of the projects and of the teams start with /files, and hold an id or a word where
@@ -74,8 +74,15 @@ function labelGithubRepositoryPage(pageSegments: string[]): string | null {
   if (firstSegment === undefined) {
     return null;
   }
-  if (page === "issues" && GITHUB_ISSUE_NUMBER.test(firstSegment)) {
+  if (page === "issues" && GITHUB_ISSUE_OR_DISCUSSION_NUMBER.test(firstSegment)) {
     return m.github_issue({ number: firstSegment });
+  }
+  if (page === "discussions" && GITHUB_ISSUE_OR_DISCUSSION_NUMBER.test(firstSegment)) {
+    return m.github_discussion({ number: firstSegment });
+  }
+  const runId = otherSegments[0];
+  if (page === "actions" && firstSegment === "runs" && runId !== undefined) {
+    return m.github_run({ id: runId });
   }
   if (page === "commit" && GITHUB_COMMIT_SHA.test(firstSegment)) {
     return m.github_commit({ sha: firstSegment.slice(0, SHORT_COMMIT_SHA_LENGTH) });
@@ -83,8 +90,10 @@ function labelGithubRepositoryPage(pageSegments: string[]): string | null {
   if (page === "releases" && firstSegment === "tag" && otherSegments.length > 0) {
     return m.github_release({ tag: otherSegments.map(decodePathSegment).join("/") });
   }
-  const fileName = otherSegments.at(-1);
-  return page === "blob" && fileName !== undefined ? decodePathSegment(fileName) : null;
+  const fileOrFolderName = otherSegments.at(-1);
+  return (page === "blob" || page === "tree") && fileOrFolderName !== undefined
+    ? decodePathSegment(fileOrFolderName)
+    : null;
 }
 
 function labelGithubLink(url: string, segments: string[]): string {
@@ -93,8 +102,11 @@ function labelGithubLink(url: string, segments: string[]): string {
     return formatGithubPullRequestReference(pullRequest);
   }
   const [owner, repository, ...pageSegments] = segments;
-  if (owner === undefined || repository === undefined) {
+  if (owner === undefined) {
     return "GitHub";
+  }
+  if (repository === undefined) {
+    return owner;
   }
   return labelGithubRepositoryPage(pageSegments) ?? `${owner}/${repository}`;
 }
@@ -116,7 +128,7 @@ function labelSlackMessage(messageId: string): string {
     return m.slack_message();
   }
   const sentAt = new Date(Number(sentAtInSeconds) * MILLISECONDS_IN_A_SECOND);
-  return m.slack_message_sent_at({ dayAndTime: formatCalendarDayAndTime(sentAt.toISOString()) });
+  return m.slack_message_sent_at({ dayAndTime: formatDayAndTime(sentAt.toISOString()) });
 }
 
 // The address of a channel is /archives/<channel>, the one of a message

@@ -22,21 +22,11 @@ function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function isToday(isoDateTime: string): boolean {
-  return startOfDay(new Date(isoDateTime)).getTime() === startOfDay(new Date()).getTime();
-}
-
-function appendTime(day: string, isoDateTime: string): string {
-  return m.day_and_time({ day, time: timeFormat.format(new Date(isoDateTime)) });
-}
-
-export function formatCalendarDayAndTime(isoDateTime: string): string {
-  return appendTime(formatDay(isoDateTime), isoDateTime);
-}
-
 export function formatDayAndTime(isoDateTime: string): string {
-  const day = isToday(isoDateTime) ? relativeTimeFormat.format(0, "day") : formatDay(isoDateTime);
-  return appendTime(day, isoDateTime);
+  const date = new Date(isoDateTime);
+  const isToday = startOfDay(date).getTime() === startOfDay(new Date()).getTime();
+  const day = isToday ? relativeTimeFormat.format(0, "day") : formatDay(isoDateTime);
+  return m.day_and_time({ day, time: timeFormat.format(date) });
 }
 
 const MILLISECONDS_IN_A_MINUTE = 60_000;
