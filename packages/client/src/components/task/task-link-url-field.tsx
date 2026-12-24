@@ -8,8 +8,7 @@ import { recognizeLink } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
 // Tested before the text is parsed: `URL` takes the host of `example.com:8080` for a scheme.
-// The last part of the host has a letter, which leaves out a number and an IP address, whose server
-// often answers in http alone.
+// An IP address is left out, as its server often answers in http alone.
 const ADDRESS_WITHOUT_SCHEME =
   /^(?:[^\s:/?#@.]+\.)+(?=[^\s:/?#@.]*\p{Letter})[^\s:/?#@.]+(?::\d+)?(?:[/?#]\S*)?$/u;
 
