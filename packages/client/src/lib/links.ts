@@ -90,10 +90,12 @@ function labelGithubRepositoryPage(pageSegments: string[]): string | null {
   if (page === "releases" && firstSegment === "tag" && otherSegments.length > 0) {
     return m.github_release({ tag: otherSegments.map(decodePathSegment).join("/") });
   }
-  const fileOrFolderName = otherSegments.at(-1);
-  return (page === "blob" || page === "tree") && fileOrFolderName !== undefined
-    ? decodePathSegment(fileOrFolderName)
-    : null;
+  // The name of a branch can hold a "/": nothing tells where it ends and where the folder starts.
+  if (page === "tree") {
+    return [firstSegment, ...otherSegments].map(decodePathSegment).join("/");
+  }
+  const fileName = otherSegments.at(-1);
+  return page === "blob" && fileName !== undefined ? decodePathSegment(fileName) : null;
 }
 
 function labelGithubLink(url: string, segments: string[]): string {
