@@ -1,6 +1,6 @@
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
-import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -22,20 +22,20 @@ export function TaskSearchField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [typedQuery, setTypedQuery] = useState<string | null>(null);
-  const reportQuery = useEffectEvent(onQueryChange);
 
   if (typedQuery === query) {
     setTypedQuery(null);
   }
 
   // The query is held by the address, and Safari throws once the address changes too often in a few seconds.
+  // Every render starts the pause again, so that a typed query that a click dropped from the address is reported again.
   useEffect(() => {
     if (typedQuery === null) {
       return;
     }
-    const typingPause = setTimeout(() => reportQuery(typedQuery), TYPING_PAUSE_IN_MILLISECONDS);
+    const typingPause = setTimeout(() => onQueryChange(typedQuery), TYPING_PAUSE_IN_MILLISECONDS);
     return () => clearTimeout(typingPause);
-  }, [typedQuery]);
+  });
 
   const shownQuery = typedQuery ?? query;
 

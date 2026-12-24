@@ -1,7 +1,7 @@
 import { IconFolders, IconProgress } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
@@ -155,9 +155,14 @@ function withQuery(searchParams: URLSearchParams, query: string): URLSearchParam
 // The address holds the query as it is typed: without the space that ends it, the field would lose this space before the next word.
 export function useViewQuery() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
 
+  // The query is reported after a pause, by when a click can have changed the address without the page being rendered again yet: writing from the rendered address would undo that click.
   function changeQuery(query: string) {
-    setSearchParams((currentSearchParams) => withQuery(currentSearchParams, query), {
+    if (window.location.pathname !== pathname) {
+      return;
+    }
+    setSearchParams(withQuery(new URLSearchParams(window.location.search), query), {
       replace: true,
     });
   }
