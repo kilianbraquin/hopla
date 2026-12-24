@@ -20,11 +20,34 @@ function toSortKey(text: SQLOutputValue): string {
   return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase();
 }
 
+const ENCODED_CHARACTERS = /(?:%[\dA-F]{2})+/gi;
+
+function decodeCharacters(encodedCharacters: string): string {
+  try {
+    return decodeURIComponent(encodedCharacters);
+  } catch (error) {
+    if (error instanceof URIError) {
+      return encodedCharacters;
+    }
+    throw error;
+  }
+}
+
+// An address holds "é" as "%C3%A9". A "%" that encodes nothing is kept, as is an encoding that is
+// not UTF-8, which decoding the whole address at once would refuse.
+function decodeUrl(url: SQLOutputValue): string {
+  if (typeof url !== "string") {
+    throw new TypeError("decode_url takes a text");
+  }
+  return url.replace(ENCODED_CHARACTERS, decodeCharacters);
+}
+
 export function openDatabase(path: string) {
   const database = drizzle({
     connection: { path, enableForeignKeyConstraints: true, timeout: BUSY_TIMEOUT_IN_MILLISECONDS },
   });
   database.$client.function("sort_key", { deterministic: true }, toSortKey);
+  database.$client.function("decode_url", { deterministic: true }, decodeUrl);
   migrate(database, { migrationsFolder: MIGRATIONS_FOLDER });
   return database;
 }

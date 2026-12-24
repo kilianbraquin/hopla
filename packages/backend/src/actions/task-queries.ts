@@ -3,7 +3,13 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { actors, links, taskActors, tasks, taskTags } from "../database/schema.ts";
 import { findGithubPullRequest } from "../links/addresses.ts";
-import { containsText, inJsonArray, isTaskActive, isTaskArchived } from "./conditions.ts";
+import {
+  containsText,
+  containsUrlPart,
+  inJsonArray,
+  isTaskActive,
+  isTaskArchived,
+} from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
@@ -79,7 +85,10 @@ function hasTitleOrLinkWithText(transaction: Transaction, text: string): SQL | u
     containsText(tasks.title, text),
     inArray(
       tasks.id,
-      transaction.select({ taskId: links.taskId }).from(links).where(containsText(links.url, text)),
+      transaction
+        .select({ taskId: links.taskId })
+        .from(links)
+        .where(containsUrlPart(links.url, text)),
     ),
   );
 }
