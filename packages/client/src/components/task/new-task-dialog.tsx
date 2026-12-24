@@ -58,13 +58,11 @@ function useShownProjectId(): number | null {
   return shownProject?.id ?? null;
 }
 
-type NewTaskFields = { title: string; status: TaskStatus; projectId: number | undefined };
-
 function NewTaskForm({
   save,
   onSaved,
 }: {
-  save: (newTask: NewTaskFields) => Promise<number>;
+  save: typeof createTask;
   onSaved: (createdTaskId: number) => void;
 }) {
   const queryClient = useQueryClient();

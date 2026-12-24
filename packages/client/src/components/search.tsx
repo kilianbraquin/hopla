@@ -274,14 +274,14 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
         {listedTasks.length > 0 && (
           <CommandGroup heading={isSearching ? m.search_tasks() : m.search_recently_modified()}>
             {listedTasks.map((task) => {
-              const path = `?${withSelectedTask(searchParams, task.id)}`;
+              const selectedTaskSearch = `?${withSelectedTask(searchParams, task.id)}`;
               return (
                 <SearchItem
                   key={task.id}
-                  optionValue={nameOption(path)}
+                  optionValue={nameOption(selectedTaskSearch)}
                   icon={<LabelledStatusIcon status={task.status} />}
                   title={task.title}
-                  onSelect={() => onPageShow(path)}
+                  onSelect={() => onPageShow(selectedTaskSearch)}
                 />
               );
             })}
