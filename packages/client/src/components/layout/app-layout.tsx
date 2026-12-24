@@ -2,11 +2,14 @@ import { type CSSProperties, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { NewTaskDialog } from "@/components/task/new-task-dialog";
+import { PageMessage } from "@/components/layout/page";
 import { PageErrorBoundary } from "@/components/layout/page-error-boundary";
 import { TitleBar } from "@/components/layout/title-bar";
 import { Search } from "@/components/search";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useHasSettingsLoadFailed } from "@/lib/settings";
+import { m } from "@/paraglide/messages.js";
 
 const SIDEBAR_STYLE = { "--sidebar-width": "calc(var(--spacing) * 72)" } as CSSProperties;
 
@@ -18,6 +21,7 @@ export function AppLayout() {
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { pathname } = useLocation();
+  const hasSettingsLoadFailed = useHasSettingsLoadFailed();
 
   return (
     <TooltipProvider delayDuration={TOOLTIP_DELAY_IN_MILLISECONDS}>
@@ -34,7 +38,11 @@ export function AppLayout() {
           <main className="relative min-h-0 flex-1 overflow-y-auto">
             {/* The key gives a new boundary to every page: the failure of one must not follow to the next. */}
             <PageErrorBoundary key={pathname}>
-              <Outlet />
+              {hasSettingsLoadFailed ? (
+                <PageMessage className="text-destructive">{m.settings_load_failed()}</PageMessage>
+              ) : (
+                <Outlet />
+              )}
             </PageErrorBoundary>
           </main>
         </SidebarInset>

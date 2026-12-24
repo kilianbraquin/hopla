@@ -23,9 +23,7 @@ function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string 
       return;
     }
     setDraft(null);
-    // After a failed save, the settings may still hold the draft that was not saved.
-    const isDraftSaved = draft === newSessionPrompt && !updateSettings.isError;
-    if (draft.trim() === "" || isDraftSaved) {
+    if (draft.trim() === "" || draft === newSessionPrompt) {
       return;
     }
     // Saved as it is typed: the space after the default prompt leaves the cursor where the

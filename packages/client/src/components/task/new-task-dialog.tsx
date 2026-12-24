@@ -44,7 +44,7 @@ import { m } from "@/paraglide/messages.js";
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
 
 function isAnotherDialogOpen(): boolean {
-  return document.querySelector('[role="dialog"]') !== null;
+  return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
 function isModifiedEnter(event: KeyboardEvent): boolean {
