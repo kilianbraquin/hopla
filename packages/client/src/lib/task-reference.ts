@@ -14,7 +14,6 @@ export function parseTaskReference(text: string): number | null {
   return taskId === undefined ? null : Number(taskId);
 }
 
-// The address that names a task wherever it is opened from, whatever the page that shows it.
 export function taskPath(taskId: number): string {
   return `/tasks/${taskId}`;
 }

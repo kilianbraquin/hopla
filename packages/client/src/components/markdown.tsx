@@ -8,7 +8,7 @@ import { remarkTaskReferences } from "@/lib/remark-task-references";
 import { withSelectedTask } from "@/lib/selected-task";
 import { parseTaskPath } from "@/lib/task-reference";
 
-// A click selects the task over the current page, while a new tab opens the address of the task.
+// A new tab has no current page to keep: it opens the address of the task, which leads to its project.
 function TaskLink({
   href,
   taskId,
