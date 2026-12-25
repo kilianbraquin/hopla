@@ -1,8 +1,11 @@
 import { cn } from "cn";
-import { type ActiveTaskStatus, TaskStatusLabel } from "@/components/task/task-status-controls";
+import { TaskStatusLabel } from "@/components/task/task-status-controls";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { STATUS_LABELS } from "@/lib/format";
-import { ACTIVE_STATUSES_BY_SORTING_RANK } from "@/lib/view-filters";
+import {
+  ACTIVE_STATUSES_BY_SORTING_RANK,
+  type ActiveTaskStatus,
+  STATUS_LABELS,
+} from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 const LABELS_BY_SELECTED_STATUS: Record<ActiveTaskStatus, string> = {
