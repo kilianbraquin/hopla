@@ -2,31 +2,26 @@ import { isNetworkFailure } from "../integrations/network-failures.ts";
 import { defaultFaviconUrl, listDeclaredFaviconUrls } from "./favicons.ts";
 import { readPageHead, type DeclaredIcon } from "./page-head.ts";
 import { createPublicFetch } from "./public-fetch.ts";
-import { findSiteNetwork, type SiteNetwork } from "./site-networks.ts";
+import { isOnPublicNetwork } from "./site-networks.ts";
 
 /** @internal */
 export type LinkPage = { title: string | null; faviconUrl: string };
 
 // A site that answers with an error status refuses the page, but its error page still names
-// its icon. A page of a private network is not read: a link would have the backend ask a
+// its icon. A page of a private network is unreachable: a link would have the backend ask a
 // machine that only it can reach.
 /** @internal */
 export type LinkPageReading =
   | { status: "read" | "refused"; page: LinkPage }
-  | { status: "private" }
   | { status: "unreachable" };
 
 export type LinkPageReader = (url: string) => Promise<LinkPageReading>;
 
-type SiteNetworkFinder = (url: URL) => Promise<SiteNetwork>;
-
-type PageAnswer = { pageUrl: URL; response: Response };
+type PublicNetworkCheck = (url: URL) => Promise<boolean>;
 
 const ANSWER_DEADLINE_IN_MILLISECONDS = 5_000;
 const KEPT_PAGE_LIFETIME_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const HTML_CONTENT_TYPES = ["text/html", "application/xhtml+xml"];
-const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
-const REDIRECT_LIMIT = 10;
 
 const fetchFromPublicNetwork = createPublicFetch();
 
@@ -45,59 +40,29 @@ function isOnSameSite(firstUrl: URL, secondUrl: URL): boolean {
   return hostnameWithoutWww(firstUrl) === hostnameWithoutWww(secondUrl);
 }
 
-// Follows the redirects itself: each of them may lead to a private network.
-async function requestPage(
-  linkUrl: URL,
-  fetchPage: typeof fetch,
-  findNetwork: SiteNetworkFinder,
-): Promise<PageAnswer | "private" | "unreachable"> {
-  const signal = AbortSignal.timeout(ANSWER_DEADLINE_IN_MILLISECONDS);
-  let pageUrl = linkUrl;
-  for (let redirectCount = 0; redirectCount <= REDIRECT_LIMIT; redirectCount += 1) {
-    const network = await findNetwork(pageUrl);
-    if (network !== "public") {
-      return network === "private" ? "private" : "unreachable";
-    }
-    const response = await fetchPage(pageUrl, {
-      headers: { accept: "text/html" },
-      redirect: "manual",
-      signal,
-    });
-    const location = response.headers.get("location");
-    if (!REDIRECT_STATUSES.includes(response.status) || location === null) {
-      return { pageUrl, response };
-    }
-    await response.body?.cancel();
-    if (!URL.canParse(location, pageUrl)) {
-      return "unreachable";
-    }
-    pageUrl = new URL(location, pageUrl);
-  }
-  return "unreachable";
-}
-
 // The browser of the user loads the favicon: one of a private network would have it ask a
 // machine of that network.
 async function chooseFaviconUrl(
   icons: DeclaredIcon[],
   pageUrl: URL,
-  findNetwork: SiteNetworkFinder,
+  isPublic: PublicNetworkCheck,
 ): Promise<string> {
   const declaredFaviconUrls = listDeclaredFaviconUrls(icons, pageUrl);
-  const networks = await Promise.all(
-    declaredFaviconUrls.map((faviconUrl) => findNetwork(new URL(faviconUrl))),
+  const publicChecks = await Promise.all(
+    declaredFaviconUrls.map((faviconUrl) => isPublic(new URL(faviconUrl))),
   );
   const sharpestPublicFaviconUrl = declaredFaviconUrls.find(
-    (_faviconUrl, index) => networks[index] === "public",
+    (_faviconUrl, index) => publicChecks[index],
   );
   return sharpestPublicFaviconUrl ?? defaultFaviconUrl(pageUrl);
 }
 
 async function readAnsweredPage(
   linkUrl: URL,
-  { pageUrl, response }: PageAnswer,
-  findNetwork: SiteNetworkFinder,
+  response: Response,
+  isPublic: PublicNetworkCheck,
 ): Promise<LinkPage> {
+  const pageUrl = new URL(response.url);
   if (response.body === null || !isHtml(response)) {
     await response.body?.cancel();
     return { title: null, faviconUrl: defaultFaviconUrl(pageUrl) };
@@ -105,7 +70,7 @@ async function readAnsweredPage(
   const { title, icons } = await readPageHead(response.body);
   return {
     title: response.ok && isOnSameSite(linkUrl, pageUrl) ? title : null,
-    faviconUrl: await chooseFaviconUrl(icons, pageUrl, findNetwork),
+    faviconUrl: await chooseFaviconUrl(icons, pageUrl, isPublic),
   };
 }
 
@@ -113,17 +78,17 @@ async function readAnsweredPage(
 export async function readLinkPage(
   url: string,
   fetchPage: typeof fetch = fetchFromPublicNetwork,
-  findNetwork: SiteNetworkFinder = findSiteNetwork,
+  isPublic: PublicNetworkCheck = isOnPublicNetwork,
 ): Promise<LinkPageReading> {
   const linkUrl = new URL(url);
   try {
-    const answer = await requestPage(linkUrl, fetchPage, findNetwork);
-    if (answer === "private" || answer === "unreachable") {
-      return { status: answer };
-    }
+    const response = await fetchPage(linkUrl, {
+      headers: { accept: "text/html" },
+      signal: AbortSignal.timeout(ANSWER_DEADLINE_IN_MILLISECONDS),
+    });
     return {
-      status: answer.response.ok ? "read" : "refused",
-      page: await readAnsweredPage(linkUrl, answer, findNetwork),
+      status: response.ok ? "read" : "refused",
+      page: await readAnsweredPage(linkUrl, response, isPublic),
     };
   } catch (error) {
     if (isNetworkFailure(error)) {

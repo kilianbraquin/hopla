@@ -1,7 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { readLinkPage } from "../../src/link-pages/link-pages.ts";
 import { createPublicFetch } from "../../src/link-pages/public-fetch.ts";
 
 let server: Server;
@@ -12,8 +11,7 @@ beforeEach(async () => {
   requestedHosts = [];
   server = createServer((request, response) => {
     requestedHosts.push(request.headers.host);
-    response.setHeader("content-type", "text/html");
-    response.end("<head><title>Router</title></head>");
+    response.end();
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   ({ port } = server.address() as AddressInfo);
@@ -25,13 +23,11 @@ afterEach(() => {
 });
 
 test("createPublicFetch connects to the address that its lookup returns", async () => {
-  const reading = await readLinkPage(
-    `http://docs.example.com:${port}/`,
-    createPublicFetch(async () => [{ address: "127.0.0.1", family: 4 }]),
-    async () => "public",
-  );
+  const fetchFromServer = createPublicFetch(async () => [{ address: "127.0.0.1", family: 4 }]);
 
-  expect(reading).toMatchObject({ status: "read", page: { title: "Router" } });
+  const response = await fetchFromServer(`http://docs.example.com:${port}/`);
+
+  expect(response.status).toBe(200);
   expect(requestedHosts).toEqual([`docs.example.com:${port}`]);
 });
 
@@ -45,9 +41,9 @@ test.each(["127.0.0.1", "[::1]", "[::ffff:127.0.0.1]"])(
   },
 );
 
-test("readLinkPage does not reach a private network when a name leads there after its check", async () => {
-  const reading = await readLinkPage(`http://localhost:${port}/`, undefined, async () => "public");
-
-  expect(reading).toEqual({ status: "unreachable" });
+test("createPublicFetch refuses to connect to a name that leads to a private address", async () => {
+  await expect(createPublicFetch()(`http://localhost:${port}/`)).rejects.toMatchObject({
+    cause: { message: "The name localhost leads to a private network" },
+  });
   expect(requestedHosts).toEqual([]);
 });
