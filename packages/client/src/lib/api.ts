@@ -81,6 +81,16 @@ export class DuplicateLinkError extends Error {}
 
 export class DuplicateTagError extends Error {}
 
+function assertStatus<Response extends { status: number }, Status extends number>(
+  response: Response,
+  expectedStatus: Status,
+  action: string,
+): asserts response is Response & { status: Status } {
+  if (response.status !== expectedStatus) {
+    throw new Error(`${action} failed with status ${response.status}`);
+  }
+}
+
 function toBooleanQueryParam(value: boolean): "true" | "false" {
   return value ? "true" : "false";
 }
@@ -121,9 +131,7 @@ export async function fetchTasks({
   if (response.status === 404) {
     throw new NotFoundError((await response.json()).error);
   }
-  if (response.status !== 200) {
-    throw new Error(`Listing the tasks failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Listing the tasks");
   return response.json();
 }
 
@@ -132,9 +140,7 @@ export async function fetchTask(taskId: string): Promise<TaskDetails> {
   if (response.status === 404) {
     throw new NotFoundError((await response.json()).error);
   }
-  if (response.status !== 200) {
-    throw new Error(`Reading task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, `Reading task ${taskId}`);
   return response.json();
 }
 
@@ -142,31 +148,23 @@ type NewTask = { title: string; status: TaskStatus; projectId?: number; links?: 
 
 export async function createTask(newTask: NewTask): Promise<number> {
   const response = await client.tasks.$post({ json: newTask });
-  if (response.status !== 201) {
-    throw new Error(`Creating a task failed with status ${response.status}`);
-  }
+  assertStatus(response, 201, "Creating a task");
   return (await response.json()).id;
 }
 
 export async function createGettingStartedTasks(locale: Locale): Promise<void> {
   const response = await client["getting-started-tasks"].$post({ json: { locale } });
-  if (response.status !== 204) {
-    throw new Error(`Creating the getting started tasks failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, "Creating the getting started tasks");
 }
 
 export async function deleteTask(taskId: number): Promise<void> {
   const response = await client.tasks[":id"].$delete({ param: { id: String(taskId) } });
-  if (response.status !== 204) {
-    throw new Error(`Deleting task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Deleting task ${taskId}`);
 }
 
 export async function createProject(name: string): Promise<number> {
   const response = await client.projects.$post({ json: { name } });
-  if (response.status !== 201) {
-    throw new Error(`Creating a project failed with status ${response.status}`);
-  }
+  assertStatus(response, 201, "Creating a project");
   return (await response.json()).id;
 }
 
@@ -178,9 +176,7 @@ export async function updateProject(
     param: { id: String(projectId) },
     json: changes,
   });
-  if (response.status !== 204) {
-    throw new Error(`Changing project ${projectId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Changing project ${projectId}`);
 }
 
 export async function moveProject(projectId: number, position: number): Promise<void> {
@@ -188,16 +184,12 @@ export async function moveProject(projectId: number, position: number): Promise<
     param: { id: String(projectId) },
     json: { position },
   });
-  if (response.status !== 204) {
-    throw new Error(`Moving project ${projectId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Moving project ${projectId}`);
 }
 
 export async function deleteProject(projectId: number): Promise<void> {
   const response = await client.projects[":id"].$delete({ param: { id: String(projectId) } });
-  if (response.status !== 204) {
-    throw new Error(`Deleting project ${projectId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Deleting project ${projectId}`);
 }
 
 export async function createTag(name: string): Promise<number> {
@@ -205,9 +197,7 @@ export async function createTag(name: string): Promise<number> {
   if (response.status === 409) {
     throw new DuplicateTagError((await response.json()).error);
   }
-  if (response.status !== 201) {
-    throw new Error(`Creating a tag failed with status ${response.status}`);
-  }
+  assertStatus(response, 201, "Creating a tag");
   return (await response.json()).id;
 }
 
@@ -219,9 +209,7 @@ export async function renameTag(tagId: number, name: string): Promise<void> {
   if (response.status === 409) {
     throw new DuplicateTagError((await response.json()).error);
   }
-  if (response.status !== 204) {
-    throw new Error(`Renaming tag ${tagId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Renaming tag ${tagId}`);
 }
 
 export async function moveTag(tagId: number, position: number): Promise<void> {
@@ -229,51 +217,23 @@ export async function moveTag(tagId: number, position: number): Promise<void> {
     param: { id: String(tagId) },
     json: { position },
   });
-  if (response.status !== 204) {
-    throw new Error(`Moving tag ${tagId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Moving tag ${tagId}`);
 }
 
 export async function deleteTag(tagId: number): Promise<void> {
   const response = await client.tags[":id"].$delete({ param: { id: String(tagId) } });
-  if (response.status !== 204) {
-    throw new Error(`Deleting tag ${tagId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Deleting tag ${tagId}`);
 }
 
-export async function renameTask(taskId: number, title: string): Promise<void> {
-  const response = await client.tasks[":id"].$patch({
-    param: { id: String(taskId) },
-    json: { title },
-  });
-  if (response.status !== 204) {
-    throw new Error(`Renaming task ${taskId} failed with status ${response.status}`);
-  }
-}
-
-export async function setTaskDescription(
+export async function updateTask(
   taskId: number,
-  description: string | null,
+  changes: Partial<Pick<TaskDetails, "title" | "description" | "status">>,
 ): Promise<void> {
   const response = await client.tasks[":id"].$patch({
     param: { id: String(taskId) },
-    json: { description },
+    json: changes,
   });
-  if (response.status !== 204) {
-    throw new Error(
-      `Changing the description of task ${taskId} failed with status ${response.status}`,
-    );
-  }
-}
-
-export async function setTaskStatus(taskId: number, status: TaskStatus): Promise<void> {
-  const response = await client.tasks[":id"].$patch({
-    param: { id: String(taskId) },
-    json: { status },
-  });
-  if (response.status !== 204) {
-    throw new Error(`Changing the status of task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Changing task ${taskId}`);
 }
 
 export async function setTaskProject(taskId: number, projectId: number | null): Promise<void> {
@@ -282,9 +242,7 @@ export async function setTaskProject(taskId: number, projectId: number | null): 
     projectId === null
       ? await client.tasks[":id"].project.$delete({ param })
       : await client.tasks[":id"].project.$put({ param, json: { projectId } });
-  if (response.status !== 204) {
-    throw new Error(`Changing the project of task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Changing the project of task ${taskId}`);
 }
 
 export async function setTaskTagAssigned(
@@ -295,9 +253,7 @@ export async function setTaskTagAssigned(
   const param = { id: String(taskId), tagId: String(tagId) };
   const taskTag = client.tasks[":id"].tags[":tagId"];
   const response = assigned ? await taskTag.$put({ param }) : await taskTag.$delete({ param });
-  if (response.status !== 204) {
-    throw new Error(`Changing the tags of task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Changing the tags of task ${taskId}`);
 }
 
 export async function addLink(taskId: number, url: string): Promise<void> {
@@ -305,9 +261,7 @@ export async function addLink(taskId: number, url: string): Promise<void> {
     param: { id: String(taskId) },
     json: { url },
   });
-  if (response.status !== 204) {
-    throw new Error(`Adding a link to task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Adding a link to task ${taskId}`);
 }
 
 export async function updateLink(taskId: number, url: string, newUrl: string): Promise<void> {
@@ -318,9 +272,7 @@ export async function updateLink(taskId: number, url: string, newUrl: string): P
   if (response.status === 409) {
     throw new DuplicateLinkError((await response.json()).error);
   }
-  if (response.status !== 204) {
-    throw new Error(`Changing a link of task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Changing a link of task ${taskId}`);
 }
 
 export async function removeLink(taskId: number, url: string): Promise<void> {
@@ -328,40 +280,30 @@ export async function removeLink(taskId: number, url: string): Promise<void> {
     param: { id: String(taskId) },
     json: { url },
   });
-  if (response.status !== 204) {
-    throw new Error(`Removing a link of task ${taskId} failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, `Removing a link of task ${taskId}`);
 }
 
 export async function fetchProjects(): Promise<Project[]> {
   const response = await client.projects.$get();
-  if (!response.ok) {
-    throw new Error(`Listing the projects failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Listing the projects");
   return response.json();
 }
 
 export async function fetchTags(): Promise<Tag[]> {
   const response = await client.tags.$get();
-  if (!response.ok) {
-    throw new Error(`Listing the tags failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Listing the tags");
   return response.json();
 }
 
 export async function fetchSettings(): Promise<Settings> {
   const response = await client.settings.$get();
-  if (!response.ok) {
-    throw new Error(`Reading the settings failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the settings");
   return response.json();
 }
 
 export async function fetchVersion(): Promise<Version> {
   const response = await client.version.$get();
-  if (!response.ok) {
-    throw new Error(`Reading the version failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the version");
   return response.json();
 }
 
@@ -372,32 +314,24 @@ export async function fetchLatestVersion(): Promise<LatestVersion> {
   if (response.status === BAD_GATEWAY) {
     throw new UnreachableError("The latest version is out of reach");
   }
-  if (response.status !== 200) {
-    throw new Error(`Reading the latest version failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the latest version");
   return response.json();
 }
 
 export async function updateSettings(changedSettings: Partial<Settings>): Promise<void> {
   const response = await client.settings.$patch({ json: changedSettings });
-  if (response.status !== 204) {
-    throw new Error(`Changing the settings failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, "Changing the settings");
 }
 
 export async function fetchJiraConnection(): Promise<JiraConnection | null> {
   const response = await client.integrations.jira.connection.$get();
-  if (response.status !== 200) {
-    throw new Error(`Reading the Jira connection failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the Jira connection");
   return response.json();
 }
 
 export async function fetchMachineRepositories(): Promise<MachineRepositories> {
   const response = await client.repositories.$get();
-  if (response.status !== 200) {
-    throw new Error(`Reading the repositories failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the repositories");
   return response.json();
 }
 
@@ -415,11 +349,7 @@ export async function fetchClaudeCodeSessionInfo(
   if (response.status === NOT_FOUND) {
     return null;
   }
-  if (response.status !== 200) {
-    throw new Error(
-      `Reading the Claude Code session ${sessionId} failed with status ${response.status}`,
-    );
-  }
+  assertStatus(response, 200, `Reading the Claude Code session ${sessionId}`);
   return response.json();
 }
 
@@ -435,9 +365,7 @@ export async function fetchJiraIssue(site: string, key: string): Promise<JiraIss
   if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }
-  if (response.status !== 200) {
-    throw new Error(`Reading the Jira issue ${key} failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, `Reading the Jira issue ${key}`);
   return response.json();
 }
 
@@ -464,17 +392,13 @@ export async function fetchLinkPage(url: string): Promise<LinkPage | null> {
   if (response.status === BAD_GATEWAY) {
     throw new UnreachableError(`${url} is out of reach`);
   }
-  if (response.status !== 200) {
-    throw new Error(`Reading the page of the link ${url} failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, `Reading the page of the link ${url}`);
   return response.json();
 }
 
 export async function fetchGithubConnection(): Promise<GithubConnection> {
   const response = await client.integrations.github.connection.$get();
-  if (response.status !== 200) {
-    throw new Error(`Reading the GitHub connection failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Reading the GitHub connection");
   return response.json();
 }
 
@@ -493,41 +417,29 @@ export async function fetchGithubPullRequest(
   if (response.status === NOT_FOUND || response.status === BAD_GATEWAY) {
     return null;
   }
-  if (response.status !== 200) {
-    throw new Error(
-      `Reading the pull request ${owner}/${repository}#${number} failed with status ${response.status}`,
-    );
-  }
+  assertStatus(response, 200, `Reading the pull request ${owner}/${repository}#${number}`);
   return response.json();
 }
 
 export async function fetchInbox(): Promise<Inbox> {
   const response = await client.inbox.$get();
-  if (response.status !== 200) {
-    throw new Error(`Fetching the inbox failed with status ${response.status}`);
-  }
+  assertStatus(response, 200, "Fetching the inbox");
   return response.json();
 }
 
 export async function synchronizeInbox(): Promise<void> {
   const response = await client.inbox.synchronization.$post();
-  if (response.status !== 204) {
-    throw new Error(`Synchronizing the inbox failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, "Synchronizing the inbox");
 }
 
 export async function updateSeenLinkObservations(
   observations: SeenLinkObservation[],
 ): Promise<void> {
   const response = await client.inbox["link-observations"].$patch({ json: { observations } });
-  if (response.status !== 204) {
-    throw new Error(`Changing what was seen of links failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, "Changing what was seen of links");
 }
 
 export async function setTaskSuggestionsIgnored(urls: string[], ignored: boolean): Promise<void> {
   const response = await client.inbox["task-suggestions"].$patch({ json: { urls, ignored } });
-  if (response.status !== 204) {
-    throw new Error(`Changing ignored task suggestions failed with status ${response.status}`);
-  }
+  assertStatus(response, 204, "Changing ignored task suggestions");
 }
