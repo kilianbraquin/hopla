@@ -74,7 +74,7 @@ test.each([
   { status: 200, connectionStatus: "connected" },
   { status: 401, connectionStatus: "refused" },
   { status: 403, connectionStatus: "refused" },
-  { status: 404, connectionStatus: "unreachable" },
+  { status: 404, connectionStatus: "notFound" },
 ])("a site that answers $status is $connectionStatus", async ({ status, connectionStatus }) => {
   expect(await checkConnection(CREDENTIALS, answerWithStatus(status))).toBe(connectionStatus);
 });
@@ -227,7 +227,7 @@ test.each([
   },
 );
 
-test("a site that cannot be reached is asked for nothing else", async () => {
+test("a site that does not exist is asked for nothing else", async () => {
   const requests: Request[] = [];
 
   const acceptance = await findAcceptedCredentials(
@@ -235,8 +235,20 @@ test("a site that cannot be reached is asked for nothing else", async () => {
     answerEachUrl({ [SITE_CHECK_URL]: () => new Response(null, { status: 404 }) }, requests),
   );
 
-  expect(acceptance).toEqual({ status: "unreachable" });
+  expect(acceptance).toEqual({ status: "notFound" });
   expect(requests).toHaveLength(1);
+});
+
+test("a site that cannot be reached is asked for nothing else", async () => {
+  const requestedUrls: string[] = [];
+
+  const acceptance = await findAcceptedCredentials(CREDENTIALS, async (input) => {
+    requestedUrls.push(String(input));
+    throw new TypeError("fetch failed");
+  });
+
+  expect(acceptance).toEqual({ status: "unreachable" });
+  expect(requestedUrls).toEqual([SITE_CHECK_URL]);
 });
 
 test("an Atlassian API that cannot be reached leaves the credentials unaccepted", async () => {

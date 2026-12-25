@@ -205,7 +205,7 @@ test("PUT /integrations/jira/connection refuses a cloud id, which the site alone
   expect(checkedJiraCredentials).toEqual([]);
 });
 
-test.each<JiraConnectionStatus>(["refused", "unreachable"])(
+test.each<JiraConnectionStatus>(["notFound", "refused", "unreachable"])(
   "PUT /integrations/jira/connection stores nothing when the connection is %s",
   async (status) => {
     storeJiraCredentials(JIRA_CREDENTIALS);

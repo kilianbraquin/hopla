@@ -10,7 +10,7 @@ import {
 
 const NOT_FOUND = 404;
 
-export type JiraConnectionStatus = "connected" | "refused" | "unreachable";
+export type JiraConnectionStatus = "connected" | "notFound" | "refused" | "unreachable";
 
 export async function checkConnection(
   credentials: JiraCredentials,
@@ -34,7 +34,7 @@ export async function checkConnection(
   // Atlassian answers for every name under atlassian.net, and with a 404 for a site that
   // does not exist.
   if (response.status === NOT_FOUND) {
-    return "unreachable";
+    return "notFound";
   }
   throw new Error(`Jira answered the connection check with status ${response.status}`);
 }
@@ -89,7 +89,7 @@ type JiraCredentialsWithoutCloudId = Omit<JiraCredentials, "cloudId">;
 
 type JiraCredentialsAcceptance =
   | { status: "connected"; credentials: JiraCredentials }
-  | { status: "refused" | "unreachable" };
+  | { status: "notFound" | "refused" | "unreachable" };
 
 // The site itself refuses a token with scopes, which Jira takes through the Atlassian API alone.
 export async function findAcceptedCredentials(
@@ -100,8 +100,8 @@ export async function findAcceptedCredentials(
   if (siteStatus === "connected") {
     return { status: "connected", credentials };
   }
-  if (siteStatus === "unreachable") {
-    return { status: "unreachable" };
+  if (siteStatus !== "refused") {
+    return { status: siteStatus };
   }
 
   const cloudIdReading = await readCloudId(credentials.site, fetchFromJira);
