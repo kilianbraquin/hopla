@@ -36,7 +36,7 @@ test("a task is found by a part of its title, archived tasks included", () => {
   expect(ids(findTasks(database, { query: "INVOICE" }))).toEqual([cleanupTaskId, invoiceTaskId]);
 });
 
-test("a task is found by a part of its title, whatever the case of its accented letters", () => {
+test("a task is found by a part of its title, whatever the case and the accents of either", () => {
   const pinningTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Épingler la tâche",
@@ -44,6 +44,21 @@ test("a task is found by a part of its title, whatever the case of its accented 
 
   expect(ids(findTasks(database, { query: "épingler" }))).toEqual([pinningTaskId]);
   expect(ids(findTasks(database, { query: "TÂCHE" }))).toEqual([pinningTaskId]);
+  expect(ids(findTasks(database, { query: "epingler" }))).toEqual([pinningTaskId]);
+  expect(ids(findTasks(database, { query: "éxport" }))).toEqual([invoiceTaskId]);
+});
+
+test("a task is found by the words of its title, whatever their order", () => {
+  expect(ids(findTasks(database, { query: "export  invoice" }))).toEqual([invoiceTaskId]);
+});
+
+test("a task is found by a word of its title and a word of one of its links", () => {
+  expect(ids(findTasks(database, { query: "report PROJ-7" }))).toEqual([reportTaskId]);
+});
+
+test("a task that has only some of the words of a search is not found", () => {
+  expect(findTasks(database, { query: "report invoice" })).toEqual([]);
+  expect(findTasks(database, { query: "invoice PROJ-7" })).toEqual([]);
 });
 
 test("a task is found by the URL of one of its links", () => {
