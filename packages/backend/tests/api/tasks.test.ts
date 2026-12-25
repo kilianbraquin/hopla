@@ -61,7 +61,7 @@ test("GET /api/tasks lists active or archived tasks, most recently modified firs
 
   expect(active.status).toBe(200);
   expect(await active.json()).toMatchObject([
-    { id: invoiceTaskId, title: "Fix the invoice export", status: "TODO" },
+    { id: invoiceTaskId, title: "Fix the invoice export", status: "NEXT" },
     { title: "Write the quarterly report" },
   ]);
   expect(await archived.json()).toMatchObject([{ id: cleanupTaskId, status: "DONE" }]);
@@ -100,7 +100,7 @@ test("GET /api/tasks answers 404 for a tag that does not exist", async () => {
 
 test("GET /api/tasks filters on one of several statuses, given once or several times", async () => {
   const one = await get("/api/tasks?anyOfStatuses=DONE");
-  const several = await get("/api/tasks?anyOfStatuses=DONE&anyOfStatuses=TODO");
+  const several = await get("/api/tasks?anyOfStatuses=DONE&anyOfStatuses=NEXT");
 
   expect(await one.json()).toMatchObject([{ id: cleanupTaskId }]);
   expect(await several.json()).toMatchObject([
@@ -323,7 +323,7 @@ test("PATCH /api/tasks/:id writes and removes the description in the name of the
 });
 
 test("PATCH /api/tasks/:id records nothing when the status does not change", async () => {
-  const response = await patchTask(invoiceTaskId, { status: "TODO" });
+  const response = await patchTask(invoiceTaskId, { status: "NEXT" });
 
   expect(response.status).toBe(204);
   expect(actorIdsThatChangedTask(database, invoiceTaskId)).not.toContain("client");

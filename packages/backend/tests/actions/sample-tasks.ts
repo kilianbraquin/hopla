@@ -10,13 +10,13 @@ export function openDatabaseWithSampleTasks() {
   const reportTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the quarterly report",
-    status: "TODO",
+    status: "NEXT",
     links: ["https://acme.atlassian.net/browse/PROJ-7"],
   });
   const invoiceTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Fix the invoice export",
-    status: "TODO",
+    status: "NEXT",
     projectId: billingProjectId,
     links: ["https://github.com/acme/app/pull/12"],
   });
@@ -42,7 +42,7 @@ export function insertTasksBeyondSqliteVariableLimit(
   const now = new Date();
   const newTasks = Array.from({ length: TASK_COUNT_BEYOND_SQLITE_VARIABLE_LIMIT }, (_, index) => ({
     title: `Renew certificate ${index + 1}`,
-    status: "TODO" as const,
+    status: "NEXT" as const,
     projectId,
     createdAt: now,
     updatedAt: now,

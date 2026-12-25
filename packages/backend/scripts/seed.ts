@@ -80,7 +80,7 @@ function seedTask(
     actorId: creatorId,
     title: task.title,
     description: task.description,
-    status: task.status === "BACKLOG" ? "BACKLOG" : "TODO",
+    status: task.status === "BACKLOG" ? "BACKLOG" : "NEXT",
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),

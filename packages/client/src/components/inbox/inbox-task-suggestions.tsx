@@ -97,7 +97,7 @@ function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
-      createTask({ title: suggestion.title, status: "TODO", projectId, links: [suggestion.url] }),
+      createTask({ title: suggestion.title, status: "NEXT", projectId, links: [suggestion.url] }),
     onSuccess: (createdTaskId) => {
       // The new task is selected over the inbox, where its title can be given its own words.
       setSearchParams((searchParams) => withSelectedTask(searchParams, createdTaskId));

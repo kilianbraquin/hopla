@@ -5,7 +5,7 @@ import { STATUS_LABELS } from "@/lib/format";
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_COLOR_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG: "text-status-backlog! *:text-inherit!",
-  TODO: "text-status-todo! *:text-inherit!",
+  NEXT: "text-status-next! *:text-inherit!",
   IN_PROGRESS: "text-status-in-progress! *:text-inherit!",
   DONE: "text-status-done! *:text-inherit!",
   CANCELED: "text-status-canceled! *:text-inherit!",
@@ -22,17 +22,6 @@ const SVG_PROPS = {
 const CENTER = GRID_SIZE / 2;
 const RING = { cx: CENTER, cy: CENTER, r: 6.75, stroke: "currentColor", strokeWidth: 1.5 };
 const DISC = { cx: CENTER, cy: CENTER, r: 7.5 };
-// Eight wide dashes are the most legible at 16px and at 14px, although the four at 45° end off the grid and look softer at 1x.
-const DASH_COUNT = 8;
-const DASH_CHORD = 3;
-const DASH_LENGTH = 2 * RING.r * Math.asin(DASH_CHORD / (2 * RING.r));
-const DASH_PERIOD = (2 * Math.PI * RING.r) / DASH_COUNT;
-// The offset centers a dash on each of the four cardinal points, which keeps the ring 15px wide, and the chord of these dashes runs between two half pixels.
-const DASHED_RING = {
-  ...RING,
-  strokeDasharray: `${DASH_LENGTH} ${DASH_PERIOD - DASH_LENGTH}`,
-  strokeDashoffset: DASH_LENGTH / 2,
-};
 // The edges of the half disc fall on half pixels, and it stays as far from the ring as the ring is thick.
 const HALF_DISC_RADIUS = 4.5;
 // The right half of an inner disc, from 12 to 6 o'clock.
@@ -67,8 +56,7 @@ function CutOutDisc({ disc, glyphOutline }: { disc: Disc; glyphOutline: string }
 function StatusShape({ status }: { status: TaskStatus }) {
   switch (status) {
     case "BACKLOG":
-      return <circle {...DASHED_RING} />;
-    case "TODO":
+    case "NEXT":
       return <circle {...RING} />;
     case "IN_PROGRESS":
       return (

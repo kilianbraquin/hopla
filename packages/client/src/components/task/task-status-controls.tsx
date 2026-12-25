@@ -9,7 +9,7 @@ import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
-export const ACTIVE_STATUSES = ["BACKLOG", "TODO", "IN_PROGRESS"] as const satisfies TaskStatus[];
+export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satisfies TaskStatus[];
 export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
 
 function isTaskStatus(value: string): value is TaskStatus {

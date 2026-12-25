@@ -151,7 +151,7 @@ export const storefront: SeedProject = {
       title: "Save several delivery addresses in an account",
       description: "An address has a name, and the checkout offers the last one used first.",
       jiraKey: "SHOP-1474",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 9,
     },
     {
@@ -159,13 +159,13 @@ export const storefront: SeedProject = {
       description:
         "A gift order can carry a message, and its packing slip shows no price. Depends on the address book (SHOP-1474).",
       jiraKey: "SHOP-1475",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 8,
     },
     {
       title: "Share a wishlist with a link",
       jiraKey: "SHOP-1476",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 8,
     },
     {
@@ -211,13 +211,13 @@ export const storefront: SeedProject = {
       title: "Keep the filters of the catalog in the URL",
       description:
         "A reload or a shared link has to keep the size and color filters and the sorting.",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 5,
     },
     {
       title: "Measure the loading time of the product page with Playwright",
       tags: ["tests", "performance"],
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 3,
     },
   ],

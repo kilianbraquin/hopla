@@ -31,8 +31,8 @@ test("a new database gets the getting started tasks, the connection of the agent
   createEnglishTasks();
 
   expect(listTasks(database, { sorting: "status" })).toMatchObject([
-    { title: "Connect your coding agent", status: "TODO" },
-    { title: "Choose how your agent tracks your work", status: "TODO" },
+    { title: "Connect your coding agent", status: "NEXT" },
+    { title: "Choose how your agent tracks your work", status: "NEXT" },
     { title: "Enable Claude Code, Jira and GitHub", status: "BACKLOG" },
     { title: "Install Hopla as an application", status: "BACKLOG" },
   ]);

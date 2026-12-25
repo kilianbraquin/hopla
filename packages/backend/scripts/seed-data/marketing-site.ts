@@ -91,7 +91,7 @@ export const marketingSite: SeedProject = {
       description:
         "Views of the pricing page, plans selected, members signed up and first payments, per traffic source.",
       jiraKey: "MKT-330",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 11,
     },
     {
@@ -100,7 +100,7 @@ export const marketingSite: SeedProject = {
       description:
         "Search Console reports a third of the brand pages as duplicates since the regional sites were released: the canonical URL of a regional page names the page itself or nothing, depending on the region.",
       jiraKey: "MKT-334",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 6,
     },
     {
@@ -133,13 +133,13 @@ export const marketingSite: SeedProject = {
     {
       title: "Send a visitor to the application store of their device",
       jiraKey: "MKT-331",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 10,
     },
     {
       title: "Show the offer of a partner from its promo code",
       jiraKey: "MKT-332",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 10,
     },
     {
@@ -183,7 +183,7 @@ export const marketingSite: SeedProject = {
       description:
         "A screenshot per layout of the plans and per language, compared on every pull request.",
       tags: ["tests"],
-      status: "TODO",
+      status: "NEXT",
       links: ["https://playwright.dev/docs/test-snapshots"],
       createdDaysAgo: 2,
     },
