@@ -1,9 +1,9 @@
 import { createServer, type Server } from "node:http";
-import type { AddressInfo, LookupFunction } from "node:net";
+import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readLinkPage } from "../../src/link-pages/link-pages.ts";
 import { createPublicFetch } from "../../src/link-pages/public-fetch.ts";
-import { createPublicHostnameLookup } from "../../src/link-pages/site-networks.ts";
+import { lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
 
 let server: Server;
 let requestedHosts: (string | undefined)[];
@@ -25,14 +25,10 @@ afterEach(() => {
   server.close();
 });
 
-const lookUpServer: LookupFunction = (_hostname, _options, callback) => {
-  callback(null, [{ address: "127.0.0.1", family: 4 }]);
-};
-
 test("createPublicFetch connects to the address that its lookup returns", async () => {
   const reading = await readLinkPage(
     linkUrl,
-    createPublicFetch(lookUpServer),
+    createPublicFetch(async () => [{ address: "127.0.0.1", family: 4 }]),
     async () => "public",
   );
 
@@ -41,11 +37,11 @@ test("createPublicFetch connects to the address that its lookup returns", async 
 });
 
 test("readLinkPage does not reach a private network when the DNS changes its answer", async () => {
-  const lookUpPublicHostname = createPublicHostnameLookup(async () => [{ address: "127.0.0.1" }]);
-
   const reading = await readLinkPage(
     linkUrl,
-    createPublicFetch(lookUpPublicHostname),
+    createPublicFetch((hostname) =>
+      lookUpPublicHostname(hostname, async () => [{ address: "127.0.0.1" }]),
+    ),
     async () => "public",
   );
 
