@@ -2,10 +2,6 @@ import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 
-// Where a site is: on the web, on a private network (the machine of the backend included), or
-// nowhere, when its name leads to no address.
-export type SiteNetwork = "public" | "private" | "notFound";
-
 type HostnameLookup = (hostname: string, options: { all: true }) => Promise<LookupAddress[]>;
 
 const UNRESOLVED_HOSTNAME_ERROR_CODES = ["ENOTFOUND", "EAI_AGAIN"];
@@ -82,21 +78,18 @@ function hostnameWithoutBrackets({ hostname }: URL): string {
 
 // A name that leads to several addresses is private as soon as one of them is: the request
 // may reach any of them.
-export async function findSiteNetwork(
+export async function isOnPublicNetwork(
   url: URL,
   lookUpHostname: HostnameLookup = lookup,
-): Promise<SiteNetwork> {
+): Promise<boolean> {
   const hostname = hostnameWithoutBrackets(url);
   const addresses =
     isIP(hostname) === 0 ? await resolveHostname(hostname, lookUpHostname) : [hostname];
-  if (addresses.length === 0) {
-    return "notFound";
-  }
-  return addresses.some(isPrivateAddress) ? "private" : "public";
+  return addresses.length > 0 && !addresses.some(isPrivateAddress);
 }
 
-// The lookup of a connection, which opens one of the addresses it returns: a name whose DNS
-// changes its answer after findSiteNetwork still cannot lead the request to a private network.
+// The lookup of a connection, which opens one of the addresses it returns: a name checked before
+// the connection could lead to another address once it opens.
 export async function lookUpPublicHostname(
   hostname: string,
   lookUpHostname: HostnameLookup = lookup,

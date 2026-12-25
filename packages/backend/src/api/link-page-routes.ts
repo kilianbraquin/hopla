@@ -9,9 +9,6 @@ export function createLinkPageRoutes(readLinkPage: LinkPageReader = createLinkPa
   return new Hono().get("/link-pages", zValidator("query", linkPageQuery), async (context) => {
     const { url } = context.req.valid("query");
     const reading = await readLinkPage(url);
-    if (reading.status === "private") {
-      return context.json({ error: `The link ${url} leads to a private network` }, 404);
-    }
     if (reading.status === "unreachable") {
       return context.json({ status: reading.status }, 502);
     }

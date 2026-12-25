@@ -454,13 +454,8 @@ export async function updateJiraConnection(
   throw new Error(`Changing the Jira connection failed with status ${response.status}`);
 }
 
-// The site of a link may be on a private network, which the backend does not read: the link is
-// shown without its page.
-export async function fetchLinkPage(url: string): Promise<LinkPage | null> {
+export async function fetchLinkPage(url: string): Promise<LinkPage> {
   const response = await client["link-pages"].$get({ query: { url } });
-  if (response.status === NOT_FOUND) {
-    return null;
-  }
   if (response.status === BAD_GATEWAY) {
     throw new UnreachableError(`${url} is out of reach`);
   }

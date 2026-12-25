@@ -42,17 +42,6 @@ test("GET /link-pages returns the favicon of a site that refuses the page", asyn
   expect(await response.json()).toEqual(refusedPage);
 });
 
-test("GET /link-pages answers 404 for a link that leads to a private network", async () => {
-  linkPageReading = { status: "private" };
-
-  const response = await getLinkPageResponse("?url=http%3A%2F%2F192.168.1.1%2F");
-
-  expect(response.status).toBe(404);
-  expect(await response.json()).toEqual({
-    error: "The link http://192.168.1.1/ leads to a private network",
-  });
-});
-
 test("GET /link-pages answers 502 while the site cannot be reached", async () => {
   linkPageReading = { status: "unreachable" };
 
