@@ -47,6 +47,33 @@ export function EnabledState() {
   );
 }
 
+export function ConnectionFailureMessage({
+  isUnreachable,
+  className,
+  children,
+}: {
+  isUnreachable: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-2.5",
+        isUnreachable ? "text-muted-foreground" : "text-destructive",
+        className,
+      )}
+    >
+      {isUnreachable ? (
+        <IconCloudOff className="size-4 shrink-0" aria-hidden />
+      ) : (
+        <ConnectionDot isConnected={false} />
+      )}
+      {children}
+    </span>
+  );
+}
+
 export function ConnectionState({
   isPending,
   isConnected,
@@ -62,18 +89,9 @@ export function ConnectionState({
   if (isConnected) {
     return <EnabledState />;
   }
-  if (isUnreachable) {
-    return (
-      <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
-        <IconCloudOff className="size-4" aria-hidden />
-        {m.integration_unreachable()}
-      </span>
-    );
-  }
   return (
-    <span className="flex shrink-0 items-center gap-2 text-destructive">
-      <ConnectionDot isConnected={false} />
-      {m.integration_not_connected()}
-    </span>
+    <ConnectionFailureMessage isUnreachable={isUnreachable} className="flex-none gap-2">
+      {isUnreachable ? m.integration_unreachable() : m.integration_not_connected()}
+    </ConnectionFailureMessage>
   );
 }
