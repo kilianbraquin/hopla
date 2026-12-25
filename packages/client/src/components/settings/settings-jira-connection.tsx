@@ -188,20 +188,12 @@ function ConnectionForm({
 }
 
 function ConnectionSummary({ connection }: { connection: JiraConnection | null }) {
-  if (connection === null) {
+  if (connection?.status !== "connected") {
     return (
-      <ConnectionFailureMessage isUnreachable={false} className="min-w-0 flex-1 gap-2.5">
-        {m.integration_not_connected()}
-      </ConnectionFailureMessage>
-    );
-  }
-  if (connection.status !== "connected") {
-    return (
-      <ConnectionFailureMessage
-        isUnreachable={connection.status === "unreachable"}
-        className="min-w-0 flex-1 gap-2.5"
-      >
-        {STORED_CONNECTION_FAILURES[connection.status]}
+      <ConnectionFailureMessage isUnreachable={connection?.status === "unreachable"}>
+        {connection === null
+          ? m.integration_not_connected()
+          : STORED_CONNECTION_FAILURES[connection.status]}
       </ConnectionFailureMessage>
     );
   }

@@ -59,7 +59,7 @@ export function ConnectionFailureMessage({
   return (
     <span
       className={cn(
-        "flex items-center",
+        "flex min-w-0 flex-1 items-center gap-2.5",
         isUnreachable ? "text-muted-foreground" : "text-destructive",
         className,
       )}
@@ -90,7 +90,7 @@ export function ConnectionState({
     return <EnabledState />;
   }
   return (
-    <ConnectionFailureMessage isUnreachable={isUnreachable} className="shrink-0 gap-2">
+    <ConnectionFailureMessage isUnreachable={isUnreachable} className="flex-none gap-2">
       {isUnreachable ? m.integration_unreachable() : m.integration_not_connected()}
     </ConnectionFailureMessage>
   );

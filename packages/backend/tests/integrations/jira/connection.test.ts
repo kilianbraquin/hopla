@@ -240,15 +240,22 @@ test("a site that does not exist is asked for nothing else", async () => {
 });
 
 test("a site that cannot be reached is asked for nothing else", async () => {
-  const requestedUrls: string[] = [];
+  const requests: Request[] = [];
 
-  const acceptance = await findAcceptedCredentials(CREDENTIALS, async (input) => {
-    requestedUrls.push(String(input));
-    throw new TypeError("fetch failed");
-  });
+  const acceptance = await findAcceptedCredentials(
+    CREDENTIALS,
+    answerEachUrl(
+      {
+        [SITE_CHECK_URL]: () => {
+          throw new TypeError("fetch failed");
+        },
+      },
+      requests,
+    ),
+  );
 
   expect(acceptance).toEqual({ status: "unreachable" });
-  expect(requestedUrls).toEqual([SITE_CHECK_URL]);
+  expect(requests).toHaveLength(1);
 });
 
 test("an Atlassian API that cannot be reached leaves the credentials unaccepted", async () => {

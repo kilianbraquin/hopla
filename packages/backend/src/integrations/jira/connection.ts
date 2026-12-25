@@ -89,7 +89,7 @@ type JiraCredentialsWithoutCloudId = Omit<JiraCredentials, "cloudId">;
 
 type JiraCredentialsAcceptance =
   | { status: "connected"; credentials: JiraCredentials }
-  | { status: "notFound" | "refused" | "unreachable" };
+  | { status: Exclude<JiraConnectionStatus, "connected"> };
 
 // The site itself refuses a token with scopes, which Jira takes through the Atlassian API alone.
 export async function findAcceptedCredentials(

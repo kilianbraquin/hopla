@@ -25,10 +25,7 @@ const CONNECTION_FAILURES: Record<ConnectionFailure, string> = {
 function ConnectionSummary({ connection }: { connection: GithubConnection }) {
   if (connection.status !== "connected") {
     return (
-      <ConnectionFailureMessage
-        isUnreachable={connection.status === "unreachable"}
-        className="min-w-0 flex-1 gap-2.5"
-      >
+      <ConnectionFailureMessage isUnreachable={connection.status === "unreachable"}>
         {CONNECTION_FAILURES[connection.status]}
       </ConnectionFailureMessage>
     );
