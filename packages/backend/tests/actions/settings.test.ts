@@ -65,6 +65,22 @@ test("the display of the task lists is stored for every view at once", () => {
   expect(getSettings(database).taskDisplays).toEqual(taskDisplays);
 });
 
+test("a view missing from the stored displays has its default one", () => {
+  database
+    .insert(settings)
+    .values({
+      key: "taskDisplays",
+      value: { tasks: { sorting: "title" }, project: { sorting: "creationDate" } },
+    })
+    .run();
+
+  expect(getSettings(database).taskDisplays).toEqual({
+    tasks: { sorting: "title" },
+    project: { sorting: "creationDate" },
+    tag: DEFAULT_SETTINGS.taskDisplays.tag,
+  });
+});
+
 test("the display of a view cannot sort its tasks by archiving date", () => {
   expect(() =>
     updateSettings(database, {
@@ -111,6 +127,18 @@ test("the enabled signal kinds are stored for both integrations at once", () => 
   updateSettings(database, { enabledSignalKinds: { jira: ["status"], github: [] } });
 
   expect(getSettings(database).enabledSignalKinds).toEqual({ jira: ["status"], github: [] });
+});
+
+test("an integration missing from the stored signal kinds has its default ones", () => {
+  database
+    .insert(settings)
+    .values({ key: "enabledSignalKinds", value: { jira: ["status"] } })
+    .run();
+
+  expect(getSettings(database).enabledSignalKinds).toEqual({
+    jira: ["status"],
+    github: DEFAULT_SETTINGS.enabledSignalKinds.github,
+  });
 });
 
 test("an unknown signal kind is refused", () => {

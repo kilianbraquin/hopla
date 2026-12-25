@@ -37,7 +37,8 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 ## Settings, integrations and secrets
 
 - A setting of the application is a row of `settings`, written once the setting is changed, with its value as JSON. `settingsSchema` in `actions/settings.ts` gives each setting its type and `DEFAULT_SETTINGS` the value it has until then: a new setting is added to both, without a migration.
-- A view added to the `taskDisplays` setting needs a migration that gives it to the stored displays, which the schema would refuse without it.
+- An integration added to the `enabledSignalKinds` setting or a view added to `taskDisplays` needs its value in `DEFAULT_SETTINGS`, without a migration: `getSettings` completes a value stored without it.
+- A key added to another setting that is an object needs the same completion in `getSettings`: the stored value replaces the whole default, and the settings could not be read by a user who had changed it.
 - A setting that is removed needs a migration that deletes its stored value: the schema refuses an unknown setting, and no setting could be read by a user who had changed it.
 - A setting has no foreign key: `updateSettings` refuses what a setting keeps of a project that does not exist, and `deleteProject` removes what it keeps of its project (`removeProjectWorkingDirectories`).
 - An integration is a third-party tool the application works with, named by an id of `INTEGRATION_IDS` in `actions/settings.ts` (`claude-code`, `jira`, `github`). The `enabledIntegrations` setting lists the enabled ones.
