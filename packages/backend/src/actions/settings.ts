@@ -45,12 +45,6 @@ const settingsSchema = z.strictObject({
   }),
 });
 
-// A setting stored before an integration or a view was added has no key for it.
-const storedSettingsSchema = settingsSchema.partial().extend({
-  enabledSignalKinds: settingsSchema.shape.enabledSignalKinds.partial().optional(),
-  taskDisplays: settingsSchema.shape.taskDisplays.partial().optional(),
-});
-
 export type Settings = z.infer<typeof settingsSchema>;
 export type IntegrationId = (typeof INTEGRATION_IDS)[number];
 
@@ -69,25 +63,25 @@ const DEFAULT_SETTINGS: Settings = {
   },
 };
 
+// A setting stored before an integration or a view was added has no key for it.
+const storedSettingsSchema = settingsSchema.extend({
+  enabledSignalKinds: settingsSchema.shape.enabledSignalKinds
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledSignalKinds, ...stored })),
+  taskDisplays: settingsSchema.shape.taskDisplays
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.taskDisplays, ...stored })),
+});
+
 export function getSettings(database: Database | Transaction): Settings {
-  const storedSettings = storedSettingsSchema.parse(
-    Object.fromEntries(
-      database
-        .select()
-        .from(settings)
-        .all()
-        .map(({ key, value }) => [key, value]),
-    ),
+  const storedSettings = Object.fromEntries(
+    database
+      .select()
+      .from(settings)
+      .all()
+      .map(({ key, value }) => [key, value]),
   );
-  return {
-    ...DEFAULT_SETTINGS,
-    ...storedSettings,
-    enabledSignalKinds: {
-      ...DEFAULT_SETTINGS.enabledSignalKinds,
-      ...storedSettings.enabledSignalKinds,
-    },
-    taskDisplays: { ...DEFAULT_SETTINGS.taskDisplays, ...storedSettings.taskDisplays },
-  };
+  return storedSettingsSchema.parse({ ...DEFAULT_SETTINGS, ...storedSettings });
 }
 
 function writeSettings(transaction: Transaction, changedSettings: Partial<Settings>): void {
