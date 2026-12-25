@@ -17,10 +17,15 @@ export function expandHomeDirectory(path: string, homeDirectory: string): string
   return path === "~" || path.startsWith("~/") ? `${homeDirectory}${path.slice(1)}` : path;
 }
 
-export function abbreviateHomeDirectory(path: string, homeDirectory: string): string {
+function abbreviateHomeDirectory(path: string, homeDirectory: string): string {
   return path === homeDirectory || path.startsWith(`${homeDirectory}/`)
     ? `~${path.slice(homeDirectory.length)}`
     : path;
+}
+
+export function useAbbreviatedPath(path: string): string {
+  const homeDirectory = useMachineRepositories().data?.homeDirectory;
+  return homeDirectory === undefined ? path : abbreviateHomeDirectory(path, homeDirectory);
 }
 
 // A working directory that is a repository of the machine is named by that repository
