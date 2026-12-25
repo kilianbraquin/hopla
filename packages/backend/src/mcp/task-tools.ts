@@ -77,7 +77,7 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "findTasks",
     description:
-      "Find tasks from a part of the title, from one of their links (its URL, or a whole word of it such as the key of a ticket or the number of a pull request), or from a task reference such as Hopla#22, which returns that task alone. Archived tasks are included. Tasks are returned most recently modified first, without their description (read one with getTask).",
+      "Find tasks from words, in any order and whatever the case and the accents, or from a task reference such as Hopla#22, which returns that task alone. A task must have each of the words, as a part of its title or in one of its links (its URL, or a whole word of it such as the key of a ticket or the number of a pull request). Archived tasks are included. Tasks are returned most recently modified first, without their description (read one with getTask).",
     inputSchema: findTasksInput,
     annotations: READ_ONLY,
     run: (database, input) => findTasks(database, input).map(toAgentTaskSummary),

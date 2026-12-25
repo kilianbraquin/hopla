@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../database/client.ts";
 import { links, tasks } from "../database/schema.ts";
-import { inJsonArray } from "./conditions.ts";
+import { containsText, inJsonArray } from "./conditions.ts";
 import { selectTaskSummaries } from "./task-summaries.ts";
 
 const DEFAULT_FOUND_TASK_COUNT = 20;
@@ -31,6 +31,16 @@ function parseTaskReference(query: string): number | null {
   return taskId === undefined ? null : Number(taskId);
 }
 
+function hasTitleWithTextOrLinkWithWholeWord(
+  taskLinks: { taskId: number; url: string }[],
+  word: string,
+): SQL | undefined {
+  const matchingLinkTaskIds = taskLinks
+    .filter((link) => containsWholeWord(link.url, word))
+    .map((link) => link.taskId);
+  return or(containsText(tasks.title, word), inJsonArray(tasks.id, matchingLinkTaskIds));
+}
+
 export function findTasks(database: Database, input: z.input<typeof findTasksInput>) {
   const { query, limit } = findTasksInput.parse(input);
 
@@ -40,24 +50,15 @@ export function findTasks(database: Database, input: z.input<typeof findTasksInp
       return selectTaskSummaries(transaction, eq(tasks.id, referencedTaskId));
     }
 
-    // The lower() of SQLite only folds ASCII letters, which would miss "Épingler" for "épingler".
-    const lowerCaseQuery = query.toLocaleLowerCase();
-    const matchingTitleTaskIds = transaction
-      .select({ taskId: tasks.id, title: tasks.title })
-      .from(tasks)
-      .all()
-      .filter((task) => task.title.toLocaleLowerCase().includes(lowerCaseQuery))
-      .map((task) => task.taskId);
-    const matchingLinkTaskIds = transaction
+    const taskLinks = transaction
       .select({ taskId: links.taskId, url: links.url })
       .from(links)
-      .all()
-      .filter((link) => containsWholeWord(link.url, query))
-      .map((link) => link.taskId);
+      .all();
+    const words = query.split(/\s+/);
 
     return selectTaskSummaries(
       transaction,
-      inJsonArray(tasks.id, [...matchingTitleTaskIds, ...matchingLinkTaskIds]),
+      and(...words.map((word) => hasTitleWithTextOrLinkWithWholeWord(taskLinks, word))),
       { limit },
     );
   });
