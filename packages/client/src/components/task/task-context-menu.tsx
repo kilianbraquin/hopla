@@ -9,11 +9,7 @@ import {
 } from "@/components/task/task-project-controls";
 import { ClaudeCodeSessionMenuItems } from "@/components/task/task-session-menu-items";
 import { useTaskTagControls } from "@/components/task/task-tag-controls";
-import {
-  ACTIVE_STATUSES,
-  TaskStatusOptions,
-  useTaskStatusControls,
-} from "@/components/task/task-status-controls";
+import { TaskStatusOptions, useTaskStatusControls } from "@/components/task/task-status-controls";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -31,12 +27,12 @@ import {
 import { WorkingDirectoryContextMenuItems } from "@/components/working-directory-actions";
 import type { TaskSummary } from "@/lib/api";
 import { hasClaudeCodeSession, type ClaudeCodeSessionActor } from "@/lib/claude-session";
-import { ARCHIVED_STATUSES } from "@/lib/format";
 import { keepMenuOpenOnSelect } from "@/lib/menu";
 import { useTaskNewSessionPrompt } from "@/lib/new-session-prompt";
 import { useIsIntegrationEnabled } from "@/lib/settings";
 import { useProjectWorkingDirectories } from "@/lib/working-directories";
 import { taskQueryOptions } from "@/lib/task-query";
+import { ACTIVE_STATUSES, ARCHIVED_STATUSES } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 // The summary of a task does not hold its sessions: they are read once the menu opens.

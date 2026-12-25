@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { TaskStatus } from "@/lib/api";
-import { STATUS_LABELS } from "@/lib/format";
+import { STATUS_LABELS } from "@/lib/task-statuses";
 
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_COLOR_CLASS_NAMES: Record<TaskStatus, string> = {

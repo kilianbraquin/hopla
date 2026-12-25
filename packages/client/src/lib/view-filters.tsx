@@ -5,16 +5,17 @@ import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
-import { getProjectValue, parseProjectValue } from "@/components/task/task-project-controls";
-import {
-  ACTIVE_STATUSES,
-  type ActiveTaskStatus,
-  parseTaskStatus,
-} from "@/components/task/task-status-controls";
 import type { TaskListQuery } from "@/lib/api";
-import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
-import { projectsQueryOptions } from "@/lib/projects";
+import { getProjectValue, parseProjectValue, projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
+import {
+  ACTIVE_STATUSES_BY_SORTING_RANK,
+  type ActiveTaskStatus,
+  ARCHIVED_STATUSES,
+  LAST_RANKED_ACTIVE_STATUS,
+  parseTaskStatus,
+  STATUS_LABELS,
+} from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 // A property carries the name of its search param.
@@ -184,9 +185,6 @@ export function toTaskListQuery(
     anyOfTagIds: viewFilters.tag.map(parseTagKey),
   };
 }
-
-export const ACTIVE_STATUSES_BY_SORTING_RANK = ACTIVE_STATUSES.toReversed();
-export const LAST_RANKED_ACTIVE_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
 
 function listStatusesDownTo(status: ActiveTaskStatus): ActiveTaskStatus[] {
   return ACTIVE_STATUSES_BY_SORTING_RANK.slice(

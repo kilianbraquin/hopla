@@ -1,4 +1,3 @@
-import type { TaskStatus } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -57,13 +56,3 @@ export function formatElapsedTimeAgo(isoDateTime: string): string {
     ? m.elapsed_just_now()
     : m.elapsed_ago({ elapsed: formatElapsedTime(isoDateTime) });
 }
-
-export const STATUS_LABELS: Record<TaskStatus, string> = {
-  BACKLOG: m.status_backlog(),
-  NEXT: m.status_next(),
-  IN_PROGRESS: m.status_in_progress(),
-  DONE: m.status_done(),
-  CANCELED: m.status_canceled(),
-};
-
-export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];

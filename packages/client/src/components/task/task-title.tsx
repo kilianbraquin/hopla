@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { EditableTitle } from "@/components/editable-title";
-import { renameTask } from "@/lib/api";
+import { updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskTitle({ taskId, title }: { taskId: number; title: string }) {
   const queryClient = useQueryClient();
   const rename = useMutation({
-    mutationFn: (newTitle: string) => renameTask(taskId, newTitle),
+    mutationFn: (newTitle: string) => updateTask(taskId, { title: newTitle }),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.title_edit_failed()),
   });
