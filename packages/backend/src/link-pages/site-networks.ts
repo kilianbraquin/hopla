@@ -47,7 +47,7 @@ for (const { network, prefix, family } of PRIVATE_SUBNETS) {
   }
 }
 
-function isPrivateAddress(address: string): boolean {
+export function isPrivateAddress(address: string): boolean {
   return privateAddresses.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
 }
 

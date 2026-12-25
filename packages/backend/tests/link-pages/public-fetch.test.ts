@@ -35,6 +35,16 @@ test("createPublicFetch connects to the address that its lookup returns", async 
   expect(requestedHosts).toEqual([`docs.example.com:${port}`]);
 });
 
+test.each(["127.0.0.1", "[::1]", "[::ffff:127.0.0.1]"])(
+  "createPublicFetch refuses to connect to %s, a private address",
+  async (address) => {
+    await expect(createPublicFetch()(`http://${address}:${port}/`)).rejects.toMatchObject({
+      cause: { message: expect.stringContaining("is on a private network") },
+    });
+    expect(requestedHosts).toEqual([]);
+  },
+);
+
 test("readLinkPage does not reach a private network when a name leads there after its check", async () => {
   const reading = await readLinkPage(`http://localhost:${port}/`, undefined, async () => "public");
 
