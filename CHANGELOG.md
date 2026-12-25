@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.12.0](https://github.com/kilianbraquin/hopla/compare/v1.11.1...v1.12.0) (2026-12-25)
+
+
+### Features
+
+* highlight the links that have news in the dialog of a task ([#95](https://github.com/kilianbraquin/hopla/issues/95)) ([a210772](https://github.com/kilianbraquin/hopla/commit/a210772918439e240b49f9c4161943bd922d1fca))
+* keep the current page when a task is opened or created ([#93](https://github.com/kilianbraquin/hopla/issues/93)) ([57664cf](https://github.com/kilianbraquin/hopla/commit/57664cf3369e31b7eac99e1bedc84fa3111ca54b))
+* replace the todo status of a task with a next status ([#100](https://github.com/kilianbraquin/hopla/issues/100)) ([5e54280](https://github.com/kilianbraquin/hopla/commit/5e54280fdb3ce263fcdbe55d3adf9aa6d0d2c3fb))
+* search the archived tasks from the Archive page ([#96](https://github.com/kilianbraquin/hopla/issues/96)) ([0ab8b8d](https://github.com/kilianbraquin/hopla/commit/0ab8b8d9903f1e9cc830e2f5dc88128704baf62e))
+* show the address of a web page under its title ([#91](https://github.com/kilianbraquin/hopla/issues/91)) ([7c11875](https://github.com/kilianbraquin/hopla/commit/7c1187549f8921572e00be2995c065f212ceb83c))
+* tell the page of a link and show its address ([#94](https://github.com/kilianbraquin/hopla/issues/94)) ([483dea8](https://github.com/kilianbraquin/hopla/commit/483dea8ee3be3add2d792796a2be1b5c7f4f94ea))
+
+
+### Bug Fixes
+
+* close the mobile sidebar when creating a project or a tag ([#106](https://github.com/kilianbraquin/hopla/issues/106)) ([42c36ad](https://github.com/kilianbraquin/hopla/commit/42c36ad0b8b93775776c904e431e9481872ca2ba))
+* correct minor defects of the settings, the dialogs and the links ([#97](https://github.com/kilianbraquin/hopla/issues/97)) ([46e73e4](https://github.com/kilianbraquin/hopla/commit/46e73e40b199fff6c632b0b22499023b579e495d))
+* find a task whatever the accents and the order of the words ([#99](https://github.com/kilianbraquin/hopla/issues/99)) ([61ec9e9](https://github.com/kilianbraquin/hopla/commit/61ec9e9cfb700a37b8048bf039808cebd37ab879))
+* read the settings stored before an integration or a view was added ([#101](https://github.com/kilianbraquin/hopla/issues/101)) ([5273515](https://github.com/kilianbraquin/hopla/commit/527351587df0d496163a9777466a7086c4254a99))
+* refuse a link that leads to a private network ([#102](https://github.com/kilianbraquin/hopla/issues/102)) ([7f7d3de](https://github.com/kilianbraquin/hopla/commit/7f7d3decc5ed68b1cf58a482e8cf822bcc331a93))
+* refuse a link to an IPv6 address that is not public ([#105](https://github.com/kilianbraquin/hopla/issues/105)) ([d0260d0](https://github.com/kilianbraquin/hopla/commit/d0260d084eb05e873e2fc98b33d2a20f3379dcf4))
+* show an unreachable integration the same way across the settings ([#98](https://github.com/kilianbraquin/hopla/issues/98)) ([2b3a831](https://github.com/kilianbraquin/hopla/commit/2b3a831f42b3370de5b4062841933fea0758897d))
+
 ## [1.11.1](https://github.com/kilianbraquin/hopla/compare/v1.11.0...v1.11.1) (2026-12-23)
 
 
