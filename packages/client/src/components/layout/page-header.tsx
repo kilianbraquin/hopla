@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { EditableTitle } from "@/components/editable-title";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
+// Without flex-1, a long title moves to a line of its own in a header that wraps.
 const PAGE_TITLE_CLASS_NAME =
-  "flex min-w-0 items-center gap-3 text-2xl font-semibold [&>svg]:size-6 [&>svg]:shrink-0";
+  "flex min-w-0 flex-1 items-center gap-3 text-2xl font-semibold [&>svg]:size-6 [&>svg]:shrink-0";
 
 export function PageHeader({ className, children }: { className?: string; children?: ReactNode }) {
   return (

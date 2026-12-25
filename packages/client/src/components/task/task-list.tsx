@@ -275,17 +275,6 @@ export function TaskList({
   const taskDisplays = useSettings()?.taskDisplays;
   const { selectedStatus, listedStatuses, onSelectedStatusChange } = useListedStatuses();
 
-  function renderStatusFilter(className: string) {
-    return (
-      <TaskStatusFilter
-        selectedStatus={selectedStatus}
-        listedStatuses={listedStatuses}
-        onSelectedStatusChange={onSelectedStatusChange}
-        className={className}
-      />
-    );
-  }
-
   function renderEmptyView() {
     if (selectedStatus !== LAST_RANKED_ACTIVE_STATUS) {
       return (
@@ -306,19 +295,21 @@ export function TaskList({
 
   return (
     <PageColumn>
-      <div className="mb-6 flex flex-col gap-4">
-        <PageHeader>
-          {title}
-          <PageActions>
-            {renderStatusFilter("ml-4 @max-2xl/page-column:hidden")}
-            {taskDisplays !== undefined && (
-              <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
-            )}
-          </PageActions>
-        </PageHeader>
+      <PageHeader className="mb-6 flex-wrap gap-y-4">
+        {title}
         {/* Next to the title of a narrow column, the filter would leave no room for the name of a project. */}
-        {renderStatusFilter("w-full @2xl/page-column:hidden")}
-      </div>
+        <TaskStatusFilter
+          selectedStatus={selectedStatus}
+          listedStatuses={listedStatuses}
+          onSelectedStatusChange={onSelectedStatusChange}
+          className="@max-2xl/page-column:order-last @max-2xl/page-column:w-full @2xl/page-column:ml-4"
+        />
+        <PageActions>
+          {taskDisplays !== undefined && (
+            <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
+          )}
+        </PageActions>
+      </PageHeader>
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}
