@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { Link, matchPath, useLocation } from "react-router";
 import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import type { MainPage } from "@/lib/main-page";
 
 export function NavPageEntry({
   page,
   activePathPattern = `/${page.section}`,
   children,
 }: {
-  page: { section: string; title: string; icon: ReactNode };
+  page: MainPage;
   activePathPattern?: string;
   children?: ReactNode;
 }) {

@@ -373,13 +373,11 @@ export async function updateJiraConnection(
   connection: JiraConnectionInput,
 ): Promise<"connected" | JiraConnectionSaveFailure> {
   const response = await client.integrations.jira.connection.$put({ json: connection });
-  if (response.status === 204) {
-    return "connected";
-  }
   if (response.status === 422) {
     return (await response.json()).status;
   }
-  throw new Error(`Changing the Jira connection failed with status ${response.status}`);
+  assertStatus(response, 204, "Changing the Jira connection");
+  return "connected";
 }
 
 // The site of a link may be on a private network, which the backend does not read: the link is

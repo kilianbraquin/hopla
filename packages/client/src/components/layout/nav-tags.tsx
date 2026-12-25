@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { TagIcon } from "@/components/tag-icon";
 import { SidebarGroup } from "@/components/ui/sidebar";
 import { moveTag, type Tag } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { tagsQueryOptions } from "@/lib/tags";
+import { tagsQueryOptions, useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
 function useMoveTag() {
@@ -32,7 +32,7 @@ function useMoveTag() {
 
 export function NavTags() {
   const { tagId } = useParams();
-  const { data: tags = [] } = useQuery(tagsQueryOptions);
+  const tags = useTags();
   const [isNewTagOpen, setIsNewTagOpen] = useState(false);
   const moveTag = useMoveTag();
 

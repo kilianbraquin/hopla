@@ -26,6 +26,7 @@ import { useProjects } from "@/lib/projects";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
+import type { MainPage } from "@/lib/main-page";
 import { SETTINGS_PAGE } from "@/lib/settings-page";
 import { withSelectedTask } from "@/lib/selected-task";
 import { useTags } from "@/lib/tags";
@@ -59,8 +60,6 @@ const TASK_FUSE_OPTIONS: IFuseOptions<TaskSummary> = {
 
 type SearchablePage = { path: string; title: string; icon: ReactNode };
 type SearchablePageGroup = { heading: string; pages: SearchablePage[] };
-
-type MainPage = { section: string; title: string; icon: ReactNode };
 
 function toSearchablePage(page: MainPage): SearchablePage {
   return {

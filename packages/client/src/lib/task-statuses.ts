@@ -12,7 +12,7 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satisfies TaskStatus[];
 export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
 export const ACTIVE_STATUSES_BY_SORTING_RANK = ACTIVE_STATUSES.toReversed();
-export const LAST_RANKED_ACTIVE_STATUS = "BACKLOG" satisfies ActiveTaskStatus;
+export const LAST_RANKED_ACTIVE_STATUS = ACTIVE_STATUSES[0];
 
 export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];
 

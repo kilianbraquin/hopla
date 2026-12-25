@@ -58,7 +58,7 @@ export function TaskProjectOptions({
       </RadioItem>
       {projects.length > 0 && <Separator />}
       {projects.map((project) => (
-        <RadioItem key={project.id} value={String(project.id)}>
+        <RadioItem key={project.id} value={getProjectValue(project.id)}>
           <TaskProjectLabel project={project} />
         </RadioItem>
       ))}
