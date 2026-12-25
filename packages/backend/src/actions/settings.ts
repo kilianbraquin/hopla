@@ -63,6 +63,16 @@ const DEFAULT_SETTINGS: Settings = {
   },
 };
 
+// A setting stored before an integration or a view was added has no key for it.
+const storedSettingsSchema = settingsSchema.extend({
+  enabledSignalKinds: settingsSchema.shape.enabledSignalKinds
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledSignalKinds, ...stored })),
+  taskDisplays: settingsSchema.shape.taskDisplays
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.taskDisplays, ...stored })),
+});
+
 export function getSettings(database: Database | Transaction): Settings {
   const storedSettings = Object.fromEntries(
     database
@@ -71,7 +81,7 @@ export function getSettings(database: Database | Transaction): Settings {
       .all()
       .map(({ key, value }) => [key, value]),
   );
-  return settingsSchema.parse({ ...DEFAULT_SETTINGS, ...storedSettings });
+  return storedSettingsSchema.parse({ ...DEFAULT_SETTINGS, ...storedSettings });
 }
 
 function writeSettings(transaction: Transaction, changedSettings: Partial<Settings>): void {

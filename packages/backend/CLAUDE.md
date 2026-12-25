@@ -37,8 +37,10 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 ## Settings, integrations and secrets
 
 - A setting of the application is a row of `settings`, written once the setting is changed, with its value as JSON. `settingsSchema` in `actions/settings.ts` gives each setting its type and `DEFAULT_SETTINGS` the value it has until then: a new setting is added to both, without a migration.
-- A view added to the `taskDisplays` setting needs a migration that gives it to the stored displays, which the schema would refuse without it.
+- An integration added to the `enabledSignalKinds` setting or a view added to `taskDisplays` needs its value in `DEFAULT_SETTINGS`, without a migration: `storedSettingsSchema` completes a value stored without it.
+- A key added to another setting that is an object, or inside the display of a view, needs the same completion in `storedSettingsSchema`: the stored value replaces the whole default, and the settings could not be read by a user who had changed it.
 - A setting that is removed needs a migration that deletes its stored value: the schema refuses an unknown setting, and no setting could be read by a user who had changed it.
+- An integration or a view that is removed needs a migration that deletes what is stored of it, in the settings (`enabledIntegrations`, `enabledSignalKinds`, `taskDisplays`) and, for an integration, in its connection, its task suggestions and its link observations: the schemas refuse an unknown integration or view, and no setting could be read by a user who had changed them.
 - A setting has no foreign key: `updateSettings` refuses what a setting keeps of a project that does not exist, and `deleteProject` removes what it keeps of its project (`removeProjectWorkingDirectories`).
 - An integration is a third-party tool the application works with, named by an id of `INTEGRATION_IDS` in `actions/settings.ts` (`claude-code`, `jira`, `github`). The `enabledIntegrations` setting lists the enabled ones.
 - Each integration has its router (`api/claude-code-routes.ts`, `api/jira-routes.ts`, `api/github-routes.ts`), which serves its routes under `/api/integrations/<id>` and refuses them with a 409 while the integration is disabled (`requireEnabledIntegration` in `api/enabled-integration.ts`).
