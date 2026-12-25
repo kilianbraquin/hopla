@@ -1,8 +1,9 @@
+import { isIP } from "node:net";
 import { expect, test } from "vitest";
 import { findSiteNetwork, lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
 
 function findAddresses(...addresses: string[]) {
-  return async () => addresses.map((address) => ({ address }));
+  return async () => addresses.map((address) => ({ address, family: isIP(address) }));
 }
 
 function failWithCode(code: string) {
@@ -66,7 +67,10 @@ test("findSiteNetwork looks up the name of the site", async () => {
     new URL("https://docs.example.com:8443/start"),
     async (hostname) => {
       lookedUpHostnames.push(hostname);
-      return [{ address: "93.184.215.14" }, { address: "2606:2800:21f:cb07:6820:80da:af6b:8b2c" }];
+      return [
+        { address: "93.184.215.14", family: 4 },
+        { address: "2606:2800:21f:cb07:6820:80da:af6b:8b2c", family: 6 },
+      ];
     },
   );
 
@@ -114,7 +118,7 @@ test("findSiteNetwork throws for a failure of the lookup that says nothing about
   ).rejects.toThrow("The lookup failed with EMFILE");
 });
 
-test("lookUpPublicHostname returns every address of a public name with its family", async () => {
+test("lookUpPublicHostname returns every address of a public name", async () => {
   const addresses = await lookUpPublicHostname(
     "docs.example.com",
     findAddresses("93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"),

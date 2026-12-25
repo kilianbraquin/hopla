@@ -6,7 +6,7 @@ import { BlockList, isIP } from "node:net";
 // nowhere, when its name leads to no address.
 export type SiteNetwork = "public" | "private" | "notFound";
 
-type HostnameLookup = (hostname: string, options: { all: true }) => Promise<{ address: string }[]>;
+type HostnameLookup = (hostname: string, options: { all: true }) => Promise<LookupAddress[]>;
 
 const UNRESOLVED_HOSTNAME_ERROR_CODES = ["ENOTFOUND", "EAI_AGAIN"];
 
@@ -105,5 +105,5 @@ export async function lookUpPublicHostname(
   if (addresses.some(({ address }) => isPrivateAddress(address))) {
     throw new Error(`The name ${hostname} leads to a private network`);
   }
-  return addresses.map(({ address }) => ({ address, family: isIP(address) }));
+  return addresses;
 }
