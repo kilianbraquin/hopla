@@ -3,11 +3,10 @@ import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readLinkPage } from "../../src/link-pages/link-pages.ts";
 import { createPublicFetch } from "../../src/link-pages/public-fetch.ts";
-import { lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
 
 let server: Server;
 let requestedHosts: (string | undefined)[];
-let linkUrl: string;
+let port: number;
 
 beforeEach(async () => {
   requestedHosts = [];
@@ -17,7 +16,7 @@ beforeEach(async () => {
     response.end("<head><title>Router</title></head>");
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  linkUrl = `http://docs.example.com:${(server.address() as AddressInfo).port}/`;
+  ({ port } = server.address() as AddressInfo);
 });
 
 afterEach(() => {
@@ -27,23 +26,17 @@ afterEach(() => {
 
 test("createPublicFetch connects to the address that its lookup returns", async () => {
   const reading = await readLinkPage(
-    linkUrl,
+    `http://docs.example.com:${port}/`,
     createPublicFetch(async () => [{ address: "127.0.0.1", family: 4 }]),
     async () => "public",
   );
 
   expect(reading).toMatchObject({ status: "read", page: { title: "Router" } });
-  expect(requestedHosts).toEqual([new URL(linkUrl).host]);
+  expect(requestedHosts).toEqual([`docs.example.com:${port}`]);
 });
 
-test("readLinkPage does not reach a private network when the DNS changes its answer", async () => {
-  const reading = await readLinkPage(
-    linkUrl,
-    createPublicFetch((hostname) =>
-      lookUpPublicHostname(hostname, async () => [{ address: "127.0.0.1" }]),
-    ),
-    async () => "public",
-  );
+test("readLinkPage does not reach a private network when a name leads there after its check", async () => {
+  const reading = await readLinkPage(`http://localhost:${port}/`, undefined, async () => "public");
 
   expect(reading).toEqual({ status: "unreachable" });
   expect(requestedHosts).toEqual([]);
