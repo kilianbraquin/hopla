@@ -68,11 +68,18 @@ function insertTaskWithLinkTagAndActor(status: string) {
     insert into projects (id, name, color, position) values (1, 'billing', 'teal', 0);
     insert into tasks (id, title, description, status, project_id, created_at, updated_at) values (1, 'Review the invoice export', 'Cover the third quarter.', '${status}', 1, 1, 2);
     insert into links (id, task_id, url) values (1, 1, 'https://github.com/acme/shop/pull/12');
-    insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"approved"', 1);
+    insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
     insert into tags (id, name, position) values (1, 'urgent', 0);
     insert into task_tags (task_id, tag_id) values (1, 1);
     insert into task_actors (task_id, actor_id, has_changed_task, last_activity_at) values (1, '${CLIENT_ACTOR_ID}', 1, 1);
   `);
+}
+
+function readRowsThatCascadeFromTasks() {
+  return ["links", "link_observations", "task_tags", "task_actors"].map((table) => ({
+    table,
+    rows: database.prepare(`select * from ${table}`).all(),
+  }));
 }
 
 test.each(STATUS_REPLACEMENTS)(
@@ -114,21 +121,11 @@ test.each(STATUS_REPLACEMENTS)(
   ({ migrationName, replacedStatus }) => {
     applyMigrationsBefore(migrationName);
     insertTaskWithLinkTagAndActor(replacedStatus);
+    const rowsBeforeMigration = readRowsThatCascadeFromTasks();
 
     applyMigration(migrationName);
 
-    expect(database.prepare("select url from links where task_id = 1").all()).toEqual([
-      { url: "https://github.com/acme/shop/pull/12" },
-    ]);
-    expect(database.prepare("select kind from link_observations where link_id = 1").all()).toEqual([
-      { kind: "status" },
-    ]);
-    expect(database.prepare("select tag_id from task_tags where task_id = 1").all()).toEqual([
-      { tag_id: 1 },
-    ]);
-    expect(database.prepare("select actor_id from task_actors where task_id = 1").all()).toEqual([
-      { actor_id: CLIENT_ACTOR_ID },
-    ]);
+    expect(readRowsThatCascadeFromTasks()).toEqual(rowsBeforeMigration);
   },
 );
 
