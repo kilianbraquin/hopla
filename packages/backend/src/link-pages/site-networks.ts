@@ -1,5 +1,7 @@
+import type { LookupOptions } from "node:dns";
 import { lookup } from "node:dns/promises";
-import { BlockList, isIP } from "node:net";
+import { BlockList, isIP, type LookupFunction } from "node:net";
+import { callbackify } from "node:util";
 
 // Where a site is: on the web, on a private network (the machine of the backend included), or
 // nowhere, when its name leads to no address.
@@ -76,4 +78,18 @@ export async function findSiteNetwork(
     return "notFound";
   }
   return addresses.some(isPrivateAddress) ? "private" : "public";
+}
+
+// The lookup of a connection, which opens one of the addresses it returns: a name whose DNS
+// changes its answer after findSiteNetwork still cannot lead the request to a private network.
+export function createPublicHostnameLookup(
+  lookUpHostname: HostnameLookup = lookup,
+): LookupFunction {
+  return callbackify(async (hostname: string, _options: LookupOptions) => {
+    const addresses = await lookUpHostname(hostname, { all: true });
+    if (addresses.some(({ address }) => isPrivateAddress(address))) {
+      throw new Error(`The name ${hostname} leads to a private network`);
+    }
+    return addresses.map(({ address }) => ({ address, family: isIP(address) }));
+  });
 }

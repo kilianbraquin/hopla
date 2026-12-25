@@ -1,6 +1,7 @@
 import { isNetworkFailure } from "../integrations/network-failures.ts";
 import { defaultFaviconUrl, listDeclaredFaviconUrls } from "./favicons.ts";
 import { readPageHead, type DeclaredIcon } from "./page-head.ts";
+import { createPublicFetch } from "./public-fetch.ts";
 import { findSiteNetwork, type SiteNetwork } from "./site-networks.ts";
 
 /** @internal */
@@ -26,6 +27,8 @@ const KEPT_PAGE_LIFETIME_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const HTML_CONTENT_TYPES = ["text/html", "application/xhtml+xml"];
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 const REDIRECT_LIMIT = 10;
+
+const fetchFromPublicNetwork = createPublicFetch();
 
 function isHtml(response: Response): boolean {
   const contentType = response.headers.get("content-type") ?? "";
@@ -109,7 +112,7 @@ async function readAnsweredPage(
 /** @internal */
 export async function readLinkPage(
   url: string,
-  fetchPage: typeof fetch = fetch,
+  fetchPage: typeof fetch = fetchFromPublicNetwork,
   findNetwork: SiteNetworkFinder = findSiteNetwork,
 ): Promise<LinkPageReading> {
   const linkUrl = new URL(url);

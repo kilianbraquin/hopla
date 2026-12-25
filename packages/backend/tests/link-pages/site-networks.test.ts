@@ -1,5 +1,6 @@
+import { promisify } from "node:util";
 import { expect, test } from "vitest";
-import { findSiteNetwork } from "../../src/link-pages/site-networks.ts";
+import { createPublicHostnameLookup, findSiteNetwork } from "../../src/link-pages/site-networks.ts";
 
 function findAddresses(...addresses: string[]) {
   return async () => addresses.map((address) => ({ address }));
@@ -98,4 +99,36 @@ test("findSiteNetwork throws for a failure of the lookup that says nothing about
   await expect(
     findSiteNetwork(new URL("https://docs.example.com/"), failWithCode("EMFILE")),
   ).rejects.toThrow("The lookup failed with EMFILE");
+});
+
+test("createPublicHostnameLookup returns every address of a public name with its family", async () => {
+  const lookUpPublicHostname = promisify(
+    createPublicHostnameLookup(
+      findAddresses("93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"),
+    ),
+  );
+
+  expect(await lookUpPublicHostname("docs.example.com", { all: true })).toEqual([
+    { address: "93.184.215.14", family: 4 },
+    { address: "2606:2800:21f:cb07:6820:80da:af6b:8b2c", family: 6 },
+  ]);
+});
+
+test.each([["127.0.0.1"], ["::1"], ["93.184.215.14", "10.0.0.5"]])(
+  "createPublicHostnameLookup refuses a name that leads to %s",
+  async (...addresses) => {
+    const lookUpPublicHostname = promisify(createPublicHostnameLookup(findAddresses(...addresses)));
+
+    await expect(lookUpPublicHostname("intranet.example.com", { all: true })).rejects.toThrow(
+      "The name intranet.example.com leads to a private network",
+    );
+  },
+);
+
+test("createPublicHostnameLookup fails as the lookup of the name does", async () => {
+  const lookUpPublicHostname = promisify(createPublicHostnameLookup(failWithCode("ENOTFOUND")));
+
+  await expect(lookUpPublicHostname("nowhere.example.com", { all: true })).rejects.toThrow(
+    "The lookup failed with ENOTFOUND",
+  );
 });
