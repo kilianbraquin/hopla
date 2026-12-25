@@ -9,6 +9,7 @@ import {
   inJsonArray,
   isTaskActive,
   isTaskArchived,
+  matchesEveryWord,
 } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
@@ -91,11 +92,6 @@ function hasTitleOrLinkWithText(transaction: Transaction, text: string): SQL | u
         .where(containsUrlPart(links.url, text)),
     ),
   );
-}
-
-function matchesEveryWord(transaction: Transaction, query: string): SQL | undefined {
-  const words = query.split(/\s+/);
-  return and(...words.map((word) => hasTitleOrLinkWithText(transaction, word)));
 }
 
 export const listTasksInput = z.strictObject({
@@ -199,7 +195,7 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
       conditions.push(hasPullRequestLink(transaction, pullRequestNumber));
     }
     if (query !== undefined) {
-      conditions.push(matchesEveryWord(transaction, query));
+      conditions.push(matchesEveryWord(query, (word) => hasTitleOrLinkWithText(transaction, word)));
     }
 
     return selectTaskSummaries(transaction, and(...conditions), { sorting, limit });
