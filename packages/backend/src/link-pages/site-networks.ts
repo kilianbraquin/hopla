@@ -9,6 +9,7 @@ const UNRESOLVED_HOSTNAME_ERROR_CODES = ["ENOTFOUND", "EAI_AGAIN"];
 // The ranges that the IANA registries of special-purpose addresses give to the machine itself
 // and to the networks the web does not reach, each with the RFC that reserves it.
 // 198.18.0.0/15 (RFC 2544) is left out: some VPNs and proxies give its addresses to public sites.
+// An IPv6 range is listed only when PUBLIC_IPV6_SUBNETS holds it: any other one is refused already.
 const PRIVATE_SUBNETS = [
   { network: "0.0.0.0", prefix: 8, family: "ipv4" }, // this network (RFC 791)
   { network: "10.0.0.0", prefix: 8, family: "ipv4" }, // private (RFC 1918)

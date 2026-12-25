@@ -22,6 +22,7 @@ const PRIVATE_HOSTNAMES = ["intranet.example.com", "192.168.1.1"];
 
 let server: Server;
 let port: number;
+let servedUrl: string;
 let answersByUrl: Record<string, Answer>;
 let requestedUrls: string[];
 
@@ -64,6 +65,7 @@ beforeEach(async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   ({ port } = server.address() as AddressInfo);
+  servedUrl = urlOf("docs.example.com", "/start");
 });
 
 afterEach(() => {
@@ -88,10 +90,8 @@ test("readLinkPage reads the title and the favicon of the page of the link", asy
 });
 
 test("readLinkPage reads the page the link redirects to", async () => {
-  const url = urlOf("docs.example.com", "/start");
-
-  const reading = await readPage(url, {
-    [url]: redirectTo(urlOf("www.docs.example.com", "/start")),
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: redirectTo(urlOf("www.docs.example.com", "/start")),
     [urlOf("www.docs.example.com", "/start")]: redirectTo("/en/start"),
     [urlOf("www.docs.example.com", "/en/start")]: answerHtml(
       `<title>Start</title><link rel="icon" href="favicon.png">`,
@@ -105,10 +105,9 @@ test("readLinkPage reads the page the link redirects to", async () => {
 });
 
 test("readLinkPage gives a deadline to the request of a page", async () => {
-  const url = urlOf("docs.example.com", "/start");
   const signals: unknown[] = [];
 
-  await readLinkPage(url, async (input, init) => {
+  await readLinkPage(servedUrl, async (input, init) => {
     signals.push(init?.signal);
     return fetchPage(input, init);
   });
@@ -117,11 +116,10 @@ test("readLinkPage gives a deadline to the request of a page", async () => {
 });
 
 test("readLinkPage leaves out the title of a page of another site, which signs in", async () => {
-  const url = urlOf("docs.example.com", "/start");
   const signInUrl = urlOf("accounts.example.com", "/sign-in");
 
-  const reading = await readPage(url, {
-    [url]: redirectTo(signInUrl),
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: redirectTo(signInUrl),
     [signInUrl]: answerHtml(`<title>Sign in</title><link rel="icon" href="/favicon.png">`),
   });
 
@@ -132,18 +130,17 @@ test("readLinkPage leaves out the title of a page of another site, which signs i
 });
 
 test("readLinkPage gives up on a link that never stops redirecting", async () => {
-  const url = urlOf("docs.example.com", "/start");
-
-  const reading = await readPage(url, { [url]: redirectTo(url) });
+  const reading = await readPage(servedUrl, { [servedUrl]: redirectTo(servedUrl) });
 
   expect(reading).toEqual({ status: "unreachable" });
 });
 
 test("readLinkPage reads the favicon of the error page of a site that refuses the page", async () => {
-  const url = urlOf("docs.example.com", "/start");
-
-  const reading = await readPage(url, {
-    [url]: answerHtml(`<title>Page not found</title><link rel="icon" href="/favicon.png">`, 404),
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(
+      `<title>Page not found</title><link rel="icon" href="/favicon.png">`,
+      404,
+    ),
   });
 
   expect(reading).toEqual({
@@ -182,20 +179,18 @@ test.each(["127.0.0.1", "localhost"])(
 test.each(["127.0.0.1", "localhost"])(
   "readLinkPage does not follow a redirect to %s, on a private network",
   async (hostname) => {
-    const url = urlOf("docs.example.com", "/start");
-
-    const reading = await readPage(url, { [url]: redirectTo(urlOf(hostname, "/restart")) });
+    const reading = await readPage(servedUrl, {
+      [servedUrl]: redirectTo(urlOf(hostname, "/restart")),
+    });
 
     expect(reading).toEqual({ status: "unreachable" });
-    expect(requestedUrls).toEqual([url]);
+    expect(requestedUrls).toEqual([servedUrl]);
   },
 );
 
 test("readLinkPage leaves out a favicon of a private network", async () => {
-  const url = urlOf("docs.example.com", "/start");
-
-  const reading = await readPage(url, {
-    [url]: answerHtml(`
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(`
       <link rel="icon" href="http://192.168.1.1/restart" type="image/svg+xml">
       <link rel="icon" href="/favicon-32.png" sizes="32x32">
     `),
@@ -207,10 +202,8 @@ test("readLinkPage leaves out a favicon of a private network", async () => {
 });
 
 test("readLinkPage falls back on the favicon.ico of the site when every favicon is private", async () => {
-  const url = urlOf("docs.example.com", "/start");
-
-  const reading = await readPage(url, {
-    [url]: answerHtml(`<link rel="icon" href="https://intranet.example.com/icon.png">`),
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(`<link rel="icon" href="https://intranet.example.com/icon.png">`),
   });
 
   expect(reading).toMatchObject({
