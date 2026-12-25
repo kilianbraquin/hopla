@@ -1,3 +1,4 @@
+import type { LookupAddress } from "node:dns";
 import { createServer, type OutgoingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -38,12 +39,13 @@ function redirectTo(location: string): Answer {
   return { status: 302, headers: { location }, body: "" };
 }
 
-// The sites of example.com are the local server, and the other names are looked up for real.
-const fetchPage = createPublicFetch(async (hostname) =>
-  hostname.endsWith(".example.com")
+async function lookUpExampleSitesOnLocalServer(hostname: string): Promise<LookupAddress[]> {
+  return hostname.endsWith(".example.com")
     ? [{ address: "127.0.0.1", family: 4 }]
-    : lookUpPublicHostname(hostname),
-);
+    : lookUpPublicHostname(hostname);
+}
+
+const fetchPage = createPublicFetch(lookUpExampleSitesOnLocalServer);
 
 async function isPublic({ hostname }: URL): Promise<boolean> {
   return !PRIVATE_HOSTNAMES.includes(hostname);
