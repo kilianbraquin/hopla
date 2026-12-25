@@ -145,7 +145,7 @@ test("the fields of the write tools say what they hold", async () => {
     expect(fieldSchema(toolName, "description")).toContain("What the task must achieve");
     expect(fieldSchema(toolName, "description")).toContain("A task written as Hopla#22");
     expect(fieldSchema(toolName, "status")).toContain("BACKLOG: not to be started yet");
-    expect(fieldSchema(toolName, "status")).toContain("shown as Next in the application");
+    expect(fieldSchema(toolName, "status")).toContain("NEXT: chosen to be started next");
   }
   const linkPurpose = "one of its web pages";
   expect(fieldSchema("createTask", "links")).toContain(linkPurpose);
@@ -228,13 +228,13 @@ test("the reads of a task leave out the color of its project and its creation da
   await call("createTask", {
     actorId: "agent-11111111",
     title: "Add magic link sign-in",
-    status: "TODO",
+    status: "NEXT",
     projectId: 1,
   });
   const taskSummary = {
     id: 1,
     title: "Add magic link sign-in",
-    status: "TODO",
+    status: "NEXT",
     updatedAt: expect.any(String),
     links: [],
     project: { id: 1, name: "Storefront" },

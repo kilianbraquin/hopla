@@ -113,7 +113,7 @@ export const backOffice: SeedProject = {
       description:
         "An order kept offline can name a product that ran out since. The application reads the stock again every fifteen minutes while it is online, and warns before the scan of a product that ran out.",
       jiraKey: "BO-225",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 12,
     },
     {
@@ -121,7 +121,7 @@ export const backOffice: SeedProject = {
       description:
         "The application lists the shipped orders at launch and frees the disk space they took.",
       jiraKey: "BO-226",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 12,
     },
     {
@@ -141,7 +141,7 @@ export const backOffice: SeedProject = {
     {
       title: "Pause the synchronization on a metered connection",
       jiraKey: "BO-230",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 11,
     },
     {
@@ -174,7 +174,7 @@ export const backOffice: SeedProject = {
     {
       title: "Keep the scan window above the other applications",
       jiraKey: "BO-231",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 9,
     },
     {
@@ -211,7 +211,7 @@ export const backOffice: SeedProject = {
     },
     {
       title: "Show the number of orders left to prepare in the dock icon",
-      status: "TODO",
+      status: "NEXT",
       links: [
         "https://linear.app/hopla-demo/issue/BO-234/show-the-number-of-orders-left-to-prepare-in-the-dock-icon",
       ],

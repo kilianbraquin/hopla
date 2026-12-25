@@ -126,7 +126,7 @@ test("a limit keeps the most recently modified tasks", () => {
   expect(() => listTasks(database, { limit: 0 })).toThrow(ZodError);
 });
 
-test("a sorting by status lists the tasks in progress, to do, of the backlog, done, then canceled", () => {
+test("a sorting by status lists the tasks in progress, next, of the backlog, done, then canceled", () => {
   const backlogTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Translate the invoices",
@@ -243,7 +243,7 @@ test("a task tells when it last took a final status, at its creation or later, u
 
   expect(readArchivedAt(reportTaskId)).toEqual(new Date("2026-11-03T09:00:00Z"));
 
-  updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "TODO" });
+  updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "NEXT" });
 
   expect(readArchivedAt(reportTaskId)).toBeNull();
 
@@ -320,7 +320,7 @@ test("tasks are filtered by one of several statuses", () => {
     reportTaskId,
     cleanupTaskId,
   ]);
-  expect(ids(listTasks(database, { anyOfStatuses: ["TODO"] }))).toEqual([invoiceTaskId]);
+  expect(ids(listTasks(database, { anyOfStatuses: ["NEXT"] }))).toEqual([invoiceTaskId]);
   expect(listTasks(database, { anyOfStatuses: ["BACKLOG"], projectId: billingProjectId })).toEqual(
     [],
   );
@@ -384,7 +384,7 @@ test("a filter by one of several values combines with the other filters", () => 
       listTasks(database, {
         archived: false,
         anyOfProjectIds: [billingProjectId, null],
-        anyOfStatuses: ["TODO", "DONE"],
+        anyOfStatuses: ["NEXT", "DONE"],
         anyOfTagIds: [bugTagId, urgentTagId],
       }),
     ),
@@ -481,7 +481,7 @@ test("the characters of a query are matched as they are", () => {
 
 test("a query combines with the other filters, the sorting and the limit", () => {
   expect(ids(listTasks(database, { query: "invoice", archived: true }))).toEqual([cleanupTaskId]);
-  expect(ids(listTasks(database, { query: "invoice", anyOfStatuses: ["TODO"] }))).toEqual([
+  expect(ids(listTasks(database, { query: "invoice", anyOfStatuses: ["NEXT"] }))).toEqual([
     invoiceTaskId,
   ]);
   expect(ids(listTasks(database, { query: "i", sorting: "title", limit: 2 }))).toEqual([

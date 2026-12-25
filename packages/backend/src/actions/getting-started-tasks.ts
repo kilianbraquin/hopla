@@ -41,10 +41,10 @@ export function createGettingStartedTasks(
     // A list shows the last created task first among the ones of a status.
     insertTask(transaction, actorId, { ...applicationInstallation, status: "BACKLOG" });
     insertTask(transaction, actorId, { ...integrations, status: "BACKLOG" });
-    insertTask(transaction, actorId, { ...workflowChoice, status: "TODO" });
+    insertTask(transaction, actorId, { ...workflowChoice, status: "NEXT" });
     const taskId = insertTask(transaction, actorId, {
       title: agentConnection.title,
-      status: "TODO",
+      status: "NEXT",
     });
     transaction
       .update(tasks)
