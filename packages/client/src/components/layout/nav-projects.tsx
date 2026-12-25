@@ -1,11 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 import { NavCountedEntry } from "@/components/layout/nav-counted-entry";
 import { NavGroupHeader } from "@/components/layout/nav-group-header";
 import { SortableSidebarMenu } from "@/components/layout/sortable-sidebar-menu";
-import { NewProjectDialog } from "@/components/new-project-dialog";
 import { ProjectContextMenu } from "@/components/project-context-menu";
 import { ProjectIcon } from "@/components/project-icon";
 import { SidebarGroup } from "@/components/ui/sidebar";
@@ -31,10 +29,9 @@ function useMoveProject() {
   });
 }
 
-export function NavProjects() {
+export function NavProjects({ onNewProjectOpen }: { onNewProjectOpen: () => void }) {
   const { projectId } = useParams();
   const projects = useProjects();
-  const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
   const moveProject = useMoveProject();
 
   return (
@@ -42,7 +39,7 @@ export function NavProjects() {
       <NavGroupHeader
         label={m.label_projects()}
         createLabel={m.project_create()}
-        onCreate={() => setIsNewProjectOpen(true)}
+        onCreate={onNewProjectOpen}
       />
       <SortableSidebarMenu
         items={projects}
@@ -62,7 +59,6 @@ export function NavProjects() {
           </ProjectContextMenu>
         )}
       </SortableSidebarMenu>
-      <NewProjectDialog open={isNewProjectOpen} onOpenChange={setIsNewProjectOpen} />
     </SidebarGroup>
   );
 }
