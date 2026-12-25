@@ -1,21 +1,14 @@
-import { IconPlus } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { toast } from "sonner";
+import { NavCountedEntry } from "@/components/layout/nav-counted-entry";
+import { NavGroupHeader } from "@/components/layout/nav-group-header";
 import { SortableSidebarMenu } from "@/components/layout/sortable-sidebar-menu";
 import { NewTagDialog } from "@/components/new-tag-dialog";
 import { TagContextMenu } from "@/components/tag-context-menu";
 import { TagIcon } from "@/components/tag-icon";
-import {
-  SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupLabel,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SidebarGroup } from "@/components/ui/sidebar";
 import { moveTag, type Tag } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { tagsQueryOptions } from "@/lib/tags";
@@ -39,27 +32,17 @@ function useMoveTag() {
 
 export function NavTags() {
   const { tagId } = useParams();
-  const { setOpenMobile } = useSidebar();
   const { data: tags = [] } = useQuery(tagsQueryOptions);
   const [isNewTagOpen, setIsNewTagOpen] = useState(false);
   const moveTag = useMoveTag();
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>{m.label_tags()}</SidebarGroupLabel>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          {/* The offset centers the icon under the one of the new task button. */}
-          <SidebarGroupAction
-            className="right-4"
-            aria-label={m.tag_create()}
-            onClick={() => setIsNewTagOpen(true)}
-          >
-            <IconPlus aria-hidden />
-          </SidebarGroupAction>
-        </TooltipTrigger>
-        <TooltipContent side="right">{m.tag_create()}</TooltipContent>
-      </Tooltip>
+      <NavGroupHeader
+        label={m.label_tags()}
+        createLabel={m.tag_create()}
+        onCreate={() => setIsNewTagOpen(true)}
+      />
       <SortableSidebarMenu
         items={tags}
         onMove={(tag, position) => moveTag.mutate({ tag, position })}
@@ -67,22 +50,13 @@ export function NavTags() {
         {(tag) => (
           <TagContextMenu tag={tag}>
             <div>
-              <SidebarMenuButton
-                asChild
+              <NavCountedEntry
+                url={`/tags/${tag.id}`}
+                name={tag.name}
+                icon={<TagIcon className="text-muted-foreground" />}
+                activeTaskCount={tag.activeTaskCount}
                 isActive={String(tag.id) === tagId}
-                className="group-has-data-[sidebar=menu-badge]/menu-item:pr-9"
-              >
-                <Link to={`/tags/${tag.id}`} onClick={() => setOpenMobile(false)}>
-                  <TagIcon className="text-muted-foreground" />
-                  <span>{tag.name}</span>
-                </Link>
-              </SidebarMenuButton>
-              {tag.activeTaskCount > 0 && (
-                // The counts end where the icon of the group action does, whatever their number of digits.
-                <SidebarMenuBadge className="right-2 justify-end text-muted-foreground">
-                  {tag.activeTaskCount}
-                </SidebarMenuBadge>
-              )}
+              />
             </div>
           </TagContextMenu>
         )}
