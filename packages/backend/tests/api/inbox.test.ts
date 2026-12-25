@@ -54,7 +54,7 @@ beforeEach(() => {
   taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Ship the feature",
-    status: "TODO",
+    status: "NEXT",
     links: [PULL_REQUEST_URL],
   });
   const [pullRequestLink] = listActiveTaskLinks(database);
@@ -110,7 +110,7 @@ test("GET /inbox returns the signaled tasks with their signals and the task sugg
       {
         id: taskId,
         title: "Ship the feature",
-        status: "TODO",
+        status: "NEXT",
         signals: [
           {
             linkId: pullRequestLinkId,

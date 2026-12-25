@@ -7,7 +7,7 @@ import { m } from "@/paraglide/messages.js";
 
 const LABELS_BY_SELECTED_STATUS: Record<ActiveTaskStatus, string> = {
   IN_PROGRESS: STATUS_LABELS.IN_PROGRESS,
-  TODO: m.task_list_in_progress_and_todo(),
+  NEXT: m.task_list_in_progress_and_next(),
   BACKLOG: m.task_list_all(),
 };
 

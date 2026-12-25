@@ -4,7 +4,7 @@ export const tasksWithoutProject: SeedTask[] = [
   {
     title: "Compare Meilisearch and Algolia for the product search",
     tags: ["scoping"],
-    status: "TODO",
+    status: "NEXT",
     links: ["https://www.meilisearch.com/docs", "https://github.com/meilisearch/meilisearch"],
     createdDaysAgo: 6,
   },

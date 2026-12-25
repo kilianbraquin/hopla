@@ -17,7 +17,7 @@ Ask them a few at a time, with the tool your client has for asking me questions 
 3. The language of a task: the one its title and its description are written in, which can differ from the language of the code.
 4. The form of a title: a few words starting with a verb, without the key of its ticket; the title of its ticket or its pull request as it is.
 5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question, what it waits for when its ticket or its pull request does not tell it) that you keep current.
-6. The status of a task you create for later: BACKLOG unless I say it is to be started; the same, but TODO also for a ticket assigned to me; every task in TODO. With either of the first two, you never move a task from BACKLOG to TODO yourself.
+6. The status of a task you create for later: BACKLOG unless I say it is to be started; the same, but NEXT also for a ticket assigned to me. Either way, you never move a task from BACKLOG to NEXT yourself.
 7. When a task is delivered, and who archives it: delivered once its work is merged, once it is released, or once I say so; then archived by you right away, or only when I ask.
 8. The project of a task: you choose it yourself, and it is not always the project of the working directory of your session; you ask me.
 9. A project or a tag that a task needs and that does not exist: you create it; you leave the task without it and tell me.
@@ -41,7 +41,7 @@ Propose these rules too, which no answer changes, and leave out the ones I refus
 - Name a task by its reference (Hopla#22) whenever you mention one.
 - Add the pages of the work to its task as its links, as soon as each one exists (a ticket, a pull request, a document).
 - Set a task to IN_PROGRESS when work on it starts.
-- Never move a started task back to TODO or BACKLOG unless I ask: its status would tell that the work has not started.
+- Never move a started task back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
 - Leave out of a description what Hopla or Git already shows (the progress, the ticket, the pull requests, the state of Git) and what goes out of date (the story of a session, dates).
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
 - Before you cancel a task, write in its description why it is abandoned: nothing else keeps the reason.

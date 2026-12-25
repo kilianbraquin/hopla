@@ -101,7 +101,7 @@ const NO_LISTED_TASK_TITLES: Record<
   string
 > = {
   IN_PROGRESS: m.task_list_none_in_progress(),
-  TODO: m.task_list_none_in_progress_or_todo(),
+  NEXT: m.task_list_none_in_progress_or_next(),
 };
 
 function TaskRowsEnd({ onReached }: { onReached: () => void }) {

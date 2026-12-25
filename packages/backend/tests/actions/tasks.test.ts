@@ -87,7 +87,7 @@ test("a status change is recorded with the actor id", () => {
   const taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the report",
-    status: "TODO",
+    status: "NEXT",
   });
 
   updateTask(database, { actorId: "agent-00000002", taskId, status: "BACKLOG" });
@@ -100,14 +100,14 @@ test("writing the current values records no change", () => {
   const taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the report",
-    status: "TODO",
+    status: "NEXT",
   });
 
   updateTask(database, {
     actorId: "agent-00000002",
     taskId,
     title: "Write the report",
-    status: "TODO",
+    status: "NEXT",
     description: null,
   });
 

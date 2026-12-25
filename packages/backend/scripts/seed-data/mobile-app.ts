@@ -125,7 +125,7 @@ export const mobileApp: SeedProject = {
         "Both stores can take a few days to review a version. This one has to hold the wallets (MOB-741) and the shorter launch time (MOB-744).",
       tags: ["release"],
       jiraKey: "MOB-745",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 10,
     },
     {
@@ -133,7 +133,7 @@ export const mobileApp: SeedProject = {
       description:
         "A link to the shop opens the product page in the application when it is installed, whether the customer is signed in or not.",
       jiraKey: "MOB-746",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 10,
     },
     {
@@ -146,7 +146,7 @@ export const mobileApp: SeedProject = {
     {
       title: "Search a product with a photo",
       jiraKey: "MOB-748",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 9,
     },
     {
@@ -159,7 +159,7 @@ export const mobileApp: SeedProject = {
     {
       title: "Remind the customer of a cart left for a day",
       jiraKey: "MOB-750",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 7,
     },
     {
@@ -197,7 +197,7 @@ export const mobileApp: SeedProject = {
     },
     {
       title: "Log the network requests in a debug overlay",
-      status: "TODO",
+      status: "NEXT",
       createdDaysAgo: 4,
     },
   ],
