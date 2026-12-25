@@ -1,11 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 import { NavCountedEntry } from "@/components/layout/nav-counted-entry";
 import { NavGroupHeader } from "@/components/layout/nav-group-header";
 import { SortableSidebarMenu } from "@/components/layout/sortable-sidebar-menu";
-import { NewTagDialog } from "@/components/new-tag-dialog";
 import { TagContextMenu } from "@/components/tag-context-menu";
 import { TagIcon } from "@/components/tag-icon";
 import { SidebarGroup } from "@/components/ui/sidebar";
@@ -30,19 +28,14 @@ function useMoveTag() {
   });
 }
 
-export function NavTags() {
+export function NavTags({ onNewTagOpen }: { onNewTagOpen: () => void }) {
   const { tagId } = useParams();
   const tags = useTags();
-  const [isNewTagOpen, setIsNewTagOpen] = useState(false);
   const moveTag = useMoveTag();
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <NavGroupHeader
-        label={m.label_tags()}
-        createLabel={m.tag_create()}
-        onCreate={() => setIsNewTagOpen(true)}
-      />
+      <NavGroupHeader label={m.label_tags()} createLabel={m.tag_create()} onCreate={onNewTagOpen} />
       <SortableSidebarMenu
         items={tags}
         onMove={(tag, position) => moveTag.mutate({ tag, position })}
@@ -61,7 +54,6 @@ export function NavTags() {
           </TagContextMenu>
         )}
       </SortableSidebarMenu>
-      <NewTagDialog open={isNewTagOpen} onOpenChange={setIsNewTagOpen} />
     </SidebarGroup>
   );
 }

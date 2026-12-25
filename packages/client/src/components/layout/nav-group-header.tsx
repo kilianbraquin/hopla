@@ -1,5 +1,5 @@
 import { IconPlus } from "@tabler/icons-react";
-import { SidebarGroupAction, SidebarGroupLabel } from "@/components/ui/sidebar";
+import { SidebarGroupAction, SidebarGroupLabel, useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function NavGroupHeader({
@@ -11,13 +11,24 @@ export function NavGroupHeader({
   createLabel: string;
   onCreate: () => void;
 }) {
+  const { setOpenMobile } = useSidebar();
+
+  function closeMobileSidebarAndCreate() {
+    setOpenMobile(false);
+    onCreate();
+  }
+
   return (
     <>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <Tooltip>
         <TooltipTrigger asChild>
           {/* The offset centers the icon under the one of the new task button. */}
-          <SidebarGroupAction className="right-4" aria-label={createLabel} onClick={onCreate}>
+          <SidebarGroupAction
+            className="right-4"
+            aria-label={createLabel}
+            onClick={closeMobileSidebarAndCreate}
+          >
             <IconPlus aria-hidden />
           </SidebarGroupAction>
         </TooltipTrigger>

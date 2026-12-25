@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router";
 import { SingleFieldDialog } from "@/components/single-field-dialog";
-import { useSidebar } from "@/components/ui/sidebar";
 import { createProject } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
@@ -12,11 +11,9 @@ export function NewProjectDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const { setOpenMobile } = useSidebar();
 
   async function createProjectAndShowItsPage(name: string) {
     const createdProjectId = await createProject(name);
-    setOpenMobile(false);
     await navigate(`/projects/${createdProjectId}`);
   }
 
