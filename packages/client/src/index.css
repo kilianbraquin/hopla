@@ -41,7 +41,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-status-backlog: var(--muted-foreground);
-  --color-status-todo: var(--muted-foreground);
+  --color-status-todo: var(--color-sky-400);
   --color-status-in-progress: var(--color-amber-400);
   --color-status-done: var(--sidebar-primary);
   --color-status-canceled: var(--color-neutral-500);
