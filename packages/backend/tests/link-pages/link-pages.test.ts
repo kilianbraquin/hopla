@@ -1,11 +1,17 @@
-import { afterEach, expect, test, vi } from "vitest";
+import type { LookupAddress } from "node:dns";
+import { createServer, type OutgoingHttpHeaders, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   createLinkPageReader,
   readLinkPage,
   type KeptLinkPages,
   type LinkPageReading,
 } from "../../src/link-pages/link-pages.ts";
-import type { SiteNetwork } from "../../src/link-pages/site-networks.ts";
+import { createPublicFetch } from "../../src/link-pages/public-fetch.ts";
+import { lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
+
+type Answer = { status: number; headers: OutgoingHttpHeaders; body: string };
 
 const LINK_URL = "https://docs.example.com/guides/start";
 const PAGE_HTML = `<head>
@@ -15,121 +21,125 @@ const PAGE_HTML = `<head>
 const ONE_DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const PRIVATE_HOSTNAMES = ["intranet.example.com", "192.168.1.1"];
 
-function htmlResponse(html: string, status = 200): Response {
-  return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+let server: Server;
+let port: number;
+let servedUrl: string;
+let answersByUrl: Record<string, Answer>;
+let requestedUrls: string[];
+
+function urlOf(hostname: string, path: string): string {
+  return `http://${hostname}:${port}${path}`;
 }
 
-function redirectTo(location: string): Response {
-  return new Response(null, { status: 302, headers: { location } });
+function answerHtml(body: string, status = 200): Answer {
+  return { status, headers: { "content-type": "text/html; charset=utf-8" }, body };
 }
 
-function answerWith(responsesByUrl: Record<string, Response>) {
-  const requests: Request[] = [];
-  const fetchPage: typeof fetch = async (input, init) => {
-    const request = new Request(input, init);
-    requests.push(request);
-    const response = responsesByUrl[request.url];
-    if (response === undefined) {
-      throw new Error(`No response was prepared for ${request.url}`);
-    }
-    return response;
-  };
-  return { fetchPage, requests };
+function redirectTo(location: string): Answer {
+  return { status: 302, headers: { location }, body: "" };
 }
 
-async function findNetwork({ hostname }: URL): Promise<SiteNetwork> {
-  return PRIVATE_HOSTNAMES.includes(hostname) ? "private" : "public";
+async function lookUpExampleSitesOnLocalServer(hostname: string): Promise<LookupAddress[]> {
+  return hostname.endsWith(".example.com")
+    ? [{ address: "127.0.0.1", family: 4 }]
+    : lookUpPublicHostname(hostname);
 }
 
-function readPage(url: string, responsesByUrl: Record<string, Response>) {
-  return readLinkPage(url, answerWith(responsesByUrl).fetchPage, findNetwork);
+const fetchPage = createPublicFetch(lookUpExampleSitesOnLocalServer);
+
+async function isPublic({ hostname }: URL): Promise<boolean> {
+  return !PRIVATE_HOSTNAMES.includes(hostname);
 }
+
+function readPage(url: string, preparedAnswersByUrl: Record<string, Answer>) {
+  answersByUrl = preparedAnswersByUrl;
+  return readLinkPage(url, fetchPage, isPublic);
+}
+
+beforeEach(async () => {
+  answersByUrl = {};
+  requestedUrls = [];
+  server = createServer((request, response) => {
+    const url = `http://${request.headers.host}${request.url}`;
+    requestedUrls.push(url);
+    const { status, headers, body } = answersByUrl[url] ?? answerHtml("", 500);
+    response.writeHead(status, headers).end(body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  ({ port } = server.address() as AddressInfo);
+  servedUrl = urlOf("docs.example.com", "/start");
+});
 
 afterEach(() => {
   vi.useRealTimers();
+  server.closeAllConnections();
+  server.close();
 });
 
 test("readLinkPage reads the title and the favicon of the page of the link", async () => {
-  const reading = await readPage(LINK_URL, { [LINK_URL]: htmlResponse(PAGE_HTML) });
+  const url = urlOf("docs.example.com", "/guides/start");
+
+  const reading = await readPage(url, { [url]: answerHtml(PAGE_HTML) });
 
   expect(reading).toEqual({
     status: "read",
     page: {
       title: "Getting started | Example Docs",
-      faviconUrl: "https://docs.example.com/icons/favicon.svg",
+      faviconUrl: urlOf("docs.example.com", "/icons/favicon.svg"),
     },
   });
-});
-
-test("readLinkPage asks for the page of the link without following its redirects", async () => {
-  const { fetchPage, requests } = answerWith({ [LINK_URL]: htmlResponse(PAGE_HTML) });
-
-  await readLinkPage(LINK_URL, fetchPage, findNetwork);
-
-  expect(requests).toHaveLength(1);
-  expect(requests[0]?.method).toBe("GET");
-  expect(requests[0]?.url).toBe(LINK_URL);
-  expect(requests[0]?.redirect).toBe("manual");
+  expect(requestedUrls).toEqual([url]);
 });
 
 test("readLinkPage reads the page the link redirects to", async () => {
-  const reading = await readPage("https://example.com/start", {
-    "https://example.com/start": redirectTo("https://www.example.com/start"),
-    "https://www.example.com/start": redirectTo("/en/start"),
-    "https://www.example.com/en/start": htmlResponse(
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: redirectTo(urlOf("www.docs.example.com", "/start")),
+    [urlOf("www.docs.example.com", "/start")]: redirectTo("/en/start"),
+    [urlOf("www.docs.example.com", "/en/start")]: answerHtml(
       `<title>Start</title><link rel="icon" href="favicon.png">`,
     ),
   });
 
   expect(reading).toEqual({
     status: "read",
-    page: { title: "Start", faviconUrl: "https://www.example.com/en/favicon.png" },
+    page: { title: "Start", faviconUrl: urlOf("www.docs.example.com", "/en/favicon.png") },
   });
 });
 
-test("readLinkPage gives one deadline to the request of a page and to its redirects", async () => {
+test("readLinkPage gives a deadline to the request of a page", async () => {
   const signals: unknown[] = [];
-  const { fetchPage } = answerWith({
-    [LINK_URL]: redirectTo("/start"),
-    "https://docs.example.com/start": htmlResponse(PAGE_HTML),
+
+  await readLinkPage(servedUrl, async (input, init) => {
+    signals.push(init?.signal);
+    return fetchPage(input, init);
   });
 
-  await readLinkPage(
-    LINK_URL,
-    async (input, init) => {
-      signals.push(init?.signal);
-      return fetchPage(input, init);
-    },
-    findNetwork,
-  );
-
-  expect(signals).toEqual([expect.any(AbortSignal), expect.any(AbortSignal)]);
-  expect(signals[1]).toBe(signals[0]);
+  expect(signals).toEqual([expect.any(AbortSignal)]);
 });
 
 test("readLinkPage leaves out the title of a page of another site, which signs in", async () => {
-  const reading = await readPage(LINK_URL, {
-    [LINK_URL]: redirectTo("https://accounts.example.com/sign-in"),
-    "https://accounts.example.com/sign-in": htmlResponse(
-      `<title>Sign in</title><link rel="icon" href="/favicon.png">`,
-    ),
+  const signInUrl = urlOf("accounts.example.com", "/sign-in");
+
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: redirectTo(signInUrl),
+    [signInUrl]: answerHtml(`<title>Sign in</title><link rel="icon" href="/favicon.png">`),
   });
 
   expect(reading).toEqual({
     status: "read",
-    page: { title: null, faviconUrl: "https://accounts.example.com/favicon.png" },
+    page: { title: null, faviconUrl: urlOf("accounts.example.com", "/favicon.png") },
   });
 });
 
 test("readLinkPage gives up on a link that never stops redirecting", async () => {
-  const reading = await readPage(LINK_URL, { [LINK_URL]: redirectTo(LINK_URL) });
+  const reading = await readPage(servedUrl, { [servedUrl]: redirectTo(servedUrl) });
 
   expect(reading).toEqual({ status: "unreachable" });
 });
 
 test("readLinkPage reads the favicon of the error page of a site that refuses the page", async () => {
-  const reading = await readPage(LINK_URL, {
-    [LINK_URL]: htmlResponse(
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(
       `<title>Page not found</title><link rel="icon" href="/favicon.png">`,
       404,
     ),
@@ -137,91 +147,79 @@ test("readLinkPage reads the favicon of the error page of a site that refuses th
 
   expect(reading).toEqual({
     status: "refused",
-    page: { title: null, faviconUrl: "https://docs.example.com/favicon.png" },
+    page: { title: null, faviconUrl: urlOf("docs.example.com", "/favicon.png") },
   });
 });
 
 test("readLinkPage falls back on the favicon.ico of the site for a page that is not HTML", async () => {
-  const fileUrl = "https://docs.example.com/files/report.pdf";
+  const url = urlOf("docs.example.com", "/files/report.pdf");
 
-  const reading = await readPage(fileUrl, {
-    [fileUrl]: new Response("<title>Not a page</title>", {
+  const reading = await readPage(url, {
+    [url]: {
+      status: 200,
       headers: { "content-type": "application/pdf" },
-    }),
+      body: "<title>Not a page</title>",
+    },
   });
 
   expect(reading).toEqual({
     status: "read",
-    page: { title: null, faviconUrl: "https://docs.example.com/favicon.ico" },
+    page: { title: null, faviconUrl: urlOf("docs.example.com", "/favicon.ico") },
   });
 });
 
-test.each(["https://intranet.example.com/wiki", "http://192.168.1.1/"])(
-  "readLinkPage does not ask for %s, a page of a private network",
-  async (url) => {
-    const { fetchPage, requests } = answerWith({});
+test.each(["127.0.0.1", "localhost"])(
+  "readLinkPage does not ask for a page of %s, on a private network",
+  async (hostname) => {
+    const reading = await readPage(urlOf(hostname, "/tasks"), {});
 
-    const reading = await readLinkPage(url, fetchPage, findNetwork);
-
-    expect(reading).toEqual({ status: "private" });
-    expect(requests).toEqual([]);
+    expect(reading).toEqual({ status: "unreachable" });
+    expect(requestedUrls).toEqual([]);
   },
 );
 
-test("readLinkPage does not follow a redirect to a private network", async () => {
-  const { fetchPage, requests } = answerWith({
-    [LINK_URL]: redirectTo("http://192.168.1.1/restart"),
-  });
+test.each(["127.0.0.1", "localhost"])(
+  "readLinkPage does not follow a redirect to %s, on a private network",
+  async (hostname) => {
+    const reading = await readPage(servedUrl, {
+      [servedUrl]: redirectTo(urlOf(hostname, "/restart")),
+    });
 
-  const reading = await readLinkPage(LINK_URL, fetchPage, findNetwork);
-
-  expect(reading).toEqual({ status: "private" });
-  expect(requests.map(({ url }) => url)).toEqual([LINK_URL]);
-});
+    expect(reading).toEqual({ status: "unreachable" });
+    expect(requestedUrls).toEqual([servedUrl]);
+  },
+);
 
 test("readLinkPage leaves out a favicon of a private network", async () => {
-  const reading = await readPage(LINK_URL, {
-    [LINK_URL]: htmlResponse(`
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(`
       <link rel="icon" href="http://192.168.1.1/restart" type="image/svg+xml">
       <link rel="icon" href="/favicon-32.png" sizes="32x32">
     `),
   });
 
   expect(reading).toMatchObject({
-    page: { faviconUrl: "https://docs.example.com/favicon-32.png" },
+    page: { faviconUrl: urlOf("docs.example.com", "/favicon-32.png") },
   });
 });
 
 test("readLinkPage falls back on the favicon.ico of the site when every favicon is private", async () => {
-  const reading = await readPage(LINK_URL, {
-    [LINK_URL]: htmlResponse(`<link rel="icon" href="https://intranet.example.com/icon.png">`),
+  const reading = await readPage(servedUrl, {
+    [servedUrl]: answerHtml(`<link rel="icon" href="https://intranet.example.com/icon.png">`),
   });
 
   expect(reading).toMatchObject({
-    page: { faviconUrl: "https://docs.example.com/favicon.ico" },
+    page: { faviconUrl: urlOf("docs.example.com", "/favicon.ico") },
   });
-});
-
-test("readLinkPage tells when the name of the site leads nowhere", async () => {
-  const { fetchPage, requests } = answerWith({});
-
-  const reading = await readLinkPage(LINK_URL, fetchPage, async () => "notFound");
-
-  expect(reading).toEqual({ status: "unreachable" });
-  expect(requests).toEqual([]);
 });
 
 test.each([
   ["cannot be reached", new TypeError("fetch failed")],
   ["does not answer in time", new DOMException("The operation timed out", "TimeoutError")],
 ])("readLinkPage tells when the site %s", async (_failure, error) => {
-  const reading = await readLinkPage(
-    LINK_URL,
-    async () => {
-      throw error;
-    },
-    findNetwork,
-  );
+  const reading = await readLinkPage(LINK_URL, async () => {
+    throw error;
+  });
 
   expect(reading).toEqual({ status: "unreachable" });
 });
@@ -292,7 +290,6 @@ test("createLinkPageReader forgets the pages kept for more than a day when it ke
 
 test.each<LinkPageReading>([
   { status: "unreachable" },
-  { status: "private" },
   { status: "refused", page: { title: null, faviconUrl: "https://docs.example.com/favicon.ico" } },
 ])("createLinkPageReader asks again for a page that was $status", async (failedReading) => {
   const { readKeptPage, readUrls } = createCountingReader([failedReading, readingTitled("Start")]);

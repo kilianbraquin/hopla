@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { expect, test } from "vitest";
-import { findSiteNetwork, lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
+import { isOnPublicNetwork, lookUpPublicHostname } from "../../src/link-pages/site-networks.ts";
 
 function findAddresses(...addresses: string[]) {
   return async () => addresses.map((address) => ({ address, family: isIP(address) }));
@@ -43,8 +43,13 @@ test.each([
   "http://[64:ff9b::10.0.0.5]/",
   "http://[64:ff9b::192.168.1.1]/",
   "http://[64:ff9b:1::1]/",
-])("findSiteNetwork tells that the address of %s is private", async (url) => {
-  expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("private");
+  "http://[100::1]/",
+  "http://[1fff:ffff::1]/",
+  "http://[4000::1]/",
+  "http://[5f00::1]/",
+  "http://[ff02::1]/",
+])("isOnPublicNetwork refuses the address of %s, which is private", async (url) => {
+  expect(await isOnPublicNetwork(new URL(url), refuseToLookUp)).toBe(false);
 });
 
 test.each([
@@ -54,16 +59,17 @@ test.each([
   "http://192.0.1.1/",
   "https://[2001:4860:4860::8888]/",
   "https://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/",
+  "https://[2a00:1450:4007:80e::200e]/",
   "https://[::ffff:93.184.215.14]/",
   "https://[64:ff9b::93.184.215.14]/",
-])("findSiteNetwork tells that the address of %s is public", async (url) => {
-  expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("public");
+])("isOnPublicNetwork accepts the address of %s, which is public", async (url) => {
+  expect(await isOnPublicNetwork(new URL(url), refuseToLookUp)).toBe(true);
 });
 
-test("findSiteNetwork looks up the name of the site", async () => {
+test("isOnPublicNetwork looks up the name of the site", async () => {
   const lookedUpHostnames: string[] = [];
 
-  const network = await findSiteNetwork(
+  const isPublic = await isOnPublicNetwork(
     new URL("https://docs.example.com:8443/start"),
     async (hostname) => {
       lookedUpHostnames.push(hostname);
@@ -74,47 +80,50 @@ test("findSiteNetwork looks up the name of the site", async () => {
     },
   );
 
-  expect(network).toBe("public");
+  expect(isPublic).toBe(true);
   expect(lookedUpHostnames).toEqual(["docs.example.com"]);
 });
 
 test.each([["127.0.0.1"], ["::1"], ["192.168.1.20"], ["93.184.215.14", "10.0.0.5"]])(
-  "findSiteNetwork tells that a name is private when it leads to %s",
+  "isOnPublicNetwork refuses a name that leads to %s",
   async (...addresses) => {
-    const network = await findSiteNetwork(
+    const isPublic = await isOnPublicNetwork(
       new URL("https://intranet.example.com/"),
       findAddresses(...addresses),
     );
 
-    expect(network).toBe("private");
+    expect(isPublic).toBe(false);
   },
 );
 
-test("findSiteNetwork finds no network for a name that leads to no address", async () => {
-  const network = await findSiteNetwork(new URL("https://nowhere.example.com/"), findAddresses());
+test("isOnPublicNetwork refuses a name that leads to no address", async () => {
+  const isPublic = await isOnPublicNetwork(
+    new URL("https://nowhere.example.com/"),
+    findAddresses(),
+  );
 
-  expect(network).toBe("notFound");
+  expect(isPublic).toBe(false);
 });
 
-test("findSiteNetwork finds localhost on the machine of the backend", async () => {
-  expect(await findSiteNetwork(new URL("http://localhost:2282/"))).toBe("private");
+test("isOnPublicNetwork refuses localhost, the machine of the backend", async () => {
+  expect(await isOnPublicNetwork(new URL("http://localhost:2282/"))).toBe(false);
 });
 
 test.each(["ENOTFOUND", "EAI_AGAIN"])(
-  "findSiteNetwork finds no network for a name whose lookup fails with %s",
+  "isOnPublicNetwork refuses a name whose lookup fails with %s",
   async (code) => {
-    const network = await findSiteNetwork(
+    const isPublic = await isOnPublicNetwork(
       new URL("https://nowhere.example.com/"),
       failWithCode(code),
     );
 
-    expect(network).toBe("notFound");
+    expect(isPublic).toBe(false);
   },
 );
 
-test("findSiteNetwork throws for a failure of the lookup that says nothing about the name", async () => {
+test("isOnPublicNetwork throws for a failure of the lookup that says nothing about the name", async () => {
   await expect(
-    findSiteNetwork(new URL("https://docs.example.com/"), failWithCode("EMFILE")),
+    isOnPublicNetwork(new URL("https://docs.example.com/"), failWithCode("EMFILE")),
   ).rejects.toThrow("The lookup failed with EMFILE");
 });
 
