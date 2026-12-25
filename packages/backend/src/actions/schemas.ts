@@ -33,7 +33,7 @@ export const tagNameSchema = nonEmptyText.describe("Name of the tag, which no ot
 export const statusSchema = z
   .enum(TASK_STATUSES)
   .describe(
-    "BACKLOG: not to be started yet. TODO: ready to be started. IN_PROGRESS: started. DONE: finished (final status). CANCELED: abandoned (final status).",
+    "BACKLOG: not to be started yet. TODO: chosen to be started next, shown as Next in the application (Prioritaire in French). IN_PROGRESS: started. DONE: finished (final status). CANCELED: abandoned (final status).",
   );
 export const taskSortingSchema = z
   .enum(["status", "modificationDate", "creationDate", "archivingDate", "title"])
