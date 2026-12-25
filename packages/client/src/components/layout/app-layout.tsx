@@ -1,8 +1,6 @@
 import { type CSSProperties, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { NewProjectDialog } from "@/components/new-project-dialog";
-import { NewTagDialog } from "@/components/new-tag-dialog";
 import { NewTaskDialog } from "@/components/task/new-task-dialog";
 import { PageMessage } from "@/components/layout/page";
 import { PageErrorBoundary } from "@/components/layout/page-error-boundary";
@@ -21,8 +19,6 @@ const TOOLTIP_DELAY_IN_MILLISECONDS = 600;
 
 export function AppLayout() {
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
-  const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
-  const [isNewTagOpen, setIsNewTagOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { pathname } = useLocation();
   const hasSettingsLoadFailed = useHasSettingsLoadFailed();
@@ -36,8 +32,6 @@ export function AppLayout() {
         <AppSidebar
           onSearchOpen={() => setIsSearchOpen(true)}
           onNewTaskOpen={() => setIsNewTaskOpen(true)}
-          onNewProjectOpen={() => setIsNewProjectOpen(true)}
-          onNewTagOpen={() => setIsNewTagOpen(true)}
         />
         <SidebarInset className="min-w-0 overflow-hidden">
           {/* `relative` keeps absolutely positioned descendants (sr-only labels) scrolling with this container instead of stretching the document. */}
@@ -53,8 +47,6 @@ export function AppLayout() {
           </main>
         </SidebarInset>
         <NewTaskDialog open={isNewTaskOpen} onOpenChange={setIsNewTaskOpen} />
-        <NewProjectDialog open={isNewProjectOpen} onOpenChange={setIsNewProjectOpen} />
-        <NewTagDialog open={isNewTagOpen} onOpenChange={setIsNewTagOpen} />
         <Search open={isSearchOpen} onOpenChange={setIsSearchOpen} />
       </SidebarProvider>
     </TooltipProvider>
