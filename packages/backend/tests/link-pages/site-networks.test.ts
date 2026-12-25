@@ -43,6 +43,11 @@ test.each([
   "http://[64:ff9b::10.0.0.5]/",
   "http://[64:ff9b::192.168.1.1]/",
   "http://[64:ff9b:1::1]/",
+  "http://[100::1]/",
+  "http://[1fff:ffff::1]/",
+  "http://[4000::1]/",
+  "http://[5f00::1]/",
+  "http://[ff02::1]/",
 ])("isOnPublicNetwork refuses the address of %s, which is private", async (url) => {
   expect(await isOnPublicNetwork(new URL(url), refuseToLookUp)).toBe(false);
 });
@@ -54,6 +59,7 @@ test.each([
   "http://192.0.1.1/",
   "https://[2001:4860:4860::8888]/",
   "https://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/",
+  "https://[2a00:1450:4007:80e::200e]/",
   "https://[::ffff:93.184.215.14]/",
   "https://[64:ff9b::93.184.215.14]/",
 ])("isOnPublicNetwork accepts the address of %s, which is public", async (url) => {

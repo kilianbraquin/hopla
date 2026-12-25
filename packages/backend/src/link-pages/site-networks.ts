@@ -19,21 +19,22 @@ const PRIVATE_SUBNETS = [
   { network: "192.0.0.0", prefix: 24, family: "ipv4" }, // protocol assignments (RFC 6890)
   { network: "192.168.0.0", prefix: 16, family: "ipv4" }, // private (RFC 1918)
   { network: "240.0.0.0", prefix: 4, family: "ipv4" }, // reserved (RFC 1112)
-  // unspecified, loopback and the deprecated IPv4-compatible addresses (RFC 4291)
-  { network: "::", prefix: 96, family: "ipv6" },
-  { network: "::ffff:0:0:0", prefix: 96, family: "ipv6" }, // IPv4-translated (RFC 2765)
-  { network: "64:ff9b:1::", prefix: 48, family: "ipv6" }, // NAT64 of a private network (RFC 8215)
   { network: "2001::", prefix: 32, family: "ipv6" }, // Teredo (RFC 4380)
   { network: "2002::", prefix: 16, family: "ipv6" }, // 6to4, deprecated (RFC 7526)
-  { network: "fc00::", prefix: 7, family: "ipv6" }, // unique local (RFC 4193)
-  { network: "fe80::", prefix: 10, family: "ipv6" }, // link-local (RFC 4291)
-  { network: "fec0::", prefix: 10, family: "ipv6" }, // site-local, deprecated (RFC 3879)
 ] as const;
 
 // NAT64 (RFC 6052) writes an IPv4 address in the last 32 bits of this prefix. Its public
 // addresses are not refused: a network without IPv4 reaches the sites that only have IPv4 there.
 const NAT64_PREFIX = "64:ff9b::";
 const NAT64_PREFIX_LENGTH = 96;
+
+// The only IPv6 addresses that lead to the web, but for the private ones among them: a range that
+// is not listed here is refused, where a list of the private ranges would accept a missing one.
+const PUBLIC_IPV6_SUBNETS = [
+  { network: "2000::", prefix: 3 }, // global unicast (RFC 4291)
+  { network: "::ffff:0:0", prefix: 96 }, // IPv4-mapped (RFC 4291)
+  { network: NAT64_PREFIX, prefix: NAT64_PREFIX_LENGTH },
+];
 
 const privateAddresses = new BlockList();
 for (const { network, prefix, family } of PRIVATE_SUBNETS) {
@@ -43,8 +44,16 @@ for (const { network, prefix, family } of PRIVATE_SUBNETS) {
   }
 }
 
+const publicIpv6Addresses = new BlockList();
+for (const { network, prefix } of PUBLIC_IPV6_SUBNETS) {
+  publicIpv6Addresses.addSubnet(network, prefix, "ipv6");
+}
+
 export function isPrivateAddress(address: string): boolean {
-  return privateAddresses.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
+  if (isIP(address) === 6) {
+    return !publicIpv6Addresses.check(address, "ipv6") || privateAddresses.check(address, "ipv6");
+  }
+  return privateAddresses.check(address, "ipv4");
 }
 
 function isUnresolvedHostnameError(error: unknown): boolean {
