@@ -4,18 +4,8 @@ import { toast } from "sonner";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { setTaskProject, type Project, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { useProjects } from "@/lib/projects";
+import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
-
-const NO_PROJECT_VALUE = "no-project";
-
-export function getProjectValue(projectId: number | null): string {
-  return projectId === null ? NO_PROJECT_VALUE : String(projectId);
-}
-
-export function parseProjectValue(projectValue: string): number | null {
-  return projectValue === NO_PROJECT_VALUE ? null : Number(projectValue);
-}
 
 export function useTaskProjectControls(task: Pick<TaskSummary, "id" | "project">) {
   const queryClient = useQueryClient();
@@ -63,12 +53,12 @@ export function TaskProjectOptions({
 }) {
   return (
     <>
-      <RadioItem value={NO_PROJECT_VALUE}>
+      <RadioItem value={getProjectValue(null)}>
         <TaskProjectLabel project={null} />
       </RadioItem>
       {projects.length > 0 && <Separator />}
       {projects.map((project) => (
-        <RadioItem key={project.id} value={String(project.id)}>
+        <RadioItem key={project.id} value={getProjectValue(project.id)}>
           <TaskProjectLabel project={project} />
         </RadioItem>
       ))}

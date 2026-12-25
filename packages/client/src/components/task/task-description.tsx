@@ -3,7 +3,7 @@ import { type MouseEvent, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Markdown } from "@/components/markdown";
-import { setTaskDescription } from "@/lib/api";
+import { updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { m } from "@/paraglide/messages.js";
 
@@ -78,7 +78,8 @@ export function TaskDescription({
   const editHintId = useId();
   const [isEditing, setIsEditing] = useState(false);
   const save = useMutation({
-    mutationFn: (newDescription: string | null) => setTaskDescription(taskId, newDescription),
+    mutationFn: (newDescription: string | null) =>
+      updateTask(taskId, { description: newDescription }),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () =>
       toast.error(

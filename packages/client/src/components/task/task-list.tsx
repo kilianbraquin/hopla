@@ -15,7 +15,6 @@ import {
 } from "@/components/task/task-project-groups";
 import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
-import type { ActiveTaskStatus } from "@/components/task/task-status-controls";
 import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
@@ -37,10 +36,10 @@ import { formatDay } from "@/lib/format";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-display";
+import { type ActiveTaskStatus, LAST_RANKED_ACTIVE_STATUS } from "@/lib/task-statuses";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
-  LAST_RANKED_ACTIVE_STATUS,
   toTaskListQuery,
   useListedStatuses,
   useViewFilterControls,

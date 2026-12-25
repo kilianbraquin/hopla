@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import {
-  getProjectValue,
   TaskProjectLabel,
   TaskProjectOptions,
   useTaskProjectControls,
@@ -16,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Project, TaskDetails } from "@/lib/api";
+import { getProjectValue } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
 function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {

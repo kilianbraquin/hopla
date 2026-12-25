@@ -4,18 +4,9 @@ import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
-import {
-  getProjectValue,
-  parseProjectValue,
-  TaskProjectLabel,
-} from "@/components/task/task-project-controls";
+import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { TaskProjectSelectContent } from "@/components/task/task-project-select";
-import {
-  ACTIVE_STATUSES,
-  parseTaskStatus,
-  TaskStatusLabel,
-  TaskStatusOptions,
-} from "@/components/task/task-status-controls";
+import { TaskStatusLabel, TaskStatusOptions } from "@/components/task/task-status-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,9 +27,9 @@ import {
 } from "@/components/ui/select";
 import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { STATUS_LABELS } from "@/lib/format";
-import { useProjects } from "@/lib/projects";
+import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
+import { ACTIVE_STATUSES, parseTaskStatus, STATUS_LABELS } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";

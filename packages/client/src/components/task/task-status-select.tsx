@@ -1,6 +1,5 @@
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
 import {
-  ACTIVE_STATUSES,
   TaskStatusLabel,
   TaskStatusOptions,
   useTaskStatusControls,
@@ -14,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { TaskDetails, TaskStatus } from "@/lib/api";
-import { ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/format";
+import { ACTIVE_STATUSES, ARCHIVED_STATUSES, STATUS_LABELS } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 function StatusSelect({
