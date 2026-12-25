@@ -243,6 +243,7 @@
   "integration_jira_connection_description": "Hopla se connecte à Jira avec un token d'API de votre compte Atlassian et le garde dans votre trousseau macOS",
   "integration_jira_site": "Site",
   "integration_jira_site_placeholder": "votre-equipe.atlassian.net",
+  "integration_jira_site_not_found": "Ce site Jira n'existe pas, vérifiez son adresse",
   "integration_jira_site_unreachable": "Impossible de joindre ce site Jira",
   "integration_jira_email": "Email",
   "integration_jira_email_placeholder": "nom@entreprise.com",

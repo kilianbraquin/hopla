@@ -2,7 +2,10 @@ import { IconExternalLink } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
-import { ConnectionDot } from "@/components/settings/settings-integration";
+import {
+  ConnectionDot,
+  ConnectionFailureMessage,
+} from "@/components/settings/settings-integration";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,12 +30,14 @@ import { m } from "@/paraglide/messages.js";
 const API_TOKENS_URL = "https://id.atlassian.com/manage-profile/security/api-tokens";
 
 const SAVE_FAILURES: Record<JiraConnectionSaveFailure, string> = {
+  notFound: m.integration_jira_site_not_found(),
   refused: m.integration_jira_credentials_refused(),
   unreachable: m.integration_jira_site_unreachable(),
 };
 
 const STORED_CONNECTION_FAILURES: Record<Exclude<JiraConnectionStatus, "connected">, string> = {
   apiTokenMissing: m.integration_jira_connection_api_token_missing(),
+  notFound: m.integration_jira_site_not_found(),
   refused: m.integration_jira_connection_refused(),
   unreachable: m.integration_jira_site_unreachable(),
 };
@@ -118,7 +123,7 @@ function ConnectionForm({
             <Input
               id={id}
               placeholder={m.integration_jira_site_placeholder()}
-              aria-invalid={failure === "unreachable"}
+              aria-invalid={failure === "notFound" || failure === "unreachable"}
               value={site}
               onChange={(event) => setSite(event.target.value)}
             />
@@ -184,20 +189,30 @@ function ConnectionForm({
 
 function ConnectionSummary({ connection }: { connection: JiraConnection | null }) {
   if (connection === null) {
-    return <span className="min-w-0 flex-1 text-destructive">{m.integration_not_connected()}</span>;
+    return (
+      <ConnectionFailureMessage isUnreachable={false} className="min-w-0 flex-1 gap-2.5">
+        {m.integration_not_connected()}
+      </ConnectionFailureMessage>
+    );
   }
   if (connection.status !== "connected") {
     return (
-      <span className="min-w-0 flex-1 text-destructive">
+      <ConnectionFailureMessage
+        isUnreachable={connection.status === "unreachable"}
+        className="min-w-0 flex-1 gap-2.5"
+      >
         {STORED_CONNECTION_FAILURES[connection.status]}
-      </span>
+      </ConnectionFailureMessage>
     );
   }
   return (
-    <span className="flex min-w-0 flex-1 gap-1">
-      <span className="min-w-0 truncate">{connection.site}</span>
-      <span className="min-w-0 truncate text-muted-foreground">· {connection.email}</span>
-    </span>
+    <>
+      <ConnectionDot isConnected />
+      <span className="flex min-w-0 flex-1 gap-1">
+        <span className="min-w-0 truncate">{connection.site}</span>
+        <span className="min-w-0 truncate text-muted-foreground">· {connection.email}</span>
+      </span>
+    </>
   );
 }
 
@@ -214,7 +229,6 @@ export function JiraConnectionOption() {
 
   return (
     <>
-      <ConnectionDot isConnected={connection?.status === "connected"} />
       <ConnectionSummary connection={connection} />
       <Button
         variant={connection === null ? "default" : "outline"}

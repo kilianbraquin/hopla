@@ -1,5 +1,6 @@
 import {
   ConnectionDot,
+  ConnectionFailureMessage,
   ConnectionSection,
   ConnectionState,
   type SettingsIntegration,
@@ -24,16 +25,22 @@ const CONNECTION_FAILURES: Record<ConnectionFailure, string> = {
 function ConnectionSummary({ connection }: { connection: GithubConnection }) {
   if (connection.status !== "connected") {
     return (
-      <span className="min-w-0 flex-1 text-destructive">
+      <ConnectionFailureMessage
+        isUnreachable={connection.status === "unreachable"}
+        className="min-w-0 flex-1 gap-2.5"
+      >
         {CONNECTION_FAILURES[connection.status]}
-      </span>
+      </ConnectionFailureMessage>
     );
   }
   return (
-    <span className="flex min-w-0 flex-1 gap-1">
-      <span className="min-w-0 truncate">{connection.host}</span>
-      <span className="min-w-0 truncate text-muted-foreground">· {connection.login}</span>
-    </span>
+    <>
+      <ConnectionDot isConnected />
+      <span className="flex min-w-0 flex-1 gap-1">
+        <span className="min-w-0 truncate">{connection.host}</span>
+        <span className="min-w-0 truncate text-muted-foreground">· {connection.login}</span>
+      </span>
+    </>
   );
 }
 
@@ -50,7 +57,6 @@ function GithubConnectionOption() {
 
   return (
     <>
-      <ConnectionDot isConnected={isConnected} />
       <ConnectionSummary connection={connection} />
       {!isConnected && (
         <Button variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()}>
