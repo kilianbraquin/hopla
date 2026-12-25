@@ -5,7 +5,7 @@ import { STATUS_LABELS } from "@/lib/format";
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_COLOR_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG: "text-status-backlog! *:text-inherit!",
-  TODO: "text-status-todo! *:text-inherit!",
+  NEXT: "text-status-next! *:text-inherit!",
   IN_PROGRESS: "text-status-in-progress! *:text-inherit!",
   DONE: "text-status-done! *:text-inherit!",
   CANCELED: "text-status-canceled! *:text-inherit!",
@@ -56,7 +56,7 @@ function CutOutDisc({ disc, glyphOutline }: { disc: Disc; glyphOutline: string }
 function StatusShape({ status }: { status: TaskStatus }) {
   switch (status) {
     case "BACKLOG":
-    case "TODO":
+    case "NEXT":
       return <circle {...RING} />;
     case "IN_PROGRESS":
       return (

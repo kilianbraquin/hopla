@@ -60,7 +60,7 @@ export function formatElapsedTimeAgo(isoDateTime: string): string {
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   BACKLOG: m.status_backlog(),
-  TODO: m.status_todo(),
+  NEXT: m.status_next(),
   IN_PROGRESS: m.status_in_progress(),
   DONE: m.status_done(),
   CANCELED: m.status_canceled(),
