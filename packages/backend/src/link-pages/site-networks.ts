@@ -12,6 +12,7 @@ const UNRESOLVED_HOSTNAME_ERROR_CODES = ["ENOTFOUND", "EAI_AGAIN"];
 
 // The ranges that the IANA registries of special-purpose addresses give to the machine itself
 // and to the networks the web does not reach, each with the RFC that reserves it.
+// 198.18.0.0/15 (RFC 2544) is left out: some VPNs and proxies give its addresses to public sites.
 const PRIVATE_SUBNETS = [
   { network: "0.0.0.0", prefix: 8, family: "ipv4" }, // this network (RFC 791)
   { network: "10.0.0.0", prefix: 8, family: "ipv4" }, // private (RFC 1918)
@@ -20,15 +21,26 @@ const PRIVATE_SUBNETS = [
   { network: "169.254.0.0", prefix: 16, family: "ipv4" }, // link-local (RFC 3927)
   { network: "172.16.0.0", prefix: 12, family: "ipv4" }, // private (RFC 1918)
   { network: "192.168.0.0", prefix: 16, family: "ipv4" }, // private (RFC 1918)
-  { network: "::", prefix: 128, family: "ipv6" }, // unspecified (RFC 4291)
-  { network: "::1", prefix: 128, family: "ipv6" }, // loopback (RFC 4291)
+  // unspecified, loopback and the deprecated IPv4-compatible addresses (RFC 4291)
+  { network: "::", prefix: 96, family: "ipv6" },
+  { network: "64:ff9b:1::", prefix: 48, family: "ipv6" }, // NAT64 of a private network (RFC 8215)
+  { network: "2002::", prefix: 16, family: "ipv6" }, // 6to4, deprecated (RFC 7526)
   { network: "fc00::", prefix: 7, family: "ipv6" }, // unique local (RFC 4193)
   { network: "fe80::", prefix: 10, family: "ipv6" }, // link-local (RFC 4291)
+  { network: "fec0::", prefix: 10, family: "ipv6" }, // site-local, deprecated (RFC 3879)
 ] as const;
+
+// NAT64 (RFC 6052) writes an IPv4 address in the last 32 bits of this prefix. Its public
+// addresses are not refused: a network without IPv4 reaches the sites that only have IPv4 there.
+const NAT64_PREFIX = "64:ff9b::";
+const NAT64_PREFIX_LENGTH = 96;
 
 const privateAddresses = new BlockList();
 for (const { network, prefix, family } of PRIVATE_SUBNETS) {
   privateAddresses.addSubnet(network, prefix, family);
+  if (family === "ipv4") {
+    privateAddresses.addSubnet(`${NAT64_PREFIX}${network}`, NAT64_PREFIX_LENGTH + prefix, "ipv6");
+  }
 }
 
 function isPrivateAddress(address: string): boolean {

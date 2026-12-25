@@ -31,7 +31,13 @@ test.each([
   "http://[::]/",
   "http://[fd12:3456:789a::1]/",
   "http://[fe80::1]/",
+  "http://[fec0::1]/",
   "http://[::ffff:192.168.1.1]/",
+  "http://[::127.0.0.1]/",
+  "http://[2002:7f00:1::]/",
+  "http://[64:ff9b::10.0.0.5]/",
+  "http://[64:ff9b::192.168.1.1]/",
+  "http://[64:ff9b:1::1]/",
 ])("findSiteNetwork tells that the address of %s is private", async (url) => {
   expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("private");
 });
@@ -41,6 +47,8 @@ test.each([
   "http://172.32.0.1/",
   "http://100.128.0.1/",
   "https://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/",
+  "https://[::ffff:93.184.215.14]/",
+  "https://[64:ff9b::93.184.215.14]/",
 ])("findSiteNetwork tells that the address of %s is public", async (url) => {
   expect(await findSiteNetwork(new URL(url), refuseToLookUp)).toBe("public");
 });
