@@ -10,7 +10,7 @@ function isPolled(query: Query): boolean {
 }
 
 // A page tells itself that a read failed when it has nothing to show.
-function hasFailedRefresh(queryClient: QueryClient): boolean {
+function hasFailedRead(queryClient: QueryClient): boolean {
   return queryClient
     .getQueryCache()
     .findAll({ type: "active", predicate: isPolled })
@@ -22,24 +22,24 @@ function hasFailedRefresh(queryClient: QueryClient): boolean {
     );
 }
 
-export function useFailedRefreshToast(): void {
+export function useFailedReadToast(): void {
   const queryClient = useQueryClient();
-  const isRefreshFailed = useSyncExternalStore(
+  const isReadFailed = useSyncExternalStore(
     (onStoreChange) =>
       queryClient.getQueryCache().subscribe(notifyManager.batchCalls(onStoreChange)),
-    () => hasFailedRefresh(queryClient),
+    () => hasFailedRead(queryClient),
   );
 
   useEffect(() => {
-    if (!isRefreshFailed) {
+    if (!isReadFailed) {
       return;
     }
-    const toastId = toast.error(m.data_refresh_failed(), {
+    const toastId = toast.error(m.latest_data_load_failed(), {
       duration: Infinity,
       dismissible: false,
     });
     return () => {
       toast.dismiss(toastId);
     };
-  }, [isRefreshFailed]);
+  }, [isReadFailed]);
 }

@@ -8,7 +8,7 @@ import { TitleBar } from "@/components/layout/title-bar";
 import { Search } from "@/components/search";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useFailedRefreshToast } from "@/lib/failed-refresh";
+import { useFailedReadToast } from "@/lib/failed-read";
 import { useHasSettingsLoadFailed } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
@@ -23,7 +23,7 @@ export function AppLayout() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { pathname } = useLocation();
   const hasSettingsLoadFailed = useHasSettingsLoadFailed();
-  useFailedRefreshToast();
+  useFailedReadToast();
 
   return (
     <TooltipProvider delayDuration={TOOLTIP_DELAY_IN_MILLISECONDS}>
