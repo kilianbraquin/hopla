@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { DIALOG_SELECTOR, restoreFocus } from "@/lib/dialog-focus";
 import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import { ACTIVE_STATUSES, parseTaskStatus, STATUS_LABELS } from "@/lib/task-statuses";
@@ -35,7 +36,7 @@ import { m } from "@/paraglide/messages.js";
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
 
 function isAnotherDialogOpen(): boolean {
-  return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
+  return document.querySelector(DIALOG_SELECTOR) !== null;
 }
 
 function isModifiedEnter(event: KeyboardEvent): boolean {
@@ -183,7 +184,11 @@ export function NewTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} aria-describedby={undefined}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        onCloseAutoFocus={restoreFocus}
+      >
         <NewTaskForm save={createTask} onSaved={closeAndSelectTask} />
       </DialogContent>
     </Dialog>

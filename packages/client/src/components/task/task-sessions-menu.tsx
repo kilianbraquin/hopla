@@ -12,6 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
 import { hasClaudeCodeSession } from "@/lib/claude-session";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskSessionsMenu({ actors }: Pick<TaskDetails, "actors">) {
@@ -22,8 +23,7 @@ export function TaskSessionsMenu({ actors }: Pick<TaskDetails, "actors">) {
   return (
     <DropdownMenu>
       <Tooltip>
-        {/* The menu gives the focus back to the button when it closes, which would reopen the tooltip. */}
-        <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="text-muted-foreground tabular-nums">
               <IconHistory aria-hidden />

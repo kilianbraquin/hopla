@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { formatTaskReference } from "@/lib/task-reference";
@@ -69,7 +70,6 @@ function TaskDialog({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const elementFocusedBeforeOpeningRef = useRef<Element | null>(null);
   const { data: task, error } = useQuery(taskQueryOptions(taskId));
 
   return (
@@ -90,17 +90,18 @@ function TaskDialog({
         // is resized.
         className="@container flex h-[calc(100svh-(--spacing(8)))] max-h-200 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 transition-none sm:max-w-180 lg:max-w-250"
         onOpenAutoFocus={(event) => {
-          elementFocusedBeforeOpeningRef.current = document.activeElement;
           // Focusing the first button of the dialog would open its tooltip.
           event.preventDefault();
           dialogRef.current?.focus();
         }}
         onCloseAutoFocus={() => {
-          // A dialog without a trigger gives the focus back to nothing. The row of its task comes
-          // first, as it is no longer the one that opened it once another task was selected.
-          const elementToFocus = findRowLink(taskId) ?? elementFocusedBeforeOpeningRef.current;
-          if (elementToFocus instanceof HTMLElement) {
-            elementToFocus.focus();
+          // The row of the task comes first, as it is no longer the one that opened the dialog once
+          // another task was selected.
+          const rowLink = findRowLink(taskId);
+          if (rowLink === undefined) {
+            restoreFocus();
+          } else {
+            rowLink.focus();
           }
         }}
         onEscapeKeyDown={(event) => {

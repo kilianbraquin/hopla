@@ -24,6 +24,7 @@ import {
   type JiraConnectionStatus,
   updateJiraConnection,
 } from "@/lib/api";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { jiraConnectionQueryOptions, useJiraConnection } from "@/lib/jira-connection";
 import { m } from "@/paraglide/messages.js";
 
@@ -230,7 +231,7 @@ export function JiraConnectionOption() {
         {connection === null ? m.integration_jira_connection_connect() : m.action_edit()}
       </Button>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent showCloseButton={false}>
+        <DialogContent showCloseButton={false} onCloseAutoFocus={restoreFocus}>
           <ConnectionForm connection={connection} onSaved={() => setIsDialogOpen(false)} />
         </DialogContent>
       </Dialog>

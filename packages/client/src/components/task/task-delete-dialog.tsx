@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deleteTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskDeleteDialog({
@@ -32,7 +33,7 @@ export function TaskDeleteDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={restoreFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{m.task_delete_title()}</AlertDialogTitle>
           <AlertDialogDescription>

@@ -24,6 +24,7 @@ import {
 import { fetchTasks, NotFoundError, type TaskFilters, type TaskSummary } from "@/lib/api";
 import { useProjects } from "@/lib/projects";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { useIsInboxAvailable } from "@/lib/inbox";
 import { INBOX_PAGE } from "@/lib/inbox-page";
 import type { MainPage } from "@/lib/main-page";
@@ -313,7 +314,11 @@ export function Search({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="top-1/3 translate-y-0 overflow-hidden p-0">
+      <DialogContent
+        showCloseButton={false}
+        className="top-1/3 translate-y-0 overflow-hidden p-0"
+        onCloseAutoFocus={restoreFocus}
+      >
         <DialogHeader className="sr-only">
           <DialogTitle>{m.search_title()}</DialogTitle>
           <DialogDescription>{m.search_description()}</DialogDescription>

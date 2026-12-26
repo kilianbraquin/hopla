@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { m } from "@/paraglide/messages.js";
 
 type SingleFieldFormProps = {
@@ -88,7 +89,11 @@ export function SingleFieldDialog({
 }: SingleFieldFormProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} aria-describedby={undefined}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        onCloseAutoFocus={restoreFocus}
+      >
         <SingleFieldForm {...form} onSaved={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
