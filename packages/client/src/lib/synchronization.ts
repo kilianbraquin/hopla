@@ -10,6 +10,7 @@ const SYNCHRONIZATION_MUTATION_KEY = ["synchronization"];
 type SynchronizationFailure = {
   integrationId: SynchronizedIntegrationId;
   isUnreachable: boolean;
+  isFixableInSettings: boolean;
   label: string;
 };
 
@@ -27,7 +28,9 @@ export function listSynchronizationFailures(
     const label = isUnreachable
       ? m.synchronization_unreachable({ name })
       : m.synchronization_failed({ name });
-    return [{ integrationId, isUnreachable, label }];
+    // The backend tells a failure it does not expect as `failed`: its log alone tells what to fix.
+    const isFixableInSettings = !isUnreachable && status !== "failed";
+    return [{ integrationId, isUnreachable, isFixableInSettings, label }];
   });
 }
 

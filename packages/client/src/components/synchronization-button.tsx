@@ -81,10 +81,10 @@ function SynchronizationTooltip({
   }
   return (
     <ul>
-      {failures.map(({ integrationId, isUnreachable, label }) => (
+      {failures.map(({ integrationId, isFixableInSettings, label }) => (
         <li key={integrationId}>
           {label}
-          {!isUnreachable && ` · ${m.synchronization_check_connection()}`}
+          {isFixableInSettings && ` · ${m.synchronization_check_connection()}`}
         </li>
       ))}
     </ul>
