@@ -11,7 +11,8 @@ export function TaskReferenceCopyButton({
 }: { taskId: number } & Pick<ComponentProps<"button">, "className" | "children">) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
+      {/* The menu of a row gives the focus back to the button it was opened on, which would reopen its tooltip. */}
+      <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
         <button
           type="button"
           className={cn(
