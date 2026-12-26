@@ -13,11 +13,11 @@ const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
 };
 
 // The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
-// resolves it in its own font, where `ch` is the width of a digit: the pixel makes up for the hash, which is wider.
+// resolves it in its own font, where `ch` is a little wider than its tabular digits.
 export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): CSSProperties {
   const longestReferenceLength = Math.max(...tasks.map((task) => `#${task.id}`.length));
   return {
-    "--task-reference-pill-width": `calc(${longestReferenceLength}ch + var(--spacing) * 3 + 1px)`,
+    "--task-reference-pill-width": `calc(${longestReferenceLength}ch + var(--spacing) * 3)`,
   } as CSSProperties;
 }
 
