@@ -6,11 +6,14 @@ import { backUpDatabaseBeforeMigration, runDailyBackup } from "./database/backup
 import { listPendingMigrationNames, openDatabase } from "./database/client.ts";
 import { requireBackendPort, requireEnvironmentVariable } from "./environment.ts";
 import { isTestedNodeVersion, TESTED_NODE_MAJOR } from "./node-version.ts";
+import {
+  isSynchronizationDue,
+  SYNCHRONIZATION_CHECK_INTERVAL_IN_MILLISECONDS,
+} from "./synchronization/schedule.ts";
 import { createSynchronizer } from "./synchronization/synchronizer.ts";
 
 export const BACKEND_HOSTNAME = "127.0.0.1";
 const BACKUP_INTERVAL_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
-const SYNCHRONIZATION_INTERVAL_IN_MILLISECONDS = 5 * 60 * 1000;
 
 export async function startBackend(): Promise<void> {
   // `node:sqlite`, a release candidate, can change with a major of Node. Another major is not
@@ -54,7 +57,11 @@ export async function startBackend(): Promise<void> {
   }
 
   synchronizeInBackground();
-  setInterval(synchronizeInBackground, SYNCHRONIZATION_INTERVAL_IN_MILLISECONDS);
+  setInterval(() => {
+    if (isSynchronizationDue(synchronizer.getLastSynchronization())) {
+      synchronizeInBackground();
+    }
+  }, SYNCHRONIZATION_CHECK_INTERVAL_IN_MILLISECONDS);
 
   serve({ fetch: app.fetch, hostname: BACKEND_HOSTNAME, port }, (info) => {
     console.log(`Hopla backend listening on http://${info.address}:${info.port}`);
