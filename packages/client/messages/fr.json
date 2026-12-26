@@ -286,6 +286,7 @@
   "action_synchronize": "Actualiser",
   "synchronization_refresh": "Actualiser (mis à jour {elapsed})",
   "synchronization_failed": "Impossible de récupérer les nouveautés de {name}",
+  "synchronization_check_connection": "Vérifiez la connexion dans les réglages",
   "synchronization_unreachable": "Impossible de joindre {name}",
   "integrations_synchronize_failed": "Impossible d'actualiser",
   "inbox_integration_check": "Vérifier la connexion",

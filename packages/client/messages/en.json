@@ -286,6 +286,7 @@
   "action_synchronize": "Refresh",
   "synchronization_refresh": "Refresh (updated {elapsed})",
   "synchronization_failed": "Couldn't get the latest from {name}",
+  "synchronization_check_connection": "Check the connection in the settings",
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_integration_check": "Check the connection",
