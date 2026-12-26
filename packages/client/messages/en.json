@@ -49,6 +49,8 @@
   "tasks_load_failed": "Couldn't load the tasks",
   "task_list_empty_title": "No tasks",
   "task_list_empty_description": "Tasks created by you or your agent will show up here",
+  "backlog_hide": "Hide the backlog",
+  "backlog_show": "Show the backlog",
   "task_list_none_in_progress_or_next": "No tasks in progress or next",
   "archive_empty_description": "Done and canceled tasks will show up here",
   "project_empty_description": "Tasks of this project will show up here",

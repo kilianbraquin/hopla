@@ -49,6 +49,8 @@
   "tasks_load_failed": "Impossible de charger les tâches",
   "task_list_empty_title": "Aucune tâche",
   "task_list_empty_description": "Les tâches créées par vous ou votre agent s'afficheront ici",
+  "backlog_hide": "Masquer le backlog",
+  "backlog_show": "Afficher le backlog",
   "task_list_none_in_progress_or_next": "Aucune tâche en cours ou prioritaire",
   "archive_empty_description": "Les tâches terminées ou annulées s'afficheront ici",
   "project_empty_description": "Les tâches de ce projet s'afficheront ici",
