@@ -2,9 +2,9 @@
 
 Personal task tracker that coding agents write through an MCP server, with a web client to see what to do next. The data stays in a local SQLite file.
 
-![The tasks of a project in the web client](docs/project.jpg)
+![The tasks of a project in the web client](docs/project.webp)
 
-![A task with its description and its links](docs/task.jpg)
+![A task with its description and its links](docs/task.webp)
 
 ## What Hopla is
 
