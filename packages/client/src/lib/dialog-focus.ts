@@ -3,13 +3,27 @@ const ROOT_SELECTOR = "#root";
 
 const lastFocusedElements = new WeakMap<Element, HTMLElement>();
 
-// The focus in a menu, which is outside the root and the dialogs, is left out: the menu is gone by the
-// time the dialog it opened closes.
+// A menu is in neither, so that the focus it takes is left out: it is gone by the time the dialog it
+// opened closes.
+function findDialogOrRoot(element: Element): Element | null {
+  return element.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
+}
+
 document.addEventListener("focusin", ({ target }) => {
   if (target instanceof HTMLElement) {
-    const dialogOrRoot = target.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
+    const dialogOrRoot = findDialogOrRoot(target);
     if (dialogOrRoot !== null) {
       lastFocusedElements.set(dialogOrRoot, target);
+    }
+  }
+});
+
+// Giving the focus back to a field the user left would write the next shortcut in it.
+document.addEventListener("focusout", ({ target, relatedTarget }) => {
+  if (target instanceof HTMLElement && relatedTarget === null) {
+    const dialogOrRoot = findDialogOrRoot(target);
+    if (dialogOrRoot !== null) {
+      lastFocusedElements.delete(dialogOrRoot);
     }
   }
 });
