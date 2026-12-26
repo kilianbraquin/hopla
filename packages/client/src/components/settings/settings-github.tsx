@@ -44,17 +44,19 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
 function GithubConnectionOption() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
 
-  if (error !== null) {
-    return <p className="text-destructive">{m.integration_github_connection_load_failed()}</p>;
-  }
+  const loadFailureMessage = (
+    <p className="min-w-0 flex-1 text-destructive">
+      {m.integration_github_connection_load_failed()}
+    </p>
+  );
   if (connection === undefined) {
-    return <Skeleton className="h-5 w-52" aria-hidden />;
+    return error === null ? <Skeleton className="h-5 w-52" aria-hidden /> : loadFailureMessage;
   }
   const isConnected = connection.status === "connected";
 
   return (
     <>
-      <ConnectionSummary connection={connection} />
+      {error === null ? <ConnectionSummary connection={connection} /> : loadFailureMessage}
       {!isConnected && (
         <Button variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()}>
           {m.integration_github_connection_check()}
