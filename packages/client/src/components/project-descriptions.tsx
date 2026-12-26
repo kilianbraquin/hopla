@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useState } from "react";
-import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { type Project, updateProject } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useDraft } from "@/lib/draft";
 import { m } from "@/paraglide/messages.js";
 
 // The limit the backend gives a description, which the client cannot read from it.
@@ -24,7 +24,13 @@ function DescriptionField({
   onClose: () => void;
   onCloseFromKeyboard: () => void;
 }) {
-  const [draft, setDraft] = useState(description);
+  const { draft, changeDraft, saveDraft, discardDraft } = useDraft((typedDescription) => {
+    const newDescription = typedDescription.trim();
+    if (newDescription !== description) {
+      onSave(newDescription);
+    }
+  });
+  const shownDescription = draft ?? description;
 
   return (
     <div className="grid min-w-0">
@@ -37,17 +43,14 @@ function DescriptionField({
           DESCRIPTION_CLASS_NAME,
           "block field-sizing-content resize-none bg-muted outline-none placeholder:text-muted-foreground/70",
         )}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        value={shownDescription}
+        onChange={(event) => changeDraft(event.target.value)}
         onFocus={(event) => {
           const end = event.currentTarget.value.length;
           event.currentTarget.setSelectionRange(end, end);
         }}
         onBlur={() => {
-          const newDescription = draft.trim();
-          if (newDescription !== description) {
-            onSave(newDescription);
-          }
+          saveDraft();
           onClose();
         }}
         onKeyDown={(event) => {
@@ -56,16 +59,15 @@ function DescriptionField({
             event.currentTarget.blur();
           }
           if (event.key === "Escape") {
-            // The blur must find the saved description, which it does not save again.
-            flushSync(() => setDraft(description));
+            discardDraft();
             onCloseFromKeyboard();
             event.currentTarget.blur();
           }
         }}
       />
-      {draft.length >= COUNT_SHOWN_FROM_LENGTH_IN_CHARACTERS && (
+      {shownDescription.length >= COUNT_SHOWN_FROM_LENGTH_IN_CHARACTERS && (
         <p className="mt-1 px-1.5 text-right text-xs text-muted-foreground tabular-nums">
-          {draft.length} / {DESCRIPTION_MAX_LENGTH_IN_CHARACTERS}
+          {shownDescription.length} / {DESCRIPTION_MAX_LENGTH_IN_CHARACTERS}
         </p>
       )}
     </div>

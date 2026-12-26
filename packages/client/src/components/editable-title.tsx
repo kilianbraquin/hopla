@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { flushSync } from "react-dom";
 import { WrappingTextField } from "@/components/wrapping-text-field";
+import { useDraft } from "@/lib/draft";
 
 export function EditableTitle({
   title,
@@ -13,26 +12,19 @@ export function EditableTitle({
   onSave: (title: string) => void;
   className?: string;
 }) {
-  // The draft only lasts while the field has the focus, so that the polling never overwrites it.
-  const [draft, setDraft] = useState<string | null>(null);
-
-  function saveDraft() {
-    if (draft === null) {
-      return;
-    }
-    const newTitle = draft.trim();
-    setDraft(null);
+  const { draft, changeDraft, saveDraft, discardDraft } = useDraft((typedTitle) => {
+    const newTitle = typedTitle.trim();
     if (newTitle !== "" && newTitle !== title) {
       onSave(newTitle);
     }
-  }
+  });
 
   return (
     <WrappingTextField
       className={className}
       label={label}
       value={draft ?? title}
-      onChange={setDraft}
+      onChange={changeDraft}
       onBlur={saveDraft}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
@@ -40,8 +32,7 @@ export function EditableTitle({
           event.currentTarget.blur();
         }
         if (event.key === "Escape") {
-          // The blur must find no draft left to save.
-          flushSync(() => setDraft(null));
+          discardDraft();
           event.currentTarget.blur();
         }
       }}
