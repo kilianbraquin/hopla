@@ -1,9 +1,35 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { synchronizeInbox } from "@/lib/api";
+import { type Synchronization, synchronizeInbox } from "@/lib/api";
+import { LINK_SERVICES } from "@/lib/link-services";
+import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 const SYNCHRONIZATION_MUTATION_KEY = ["synchronization"];
+
+type SynchronizationFailure = {
+  integrationId: SynchronizedIntegrationId;
+  isUnreachable: boolean;
+  label: string;
+};
+
+export function listSynchronizationFailures(
+  synchronization: Synchronization | null,
+  integrationIds: SynchronizedIntegrationId[],
+): SynchronizationFailure[] {
+  return integrationIds.flatMap((integrationId) => {
+    const status = synchronization?.[integrationId];
+    if (status === undefined || status === "synchronized") {
+      return [];
+    }
+    const { name } = LINK_SERVICES[integrationId];
+    const isUnreachable = status === "unreachable";
+    const label = isUnreachable
+      ? m.synchronization_unreachable({ name })
+      : m.synchronization_failed({ name });
+    return [{ integrationId, isUnreachable, label }];
+  });
+}
 
 export function useSynchronizationMutation() {
   const queryClient = useQueryClient();

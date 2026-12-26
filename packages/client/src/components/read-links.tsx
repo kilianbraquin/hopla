@@ -8,6 +8,7 @@ import {
 } from "@/lib/synchronized-integrations";
 
 export type ReadLink = {
+  integrationId: SynchronizedIntegrationId;
   url: string;
   renderRow: (props: Omit<ReadLinkProps, "url">) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;

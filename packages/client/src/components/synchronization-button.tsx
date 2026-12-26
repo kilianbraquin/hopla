@@ -1,11 +1,16 @@
 import { IconRefresh } from "@tabler/icons-react";
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Synchronization } from "@/lib/api";
 import { formatElapsedTimeAgo } from "@/lib/format";
-import { useIsSynchronizing, useSynchronizationMutation } from "@/lib/synchronization";
+import {
+  listSynchronizationFailures,
+  useIsSynchronizing,
+  useSynchronizationMutation,
+} from "@/lib/synchronization";
+import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 function SynchronizationTooltipButton({
@@ -13,7 +18,10 @@ function SynchronizationTooltipButton({
   size,
   className,
   children,
-}: { tooltip: string } & Pick<ComponentProps<typeof Button>, "size" | "className" | "children">) {
+}: { tooltip: ReactNode } & Pick<
+  ComponentProps<typeof Button>,
+  "size" | "className" | "children"
+>) {
   const synchronize = useSynchronizationMutation();
   // A synchronization asked for elsewhere, such as the one the inbox asks for on its own, turns
   // the button as well.
@@ -57,14 +65,42 @@ export function SynchronizationButton({
   );
 }
 
-export function SynchronizationIconButton({
+function SynchronizationTooltip({
   synchronization,
+  integrationIds,
 }: {
   synchronization: Synchronization | null;
+  integrationIds: SynchronizedIntegrationId[];
 }) {
-  const tooltip =
-    synchronization === null
-      ? m.action_synchronize()
-      : m.synchronization_refresh({ elapsed: formatElapsedTimeAgo(synchronization.finishedAt) });
-  return <SynchronizationTooltipButton tooltip={tooltip} size="icon-sm" />;
+  if (synchronization === null) {
+    return m.action_synchronize();
+  }
+  const failures = listSynchronizationFailures(synchronization, integrationIds);
+  if (failures.length === 0) {
+    return m.synchronization_refresh({ elapsed: formatElapsedTimeAgo(synchronization.finishedAt) });
+  }
+  return (
+    <ul>
+      {failures.map(({ integrationId, label }) => (
+        <li key={integrationId}>{label}</li>
+      ))}
+    </ul>
+  );
+}
+
+export function SynchronizationIconButton({
+  synchronization,
+  integrationIds,
+}: {
+  synchronization: Synchronization | null;
+  integrationIds: SynchronizedIntegrationId[];
+}) {
+  return (
+    <SynchronizationTooltipButton
+      tooltip={
+        <SynchronizationTooltip synchronization={synchronization} integrationIds={integrationIds} />
+      }
+      size="icon-sm"
+    />
+  );
 }
