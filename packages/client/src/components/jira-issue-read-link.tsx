@@ -12,6 +12,5 @@ export function findJiraIssueReadLink(url: string): ReadLink | null {
     url,
     renderRow: (props) => <JiraIssueLinkRow {...props} url={url} issueKey={issueKey} />,
     renderTaskSuggestionDetails: () => <JiraIssueDetails url={url} issueKey={issueKey} />,
-    suggestedTaskTitle: null,
   };
 }

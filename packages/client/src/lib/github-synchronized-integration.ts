@@ -1,9 +1,11 @@
+import { findGithubPullRequest } from "@hopla/backend/link-addresses";
 import type { GithubPullRequest } from "@/lib/api";
 import {
   GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
   GITHUB_PULL_REQUEST_STATUS_ICONS,
   GITHUB_PULL_REQUEST_STATUS_LABELS,
 } from "@/lib/github-pull-requests";
+import { formatGithubPullRequestReference } from "@/lib/links";
 import type { SynchronizedIntegration } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -26,4 +28,10 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
   commentsSignalLabelInSentence: m.signal_pull_request_comment_in_sentence(),
   taskSuggestionsTitle: m.inbox_pull_requests_to_review(),
   taskSuggestionsDescription: m.inbox_pull_requests_to_review_in_sentence(),
+  getCreatedTaskTitle: ({ url, title }) => {
+    const reference = findGithubPullRequest(url);
+    return reference === null
+      ? title
+      : m.inbox_review_task_title({ pullRequest: formatGithubPullRequestReference(reference) });
+  },
 };
