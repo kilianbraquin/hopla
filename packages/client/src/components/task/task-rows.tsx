@@ -1,16 +1,13 @@
 import { cn } from "cn";
-import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
+import { TaskReferencePill } from "@/components/task/task-reference-pill";
 import { TaskSignals } from "@/components/task/task-signals";
 import type { Signal, TaskSummary } from "@/lib/api";
 import { findSignalsOfTask, useInbox } from "@/lib/inbox";
 import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
+import { STATUS_LABELS } from "@/lib/task-statuses";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-
-// As tall as a line of the title, so that the status icon stays on its first line. With a line of
-// 20px and a row of 32px, the icon falls on whole pixels.
-const FIRST_LINE_CLASS_NAME = "h-5 items-center";
 
 const TaskListItem = memo(function TaskListItem({
   task,
@@ -35,29 +32,34 @@ const TaskListItem = memo(function TaskListItem({
 
   return (
     // A touch screen opens the menu from a long press, which sends no contextmenu event.
-    <div role="listitem" className="-mx-2" onContextMenu={targetMenu} onPointerDown={targetMenu}>
+    <div
+      role="listitem"
+      data-state={hasMenuOpen ? "open" : undefined}
+      className="relative -mx-2 flex items-start gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-100 hover:bg-muted/50 data-[state=open]:bg-muted"
+      onContextMenu={targetMenu}
+      onPointerDown={targetMenu}
+    >
+      <TaskReferencePill task={task} />
+      {/* The link covers the row, under the pill: a button inside a link would not be valid. */}
       <Link
         to={{ search: selectedTaskSearch }}
-        data-state={hasMenuOpen ? "open" : undefined}
-        className="flex items-start gap-3 rounded-md px-2 py-1.5 text-sm outline-none transition-colors duration-100 hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-muted"
+        className="min-w-0 flex-1 outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
       >
-        <LabelledStatusIcon status={task.status} className={FIRST_LINE_CLASS_NAME} />
-        <span className="min-w-0 flex-1">
-          <span className="block leading-5 wrap-break-word">
-            {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
-            <span className={cn("mr-2", signals.length > 0 && "font-medium")}>{task.title}</span>
-            {task.tags.map((tag) => (
-              <span
-                key={tag.id}
-                className="mr-1 inline-block rounded-full border px-1.5 text-[11px] leading-4 text-muted-foreground"
-              >
-                {tag.name}
-              </span>
-            ))}
-          </span>
-          {renderLineUnderTitle?.(task)}
-          {signals.length > 0 && <TaskSignals signals={signals} />}
+        <span className="sr-only">{STATUS_LABELS[task.status]}</span>
+        <span className="block leading-5 wrap-break-word">
+          {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
+          <span className={cn("mr-2", signals.length > 0 && "font-medium")}>{task.title}</span>
+          {task.tags.map((tag) => (
+            <span
+              key={tag.id}
+              className="mr-1 inline-block rounded-full border px-1.5 text-[11px] leading-4 text-muted-foreground"
+            >
+              {tag.name}
+            </span>
+          ))}
         </span>
+        {renderLineUnderTitle?.(task)}
+        {signals.length > 0 && <TaskSignals signals={signals} />}
       </Link>
     </div>
   );

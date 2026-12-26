@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
+import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import type { Project, TaskSummary } from "@/lib/api";
 
@@ -53,7 +54,10 @@ export function TaskProjectGroups({
   renderLineUnderTitle?: (task: TaskSummary) => ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-10">
+    <div
+      className="flex flex-col gap-10"
+      style={taskReferencePillWidthStyle(taskGroups.flatMap((taskGroup) => taskGroup.tasks))}
+    >
       {taskGroups.map((taskGroup) => (
         <TaskGroupRows
           key={taskGroup.headerProject === null ? "without-header" : taskGroup.headerProject.id}
