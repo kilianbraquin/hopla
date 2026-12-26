@@ -7,7 +7,6 @@ paths:
   - "packages/backend/src/integrations/{link-observation-schemas,link-comments-schema}.ts"
   - "packages/backend/src/integrations/*/link-observation-schemas.ts"
   - "packages/backend/tests/synchronizer.test.ts"
-  - "packages/backend/tests/synchronization/**"
 ---
 
 # Synchronization
