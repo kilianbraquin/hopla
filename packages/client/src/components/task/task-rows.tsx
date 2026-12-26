@@ -39,7 +39,11 @@ const TaskListItem = memo(function TaskListItem({
       onContextMenu={targetMenu}
       onPointerDown={targetMenu}
     >
-      <TaskReferencePill task={task} />
+      {/* The area of the pill that reacts to a click is as tall as a row of one line, which the pill is not. */}
+      <TaskReferencePill
+        task={task}
+        className="relative z-10 before:absolute before:inset-x-0 before:-inset-y-1.5"
+      />
       {/* The link covers the row, under the pill: a button inside a link would not be valid. */}
       <Link
         to={{ search: selectedTaskSearch }}

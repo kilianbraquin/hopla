@@ -21,14 +21,20 @@ export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): C
   } as CSSProperties;
 }
 
-export function TaskReferencePill({ task }: { task: Pick<TaskSummary, "id" | "status"> }) {
+export function TaskReferencePill({
+  task,
+  className,
+}: {
+  task: Pick<TaskSummary, "id" | "status">;
+  className?: string;
+}) {
   return (
     <TaskReferenceCopyButton
       taskId={task.id}
       className={cn(
-        // The area that reacts to a click is as tall as a row of one line, which the pill is not.
-        "relative z-10 h-5 min-w-(--task-reference-pill-width) shrink-0 cursor-pointer rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset before:absolute before:inset-x-0 before:-inset-y-1.5",
+        "h-5 min-w-(--task-reference-pill-width) shrink-0 cursor-pointer rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset",
         STATUS_CLASS_NAMES[task.status],
+        className,
       )}
     >
       #{task.id}

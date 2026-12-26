@@ -213,7 +213,7 @@ export function useListedStatuses() {
 
   return {
     isBacklogListed,
-    listedStatuses: isBacklogListed ? [...ACTIVE_STATUSES] : ACTIVE_STATUSES_WITHOUT_BACKLOG,
+    listedStatuses: isBacklogListed ? ACTIVE_STATUSES : ACTIVE_STATUSES_WITHOUT_BACKLOG,
     onBacklogToggle: toggleBacklog,
   };
 }

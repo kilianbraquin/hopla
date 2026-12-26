@@ -3,7 +3,6 @@ import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-
 import { useState, type ReactNode } from "react";
 import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader } from "@/components/layout/page-header";
-import { ProjectIcon } from "@/components/project-icon";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { TaskBacklogToggle } from "@/components/task/task-backlog-toggle";
 import { TaskFilterChips } from "@/components/task/task-filter-chips";
@@ -16,6 +15,7 @@ import {
   type TaskGroup,
   TaskGroups,
 } from "@/components/task/task-groups";
+import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
 import {
@@ -72,9 +72,8 @@ function renderProject({ project }: TaskSummary) {
     return null;
   }
   return (
-    <span className="flex h-5 max-w-40 shrink-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0">
-      <ProjectIcon project={project} />
-      <span className="min-w-0 truncate @max-2xl/page-column:sr-only">{project.name}</span>
+    <span className="flex h-5 max-w-40 shrink-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0 @max-2xl/page-column:[&>span]:sr-only">
+      <TaskProjectLabel project={project} />
     </span>
   );
 }

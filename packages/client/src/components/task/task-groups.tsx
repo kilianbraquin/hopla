@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ProjectIcon } from "@/components/project-icon";
+import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import type { Project, TaskSummary } from "@/lib/api";
@@ -21,8 +21,7 @@ function ProjectHeader({ project }: { project: Project }) {
         to={`/projects/${project.id}`}
         className="flex items-center gap-2 rounded-sm text-lg leading-6 font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-5 [&>svg]:shrink-0"
       >
-        <ProjectIcon project={project} />
-        <span className="min-w-0 truncate">{project.name}</span>
+        <TaskProjectLabel project={project} />
       </Link>
     </h2>
   );
@@ -69,17 +68,12 @@ export function TaskGroups({
       className={cn("flex flex-col gap-10", className)}
       style={taskReferencePillWidthStyle(taskGroups.flatMap((taskGroup) => taskGroup.tasks))}
     >
-      {taskGroups.map(({ key, header, tasks }) => {
-        const rows = <TaskRows tasks={tasks} renderRowEnd={renderRowEnd} />;
-        return header === null ? (
-          <Fragment key={key}>{rows}</Fragment>
-        ) : (
-          <section key={key}>
-            {header}
-            {rows}
-          </section>
-        );
-      })}
+      {taskGroups.map(({ key, header, tasks }) => (
+        <section key={key}>
+          {header}
+          <TaskRows tasks={tasks} renderRowEnd={renderRowEnd} />
+        </section>
+      ))}
     </div>
   );
 }

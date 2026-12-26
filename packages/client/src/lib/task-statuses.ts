@@ -9,7 +9,7 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
   CANCELED: m.status_canceled(),
 };
 
-export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satisfies TaskStatus[];
+export const ACTIVE_STATUSES: TaskStatus[] = ["BACKLOG", "NEXT", "IN_PROGRESS"];
 
 export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];
 
