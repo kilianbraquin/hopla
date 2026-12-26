@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.13.0](https://github.com/kilianbraquin/hopla/compare/v1.12.1...v1.13.0) (2026-12-26)
+
+
+### Features
+
+* show the reference of a task in the lists, toggle the backlog and group the archive by day ([#115](https://github.com/kilianbraquin/hopla/issues/115)) ([c4c404f](https://github.com/kilianbraquin/hopla/commit/c4c404f6f4fa50a2f63b476ed68c6e1392c565af))
+* title a task created from a pull request as its review ([#117](https://github.com/kilianbraquin/hopla/issues/117)) ([f6225d6](https://github.com/kilianbraquin/hopla/commit/f6225d62d99fba10ba8ce92db5a06d65d1dae078))
+
+
+### Bug Fixes
+
+* give the focus back to what opened a dialog when it closes ([#113](https://github.com/kilianbraquin/hopla/issues/113)) ([8006242](https://github.com/kilianbraquin/hopla/commit/8006242447c1850e1ceb7ca34a476ece15598952))
+
 ## [1.12.1](https://github.com/kilianbraquin/hopla/compare/v1.12.0...v1.12.1) (2026-12-26)
 
 
