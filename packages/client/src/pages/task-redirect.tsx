@@ -17,11 +17,10 @@ export function TaskRedirect() {
   if (error instanceof NotFoundError) {
     return <PageMessage className="text-muted-foreground">{m.task_not_found()}</PageMessage>;
   }
-  if (error !== null) {
-    return <PageMessage className="text-destructive">{m.task_load_failed()}</PageMessage>;
-  }
   if (task === undefined) {
-    return null;
+    return error === null ? null : (
+      <PageMessage className="text-destructive">{m.task_load_failed()}</PageMessage>
+    );
   }
 
   const viewPath =

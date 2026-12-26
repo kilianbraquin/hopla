@@ -40,7 +40,7 @@ function ProjectDeleteConfirmation({ project }: { project: Project }) {
     onError: () => toast.error(m.project_delete_failed()),
   });
   const projectTaskFilters: TaskFilters = { projectId: project.id };
-  const { data: projectTasks, error } = useQuery({
+  const { data: projectTasks, isLoadingError } = useQuery({
     queryKey: ["tasks", projectTaskFilters],
     queryFn: () => fetchTasks(projectTaskFilters),
     // Once the project is deleted, listing its tasks again could only fail.
@@ -51,13 +51,13 @@ function ProjectDeleteConfirmation({ project }: { project: Project }) {
     <>
       <AlertDialogHeader>
         <AlertDialogTitle>{m.project_delete_title()}</AlertDialogTitle>
-        {error === null ? (
-          <AlertDialogDescription>
-            {projectTasks !== undefined && describeDeletion(project, projectTasks.length)}
-          </AlertDialogDescription>
-        ) : (
+        {isLoadingError ? (
           <AlertDialogDescription className="text-destructive">
             {m.project_load_failed()}
+          </AlertDialogDescription>
+        ) : (
+          <AlertDialogDescription>
+            {projectTasks !== undefined && describeDeletion(project, projectTasks.length)}
           </AlertDialogDescription>
         )}
       </AlertDialogHeader>

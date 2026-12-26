@@ -136,19 +136,22 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
     data: readTask,
     error,
     isLoading,
+    isLoadingError,
   } = useQuery(taskQueryOptions(isMissingFromActiveTasks ? String(namedTaskId) : undefined));
-  const namedTask: ListedTask | undefined = activeTask ?? (error === null ? readTask : undefined);
+  const isNamedTaskNotFound = error instanceof NotFoundError;
+  const namedTask: ListedTask | undefined =
+    activeTask ?? (isNamedTaskNotFound ? undefined : readTask);
 
   return {
     namedTask,
     isNamedTaskLoading: isLoading,
-    hasNamedTaskLoadFailed: error !== null && !(error instanceof NotFoundError),
+    hasNamedTaskLoadFailed: isLoadingError && !isNamedTaskNotFound,
   };
 }
 
 // The task of a merged pull request is usually archived, which the active tasks leave out.
 function usePullRequestTasks(pullRequestNumber: number | null) {
-  const { data, error, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError } = useQuery({
     queryKey: ["tasks", { pullRequestNumber }],
     queryFn:
       pullRequestNumber === null || !isPositiveSafeInteger(pullRequestNumber)
@@ -159,7 +162,7 @@ function usePullRequestTasks(pullRequestNumber: number | null) {
   return {
     pullRequestTasks: data ?? [],
     arePullRequestTasksLoading: isLoading,
-    hasPullRequestTasksLoadFailed: error !== null,
+    hasPullRequestTasksLoadFailed: isLoadingError,
   };
 }
 
@@ -189,7 +192,7 @@ function SearchItem({
 function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const { data: activeTasks, error } = useQuery({
+  const { data: activeTasks, isLoadingError: haveActiveTasksLoadFailed } = useQuery({
     queryKey: ["tasks", ACTIVE_TASK_FILTERS],
     queryFn: () => fetchTasks(ACTIVE_TASK_FILTERS),
   });
@@ -208,7 +211,8 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   );
   const { pullRequestTasks, arePullRequestTasksLoading, hasPullRequestTasksLoadFailed } =
     usePullRequestTasks(queriedNumber);
-  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed || hasPullRequestTasksLoadFailed;
+  const hasLoadFailed =
+    haveActiveTasksLoadFailed || hasNamedTaskLoadFailed || hasPullRequestTasksLoadFailed;
   const areListedTasksKnown =
     activeTasks !== undefined &&
     !isNamedTaskLoading &&
