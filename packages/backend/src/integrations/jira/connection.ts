@@ -10,8 +10,8 @@ import {
 
 const NOT_FOUND = 404;
 
-// A site keeps the case it was typed in, which names its token in the keychain, and the host of a link
-// is always in lower case.
+// A site keeps the case it was typed in, which names its token in the keychain, and the host of a
+// link is always in lower case.
 export function isSiteOfConnection(host: string, { site }: JiraConnection): boolean {
   return host === site.toLowerCase();
 }

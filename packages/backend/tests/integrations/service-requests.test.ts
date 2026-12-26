@@ -1,7 +1,11 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { requestService } from "../../src/integrations/service-requests.ts";
 
 const URL = "https://service.test/items";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function answerWhoseBodyFailsWith(error: Error): typeof fetch {
   return async () =>
@@ -27,11 +31,22 @@ test.each([
   expect(await requestService(URL, {}, answerWhoseBodyFailsWith(error))).toBe("unreachable");
 });
 
-test.each([429, 500, 502, 503])(
-  "a service that answers with a %i is unreachable",
+test("a service that limits the requests is unreachable", async () => {
+  expect(await requestService(URL, {}, async () => new Response(null, { status: 429 }))).toBe(
+    "unreachable",
+  );
+});
+
+test.each([500, 502, 503])(
+  "a service that answers with a %i is unreachable and logged",
   async (status) => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
     expect(await requestService(URL, {}, async () => new Response(null, { status }))).toBe(
       "unreachable",
+    );
+    expect(logError).toHaveBeenCalledWith(
+      `https://service.test/items answered with status ${status}`,
     );
   },
 );
