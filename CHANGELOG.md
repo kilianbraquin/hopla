@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.12.1](https://github.com/kilianbraquin/hopla/compare/v1.12.0...v1.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep the Jira connection form and the data already read when a read fails ([#112](https://github.com/kilianbraquin/hopla/issues/112)) ([65ec833](https://github.com/kilianbraquin/hopla/commit/65ec8332cc13bdf3cffd926d9996771467f39e06))
+* keep the text being edited when a read fails or its field is removed ([#109](https://github.com/kilianbraquin/hopla/issues/109)) ([fb8fb78](https://github.com/kilianbraquin/hopla/commit/fb8fb7856a80ed942b98d2b095f6baa03e2637f2))
+* tell a passing failure of Jira or GitHub from a wrong setting ([#111](https://github.com/kilianbraquin/hopla/issues/111)) ([3ae2b59](https://github.com/kilianbraquin/hopla/commit/3ae2b595009c46bc96ad6798681c88f2f8da6528))
+
 ## [1.12.0](https://github.com/kilianbraquin/hopla/compare/v1.11.1...v1.12.0) (2026-12-25)
 
 
