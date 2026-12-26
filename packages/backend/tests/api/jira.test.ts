@@ -266,6 +266,16 @@ test("GET /integrations/jira/issues/:key returns the issue that the connection r
   expect(readJiraIssues).toEqual([{ credentials: JIRA_CREDENTIALS, key: "ACME-12" }]);
 });
 
+test("GET /integrations/jira/issues/:key reads an issue of a site typed in upper case", async () => {
+  const credentials = { ...JIRA_CREDENTIALS, site: "Acme.Atlassian.net" };
+  storeJiraCredentials(credentials);
+
+  const response = await getJiraIssueResponse("ACME-12", "acme.atlassian.net");
+
+  expect(response.status).toBe(200);
+  expect(readJiraIssues).toEqual([{ credentials, key: "ACME-12" }]);
+});
+
 test("GET /integrations/jira/issues/:key observes the status of the issue for its links", async () => {
   storeJiraCredentials(JIRA_CREDENTIALS);
   const taskId = createTaskWithJiraIssue();

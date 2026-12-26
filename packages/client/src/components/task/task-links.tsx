@@ -195,6 +195,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
   // The synchronization reads the links of the active tasks alone.
   const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
+  const readIntegrationIds = [...new Set(readLinks.map(({ integrationId }) => integrationId))];
 
   // The field stays open when the last link is removed from elsewhere, so that what is typed in it
   // is not lost.
@@ -213,7 +214,10 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
         </h2>
         <div className="flex items-center">
           {inbox !== undefined && hasSynchronizedLinks && (
-            <SynchronizationIconButton synchronization={inbox.synchronization} />
+            <SynchronizationIconButton
+              synchronization={inbox.synchronization}
+              integrationIds={readIntegrationIds}
+            />
           )}
           <AddLinkButton onClick={() => setIsAdding(true)} />
         </div>

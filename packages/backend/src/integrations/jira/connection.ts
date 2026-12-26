@@ -1,14 +1,16 @@
 import { z } from "zod";
-import { jiraCloudIdSchema } from "../../actions/jira-connection.ts";
+import { type JiraConnection, jiraCloudIdSchema } from "../../actions/jira-connection.ts";
+import { requestService } from "../service-requests.ts";
 import { readAssignedIssues } from "./issues.ts";
-import {
-  isRefusal,
-  type JiraCredentials,
-  requestSiteWithoutCredentials,
-  sendToJira,
-} from "./requests.ts";
+import { isRefusal, type JiraCredentials, sendToJira } from "./requests.ts";
 
 const NOT_FOUND = 404;
+
+// The key of an issue may name a different issue on another site. A site keeps the case it was typed
+// in, which names its token in the keychain, and the host of a link is always in lower case.
+export function isSiteOfConnection(host: string, { site }: JiraConnection): boolean {
+  return host === site.toLowerCase();
+}
 
 export type JiraConnectionStatus = "connected" | "notFound" | "refused" | "unreachable";
 
@@ -16,9 +18,10 @@ export async function checkConnection(
   credentials: JiraCredentials,
   fetchFromJira: typeof fetch = fetch,
 ): Promise<JiraConnectionStatus> {
+  const description = "the connection check";
   const response = await sendToJira(
     credentials,
-    { method: "GET", path: "/rest/api/3/myself" },
+    { method: "GET", path: "/rest/api/3/myself", description },
     fetchFromJira,
   );
   if (response === "unreachable") {
@@ -36,7 +39,7 @@ export async function checkConnection(
   if (response.status === NOT_FOUND) {
     return "notFound";
   }
-  throw new Error(`Jira answered the connection check with status ${response.status}`);
+  throw new Error(`Jira answered ${description} with status ${response.status}`);
 }
 
 const cloudIdAnswerSchema = z.object({ cloudId: jiraCloudIdSchema });
@@ -56,9 +59,18 @@ type JiraCloudIdReading =
   | { status: "found"; cloudId: string }
   | { status: "notFound" | "unreachable" };
 
-// A host that is not a site of Jira answers anything, an error or a page, and tells no cloud id.
+// A host that is not a site of Jira answers anything, an error or a page, and tells no cloud id. The
+// credentials are not sent, as a site tells its cloud id to anyone.
 async function readCloudId(site: string, fetchFromJira: typeof fetch): Promise<JiraCloudIdReading> {
-  const response = await requestSiteWithoutCredentials(site, "/_edge/tenant_info", fetchFromJira);
+  const response = await requestService(
+    `https://${site}/_edge/tenant_info`,
+    {
+      method: "GET",
+      description: "the reading of the cloud id",
+      headers: { accept: "application/json" },
+    },
+    fetchFromJira,
+  );
   if (response === "unreachable") {
     return { status: "unreachable" };
   }

@@ -141,7 +141,7 @@ test("readPullRequest tells the failure of its request", async () => {
 test("an answer without data fails", async () => {
   await expect(
     readPullRequest(REFERENCE, readFoundToken, async () =>
-      Response.json({ data: null, errors: [{ type: "RATE_LIMITED", message: "Slow down" }] }),
+      Response.json({ data: null, errors: [{ message: "Something went wrong" }] }),
     ),
   ).rejects.toThrow();
 });

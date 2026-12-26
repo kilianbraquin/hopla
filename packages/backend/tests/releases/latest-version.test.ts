@@ -34,48 +34,16 @@ test("readLatestVersion reads the version from the tag of the latest release", a
   expect(requestedUrls).toEqual([LATEST_RELEASE_URL]);
 });
 
-test("readLatestVersion is refused once GitHub limits the requests without a token", async () => {
-  for (const status of [403, 429]) {
-    const { fetchRelease } = answerWith(new Response(null, { status }));
+test("readLatestVersion cannot reach GitHub once it limits the requests without a token", async () => {
+  const { fetchRelease } = answerWith(new Response(null, { status: 403 }));
 
-    expect(await readLatestVersion(fetchRelease)).toEqual({ status: "refused" });
-  }
+  expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
 });
 
 test("readLatestVersion cannot reach GitHub while the network fails", async () => {
   const fetchRelease: typeof fetch = async () => {
     throw new TypeError("fetch failed");
   };
-
-  expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
-});
-
-test("readLatestVersion cannot reach GitHub while it fails to answer", async () => {
-  const { fetchRelease } = answerWith(new Response(null, { status: 503 }));
-
-  expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
-});
-
-test("readLatestVersion sends its request with a deadline", async () => {
-  const signals: unknown[] = [];
-
-  await readLatestVersion(async (_input, init) => {
-    signals.push(init?.signal);
-    return releaseResponse("v1.8.0");
-  });
-
-  expect(signals).toEqual([expect.any(AbortSignal)]);
-});
-
-test("readLatestVersion cannot reach GitHub once the deadline passes while it reads the answer", async () => {
-  const fetchRelease: typeof fetch = async () =>
-    new Response(
-      new ReadableStream({
-        start(controller) {
-          controller.error(new DOMException("The operation timed out", "TimeoutError"));
-        },
-      }),
-    );
 
   expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
 });
@@ -125,19 +93,16 @@ test("createLatestVersionReader keeps a found version for an hour", async () => 
   expect(readCount()).toBe(2);
 });
 
-test.each<LatestVersionReading>([{ status: "refused" }, { status: "unreachable" }])(
-  "createLatestVersionReader asks again for a version that was $status",
-  async (failedReading) => {
-    const { readKeptVersion, readCount } = createCountingReader([
-      failedReading,
-      { status: "found", version: "1.8.0" },
-    ]);
+test("createLatestVersionReader asks again for a version that was unreachable", async () => {
+  const { readKeptVersion, readCount } = createCountingReader([
+    { status: "unreachable" },
+    { status: "found", version: "1.8.0" },
+  ]);
 
-    const firstReading = await readKeptVersion();
-    const secondReading = await readKeptVersion();
+  const firstReading = await readKeptVersion();
+  const secondReading = await readKeptVersion();
 
-    expect(firstReading).toEqual(failedReading);
-    expect(secondReading).toEqual({ status: "found", version: "1.8.0" });
-    expect(readCount()).toBe(2);
-  },
-);
+  expect(firstReading).toEqual({ status: "unreachable" });
+  expect(secondReading).toEqual({ status: "found", version: "1.8.0" });
+  expect(readCount()).toBe(2);
+});

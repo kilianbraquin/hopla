@@ -23,10 +23,10 @@ test("a site that cannot be reached is unreachable", async () => {
 });
 
 test("an answer the site gives with another status fails", async () => {
-  const answerWithServerError: typeof fetch = async () => new Response(null, { status: 500 });
+  const answerWithBadRequest: typeof fetch = async () => new Response(null, { status: 400 });
 
-  await expect(readAssignedIssues(CREDENTIALS, answerWithServerError)).rejects.toThrow(
-    "with status 500",
+  await expect(readAssignedIssues(CREDENTIALS, answerWithBadRequest)).rejects.toThrow(
+    "with status 400",
   );
 });
 

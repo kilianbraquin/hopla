@@ -79,7 +79,7 @@ test("an issue of a site that cannot be reached is unreachable", async () => {
 });
 
 test("an answer that says nothing about the issue fails", async () => {
-  await expect(readIssue(CREDENTIALS, "ACME-12", answerWithStatus(500))).rejects.toThrow(
-    "Jira answered the reading of issue ACME-12 with status 500",
+  await expect(readIssue(CREDENTIALS, "ACME-12", answerWithStatus(400))).rejects.toThrow(
+    "Jira answered the reading of issue ACME-12 with status 400",
   );
 });

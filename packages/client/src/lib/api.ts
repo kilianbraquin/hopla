@@ -307,8 +307,6 @@ export async function fetchVersion(): Promise<Version> {
   return response.json();
 }
 
-// GitHub refuses the requests without a token once they are too many, which passes: it is then as
-// good as out of reach, and the latest version read before is kept.
 export async function fetchLatestVersion(): Promise<LatestVersion> {
   const response = await client.version.latest.$get();
   if (response.status === BAD_GATEWAY) {

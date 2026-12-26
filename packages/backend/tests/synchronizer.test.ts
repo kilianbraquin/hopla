@@ -412,6 +412,14 @@ test("an issue whose link names its key in lower case is read and signaled", asy
   ]);
 });
 
+test("the issues of a site typed in upper case are read", async () => {
+  updateJiraConnection(database, { site: "Acme.Atlassian.net", email: "ada@acme.test" });
+
+  await createTestSynchronizer().synchronize();
+
+  expect(readIssueKeys).toEqual([["APP-7"]]);
+});
+
 test("a status that changed while its task was archived signals the task once it is reopened", async () => {
   const synchronizer = createTestSynchronizer();
   await synchronizer.synchronize();
