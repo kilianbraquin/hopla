@@ -107,8 +107,8 @@ test("a site that does not answer in time is unreachable", async () => {
 });
 
 test("an answer that says nothing about the connection fails", async () => {
-  await expect(checkConnection(CREDENTIALS, answerWithStatus(500))).rejects.toThrow(
-    "Jira answered the connection check with status 500",
+  await expect(checkConnection(CREDENTIALS, answerWithStatus(400))).rejects.toThrow(
+    "Jira answered the connection check with status 400",
   );
 });
 

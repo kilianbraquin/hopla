@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { type JiraConnection, jiraConnectionSchema } from "../../actions/jira-connection.ts";
-import { isNetworkFailure } from "../network-failures.ts";
+import { requestService } from "../service-requests.ts";
 
-const ANSWER_DEADLINE_IN_MILLISECONDS = 10_000;
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 
@@ -11,24 +10,6 @@ export const jiraCredentialsSchema = jiraConnectionSchema.extend({
 });
 
 export type JiraCredentials = z.infer<typeof jiraCredentialsSchema>;
-
-async function fetchBeforeDeadline(
-  url: string,
-  request: RequestInit,
-  fetchFromJira: typeof fetch,
-): Promise<Response | "unreachable"> {
-  try {
-    return await fetchFromJira(url, {
-      ...request,
-      signal: AbortSignal.timeout(ANSWER_DEADLINE_IN_MILLISECONDS),
-    });
-  } catch (error) {
-    if (isNetworkFailure(error)) {
-      return "unreachable";
-    }
-    throw error;
-  }
-}
 
 // The Atlassian API names a site by its cloud id.
 function jiraAddressOf({ site, cloudId }: JiraConnection): string {
@@ -51,7 +32,7 @@ export async function sendToJira(
   fetchFromJira: typeof fetch,
 ): Promise<Response | "unreachable"> {
   const credentials = Buffer.from(`${connection.email}:${apiToken}`).toString("base64");
-  return fetchBeforeDeadline(
+  return requestService(
     `${jiraAddressOf(connection)}${request.path}`,
     {
       method: request.method,
@@ -72,7 +53,7 @@ export async function requestSiteWithoutCredentials(
   path: string,
   fetchFromJira: typeof fetch,
 ): Promise<Response | "unreachable"> {
-  return fetchBeforeDeadline(
+  return requestService(
     `https://${site}${path}`,
     { headers: { accept: "application/json" } },
     fetchFromJira,

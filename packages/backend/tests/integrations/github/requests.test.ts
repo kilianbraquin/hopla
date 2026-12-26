@@ -87,8 +87,8 @@ test("a GitHub that does not answer in time is unreachable", async () => {
 });
 
 test("an answer with another status fails with the description of its request", async () => {
-  await expect(requestGithub(TOKEN, USER_REQUEST, answerWithStatus(500))).rejects.toThrow(
-    "GitHub answered the connection check with status 500",
+  await expect(requestGithub(TOKEN, USER_REQUEST, answerWithStatus(400))).rejects.toThrow(
+    "GitHub answered the connection check with status 400",
   );
 });
 
@@ -104,4 +104,49 @@ test("a failure that is not of the network is not taken for an unreachable GitHu
       throw new Error("unexpected");
     }),
   ).rejects.toThrow("unexpected");
+});
+
+test.each([
+  { header: "retry-after", value: "60" },
+  { header: "x-ratelimit-remaining", value: "0" },
+])(
+  "a GitHub that forbids a request with the $header header at $value is unreachable",
+  async ({ header, value }) => {
+    const reading = await requestGithub(
+      TOKEN,
+      USER_REQUEST,
+      async () => new Response(null, { status: 403, headers: { [header]: value } }),
+    );
+
+    expect(reading).toEqual({ status: "unreachable" });
+  },
+);
+
+test("a request that GitHub forbids below its limits fails", async () => {
+  await expect(
+    requestGithub(
+      TOKEN,
+      USER_REQUEST,
+      async () => new Response(null, { status: 403, headers: { "x-ratelimit-remaining": "12" } }),
+    ),
+  ).rejects.toThrow("GitHub answered the connection check with status 403");
+});
+
+test("a GitHub that answers without data for its limits is unreachable", async () => {
+  const reading = await requestGithub(TOKEN, USER_REQUEST, async () =>
+    Response.json(
+      { data: null, errors: [{ type: "RATE_LIMITED", message: "Slow down" }] },
+      { headers: { "x-ratelimit-remaining": "0" } },
+    ),
+  );
+
+  expect(reading).toEqual({ status: "unreachable" });
+});
+
+test("the last answer GitHub gives before its limits is found", async () => {
+  const reading = await requestGithub(TOKEN, USER_REQUEST, async () =>
+    Response.json({ login: "ada" }, { headers: { "x-ratelimit-remaining": "0" } }),
+  );
+
+  expect(reading).toEqual({ status: "found", answer: { login: "ada" } });
 });
