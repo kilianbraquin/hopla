@@ -5,6 +5,7 @@ import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader } from "@/components/layout/page-header";
 import { ProjectIcon } from "@/components/project-icon";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
+import { TaskBacklogToggle } from "@/components/task/task-backlog-toggle";
 import { TaskFilterChips } from "@/components/task/task-filter-chips";
 import { TaskFilterMenu } from "@/components/task/task-filter-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
@@ -15,7 +16,6 @@ import {
 } from "@/components/task/task-project-groups";
 import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
-import { TaskStatusFilter } from "@/components/task/task-status-filter";
 import {
   Empty,
   EmptyDescription,
@@ -36,7 +36,6 @@ import { formatDay } from "@/lib/format";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-display";
-import { type ActiveTaskStatus, LAST_RANKED_ACTIVE_STATUS } from "@/lib/task-statuses";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import {
   hasViewFilters,
@@ -93,14 +92,6 @@ const EMPTY_VIEW_DESCRIPTIONS: Record<TaskDisplayView, string> = {
   tasks: m.task_list_empty_description(),
   project: m.project_empty_description(),
   tag: m.tag_empty_description(),
-};
-
-const NO_LISTED_TASK_TITLES: Record<
-  Exclude<ActiveTaskStatus, typeof LAST_RANKED_ACTIVE_STATUS>,
-  string
-> = {
-  IN_PROGRESS: m.task_list_none_in_progress(),
-  NEXT: m.task_list_none_in_progress_or_next(),
 };
 
 function TaskRowsEnd({ onReached }: { onReached: () => void }) {
@@ -269,14 +260,14 @@ export function TaskList({
   title: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
-  const { selectedStatus, listedStatuses, onSelectedStatusChange } = useListedStatuses();
+  const { isBacklogListed, listedStatuses, onBacklogToggle } = useListedStatuses();
 
   function renderEmptyView() {
-    if (selectedStatus !== LAST_RANKED_ACTIVE_STATUS) {
+    if (!isBacklogListed) {
       return (
         <EmptyTaskList
           icon={<IconFilterOff aria-hidden />}
-          title={NO_LISTED_TASK_TITLES[selectedStatus]}
+          title={m.task_list_none_in_progress_or_next()}
         />
       );
     }
@@ -291,16 +282,10 @@ export function TaskList({
 
   return (
     <PageColumn>
-      <PageHeader className="mb-6 flex-wrap gap-y-4">
+      <PageHeader className="mb-6">
         {title}
-        {/* Next to the title of a narrow column, the filter would leave no room for the name of a project. */}
-        <TaskStatusFilter
-          selectedStatus={selectedStatus}
-          listedStatuses={listedStatuses}
-          onSelectedStatusChange={onSelectedStatusChange}
-          className="@max-2xl/page-column:order-last @max-2xl/page-column:w-full @2xl/page-column:ml-4"
-        />
         <PageActions>
+          <TaskBacklogToggle isBacklogListed={isBacklogListed} onToggle={onBacklogToggle} />
           {taskDisplays !== undefined && (
             <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
           )}
