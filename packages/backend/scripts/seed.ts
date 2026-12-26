@@ -61,6 +61,19 @@ function findOrCreateTag(database: Database, actorId: string, name: string): num
   return tagId;
 }
 
+const taskIdsByJiraKey = new Map<string, number>();
+
+// The descriptions name a task by the key of its ticket: its id depends on the order of the seed.
+function resolveTaskReferences(description: string): string {
+  return description.replaceAll(/Hopla#([A-Z]+-\d+)/g, (_reference, jiraKey: string) => {
+    const taskId = taskIdsByJiraKey.get(jiraKey);
+    if (taskId === undefined) {
+      throw new Error(`No task seeded before this description has the ticket ${jiraKey}`);
+    }
+    return `Hopla#${taskId}`;
+  });
+}
+
 function seedTask(
   database: Database,
   projectId: number | undefined,
@@ -79,12 +92,17 @@ function seedTask(
   const taskId = createTask(database, {
     actorId: creatorId,
     title: task.title,
-    description: task.description,
+    description:
+      task.description === undefined ? undefined : resolveTaskReferences(task.description),
     status: task.status === "BACKLOG" ? "BACKLOG" : "NEXT",
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),
   });
+
+  if (task.jiraKey !== undefined) {
+    taskIdsByJiraKey.set(task.jiraKey, taskId);
+  }
 
   const followUps: (() => void)[] = [];
   if (task.status === "IN_PROGRESS" || task.status === "DONE") {
@@ -117,12 +135,12 @@ function findSeededTask(database: Database, taskTitle: string) {
 
 function applyTaskChange(database: Database, actorId: string, change: SeedTaskChange): void {
   const task = findSeededTask(database, change.taskTitle);
-  // Entries are read in the order of their ids and shown in the order of their dates: a
-  // session dated before the last entry of a task would bring the two orders apart.
+  // A change dates its task with the time of the session: a session older than the last change of
+  // the task would move its modification date back.
   const sessionStart = new Date();
   if (task.updatedAt.getTime() > sessionStart.getTime()) {
     throw new Error(
-      `The session started on ${sessionStart.toISOString()} changes "${change.taskTitle}", whose last entry is dated ${task.updatedAt.toISOString()}`,
+      `The session started on ${sessionStart.toISOString()} changes "${change.taskTitle}", which was last modified on ${task.updatedAt.toISOString()}`,
     );
   }
   const taskId = task.id;
