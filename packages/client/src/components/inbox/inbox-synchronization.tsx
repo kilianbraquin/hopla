@@ -25,7 +25,7 @@ export function InboxSynchronizationFailures({
 
   return (
     <ul className="mb-6 flex flex-col gap-1 text-sm">
-      {failures.map(({ integrationId, isUnreachable, label }) =>
+      {failures.map(({ integrationId, isUnreachable, isFixableInSettings, label }) =>
         isUnreachable ? (
           <li key={integrationId} className="flex items-start gap-3 text-muted-foreground">
             <span className="flex h-5 shrink-0 items-center [&>svg]:size-4">
@@ -43,10 +43,14 @@ export function InboxSynchronizationFailures({
             </span>
             <span className="min-w-0 leading-5">
               {label}
-              {" · "}
-              <InboxSettingsLink to={integrationSettingsUrl(integrationId)}>
-                {m.inbox_integration_check()}
-              </InboxSettingsLink>
+              {isFixableInSettings && (
+                <>
+                  {" · "}
+                  <InboxSettingsLink to={integrationSettingsUrl(integrationId)}>
+                    {m.inbox_integration_check()}
+                  </InboxSettingsLink>
+                </>
+              )}
             </span>
           </li>
         ),
