@@ -22,7 +22,8 @@ export function NavGroupHeader({
     <>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <Tooltip>
-        <TooltipTrigger asChild>
+        {/* The dialog gives the focus back to the button when it closes, which would reopen the tooltip. */}
+        <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
           {/* The offset centers the icon under the one of the new task button. */}
           <SidebarGroupAction
             className="right-4"

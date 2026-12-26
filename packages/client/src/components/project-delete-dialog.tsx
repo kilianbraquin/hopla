@@ -14,6 +14,7 @@ import {
 import { useSidebar } from "@/components/ui/sidebar";
 import { deleteProject, fetchTasks, type Project, type TaskFilters } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -86,7 +87,7 @@ export function ProjectDeleteDialog({
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={restoreFocus}>
         <ProjectDeleteConfirmation project={project} />
       </AlertDialogContent>
     </AlertDialog>

@@ -14,6 +14,7 @@ import {
 import { useSidebar } from "@/components/ui/sidebar";
 import { deleteTag, type Tag } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -44,7 +45,7 @@ export function TagDeleteDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={restoreFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{m.tag_delete_title()}</AlertDialogTitle>
           <AlertDialogDescription>
