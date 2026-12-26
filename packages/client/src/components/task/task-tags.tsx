@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Tag, TaskDetails } from "@/lib/api";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 function TaskTagBadge({ tag, onRemove }: { tag: Tag; onRemove: () => void }) {
@@ -63,8 +64,7 @@ export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
         <DropdownMenu>
           {hasTags ? (
             <Tooltip>
-              {/* The menu gives the focus back to the button when it closes, which would reopen the tooltip. */}
-              <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+              <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
                 <Badge
                   asChild
                   variant="outline"

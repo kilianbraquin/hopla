@@ -1,6 +1,7 @@
 import { IconPlus } from "@tabler/icons-react";
 import { SidebarGroupAction, SidebarGroupLabel, useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 
 export function NavGroupHeader({
   label,
@@ -22,8 +23,7 @@ export function NavGroupHeader({
     <>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <Tooltip>
-        {/* The dialog gives the focus back to the button when it closes, which would reopen the tooltip. */}
-        <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
           {/* The offset centers the icon under the one of the new task button. */}
           <SidebarGroupAction
             className="right-4"
