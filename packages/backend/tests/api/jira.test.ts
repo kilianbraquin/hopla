@@ -179,13 +179,6 @@ test("PUT /integrations/jira/connection stores a connection Jira accepts, and it
   expect([...keychainApiTokens]).toEqual([[keychainKeyOf(JIRA_CONNECTION), "stored-token"]]);
 });
 
-test("PUT /integrations/jira/connection names the token in the keychain after the site in lower case", async () => {
-  const response = await putJiraConnection({ ...JIRA_CREDENTIALS, site: "Acme.Atlassian.net" });
-
-  expect(response.status).toBe(204);
-  expect([...keychainApiTokens]).toEqual([[keychainKeyOf(JIRA_CONNECTION), "stored-token"]]);
-});
-
 test("PUT /integrations/jira/connection stores the cloud id of the credentials Jira accepts with one", async () => {
   acceptedCloudId = CLOUD_ID;
 
@@ -271,6 +264,16 @@ test("GET /integrations/jira/issues/:key returns the issue that the connection r
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual(JIRA_ISSUE);
   expect(readJiraIssues).toEqual([{ credentials: JIRA_CREDENTIALS, key: "ACME-12" }]);
+});
+
+test("GET /integrations/jira/issues/:key reads an issue of a site typed in upper case", async () => {
+  const credentials = { ...JIRA_CREDENTIALS, site: "Acme.Atlassian.net" };
+  storeJiraCredentials(credentials);
+
+  const response = await getJiraIssueResponse("ACME-12", "acme.atlassian.net");
+
+  expect(response.status).toBe(200);
+  expect(readJiraIssues).toEqual([{ credentials, key: "ACME-12" }]);
 });
 
 test("GET /integrations/jira/issues/:key observes the status of the issue for its links", async () => {

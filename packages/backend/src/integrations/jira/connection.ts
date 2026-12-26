@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { jiraCloudIdSchema } from "../../actions/jira-connection.ts";
+import { type JiraConnection, jiraCloudIdSchema } from "../../actions/jira-connection.ts";
 import { readAssignedIssues } from "./issues.ts";
 import {
   isRefusal,
@@ -9,6 +9,12 @@ import {
 } from "./requests.ts";
 
 const NOT_FOUND = 404;
+
+// A site keeps the case it was typed in, which names its token in the keychain, and the host of a link
+// is always in lower case.
+export function isSiteOfConnection(host: string, { site }: JiraConnection): boolean {
+  return host === site.toLowerCase();
+}
 
 export type JiraConnectionStatus = "connected" | "notFound" | "refused" | "unreachable";
 

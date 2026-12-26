@@ -2,6 +2,7 @@ import { jiraConnectionSchema } from "../../actions/jira-connection.ts";
 import { findJiraIssueKey } from "../../links/addresses.ts";
 import type { SynchronizedIntegration } from "../synchronized-integration.ts";
 import { readApiToken } from "./api-token.ts";
+import { isSiteOfConnection } from "./connection.ts";
 import { readIssueObservations } from "./issue-observations.ts";
 import { readAssignedIssues } from "./issues.ts";
 
@@ -30,7 +31,9 @@ export function createSynchronizedJira(
       // An issue of another site has a key that may name a different issue on the site of the
       // connection.
       const issueLinks = activeTaskLinks.flatMap(({ id, url }) => {
-        const key = new URL(url).hostname === connection.site ? findJiraIssueKey(url) : null;
+        const key = isSiteOfConnection(new URL(url).hostname, connection)
+          ? findJiraIssueKey(url)
+          : null;
         return key === null ? [] : [{ linkId: id, key }];
       });
       // Two tasks can have a link to the same issue.
