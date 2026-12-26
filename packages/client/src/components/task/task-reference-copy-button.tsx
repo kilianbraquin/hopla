@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { copyTaskReference } from "@/lib/task-reference";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskReferenceCopyButton({
@@ -11,8 +12,7 @@ export function TaskReferenceCopyButton({
 }: { taskId: number } & Pick<ComponentProps<"button">, "className" | "children">) {
   return (
     <Tooltip>
-      {/* The menu of a row gives the focus back to the button it was opened on, which would reopen its tooltip. */}
-      <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+      <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
         <button
           type="button"
           className={cn(
