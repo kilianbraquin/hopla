@@ -15,14 +15,14 @@ const TaskListItem = memo(function TaskListItem({
   viewSearch,
   hasMenuOpen,
   onMenuTarget,
-  renderLineUnderTitle,
+  renderRowEnd,
 }: {
   task: TaskSummary;
   signals: Signal[];
   viewSearch: string;
   hasMenuOpen: boolean;
   onMenuTarget: (taskId: number) => void;
-  renderLineUnderTitle?: (task: TaskSummary) => ReactNode;
+  renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const selectedTaskSearch = withSelectedTask(new URLSearchParams(viewSearch), task.id).toString();
 
@@ -48,7 +48,15 @@ const TaskListItem = memo(function TaskListItem({
         <span className="sr-only">{STATUS_LABELS[task.status]}</span>
         <span className="block leading-5 wrap-break-word">
           {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
-          <span className={cn("mr-2", signals.length > 0 && "font-medium")}>{task.title}</span>
+          <span
+            className={cn(
+              "mr-2",
+              signals.length > 0 && "font-medium",
+              task.status === "CANCELED" && "text-muted-foreground line-through",
+            )}
+          >
+            {task.title}
+          </span>
           {task.tags.map((tag) => (
             <span
               key={tag.id}
@@ -58,19 +66,19 @@ const TaskListItem = memo(function TaskListItem({
             </span>
           ))}
         </span>
-        {renderLineUnderTitle?.(task)}
         {signals.length > 0 && <TaskSignals signals={signals} />}
       </Link>
+      {renderRowEnd?.(task)}
     </div>
   );
 });
 
 export function TaskRows({
   tasks,
-  renderLineUnderTitle,
+  renderRowEnd,
 }: {
   tasks: TaskSummary[];
-  renderLineUnderTitle?: (task: TaskSummary) => ReactNode;
+  renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -92,7 +100,7 @@ export function TaskRows({
             viewSearch={viewSearch}
             hasMenuOpen={isMenuOpen && task.id === targetTaskId}
             onMenuTarget={setTargetTaskId}
-            renderLineUnderTitle={renderLineUnderTitle}
+            renderRowEnd={renderRowEnd}
           />
         ))}
       </div>

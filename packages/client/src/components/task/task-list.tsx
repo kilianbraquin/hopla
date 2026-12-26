@@ -10,6 +10,7 @@ import { TaskFilterChips } from "@/components/task/task-filter-chips";
 import { TaskFilterMenu } from "@/components/task/task-filter-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import {
+  groupTasksByArchivingDay,
   groupTasksByProject,
   groupWithoutHeader,
   type TaskGroup,
@@ -33,7 +34,6 @@ import {
   type TaskListQuery,
   type TaskSummary,
 } from "@/lib/api";
-import { formatDay } from "@/lib/format";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-display";
@@ -67,22 +67,14 @@ function EmptyTaskList({
   );
 }
 
-function renderArchivingDateAndProject(task: TaskSummary) {
-  if (task.archivedAt === null) {
-    throw new Error(`Task ${task.id} has no archiving date`);
+function renderProject({ project }: TaskSummary) {
+  if (project === null) {
+    return null;
   }
   return (
-    <span className="flex h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0">
-      <time dateTime={task.archivedAt} className="shrink-0 tabular-nums">
-        {formatDay(task.archivedAt)}
-      </time>
-      {task.project !== null && (
-        <>
-          <span aria-hidden>·</span>
-          <ProjectIcon project={task.project} />
-          <span className="min-w-0 truncate">{task.project.name}</span>
-        </>
-      )}
+    <span className="flex h-5 max-w-40 shrink-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0">
+      <ProjectIcon project={project} />
+      <span className="min-w-0 truncate @max-2xl/page-column:sr-only">{project.name}</span>
     </span>
   );
 }
@@ -140,7 +132,7 @@ function ViewTaskRows({
   if (view === "archive") {
     return (
       <>
-        <TaskGroups taskGroups={taskGroups} renderLineUnderTitle={renderArchivingDateAndProject} />
+        <TaskGroups taskGroups={taskGroups} renderRowEnd={renderProject} className="gap-8" />
         {onRowsEndReached !== undefined && <TaskRowsEnd onReached={onRowsEndReached} />}
       </>
     );
@@ -148,17 +140,20 @@ function ViewTaskRows({
   return <TaskGroups taskGroups={taskGroups} />;
 }
 
-// The rows of the page of a project share their project, and the Archive page lists its tasks in
-// one run, so each of its rows names its project: both show them in a group without header.
 function groupViewTasks(
   view: TaskListView,
   shownTasks: TaskSummary[],
   projects: Project[] | undefined,
 ): TaskGroup[] | undefined {
-  if (view === "project" || view === "archive") {
-    return shownTasks.length === 0 ? [] : [groupWithoutHeader(shownTasks)];
+  switch (view) {
+    case "archive":
+      return groupTasksByArchivingDay(shownTasks);
+    case "project":
+      return shownTasks.length === 0 ? [] : [groupWithoutHeader(shownTasks)];
+    case "tasks":
+    case "tag":
+      return projects === undefined ? undefined : groupTasksByProject(shownTasks, projects);
   }
-  return projects === undefined ? undefined : groupTasksByProject(shownTasks, projects);
 }
 
 function ViewTasks({

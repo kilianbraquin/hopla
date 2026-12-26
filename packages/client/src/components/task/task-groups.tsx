@@ -1,9 +1,11 @@
+import { cn } from "cn";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
 import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import type { Project, TaskSummary } from "@/lib/api";
+import { formatDay } from "@/lib/format";
 
 // A group without a header shows its rows alone. It holds at least one task.
 export type TaskGroup = { key: string; header: ReactNode; tasks: TaskSummary[] };
@@ -38,20 +40,37 @@ export function groupTasksByProject(tasks: TaskSummary[], projects: Project[]): 
   return groups.filter((group) => group.tasks.length > 0);
 }
 
+function formatArchivingDay({ id, archivedAt }: TaskSummary): string {
+  if (archivedAt === null) {
+    throw new Error(`Task ${id} has no archiving date`);
+  }
+  return formatDay(archivedAt);
+}
+
+export function groupTasksByArchivingDay(tasks: TaskSummary[]): TaskGroup[] {
+  return [...Map.groupBy(tasks, formatArchivingDay)].map(([day, tasksOfDay]) => ({
+    key: day,
+    header: <h2 className="mb-2 border-b pb-2 text-base leading-6 font-semibold">{day}</h2>,
+    tasks: tasksOfDay,
+  }));
+}
+
 export function TaskGroups({
   taskGroups,
-  renderLineUnderTitle,
+  renderRowEnd,
+  className,
 }: {
   taskGroups: TaskGroup[];
-  renderLineUnderTitle?: (task: TaskSummary) => ReactNode;
+  renderRowEnd?: (task: TaskSummary) => ReactNode;
+  className?: string;
 }) {
   return (
     <div
-      className="flex flex-col gap-10"
+      className={cn("flex flex-col gap-10", className)}
       style={taskReferencePillWidthStyle(taskGroups.flatMap((taskGroup) => taskGroup.tasks))}
     >
       {taskGroups.map(({ key, header, tasks }) => {
-        const rows = <TaskRows tasks={tasks} renderLineUnderTitle={renderLineUnderTitle} />;
+        const rows = <TaskRows tasks={tasks} renderRowEnd={renderRowEnd} />;
         return header === null ? (
           <Fragment key={key}>{rows}</Fragment>
         ) : (
