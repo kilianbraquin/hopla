@@ -6,6 +6,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 
 export function TaskListMenu({
   icon,
@@ -19,12 +21,17 @@ export function TaskListMenu({
   return (
     <ButtonGroup className="rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-1.5">
-            {icon}
-            <span className="@max-xl:sr-only">{label}</span>
-          </Button>
-        </DropdownMenuTrigger>
+        <Tooltip>
+          <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="gap-1.5">
+                {icon}
+                <span className="@max-xl:sr-only">{label}</span>
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
         <DropdownMenuContent align="end" className="w-auto">
           {children}
         </DropdownMenuContent>
