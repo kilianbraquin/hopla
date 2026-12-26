@@ -19,6 +19,8 @@ const runLoginShellExecutable: RunLoginShell = (command) => {
   // interactive shell loads (.zshrc, the interactive branch of config.fish).
   return promisify(execFile)(shell, ["-l", "-i", "-c", command], {
     timeout: ANSWER_DEADLINE_IN_MILLISECONDS,
+    // An interactive zsh or bash ignores SIGTERM: one that a file it loads blocks would never end.
+    killSignal: "SIGKILL",
   });
 };
 
