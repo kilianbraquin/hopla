@@ -122,7 +122,7 @@ export const mobileApp: SeedProject = {
     {
       title: "Submit version 3.2 to the App Store and Google Play",
       description:
-        "Both stores can take a few days to review a version. This one has to hold the wallets (MOB-741) and the shorter launch time (MOB-744).",
+        "Both stores can take a few days to review a version. This one has to hold the wallets (Hopla#MOB-741) and the shorter launch time (Hopla#MOB-744).",
       tags: ["release"],
       jiraKey: "MOB-745",
       status: "NEXT",
@@ -133,7 +133,7 @@ export const mobileApp: SeedProject = {
       description:
         "A link to the shop opens the product page in the application when it is installed, whether the customer is signed in or not.",
       jiraKey: "MOB-746",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 10,
     },
     {
@@ -146,7 +146,7 @@ export const mobileApp: SeedProject = {
     {
       title: "Search a product with a photo",
       jiraKey: "MOB-748",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 9,
     },
     {
@@ -159,7 +159,7 @@ export const mobileApp: SeedProject = {
     {
       title: "Remind the customer of a cart left for a day",
       jiraKey: "MOB-750",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 7,
     },
     {
@@ -168,7 +168,7 @@ export const mobileApp: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/848`],
       createdDaysAgo: 19,
-      updatedDaysAgo: 18,
+      updatedDaysAgo: 1,
     },
     {
       title: "Test the payment on each supported phone",
@@ -193,11 +193,11 @@ export const mobileApp: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/846`],
       createdDaysAgo: 17,
-      updatedDaysAgo: 15,
+      updatedDaysAgo: 0,
     },
     {
       title: "Log the network requests in a debug overlay",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 4,
     },
   ],

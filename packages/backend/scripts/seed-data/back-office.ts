@@ -121,7 +121,7 @@ export const backOffice: SeedProject = {
       description:
         "The application lists the shipped orders at launch and frees the disk space they took.",
       jiraKey: "BO-226",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 12,
     },
     {
@@ -141,7 +141,7 @@ export const backOffice: SeedProject = {
     {
       title: "Pause the synchronization on a metered connection",
       jiraKey: "BO-230",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 11,
     },
     {
@@ -151,7 +151,7 @@ export const backOffice: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/313`],
       createdDaysAgo: 18,
-      updatedDaysAgo: 17,
+      updatedDaysAgo: 0,
     },
     {
       title: "Build the application for Linux",
@@ -174,7 +174,7 @@ export const backOffice: SeedProject = {
     {
       title: "Keep the scan window above the other applications",
       jiraKey: "BO-231",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 9,
     },
     {
@@ -200,18 +200,18 @@ export const backOffice: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/311`],
       createdDaysAgo: 24,
-      updatedDaysAgo: 22,
+      updatedDaysAgo: 2,
     },
     {
       title: "Rewrite the application with Tauri",
       jiraKey: "BO-221",
       status: "CANCELED",
       createdDaysAgo: 20,
-      updatedDaysAgo: 16,
+      updatedDaysAgo: 1,
     },
     {
       title: "Show the number of orders left to prepare in the dock icon",
-      status: "NEXT",
+      status: "BACKLOG",
       links: [
         "https://linear.app/hopla-demo/issue/BO-234/show-the-number-of-orders-left-to-prepare-in-the-dock-icon",
       ],

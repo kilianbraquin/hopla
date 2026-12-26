@@ -91,7 +91,7 @@ export const marketingSite: SeedProject = {
       description:
         "Views of the pricing page, plans selected, members signed up and first payments, per traffic source.",
       jiraKey: "MKT-330",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 11,
     },
     {
@@ -121,7 +121,7 @@ export const marketingSite: SeedProject = {
         "https://developers.google.com/search/docs/specialty/international/localized-versions",
       ],
       createdDaysAgo: 8,
-      updatedDaysAgo: 7,
+      updatedDaysAgo: 0,
     },
     {
       title: "Autoplay a video in the hero",
@@ -133,13 +133,13 @@ export const marketingSite: SeedProject = {
     {
       title: "Send a visitor to the application store of their device",
       jiraKey: "MKT-331",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 10,
     },
     {
       title: "Show the offer of a partner from its promo code",
       jiraKey: "MKT-332",
-      status: "NEXT",
+      status: "BACKLOG",
       createdDaysAgo: 10,
     },
     {
@@ -148,7 +148,7 @@ export const marketingSite: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/432`],
       createdDaysAgo: 30,
-      updatedDaysAgo: 26,
+      updatedDaysAgo: 2,
     },
     {
       title: "Add the page of the Christmas offer",
@@ -162,7 +162,7 @@ export const marketingSite: SeedProject = {
       jiraKey: "MKT-319",
       status: "CANCELED",
       createdDaysAgo: 22,
-      updatedDaysAgo: 20,
+      updatedDaysAgo: 2,
     },
     {
       title: "Add a waiting list for the countries the shop does not deliver to yet",
@@ -170,7 +170,7 @@ export const marketingSite: SeedProject = {
       status: "DONE",
       links: [`${PULL_REQUESTS}/436`],
       createdDaysAgo: 25,
-      updatedDaysAgo: 23,
+      updatedDaysAgo: 1,
     },
     {
       title: "Translate the marketing pages into Spanish",
@@ -183,7 +183,7 @@ export const marketingSite: SeedProject = {
       description:
         "A screenshot per layout of the plans and per language, compared on every pull request.",
       tags: ["tests"],
-      status: "NEXT",
+      status: "BACKLOG",
       links: ["https://playwright.dev/docs/test-snapshots"],
       createdDaysAgo: 2,
     },
