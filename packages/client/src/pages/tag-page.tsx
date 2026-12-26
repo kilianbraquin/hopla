@@ -32,11 +32,10 @@ export function TagPage() {
   const { tagId } = useParams();
   const { data: tags, error } = useQuery(tagsQueryOptions);
 
-  if (error !== null) {
-    return <PageMessage className="text-destructive">{m.tag_load_failed()}</PageMessage>;
-  }
   if (tags === undefined) {
-    return null;
+    return error === null ? null : (
+      <PageMessage className="text-destructive">{m.tag_load_failed()}</PageMessage>
+    );
   }
 
   const tag = tags.find((candidate) => String(candidate.id) === tagId);

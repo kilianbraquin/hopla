@@ -51,11 +51,10 @@ function TaskDialogBody({ task, error }: { task: TaskDetails | undefined; error:
   if (error instanceof NotFoundError) {
     return <p className="p-4 text-muted-foreground @md:p-6">{m.task_not_found()}</p>;
   }
-  if (error !== null) {
-    return <p className="p-4 text-destructive @md:p-6">{m.task_load_failed()}</p>;
-  }
   if (task === undefined) {
-    return null;
+    return error === null ? null : (
+      <p className="p-4 text-destructive @md:p-6">{m.task_load_failed()}</p>
+    );
   }
   return <TaskBody task={task} />;
 }

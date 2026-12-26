@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, useId, useState } from "react";
-import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Markdown } from "@/components/markdown";
 import { updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useDraft } from "@/lib/draft";
 import { m } from "@/paraglide/messages.js";
 
 function isClickOnTheTextItself(event: MouseEvent<HTMLElement>): boolean {
@@ -23,19 +23,7 @@ function DescriptionField({
   onSave: (description: string) => void;
   onClose: () => void;
 }) {
-  // Until something is typed, the field shows the saved description, which the polling keeps up
-  // to date, and leaving it saves nothing.
-  const [draft, setDraft] = useState<string | null>(null);
-
-  function saveDraft() {
-    if (draft === null) {
-      return;
-    }
-    const newDescription = draft.trim();
-    if (newDescription !== description) {
-      onSave(newDescription);
-    }
-  }
+  const { text, changeDraft, saveDraft, discardDraft } = useDraft(description, onSave);
 
   return (
     <textarea
@@ -43,8 +31,8 @@ function DescriptionField({
       aria-label={m.description_field()}
       placeholder={m.description_add()}
       className="-mx-2 block field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg bg-muted/50 px-2 py-1 text-sm leading-6 outline-none placeholder:text-muted-foreground/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      value={draft ?? description}
-      onChange={(event) => setDraft(event.target.value)}
+      value={text}
+      onChange={(event) => changeDraft(event.target.value)}
       onFocus={(event) => {
         const end = event.currentTarget.value.length;
         event.currentTarget.setSelectionRange(end, end);
@@ -58,8 +46,7 @@ function DescriptionField({
           event.currentTarget.blur();
         }
         if (event.key === "Escape") {
-          // The blur must find no draft left to save.
-          flushSync(() => setDraft(null));
+          discardDraft();
           event.currentTarget.blur();
         }
       }}
