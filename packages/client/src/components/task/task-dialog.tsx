@@ -13,7 +13,7 @@ import { NotFoundError, type TaskDetails } from "@/lib/api";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
-import { formatTaskReference } from "@/lib/task-reference";
+import { formatTaskReference, TASK_REFERENCE_PREFIX } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 function isTextField(element: EventTarget | null): boolean {
@@ -119,7 +119,17 @@ function TaskDialog({
             icons up with the title and with the right edge of the cards. */}
         <header className="flex shrink-0 items-center gap-2 border-b p-2 @md:px-6">
           {navigation !== null && <div className="@md:-ml-3">{navigation}</div>}
-          {task !== undefined && <TaskReferenceCopyButton taskId={task.id} />}
+          {task !== undefined && (
+            <TaskReferenceCopyButton
+              taskId={task.id}
+              className="-mr-1 -ml-1.5 inline-flex h-6 min-w-0 items-center rounded-md pr-1 pl-1.5 text-sm hover:bg-muted"
+            >
+              <span className="truncate font-medium">
+                <span className="font-normal text-muted-foreground">{TASK_REFERENCE_PREFIX}</span>#
+                {task.id}
+              </span>
+            </TaskReferenceCopyButton>
+          )}
           <div className="ml-auto flex shrink-0 items-center gap-2 @md:-mr-3">
             {task !== undefined && (
               <>

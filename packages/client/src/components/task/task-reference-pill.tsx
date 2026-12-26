@@ -1,0 +1,46 @@
+import { cn } from "cn";
+import type { CSSProperties } from "react";
+import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
+import type { TaskStatus, TaskSummary } from "@/lib/api";
+
+const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
+  BACKLOG:
+    "bg-status-backlog/5 text-status-backlog ring-status-backlog/25 hover:ring-status-backlog",
+  NEXT: "bg-status-next/15 text-status-next ring-status-next/40 hover:ring-status-next",
+  IN_PROGRESS:
+    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress/70 hover:ring-status-in-progress",
+  DONE: "bg-status-done/15 text-status-done ring-status-done/40 hover:ring-status-done",
+  // The color of the status is too dark for a text this small.
+  CANCELED:
+    "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 hover:ring-status-canceled",
+};
+
+// The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
+// resolves it in its own font, where `ch` is a little wider than its tabular digits.
+export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): CSSProperties {
+  const longestReferenceLength = Math.max(...tasks.map((task) => `#${task.id}`.length));
+  return {
+    "--task-reference-pill-width": `calc(${longestReferenceLength}ch + var(--spacing) * 3)`,
+  } as CSSProperties;
+}
+
+export function TaskReferencePill({
+  task,
+  className,
+}: {
+  task: Pick<TaskSummary, "id" | "status">;
+  className?: string;
+}) {
+  return (
+    <TaskReferenceCopyButton
+      taskId={task.id}
+      className={cn(
+        "h-5 min-w-(--task-reference-pill-width) shrink-0 cursor-pointer rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset",
+        STATUS_CLASS_NAMES[task.status],
+        className,
+      )}
+    >
+      #{task.id}
+    </TaskReferenceCopyButton>
+  );
+}

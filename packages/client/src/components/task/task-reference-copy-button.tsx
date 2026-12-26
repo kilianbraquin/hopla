@@ -1,20 +1,25 @@
+import { cn } from "cn";
+import type { ComponentProps } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { copyTaskReference, TASK_REFERENCE_PREFIX } from "@/lib/task-reference";
+import { copyTaskReference } from "@/lib/task-reference";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-export function TaskReferenceCopyButton({ taskId }: { taskId: number }) {
+export function TaskReferenceCopyButton({
+  taskId,
+  className,
+  children,
+}: { taskId: number } & Pick<ComponentProps<"button">, "className" | "children">) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
+      <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
         <button
           type="button"
-          className="-mr-1 -ml-1.5 inline-flex h-6 min-w-0 items-center rounded-md pr-1 pl-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          // An outline rather than a ring, which would replace the one a reference pill has.
+          className={cn("focus-visible:outline-3", className)}
           onClick={() => copyTaskReference(taskId)}
         >
-          <span className="truncate font-medium">
-            <span className="font-normal text-muted-foreground">{TASK_REFERENCE_PREFIX}</span>#
-            {taskId}
-          </span>
+          {children}
         </button>
       </TooltipTrigger>
       <TooltipContent>{m.reference_copy()}</TooltipContent>

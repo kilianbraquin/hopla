@@ -9,10 +9,8 @@ import type { TaskListQuery } from "@/lib/api";
 import { getProjectValue, parseProjectValue, projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
 import {
-  ACTIVE_STATUSES_BY_SORTING_RANK,
-  type ActiveTaskStatus,
+  ACTIVE_STATUSES,
   ARCHIVED_STATUSES,
-  LAST_RANKED_ACTIVE_STATUS,
   parseTaskStatus,
   STATUS_LABELS,
 } from "@/lib/task-statuses";
@@ -186,40 +184,26 @@ export function toTaskListQuery(
   };
 }
 
-function listStatusesDownTo(status: ActiveTaskStatus): ActiveTaskStatus[] {
-  return ACTIVE_STATUSES_BY_SORTING_RANK.slice(
-    0,
-    ACTIVE_STATUSES_BY_SORTING_RANK.indexOf(status) + 1,
-  );
-}
+const ACTIVE_STATUSES_WITHOUT_BACKLOG = ACTIVE_STATUSES.filter((status) => status !== "BACKLOG");
 
-function areSameStatuses(statuses: string[], otherStatuses: string[]): boolean {
-  return (
-    statuses.length === otherStatuses.length &&
-    statuses.every((status) => otherStatuses.includes(status))
-  );
-}
-
-// Statuses of the address that a view cannot show as listed are left out as a whole, so that no view filter applies without showing.
-function readSelectedStatus(searchParams: URLSearchParams): ActiveTaskStatus {
-  const addressStatuses = searchParams.getAll("status");
-  return (
-    ACTIVE_STATUSES_BY_SORTING_RANK.find((status) =>
-      areSameStatuses(listStatusesDownTo(status), addressStatuses),
-    ) ?? LAST_RANKED_ACTIVE_STATUS
-  );
+// Any other statuses of the address are left out as a whole, so that no view filter applies without showing.
+function readIsBacklogListed(searchParams: URLSearchParams): boolean {
+  const addressStatuses = new Set(searchParams.getAll("status"));
+  const isBacklogHidden =
+    addressStatuses.size === ACTIVE_STATUSES_WITHOUT_BACKLOG.length &&
+    ACTIVE_STATUSES_WITHOUT_BACKLOG.every((status) => addressStatuses.has(status));
+  return !isBacklogHidden;
 }
 
 export function useListedStatuses() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedStatus = readSelectedStatus(searchParams);
+  const isBacklogListed = readIsBacklogListed(searchParams);
 
-  function changeSelectedStatus(status: ActiveTaskStatus) {
-    const isEveryActiveTaskListed = status === LAST_RANKED_ACTIVE_STATUS;
+  function toggleBacklog() {
     setSearchParams(
       (currentSearchParams) =>
         withViewFilters(currentSearchParams, {
-          status: isEveryActiveTaskListed ? [] : listStatusesDownTo(status),
+          status: isBacklogListed ? ACTIVE_STATUSES_WITHOUT_BACKLOG : [],
           project: [],
           tag: [],
         }),
@@ -228,8 +212,8 @@ export function useListedStatuses() {
   }
 
   return {
-    selectedStatus,
-    listedStatuses: listStatusesDownTo(selectedStatus),
-    onSelectedStatusChange: changeSelectedStatus,
+    isBacklogListed,
+    listedStatuses: isBacklogListed ? ACTIVE_STATUSES : ACTIVE_STATUSES_WITHOUT_BACKLOG,
+    onBacklogToggle: toggleBacklog,
   };
 }
