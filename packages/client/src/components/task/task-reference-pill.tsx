@@ -4,12 +4,15 @@ import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-b
 import type { TaskStatus, TaskSummary } from "@/lib/api";
 
 const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
-  BACKLOG: "text-status-backlog ring-status-backlog/50 hover:bg-status-backlog/20",
-  NEXT: "text-status-next ring-status-next hover:bg-status-next/20",
+  BACKLOG:
+    "bg-status-backlog/5 text-status-backlog ring-status-backlog/25 hover:ring-status-backlog",
+  NEXT: "bg-status-next/15 text-status-next ring-status-next/40 hover:ring-status-next",
   IN_PROGRESS:
-    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress hover:bg-status-in-progress/35",
-  DONE: "bg-status-done text-background ring-status-done hover:bg-status-done/80",
-  CANCELED: "text-status-canceled ring-status-canceled/60 hover:bg-status-canceled/20",
+    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress/70 hover:ring-status-in-progress",
+  DONE: "bg-status-done/15 text-status-done ring-status-done/40 hover:ring-status-done",
+  // The color of the status is too dark for a text this small.
+  CANCELED:
+    "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 hover:ring-status-canceled",
 };
 
 // The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
