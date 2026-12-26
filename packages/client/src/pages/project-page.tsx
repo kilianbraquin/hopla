@@ -31,11 +31,10 @@ export function ProjectPage() {
   const { projectId } = useParams();
   const { data: projects, error } = useQuery(projectsQueryOptions);
 
-  if (error !== null) {
-    return <PageMessage className="text-destructive">{m.project_load_failed()}</PageMessage>;
-  }
   if (projects === undefined) {
-    return null;
+    return error === null ? null : (
+      <PageMessage className="text-destructive">{m.project_load_failed()}</PageMessage>
+    );
   }
 
   const project = projects.find((candidate) => String(candidate.id) === projectId);

@@ -135,11 +135,8 @@ function ViewTaskRows({
   if (error instanceof NotFoundError) {
     return <p className="text-muted-foreground">{m.project_not_found()}</p>;
   }
-  if (error !== null) {
-    return <p className="text-destructive">{m.tasks_load_failed()}</p>;
-  }
   if (tasks === undefined) {
-    return null;
+    return error === null ? null : <p className="text-destructive">{m.tasks_load_failed()}</p>;
   }
   // The tasks tell an empty view, not their groups: a task has none until its project is read.
   if (tasks.length === 0) {
