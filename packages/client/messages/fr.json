@@ -7,6 +7,7 @@
   "page_settings": "Réglages",
   "page_not_found": "Page introuvable",
   "page_display_failed": "Impossible d'afficher cette page",
+  "data_refresh_failed": "Impossible de charger les dernières données",
   "label_status": "Statut",
   "label_project": "Projet",
   "label_projects": "Projets",

@@ -7,6 +7,7 @@
   "page_settings": "Settings",
   "page_not_found": "Page not found",
   "page_display_failed": "Couldn't display this page",
+  "data_refresh_failed": "Couldn't load the latest data",
   "label_status": "Status",
   "label_project": "Project",
   "label_projects": "Projects",
