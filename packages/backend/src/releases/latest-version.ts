@@ -5,9 +5,6 @@ import { requestService } from "../integrations/service-requests.ts";
 // release is one that `brew upgrade` does not install yet.
 const LATEST_RELEASE_URL = "https://api.github.com/repos/kilianbraquin/hopla/releases/latest";
 const KEPT_VERSION_LIFETIME_IN_MILLISECONDS = 60 * 60 * 1000;
-// Without a token, GitHub answers 60 requests an hour from an address, the ones of the other
-// programs of the machine included, and refuses the next ones.
-const FORBIDDEN = 403;
 
 // release-please names the tag of a release after its version.
 const latestReleaseSchema = z.object({ tag_name: z.string().regex(/^v\d+\.\d+\.\d+$/) });
@@ -31,7 +28,7 @@ export async function readLatestVersion(
     },
     fetchRelease,
   );
-  if (response === "unreachable" || response.status === FORBIDDEN) {
+  if (response === "unreachable") {
     return { status: "unreachable" };
   }
   if (!response.ok) {
@@ -42,8 +39,9 @@ export async function readLatestVersion(
 }
 
 // Every tab, reload and synchronization of the client asks for the latest version: a found one is
-// kept for an hour rather than asked of GitHub each time. A failed reading is asked for again at
-// the next request.
+// kept for an hour rather than asked of GitHub each time, which answers 60 requests an hour without
+// a token, the ones of the other programs of the machine included. A failed reading is asked for
+// again at the next request.
 export function createLatestVersionReader(
   readVersion: LatestVersionReader = readLatestVersion,
 ): LatestVersionReader {

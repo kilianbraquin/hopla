@@ -34,12 +34,6 @@ test("readLatestVersion reads the version from the tag of the latest release", a
   expect(requestedUrls).toEqual([LATEST_RELEASE_URL]);
 });
 
-test("readLatestVersion cannot reach GitHub once it limits the requests without a token", async () => {
-  const { fetchRelease } = answerWith(new Response(null, { status: 403 }));
-
-  expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
-});
-
 test("readLatestVersion cannot reach GitHub while the network fails", async () => {
   const fetchRelease: typeof fetch = async () => {
     throw new TypeError("fetch failed");

@@ -62,7 +62,29 @@ test.each([
   expect(await requestService(URL, REQUEST, answerWhoseBodyFailsWith(error))).toBe("unreachable");
 });
 
-test.each([429, 500, 502, 503])(
+test.each([
+  new Response(null, { status: 429 }),
+  new Response(null, { status: 403, headers: { "retry-after": "60" } }),
+  new Response(null, { status: 403, headers: { "x-ratelimit-remaining": "0" } }),
+])(
+  "a service that refuses a request for its rate limit is unreachable and logged",
+  async (answer) => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(await requestService(URL, REQUEST, async () => answer)).toBe("unreachable");
+    expect(logError).toHaveBeenCalledWith(
+      "service.test refused the reading of the items for its rate limit",
+    );
+  },
+);
+
+test("a refusal below the rate limit is answered", async () => {
+  const refusal = new Response(null, { status: 403, headers: { "x-ratelimit-remaining": "12" } });
+
+  expect(await requestService(URL, REQUEST, async () => refusal)).toBe(refusal);
+});
+
+test.each([500, 503])(
   "a service that answers with a %i is unreachable and logged",
   async (status) => {
     const logError = vi.spyOn(console, "error").mockImplementation(() => {});

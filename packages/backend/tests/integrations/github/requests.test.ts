@@ -10,8 +10,6 @@ const USER_REQUEST = {
   answerSchema: z.object({ login: z.string() }),
 };
 
-const RATE_LIMIT_LOG = "GitHub refused the connection check for its rate limit";
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -85,35 +83,6 @@ test("an answer that its schema refuses fails", async () => {
   ).rejects.toThrow();
 });
 
-test.each([
-  { header: "retry-after", value: "60" },
-  { header: "x-ratelimit-remaining", value: "0" },
-])(
-  "a GitHub that forbids a request with the $header header at $value is unreachable and logged",
-  async ({ header, value }) => {
-    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const reading = await requestGithub(
-      TOKEN,
-      USER_REQUEST,
-      async () => new Response(null, { status: 403, headers: { [header]: value } }),
-    );
-
-    expect(reading).toEqual({ status: "unreachable" });
-    expect(logError).toHaveBeenCalledWith(RATE_LIMIT_LOG);
-  },
-);
-
-test("a request that GitHub forbids below its limits fails", async () => {
-  await expect(
-    requestGithub(
-      TOKEN,
-      USER_REQUEST,
-      async () => new Response(null, { status: 403, headers: { "x-ratelimit-remaining": "12" } }),
-    ),
-  ).rejects.toThrow("GitHub answered the connection check with status 403");
-});
-
 test("a GitHub that answers without data for its limits is unreachable and logged", async () => {
   const logError = vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -125,7 +94,7 @@ test("a GitHub that answers without data for its limits is unreachable and logge
   );
 
   expect(reading).toEqual({ status: "unreachable" });
-  expect(logError).toHaveBeenCalledWith(RATE_LIMIT_LOG);
+  expect(logError).toHaveBeenCalledWith("GitHub refused the connection check for its rate limit");
 });
 
 test("the last answer GitHub gives before its limits is found", async () => {

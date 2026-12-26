@@ -1,12 +1,8 @@
 import { z } from "zod";
 import { type JiraConnection, jiraCloudIdSchema } from "../../actions/jira-connection.ts";
+import { requestService } from "../service-requests.ts";
 import { readAssignedIssues } from "./issues.ts";
-import {
-  isRefusal,
-  type JiraCredentials,
-  requestSiteWithoutCredentials,
-  sendToJira,
-} from "./requests.ts";
+import { isRefusal, type JiraCredentials, sendToJira } from "./requests.ts";
 
 const NOT_FOUND = 404;
 
@@ -63,11 +59,16 @@ type JiraCloudIdReading =
   | { status: "found"; cloudId: string }
   | { status: "notFound" | "unreachable" };
 
-// A host that is not a site of Jira answers anything, an error or a page, and tells no cloud id.
+// A host that is not a site of Jira answers anything, an error or a page, and tells no cloud id. The
+// credentials are not sent, as a site tells its cloud id to anyone.
 async function readCloudId(site: string, fetchFromJira: typeof fetch): Promise<JiraCloudIdReading> {
-  const response = await requestSiteWithoutCredentials(
-    site,
-    { method: "GET", path: "/_edge/tenant_info", description: "the reading of the cloud id" },
+  const response = await requestService(
+    `https://${site}/_edge/tenant_info`,
+    {
+      method: "GET",
+      description: "the reading of the cloud id",
+      headers: { accept: "application/json" },
+    },
     fetchFromJira,
   );
   if (response === "unreachable") {

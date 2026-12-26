@@ -42,19 +42,6 @@ export async function sendToJira(
   );
 }
 
-// What a site tells to anyone is asked for without the credentials.
-export async function requestSiteWithoutCredentials(
-  site: string,
-  request: JiraRequest,
-  fetchFromJira: typeof fetch,
-): Promise<Response | "unreachable"> {
-  return requestService(
-    `https://${site}${request.path}`,
-    { ...request, headers: { accept: "application/json" } },
-    fetchFromJira,
-  );
-}
-
 export async function requestJira<AnswerSchema extends z.ZodType>(
   credentials: JiraCredentials,
   request: JiraRequest & { answerSchema: AnswerSchema },
