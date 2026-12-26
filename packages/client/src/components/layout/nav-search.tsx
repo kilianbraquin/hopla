@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 export function NavSearch({ onSearchOpen }: { onSearchOpen: () => void }) {
@@ -18,7 +19,7 @@ export function NavSearch({ onSearchOpen }: { onSearchOpen: () => void }) {
   return (
     <ButtonGroup className="min-w-0 flex-1 rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <Tooltip>
-        <TooltipTrigger asChild>
+        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
           {/* The padding counts the border of the button in: the icon stands 8px from the edge, like the ones of the menu below. */}
           <Button
             variant="ghost"
