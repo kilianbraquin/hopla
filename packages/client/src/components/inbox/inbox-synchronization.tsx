@@ -1,10 +1,8 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
-import { onlineManager } from "@tanstack/react-query";
-import { useEffect, useSyncExternalStore } from "react";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
 import type { Synchronization } from "@/lib/api";
 import { integrationSettingsUrl } from "@/lib/settings-page";
-import { listSynchronizationFailures, useSynchronizationMutation } from "@/lib/synchronization";
+import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -20,17 +18,6 @@ export function InboxSynchronizationFailures({
     synchronization,
     useEnabledSynchronizedIntegrationIds(),
   );
-
-  // A machine that wakes up synchronizes before its network is back: the inbox asks for another
-  // synchronization when it finds a service that could not be reached, or once the network is back.
-  const hasUnreachableService = failures.some(({ isUnreachable }) => isUnreachable);
-  const { mutate: synchronize } = useSynchronizationMutation();
-  const isOnline = useSyncExternalStore(onlineManager.subscribe, () => onlineManager.isOnline());
-  useEffect(() => {
-    if (hasUnreachableService && isOnline) {
-      synchronize();
-    }
-  }, [hasUnreachableService, isOnline, synchronize]);
 
   if (failures.length === 0) {
     return null;

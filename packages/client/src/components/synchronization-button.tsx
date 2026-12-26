@@ -23,8 +23,8 @@ function SynchronizationTooltipButton({
   "size" | "className" | "children"
 >) {
   const synchronize = useSynchronizationMutation();
-  // A synchronization asked for elsewhere, such as the one the inbox asks for on its own, turns
-  // the button as well.
+  // A synchronization asked for elsewhere, such as the one of a reopened task, turns the button as
+  // well.
   const isSynchronizing = useIsSynchronizing();
 
   return (
