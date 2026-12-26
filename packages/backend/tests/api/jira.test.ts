@@ -179,6 +179,13 @@ test("PUT /integrations/jira/connection stores a connection Jira accepts, and it
   expect([...keychainApiTokens]).toEqual([[keychainKeyOf(JIRA_CONNECTION), "stored-token"]]);
 });
 
+test("PUT /integrations/jira/connection names the token in the keychain after the site in lower case", async () => {
+  const response = await putJiraConnection({ ...JIRA_CREDENTIALS, site: "Acme.Atlassian.net" });
+
+  expect(response.status).toBe(204);
+  expect([...keychainApiTokens]).toEqual([[keychainKeyOf(JIRA_CONNECTION), "stored-token"]]);
+});
+
 test("PUT /integrations/jira/connection stores the cloud id of the credentials Jira accepts with one", async () => {
   acceptedCloudId = CLOUD_ID;
 

@@ -46,6 +46,21 @@ test("a Jira connection stored twice keeps its last value", () => {
   expect(database.select().from(integrationConnections).all()).toHaveLength(1);
 });
 
+test("a Jira connection keeps its site in lower case, as the host of a link", () => {
+  updateJiraConnection(database, { ...CONNECTION, site: "Acme.Atlassian.net" });
+
+  expect(getJiraConnection(database)).toEqual(CONNECTION);
+});
+
+test("a Jira connection stored with a site in upper case is read in lower case", () => {
+  database
+    .insert(integrationConnections)
+    .values({ integrationId: "jira", value: { ...CONNECTION, site: "Acme.Atlassian.net" } })
+    .run();
+
+  expect(getJiraConnection(database)).toEqual(CONNECTION);
+});
+
 test.each([
   { field: "site", value: "https://acme.atlassian.net/" },
   { field: "email", value: "ada" },

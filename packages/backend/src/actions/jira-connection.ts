@@ -10,7 +10,8 @@ const JIRA: IntegrationId = "jira";
 export const jiraCloudIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/);
 
 export const jiraConnectionSchema = z.strictObject({
-  site: z.hostname(),
+  // The host of a link is always in lower case, and a site is compared with it.
+  site: z.hostname().toLowerCase(),
   email: z.email(),
   // Held by a connection whose token has scopes, which Jira only takes through the Atlassian API.
   cloudId: jiraCloudIdSchema.optional(),
