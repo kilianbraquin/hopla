@@ -90,14 +90,25 @@ function TaskSuggestionCreateMenu({ onCreate }: { onCreate: (projectId?: number)
   );
 }
 
-function TaskSuggestionRow({ suggestion }: { suggestion: TaskSuggestion }) {
+function TaskSuggestionRow({
+  integrationId,
+  suggestion,
+}: {
+  integrationId: SynchronizedIntegrationId;
+  suggestion: TaskSuggestion;
+}) {
   const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
   const ignore = useIgnoreSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
-      createTask({ title: suggestion.title, status: "NEXT", projectId, links: [suggestion.url] }),
+      createTask({
+        title: SYNCHRONIZED_INTEGRATIONS[integrationId].getCreatedTaskTitle(suggestion),
+        status: "NEXT",
+        projectId,
+        links: [suggestion.url],
+      }),
     onSuccess: (createdTaskId) => {
       // The new task is selected over the inbox, where its title can be given its own words.
       setSearchParams((searchParams) => withSelectedTask(searchParams, createdTaskId));
@@ -165,7 +176,11 @@ function TaskSuggestionSection({
     >
       <div role="list">
         {taskSuggestions.map((suggestion) => (
-          <TaskSuggestionRow key={suggestion.url} suggestion={suggestion} />
+          <TaskSuggestionRow
+            key={suggestion.url}
+            integrationId={integrationId}
+            suggestion={suggestion}
+          />
         ))}
       </div>
     </InboxSection>

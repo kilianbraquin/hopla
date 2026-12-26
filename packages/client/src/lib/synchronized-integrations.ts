@@ -1,3 +1,4 @@
+import type { TaskSuggestion } from "@/lib/api";
 import { GITHUB_SYNCHRONIZED_INTEGRATION } from "@/lib/github-synchronized-integration";
 import { JIRA_SYNCHRONIZED_INTEGRATION } from "@/lib/jira-synchronized-integration";
 import type { SvgIcon } from "@/lib/link-services";
@@ -25,6 +26,7 @@ export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   commentsSignalLabelInSentence: string;
   taskSuggestionsTitle: string;
   taskSuggestionsDescription: string;
+  getCreatedTaskTitle: (suggestion: TaskSuggestion) => string;
 };
 
 export const SYNCHRONIZED_INTEGRATIONS: {
