@@ -265,6 +265,7 @@
   "page_inbox": "Inbox",
   "inbox_assigned_issues": "Assigned tickets",
   "inbox_pull_requests_to_review": "Pull requests to review",
+  "inbox_review_task_title": "Review {pullRequest}",
   "signal_pull_request_draft_in_sentence": "converted to draft",
   "signal_pull_request_review_needed_in_sentence": "needs review",
   "signal_pull_request_changes_requested_in_sentence": "changes requested",

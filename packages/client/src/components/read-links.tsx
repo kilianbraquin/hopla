@@ -11,6 +11,8 @@ export type ReadLink = {
   url: string;
   renderRow: (props: Omit<ReadLinkProps, "url">) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
+  // Null when the title of the page already tells what there is to do.
+  suggestedTaskTitle: string | null;
 };
 
 const READ_LINK_FINDERS: Record<SynchronizedIntegrationId, (url: string) => ReadLink | null> = {
