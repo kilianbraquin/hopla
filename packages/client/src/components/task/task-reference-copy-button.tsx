@@ -16,7 +16,7 @@ export function TaskReferenceCopyButton({
         <button
           type="button"
           // An outline rather than a ring, which would replace the one a reference pill has.
-          className={cn("focus-visible:outline-3 focus-visible:outline-ring/50", className)}
+          className={cn("focus-visible:outline-3", className)}
           onClick={() => copyTaskReference(taskId)}
         >
           {children}

@@ -1,5 +1,4 @@
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
-import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { STATUS_LABELS } from "@/lib/task-statuses";
@@ -22,7 +21,7 @@ export function TaskBacklogToggle({
           variant={isBacklogListed ? "outline" : "secondary"}
           size="sm"
           aria-label={actionLabel}
-          className={cn("gap-1.5", !isBacklogListed && "border-input")}
+          className="gap-1.5 border-input"
           onClick={onToggle}
         >
           <Icon aria-hidden />

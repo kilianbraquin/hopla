@@ -20,7 +20,7 @@ export function TaskListMenu({
     <ButtonGroup className="rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-1.5 px-2.5">
+          <Button variant="ghost" size="sm" className="gap-1.5">
             {icon}
             <span className="@max-xl:sr-only">{label}</span>
           </Button>
