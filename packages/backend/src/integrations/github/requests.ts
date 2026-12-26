@@ -20,6 +20,10 @@ function isRateLimitReached({ headers }: Response): boolean {
   return headers.has("retry-after") || headers.get("x-ratelimit-remaining") === "0";
 }
 
+function logReachedRateLimit({ description }: ServiceRequest): void {
+  console.error(`GitHub refused ${description} for its rate limit`);
+}
+
 export async function requestGithub<AnswerSchema extends z.ZodType>(
   token: string,
   request: GithubRequest<AnswerSchema>,
@@ -40,6 +44,7 @@ export async function requestGithub<AnswerSchema extends z.ZodType>(
     return { status: "refused" };
   }
   if (response.status === FORBIDDEN && isRateLimitReached(response)) {
+    logReachedRateLimit(request);
     return { status: "unreachable" };
   }
   if (!response.ok) {
@@ -52,6 +57,7 @@ export async function requestGithub<AnswerSchema extends z.ZodType>(
   }
   // The last request before the limit announces it too, with the answer it asked for.
   if (isRateLimitReached(response)) {
+    logReachedRateLimit(request);
     return { status: "unreachable" };
   }
   throw answerParsing.error;

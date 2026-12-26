@@ -28,15 +28,15 @@ export async function requestService(
     // The network can fail while the body is read: once a copy is read whole, reading the body of
     // the response no longer depends on it.
     await response.clone().arrayBuffer();
-    if (response.status >= FIRST_SERVER_ERROR_STATUS) {
-      // A request that a service can never answer is told as a service out of reach too: the log
-      // alone tells them apart.
+    if (response.status >= FIRST_SERVER_ERROR_STATUS || response.status === TOO_MANY_REQUESTS) {
+      // A request that a service can never answer, or that is over its limits, is told as a service
+      // out of reach too: the log alone tells them apart.
       console.error(
         `${new URL(url).host} answered ${request.description} with status ${response.status}`,
       );
       return "unreachable";
     }
-    return response.status === TOO_MANY_REQUESTS ? "unreachable" : response;
+    return response;
   } catch (error) {
     if (isNetworkFailure(error)) {
       return "unreachable";

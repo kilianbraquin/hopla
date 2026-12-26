@@ -62,13 +62,7 @@ test.each([
   expect(await requestService(URL, REQUEST, answerWhoseBodyFailsWith(error))).toBe("unreachable");
 });
 
-test("a service that limits the requests is unreachable", async () => {
-  expect(await requestService(URL, REQUEST, async () => new Response(null, { status: 429 }))).toBe(
-    "unreachable",
-  );
-});
-
-test.each([500, 502, 503])(
+test.each([429, 500, 502, 503])(
   "a service that answers with a %i is unreachable and logged",
   async (status) => {
     const logError = vi.spyOn(console, "error").mockImplementation(() => {});

@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { requestGithub } from "../../../src/integrations/github/requests.ts";
 
@@ -9,6 +9,12 @@ const USER_REQUEST = {
   description: "the connection check",
   answerSchema: z.object({ login: z.string() }),
 };
+
+const RATE_LIMIT_LOG = "GitHub refused the connection check for its rate limit";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function answerWithStatus(status: number): typeof fetch {
   return async () => new Response(null, { status });
@@ -83,8 +89,10 @@ test.each([
   { header: "retry-after", value: "60" },
   { header: "x-ratelimit-remaining", value: "0" },
 ])(
-  "a GitHub that forbids a request with the $header header at $value is unreachable",
+  "a GitHub that forbids a request with the $header header at $value is unreachable and logged",
   async ({ header, value }) => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
     const reading = await requestGithub(
       TOKEN,
       USER_REQUEST,
@@ -92,6 +100,7 @@ test.each([
     );
 
     expect(reading).toEqual({ status: "unreachable" });
+    expect(logError).toHaveBeenCalledWith(RATE_LIMIT_LOG);
   },
 );
 
@@ -105,7 +114,9 @@ test("a request that GitHub forbids below its limits fails", async () => {
   ).rejects.toThrow("GitHub answered the connection check with status 403");
 });
 
-test("a GitHub that answers without data for its limits is unreachable", async () => {
+test("a GitHub that answers without data for its limits is unreachable and logged", async () => {
+  const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
   const reading = await requestGithub(TOKEN, USER_REQUEST, async () =>
     Response.json(
       { data: null, errors: [{ type: "RATE_LIMITED", message: "Slow down" }] },
@@ -114,6 +125,7 @@ test("a GitHub that answers without data for its limits is unreachable", async (
   );
 
   expect(reading).toEqual({ status: "unreachable" });
+  expect(logError).toHaveBeenCalledWith(RATE_LIMIT_LOG);
 });
 
 test("the last answer GitHub gives before its limits is found", async () => {
