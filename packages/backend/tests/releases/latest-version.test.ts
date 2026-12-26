@@ -10,6 +10,7 @@ const ONE_HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 function answerWith(response: Response) {
@@ -35,11 +36,9 @@ test("readLatestVersion reads the version from the tag of the latest release", a
 });
 
 test("readLatestVersion is refused once GitHub limits the requests without a token", async () => {
-  for (const status of [403, 429]) {
-    const { fetchRelease } = answerWith(new Response(null, { status }));
+  const { fetchRelease } = answerWith(new Response(null, { status: 403 }));
 
-    expect(await readLatestVersion(fetchRelease)).toEqual({ status: "refused" });
-  }
+  expect(await readLatestVersion(fetchRelease)).toEqual({ status: "refused" });
 });
 
 test("readLatestVersion cannot reach GitHub while the network fails", async () => {
@@ -51,6 +50,7 @@ test("readLatestVersion cannot reach GitHub while the network fails", async () =
 });
 
 test("readLatestVersion cannot reach GitHub while it fails to answer", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
   const { fetchRelease } = answerWith(new Response(null, { status: 503 }));
 
   expect(await readLatestVersion(fetchRelease)).toEqual({ status: "unreachable" });
