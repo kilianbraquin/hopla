@@ -11,9 +11,10 @@ import { TaskFilterMenu } from "@/components/task/task-filter-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import {
   groupTasksByProject,
+  groupWithoutHeader,
   type TaskGroup,
-  TaskProjectGroups,
-} from "@/components/task/task-project-groups";
+  TaskGroups,
+} from "@/components/task/task-groups";
 import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
 import {
@@ -139,15 +140,12 @@ function ViewTaskRows({
   if (view === "archive") {
     return (
       <>
-        <TaskProjectGroups
-          taskGroups={taskGroups}
-          renderLineUnderTitle={renderArchivingDateAndProject}
-        />
+        <TaskGroups taskGroups={taskGroups} renderLineUnderTitle={renderArchivingDateAndProject} />
         {onRowsEndReached !== undefined && <TaskRowsEnd onReached={onRowsEndReached} />}
       </>
     );
   }
-  return <TaskProjectGroups taskGroups={taskGroups} />;
+  return <TaskGroups taskGroups={taskGroups} />;
 }
 
 // The rows of the page of a project share their project, and the Archive page lists its tasks in
@@ -158,7 +156,7 @@ function groupViewTasks(
   projects: Project[] | undefined,
 ): TaskGroup[] | undefined {
   if (view === "project" || view === "archive") {
-    return shownTasks.length === 0 ? [] : [{ headerProject: null, tasks: shownTasks }];
+    return shownTasks.length === 0 ? [] : [groupWithoutHeader(shownTasks)];
   }
   return projects === undefined ? undefined : groupTasksByProject(shownTasks, projects);
 }
