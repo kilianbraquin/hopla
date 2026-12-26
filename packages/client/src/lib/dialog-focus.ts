@@ -39,6 +39,10 @@ function findLastFocusedElement(dialogOrRoot: HTMLElement): HTMLElement | undefi
   return element?.isConnected === true ? element : undefined;
 }
 
+function stopPropagation(event: Event) {
+  event.stopPropagation();
+}
+
 // Radix gives the focus back to the trigger of a dialog alone, and ours have none: a shortcut, a menu
 // or the address opens them too.
 export function restoreFocus() {
@@ -46,6 +50,10 @@ export function restoreFocus() {
     findTopmostOpenDialog() ?? document.querySelector<HTMLElement>(ROOT_SELECTOR);
   if (dialogOrRoot !== null) {
     const elementToFocus = findLastFocusedElement(dialogOrRoot) ?? dialogOrRoot;
+    // React hears of a focus from the event that bubbles: a tooltip would open on a button that gets it
+    // back, and keep the next Escape for itself.
+    elementToFocus.addEventListener("focusin", stopPropagation);
     elementToFocus.focus({ preventScroll: true });
+    elementToFocus.removeEventListener("focusin", stopPropagation);
   }
 }
