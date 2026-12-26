@@ -28,8 +28,6 @@ export function createSynchronizedJira(
       }
       const credentials = { ...connection, apiToken };
 
-      // An issue of another site has a key that may name a different issue on the site of the
-      // connection.
       const issueLinks = activeTaskLinks.flatMap(({ id, url }) => {
         const key = isSiteOfConnection(new URL(url).hostname, connection)
           ? findJiraIssueKey(url)

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type JiraConnection, jiraConnectionSchema } from "../../actions/jira-connection.ts";
-import { requestService } from "../service-requests.ts";
+import { requestService, type ServiceRequest } from "../service-requests.ts";
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
@@ -16,7 +16,7 @@ function jiraAddressOf({ site, cloudId }: JiraConnection): string {
   return cloudId === undefined ? `https://${site}` : `https://api.atlassian.com/ex/jira/${cloudId}`;
 }
 
-type JiraRequest = { path: string } & ({ method: "GET" } | { method: "POST"; body: unknown });
+type JiraRequest = ServiceRequest & { path: string };
 
 export type JiraReading<Answer> =
   | { status: "found"; answer: Answer }
@@ -35,13 +35,8 @@ export async function sendToJira(
   return requestService(
     `${jiraAddressOf(connection)}${request.path}`,
     {
-      method: request.method,
-      headers: {
-        authorization: `Basic ${credentials}`,
-        accept: "application/json",
-        ...(request.method === "POST" && { "content-type": "application/json" }),
-      },
-      body: request.method === "POST" ? JSON.stringify(request.body) : undefined,
+      ...request,
+      headers: { authorization: `Basic ${credentials}`, accept: "application/json" },
     },
     fetchFromJira,
   );
@@ -50,23 +45,19 @@ export async function sendToJira(
 // What a site tells to anyone is asked for without the credentials.
 export async function requestSiteWithoutCredentials(
   site: string,
-  path: string,
+  request: JiraRequest,
   fetchFromJira: typeof fetch,
 ): Promise<Response | "unreachable"> {
   return requestService(
-    `https://${site}${path}`,
-    { headers: { accept: "application/json" } },
+    `https://${site}${request.path}`,
+    { ...request, headers: { accept: "application/json" } },
     fetchFromJira,
   );
 }
 
 export async function requestJira<AnswerSchema extends z.ZodType>(
   credentials: JiraCredentials,
-  request: JiraRequest & {
-    // What the request does, in the error thrown for a status it does not expect.
-    description: string;
-    answerSchema: AnswerSchema;
-  },
+  request: JiraRequest & { answerSchema: AnswerSchema },
   fetchFromJira: typeof fetch,
 ): Promise<JiraReading<z.infer<AnswerSchema>>> {
   const response = await sendToJira(credentials, request, fetchFromJira);

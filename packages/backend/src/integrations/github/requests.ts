@@ -1,17 +1,12 @@
 import type { z } from "zod";
 import { GITHUB_HOST } from "../../links/addresses.ts";
-import { requestService } from "../service-requests.ts";
+import { requestService, type ServiceRequest } from "../service-requests.ts";
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 
-type GithubRequest<AnswerSchema extends z.ZodType> = (
-  | { method: "GET" }
-  | { method: "POST"; body: unknown }
-) & {
+type GithubRequest<AnswerSchema extends z.ZodType> = ServiceRequest & {
   path: string;
-  // What the request does, in the error thrown for a status it does not expect.
-  description: string;
   answerSchema: AnswerSchema;
 };
 
@@ -33,13 +28,8 @@ export async function requestGithub<AnswerSchema extends z.ZodType>(
   const response = await requestService(
     `https://api.${GITHUB_HOST}${request.path}`,
     {
-      method: request.method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: "application/vnd.github+json",
-        ...(request.method === "POST" && { "content-type": "application/json" }),
-      },
-      body: request.method === "POST" ? JSON.stringify(request.body) : undefined,
+      ...request,
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" },
     },
     fetchFromGithub,
   );

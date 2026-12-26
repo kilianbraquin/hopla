@@ -73,8 +73,6 @@ export function createJiraRoutes(
         const { key } = context.req.valid("param");
         const { site } = context.req.valid("query");
         const connection = getJiraConnection(database);
-        // An issue of another site has a key that may name a different issue on the site of
-        // the connection.
         if (connection === undefined || !isSiteOfConnection(site, connection)) {
           return context.json({ error: `Jira is not connected to ${site}` }, 404);
         }

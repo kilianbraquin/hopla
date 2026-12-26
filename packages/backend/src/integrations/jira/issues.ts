@@ -39,10 +39,12 @@ export async function readIssue(
   key: string,
   fetchFromJira: typeof fetch = fetch,
 ): Promise<JiraIssueReading> {
+  const description = `the reading of issue ${key}`;
   const response = await sendToJira(
     credentials,
     {
       method: "GET",
+      description,
       path: `/rest/api/3/issue/${encodeURIComponent(key)}?fields=${ISSUE_FIELDS.join(",")}`,
     },
     fetchFromJira,
@@ -58,7 +60,7 @@ export async function readIssue(
     return { status: "refused" };
   }
   if (!response.ok) {
-    throw new Error(`Jira answered the reading of issue ${key} with status ${response.status}`);
+    throw new Error(`Jira answered ${description} with status ${response.status}`);
   }
 
   const { fields } = issueAnswerSchema.parse(await response.json());

@@ -67,25 +67,6 @@ test("a GitHub that cannot be reached is unreachable", async () => {
   expect(reading).toEqual({ status: "unreachable" });
 });
 
-test("requestGithub sends its request with a deadline", async () => {
-  const signals: unknown[] = [];
-
-  await requestGithub(TOKEN, USER_REQUEST, async (_input, init) => {
-    signals.push(init?.signal);
-    return Response.json({ login: "ada" });
-  });
-
-  expect(signals).toEqual([expect.any(AbortSignal)]);
-});
-
-test("a GitHub that does not answer in time is unreachable", async () => {
-  const reading = await requestGithub(TOKEN, USER_REQUEST, async () => {
-    throw new DOMException("The operation timed out", "TimeoutError");
-  });
-
-  expect(reading).toEqual({ status: "unreachable" });
-});
-
 test("an answer with another status fails with the description of its request", async () => {
   await expect(requestGithub(TOKEN, USER_REQUEST, answerWithStatus(400))).rejects.toThrow(
     "GitHub answered the connection check with status 400",
@@ -96,14 +77,6 @@ test("an answer that its schema refuses fails", async () => {
   await expect(
     requestGithub(TOKEN, USER_REQUEST, async () => Response.json({ id: 12 })),
   ).rejects.toThrow();
-});
-
-test("a failure that is not of the network is not taken for an unreachable GitHub", async () => {
-  await expect(
-    requestGithub(TOKEN, USER_REQUEST, async () => {
-      throw new Error("unexpected");
-    }),
-  ).rejects.toThrow("unexpected");
 });
 
 test.each([

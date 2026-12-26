@@ -13,9 +13,7 @@ const FORBIDDEN = 403;
 const latestReleaseSchema = z.object({ tag_name: z.string().regex(/^v\d+\.\d+\.\d+$/) });
 
 /** @internal */
-export type LatestVersionReading =
-  | { status: "found"; version: string }
-  | { status: "refused" | "unreachable" };
+export type LatestVersionReading = { status: "found"; version: string } | { status: "unreachable" };
 
 export type LatestVersionReader = () => Promise<LatestVersionReading>;
 
@@ -23,21 +21,21 @@ export type LatestVersionReader = () => Promise<LatestVersionReading>;
 export async function readLatestVersion(
   fetchRelease: typeof fetch = fetch,
 ): Promise<LatestVersionReading> {
+  const description = "the request of the latest release of Hopla";
   const response = await requestService(
     LATEST_RELEASE_URL,
-    { headers: { accept: "application/vnd.github+json" } },
+    {
+      method: "GET",
+      description,
+      headers: { accept: "application/vnd.github+json" },
+    },
     fetchRelease,
   );
-  if (response === "unreachable") {
+  if (response === "unreachable" || response.status === FORBIDDEN) {
     return { status: "unreachable" };
   }
-  if (response.status === FORBIDDEN) {
-    return { status: "refused" };
-  }
   if (!response.ok) {
-    throw new Error(
-      `GitHub answered the request of the latest release of Hopla with status ${response.status}`,
-    );
+    throw new Error(`GitHub answered ${description} with status ${response.status}`);
   }
   const { tag_name: tagName } = latestReleaseSchema.parse(await response.json());
   return { status: "found", version: tagName.slice("v".length) };

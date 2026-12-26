@@ -46,15 +46,13 @@ test("GET /version/latest answers a latest release that is the running version",
   expect(await response.json()).toEqual({ version: rootPackage.version, isNewer: false });
 });
 
-test("GET /version/latest answers 502 while GitHub refuses or cannot be reached", async () => {
-  for (const status of ["refused", "unreachable"] as const) {
-    latestVersionReading = { status };
+test("GET /version/latest answers 502 while GitHub cannot be reached", async () => {
+  latestVersionReading = { status: "unreachable" };
 
-    const response = await getVersionResponse("/version/latest");
+  const response = await getVersionResponse("/version/latest");
 
-    expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ status });
-  }
+  expect(response.status).toBe(502);
+  expect(await response.json()).toEqual({ status: "unreachable" });
 });
 
 test("GET /version/latest answers 409 for an installation not made with Homebrew and asks nothing of GitHub", async () => {
