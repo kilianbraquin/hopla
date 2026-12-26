@@ -12,9 +12,8 @@ export function EditableTitle({
   onSave: (title: string) => void;
   className?: string;
 }) {
-  const { draft, changeDraft, saveDraft, discardDraft } = useDraft((typedTitle) => {
-    const newTitle = typedTitle.trim();
-    if (newTitle !== "" && newTitle !== title) {
+  const { text, changeDraft, saveDraft, discardDraft } = useDraft(title, (newTitle) => {
+    if (newTitle !== "") {
       onSave(newTitle);
     }
   });
@@ -23,7 +22,7 @@ export function EditableTitle({
     <WrappingTextField
       className={className}
       label={label}
-      value={draft ?? title}
+      value={text}
       onChange={changeDraft}
       onBlur={saveDraft}
       onKeyDown={(event) => {

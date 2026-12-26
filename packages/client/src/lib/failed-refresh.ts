@@ -1,25 +1,19 @@
-import {
-  type Query,
-  type QueryClient,
-  subscribeToSnapshot,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { notifyManager, type Query, type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { NotFoundError } from "@/lib/api";
-import { isDatabaseQuery } from "@/lib/database-queries";
 import { m } from "@/paraglide/messages.js";
 
-// Nothing polls the settings: their failure would outlast the one of the backend.
-function isPolledDatabaseQuery(query: Query): boolean {
-  return isDatabaseQuery(query) && query.queryKey[0] !== "settings";
+// The failure of a query that nothing polls would outlast the one of the backend.
+function isPolled(query: Query): boolean {
+  return query.observers.some(({ options }) => options.refetchInterval !== false);
 }
 
 // A page tells itself that a read failed when it has nothing to show.
 function hasFailedRefresh(queryClient: QueryClient): boolean {
   return queryClient
     .getQueryCache()
-    .findAll({ type: "active", predicate: isPolledDatabaseQuery })
+    .findAll({ type: "active", predicate: isPolled })
     .some(
       ({ state }) =>
         state.status === "error" &&
@@ -32,10 +26,7 @@ export function useFailedRefreshToast(): void {
   const queryClient = useQueryClient();
   const isRefreshFailed = useSyncExternalStore(
     (onStoreChange) =>
-      subscribeToSnapshot(
-        (listener) => queryClient.getQueryCache().subscribe(listener),
-        onStoreChange,
-      ),
+      queryClient.getQueryCache().subscribe(notifyManager.batchCalls(onStoreChange)),
     () => hasFailedRefresh(queryClient),
   );
 

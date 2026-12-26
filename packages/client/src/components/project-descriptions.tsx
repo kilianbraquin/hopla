@@ -24,13 +24,7 @@ function DescriptionField({
   onClose: () => void;
   onCloseFromKeyboard: () => void;
 }) {
-  const { draft, changeDraft, saveDraft, discardDraft } = useDraft((typedDescription) => {
-    const newDescription = typedDescription.trim();
-    if (newDescription !== description) {
-      onSave(newDescription);
-    }
-  });
-  const shownDescription = draft ?? description;
+  const { text, changeDraft, saveDraft, discardDraft } = useDraft(description, onSave);
 
   return (
     <div className="grid min-w-0">
@@ -43,7 +37,7 @@ function DescriptionField({
           DESCRIPTION_CLASS_NAME,
           "block field-sizing-content resize-none bg-muted outline-none placeholder:text-muted-foreground/70",
         )}
-        value={shownDescription}
+        value={text}
         onChange={(event) => changeDraft(event.target.value)}
         onFocus={(event) => {
           const end = event.currentTarget.value.length;
@@ -65,9 +59,9 @@ function DescriptionField({
           }
         }}
       />
-      {shownDescription.length >= COUNT_SHOWN_FROM_LENGTH_IN_CHARACTERS && (
+      {text.length >= COUNT_SHOWN_FROM_LENGTH_IN_CHARACTERS && (
         <p className="mt-1 px-1.5 text-right text-xs text-muted-foreground tabular-nums">
-          {shownDescription.length} / {DESCRIPTION_MAX_LENGTH_IN_CHARACTERS}
+          {text.length} / {DESCRIPTION_MAX_LENGTH_IN_CHARACTERS}
         </p>
       )}
     </div>

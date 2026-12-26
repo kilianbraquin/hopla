@@ -23,12 +23,7 @@ function DescriptionField({
   onSave: (description: string) => void;
   onClose: () => void;
 }) {
-  const { draft, changeDraft, saveDraft, discardDraft } = useDraft((typedDescription) => {
-    const newDescription = typedDescription.trim();
-    if (newDescription !== description) {
-      onSave(newDescription);
-    }
-  });
+  const { text, changeDraft, saveDraft, discardDraft } = useDraft(description, onSave);
 
   return (
     <textarea
@@ -36,7 +31,7 @@ function DescriptionField({
       aria-label={m.description_field()}
       placeholder={m.description_add()}
       className="-mx-2 block field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg bg-muted/50 px-2 py-1 text-sm leading-6 outline-none placeholder:text-muted-foreground/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      value={draft ?? description}
+      value={text}
       onChange={(event) => changeDraft(event.target.value)}
       onFocus={(event) => {
         const end = event.currentTarget.value.length;
