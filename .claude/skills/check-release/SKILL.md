@@ -8,7 +8,7 @@ argument-hint: "[what to check more closely]"
 
 Tell whether the next release of Hopla can be published, by comparing `origin/main` with the last release. The request can name an area to check more closely, which narrows nothing else.
 
-A regression is what worked in the last release and no longer does, or what an upgrade loses. A change that a commit announces is not one, and a defect the last release already has is reported apart. Settle a doubt by doing the same thing on both releases, not by reading the code again.
+A regression is what worked in the last release and no longer does, or what an upgrade loses. A change that a commit announces is not one, but it must do what the commit tells: a feature that does not work or a bug that is still there after its fix is a defect of the release. A defect the last release already has, and that no commit claims to fix, is reported apart. Settle a doubt by doing the same thing on both releases, not by reading the code again.
 
 The outcome is a verdict: fix nothing and commit nothing, and merge the pull request of the release only once the user asks for it, as the merge publishes it.
 
@@ -17,7 +17,7 @@ The outcome is a verdict: fix nothing and commit nothing, and merge the pull req
 1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is no release to check: say so and stop.
 2. Check out and build both releases in a new folder of the scratchpad with `sh .claude/skills/check-release/scripts/prepare-releases.sh <folder>`. The code to check is the one of `<folder>/last-release` and `<folder>/next-release`, never the one of the checkout, which can be on another branch. The commands below start from the checkout all the same, as mise trusts no new folder.
 3. Run the checks of the project (the ones `CLAUDE.md` lists under Tooling) with `mise exec -- pnpm --dir <folder>/next-release <check>`, then `mise exec -- sh -c 'cd <folder>/next-release && mise-tasks/archive && mise-tasks/archive-check'`. Read the result of the CI on the last commit of `main` too: it does not run on the pull request of the release.
-4. Read the whole diff, as below, and write down each behavior it can break: these are what the next steps try first.
+4. Read the whole diff, as below, and write down what each `feat` and `fix` announces, then each behavior the diff can break: these are what the next steps try first.
 5. Try the upgrade, then the parts that changed, then the interface, as below.
 6. Clean up, then give the verdict.
 
@@ -51,6 +51,11 @@ Call what the diff touches in both releases with the same input, and compare the
 
 Try the input that the change is about, then the one it could have broken: the former value, an empty or accented text, an address with a `%`, a site that does not answer.
 
+Check that each `feat` and each `fix` does what it announces, in the browser when it shows there:
+
+- Reproduce the bug of a `fix` on the last release before looking for it on the next one, on a seeded database and a port of its own, as the next release migrated the other database. A bug that was never reproduced is not confirmed as fixed: say so in the verdict.
+- Try a feature through its main use, as its commit tells it. Neither its design nor each of its edge cases is judged here.
+
 ## Interface
 
 Open the instance in the built-in browser, and go through what the diff touches, then through what every release must keep:
@@ -79,7 +84,8 @@ Answer in the language of the conversation, in this order:
 
 1. Whether the release can be published, and the two commits that were compared.
 2. Each regression: what broke, how to reproduce it, what the last release did, and the commit it comes from. Say which ones must be fixed before publishing.
-3. What was checked, in a few lines.
-4. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
-5. What was not tried, and why. A step that was skipped is named here, never left out.
-6. What is left to do to publish, as Releases in `CLAUDE.md` tells. Without a regression that stops the release, end by asking whether to merge its pull request. Once the user agrees, fetch first: a commit that reached `main` since the check is released with the others, so check it before merging.
+3. Each `feat` or `fix` that does not do what it announces: what it does instead, how to reproduce it, and whether it stops the release.
+4. What was checked, in a few lines.
+5. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
+6. What was not tried or not confirmed, and why. A step that was skipped is named here, never left out.
+7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. Once the user agrees, fetch first: a commit that reached `main` since the check is released with the others, so check it before merging.
