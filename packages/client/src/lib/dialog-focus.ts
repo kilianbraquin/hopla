@@ -3,8 +3,8 @@ const ROOT_SELECTOR = "#root";
 
 const lastFocusedElements = new WeakMap<Element, HTMLElement>();
 
-// A menu is in neither, so that the focus it takes is left out: it is gone by the time the dialog it
-// opened closes.
+// A menu is rendered outside the root and the dialogs, which leaves its focus out: the menu is gone by
+// the time the dialog it opened closes.
 function findDialogOrRoot(element: Element): Element | null {
   return element.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
 }
@@ -43,17 +43,20 @@ function stopPropagation(event: Event) {
   event.stopPropagation();
 }
 
+// React hears of a focus from the event that bubbles: a tooltip would open on a button that gets it
+// back, and keep the next Escape for itself.
+function focusWithoutOpeningTooltip(element: HTMLElement) {
+  element.addEventListener("focusin", stopPropagation);
+  element.focus({ preventScroll: true });
+  element.removeEventListener("focusin", stopPropagation);
+}
+
 // Radix gives the focus back to the trigger of a dialog alone, and ours have none: a shortcut, a menu
 // or the address opens them too.
 export function restoreFocus() {
   const dialogOrRoot =
     findTopmostOpenDialog() ?? document.querySelector<HTMLElement>(ROOT_SELECTOR);
   if (dialogOrRoot !== null) {
-    const elementToFocus = findLastFocusedElement(dialogOrRoot) ?? dialogOrRoot;
-    // React hears of a focus from the event that bubbles: a tooltip would open on a button that gets it
-    // back, and keep the next Escape for itself.
-    elementToFocus.addEventListener("focusin", stopPropagation);
-    elementToFocus.focus({ preventScroll: true });
-    elementToFocus.removeEventListener("focusin", stopPropagation);
+    focusWithoutOpeningTooltip(findLastFocusedElement(dialogOrRoot) ?? dialogOrRoot);
   }
 }
