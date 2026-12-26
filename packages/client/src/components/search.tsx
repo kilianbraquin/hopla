@@ -137,12 +137,14 @@ function useNamedTask(activeTasks: TaskSummary[] | undefined, namedTaskId: numbe
     error,
     isLoading,
   } = useQuery(taskQueryOptions(isMissingFromActiveTasks ? String(namedTaskId) : undefined));
-  const namedTask: ListedTask | undefined = activeTask ?? (error === null ? readTask : undefined);
+  const isNamedTaskNotFound = error instanceof NotFoundError;
+  const namedTask: ListedTask | undefined =
+    activeTask ?? (isNamedTaskNotFound ? undefined : readTask);
 
   return {
     namedTask,
     isNamedTaskLoading: isLoading,
-    hasNamedTaskLoadFailed: error !== null && !(error instanceof NotFoundError),
+    hasNamedTaskLoadFailed: readTask === undefined && error !== null && !isNamedTaskNotFound,
   };
 }
 
@@ -159,7 +161,7 @@ function usePullRequestTasks(pullRequestNumber: number | null) {
   return {
     pullRequestTasks: data ?? [],
     arePullRequestTasksLoading: isLoading,
-    hasPullRequestTasksLoadFailed: error !== null,
+    hasPullRequestTasksLoadFailed: data === undefined && error !== null,
   };
 }
 
@@ -208,7 +210,9 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   );
   const { pullRequestTasks, arePullRequestTasksLoading, hasPullRequestTasksLoadFailed } =
     usePullRequestTasks(queriedNumber);
-  const hasLoadFailed = error !== null || hasNamedTaskLoadFailed || hasPullRequestTasksLoadFailed;
+  const haveActiveTasksLoadFailed = activeTasks === undefined && error !== null;
+  const hasLoadFailed =
+    haveActiveTasksLoadFailed || hasNamedTaskLoadFailed || hasPullRequestTasksLoadFailed;
   const areListedTasksKnown =
     activeTasks !== undefined &&
     !isNamedTaskLoading &&

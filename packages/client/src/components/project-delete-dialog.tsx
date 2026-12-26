@@ -51,13 +51,13 @@ function ProjectDeleteConfirmation({ project }: { project: Project }) {
     <>
       <AlertDialogHeader>
         <AlertDialogTitle>{m.project_delete_title()}</AlertDialogTitle>
-        {error === null ? (
-          <AlertDialogDescription>
-            {projectTasks !== undefined && describeDeletion(project, projectTasks.length)}
-          </AlertDialogDescription>
-        ) : (
+        {projectTasks === undefined && error !== null ? (
           <AlertDialogDescription className="text-destructive">
             {m.project_load_failed()}
+          </AlertDialogDescription>
+        ) : (
+          <AlertDialogDescription>
+            {projectTasks !== undefined && describeDeletion(project, projectTasks.length)}
           </AlertDialogDescription>
         )}
       </AlertDialogHeader>

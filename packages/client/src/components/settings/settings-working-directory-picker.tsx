@@ -86,15 +86,12 @@ function WorkingDirectoryPicker({
   }
 
   function renderRepositories(): ReactNode {
-    if (machineRepositories.isError) {
-      return (
+    if (machineRepositories.data === undefined) {
+      return machineRepositories.isError ? (
         <p className={cn(PICKER_MESSAGE_CLASS_NAME, "text-destructive")}>
           {m.working_directory_repositories_load_failed()}
         </p>
-      );
-    }
-    if (machineRepositories.data === undefined) {
-      return null;
+      ) : null;
     }
     const lowerCaseQuery = trimmedQuery.toLowerCase();
     const matchingRepositories = machineRepositories.data.repositories.filter(
