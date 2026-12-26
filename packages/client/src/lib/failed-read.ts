@@ -4,12 +4,13 @@ import { toast } from "sonner";
 import { NotFoundError } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 
-// The failure of a query that nothing polls would outlast the one of the backend.
+// A query that nothing polls is not read again once the backend is back: its error could keep the
+// toast open.
 function isPolled(query: Query): boolean {
   return query.observers.some(({ options }) => options.refetchInterval !== false);
 }
 
-// A page tells itself that a read failed when it has nothing to show.
+// With nothing to show, a page already tells that its read failed.
 function hasFailedRead(queryClient: QueryClient): boolean {
   return queryClient
     .getQueryCache()
