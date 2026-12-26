@@ -46,10 +46,10 @@ test("a Jira connection stored twice keeps its last value", () => {
   expect(database.select().from(integrationConnections).all()).toHaveLength(1);
 });
 
-test("a Jira connection keeps its site in lower case, as the host of a link", () => {
+test("a Jira connection is stored with its site in lower case", () => {
   updateJiraConnection(database, { ...CONNECTION, site: "Acme.Atlassian.net" });
 
-  expect(getJiraConnection(database)).toEqual(CONNECTION);
+  expect(database.select().from(integrationConnections).get()?.value).toEqual(CONNECTION);
 });
 
 test("a Jira connection stored with a site in upper case is read in lower case", () => {

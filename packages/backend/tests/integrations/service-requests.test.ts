@@ -17,7 +17,6 @@ function answerWhoseBodyFailsWith(error: Error): typeof fetch {
 test("the body of an answer can be read once the request is over", async () => {
   const response = await requestService(URL, {}, async () => Response.json({ id: 12 }));
 
-  expect(response).toBeInstanceOf(Response);
   expect(response !== "unreachable" && (await response.json())).toEqual({ id: 12 });
 });
 

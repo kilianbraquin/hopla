@@ -9,7 +9,6 @@ export function findGithubPullRequestReadLink(url: string): ReadLink | null {
     return null;
   }
   return {
-    integrationId: "github",
     url,
     renderRow: (props) => <GithubPullRequestLinkRow {...props} url={url} reference={reference} />,
     renderTaskSuggestionDetails: () => <GithubPullRequestDetails reference={reference} />,

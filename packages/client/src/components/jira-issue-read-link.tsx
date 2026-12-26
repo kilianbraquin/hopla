@@ -9,7 +9,6 @@ export function findJiraIssueReadLink(url: string): ReadLink | null {
     return null;
   }
   return {
-    integrationId: "jira",
     url,
     renderRow: (props) => <JiraIssueLinkRow {...props} url={url} issueKey={issueKey} />,
     renderTaskSuggestionDetails: () => <JiraIssueDetails url={url} issueKey={issueKey} />,
