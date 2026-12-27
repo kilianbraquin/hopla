@@ -52,6 +52,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
 
   expect(tools.map((tool) => tool.name).toSorted()).toEqual([
     "addLink",
+    "addWorkingDirectories",
     "assignParentTask",
     "assignProject",
     "assignTag",
@@ -65,6 +66,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
     "listTags",
     "listTasks",
     "removeLink",
+    "removeWorkingDirectory",
     "renameTag",
     "unassignParentTask",
     "unassignProject",
@@ -117,6 +119,7 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
   ]);
   expect(namesOfToolsWith("idempotentHint")).toEqual([
     "addLink",
+    "addWorkingDirectories",
     "assignParentTask",
     "assignProject",
     "assignTag",
@@ -131,6 +134,7 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
     "assignParentTask",
     "assignProject",
     "removeLink",
+    "removeWorkingDirectory",
     "renameTag",
     "unassignParentTask",
     "unassignProject",
@@ -162,6 +166,13 @@ test("the fields of the write tools say what they hold", async () => {
   for (const toolName of ["createProject", "updateProject"]) {
     expect(fieldSchema(toolName, "description")).toContain("What the project covers");
   }
+  const workingDirectoryPurpose = "Absolute path of a folder of the user's machine";
+  expect(fieldSchema("addWorkingDirectories", "workingDirectories")).toContain(
+    workingDirectoryPurpose,
+  );
+  expect(fieldSchema("removeWorkingDirectory", "workingDirectory")).toContain(
+    workingDirectoryPurpose,
+  );
 });
 
 test("the instructions give the pages of the application on the origin the session reached", () => {
@@ -344,6 +355,35 @@ test("listProjects gives the active parent tasks of each project, and nothing fo
     },
     { id: 2, name: "Back office", description: null, color: expect.any(String) },
   ]);
+});
+
+test("a session adds working directories to a project, reads them in listProjects and removes them", async () => {
+  const actorId = "agent-11111111";
+  await call("createProject", { actorId, name: "Storefront" });
+  await call("createProject", { actorId, name: "Back office" });
+  const listWorkingDirectories = async () =>
+    z
+      .array(z.object({ name: z.string(), workingDirectories: z.array(z.string()).optional() }))
+      .parse(await callForJson("listProjects", {}));
+
+  const added = await call("addWorkingDirectories", {
+    actorId,
+    projectId: 1,
+    workingDirectories: ["/repositories/storefront", "/repositories/design-system"],
+  });
+  expect(added).toEqual({ text: "Done", isError: false });
+  expect(await listWorkingDirectories()).toEqual([
+    {
+      name: "Storefront",
+      workingDirectories: ["/repositories/storefront", "/repositories/design-system"],
+    },
+    { name: "Back office" },
+  ]);
+
+  for (const workingDirectory of ["/repositories/storefront", "/repositories/design-system"]) {
+    await call("removeWorkingDirectory", { actorId, projectId: 1, workingDirectory });
+  }
+  expect(await listWorkingDirectories()).toEqual([{ name: "Storefront" }, { name: "Back office" }]);
 });
 
 test("a second level of subtasks comes back as a tool error that tells what to do", async () => {

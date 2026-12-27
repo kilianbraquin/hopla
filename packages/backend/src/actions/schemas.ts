@@ -50,7 +50,8 @@ const TRAILING_SLASHES = /(?<=.)\/+$/;
 export const workingDirectoryPathSchema = z
   .string()
   .refine(isAbsolute, "the path of a working directory must be absolute")
-  .transform((path) => path.replace(TRAILING_SLASHES, ""));
+  .transform((path) => path.replace(TRAILING_SLASHES, ""))
+  .describe("Absolute path of a folder of the user's machine that a new session opens in");
 export const projectPositionSchema = z
   .int()
   .nonnegative()

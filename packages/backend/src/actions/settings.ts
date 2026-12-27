@@ -1,8 +1,14 @@
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
-import { requireProject } from "./lookups.ts";
-import { idSchema, taskSortingSchema, workingDirectoryPathSchema } from "./schemas.ts";
+import { WorkingDirectoryNotFoundError } from "./errors.ts";
+import { requireActor, requireProject } from "./lookups.ts";
+import {
+  actorIdSchema,
+  idSchema,
+  taskSortingSchema,
+  workingDirectoryPathSchema,
+} from "./schemas.ts";
 
 const INTEGRATION_IDS = ["claude-code", "jira", "github"] as const;
 
@@ -97,6 +103,24 @@ function writeSettings(transaction: Transaction, changedSettings: Partial<Settin
   }
 }
 
+function readProjectWorkingDirectories(transaction: Transaction, projectId: number): string[] {
+  return getSettings(transaction).workingDirectoriesByProjectId[projectId] ?? [];
+}
+
+function writeProjectWorkingDirectories(
+  transaction: Transaction,
+  projectId: number,
+  workingDirectories: string[],
+): void {
+  const { workingDirectoriesByProjectId } = getSettings(transaction);
+  writeSettings(transaction, {
+    workingDirectoriesByProjectId: {
+      ...workingDirectoriesByProjectId,
+      [projectId]: workingDirectories,
+    },
+  });
+}
+
 export function removeProjectWorkingDirectories(transaction: Transaction, projectId: number): void {
   const { [projectId]: removedWorkingDirectories, ...workingDirectoriesByProjectId } =
     getSettings(transaction).workingDirectoriesByProjectId;
@@ -113,12 +137,72 @@ export function updateSettings(
   database: Database,
   input: z.input<typeof updateSettingsInput>,
 ): void {
-  const changedSettings = updateSettingsInput.parse(input);
+  const { workingDirectoriesByProjectId = {}, ...changedSettings } =
+    updateSettingsInput.parse(input);
 
   database.transaction((transaction) => {
-    for (const projectId of Object.keys(changedSettings.workingDirectoriesByProjectId ?? {})) {
-      requireProject(transaction, Number(projectId));
+    // An agent may have changed the working directories of the other projects since the client read
+    // them.
+    for (const [key, workingDirectories] of Object.entries(workingDirectoriesByProjectId)) {
+      const projectId = Number(key);
+      requireProject(transaction, projectId);
+      writeProjectWorkingDirectories(transaction, projectId, workingDirectories);
     }
     writeSettings(transaction, changedSettings);
+  });
+}
+
+export const addWorkingDirectoriesInput = z.strictObject({
+  actorId: actorIdSchema,
+  projectId: idSchema,
+  workingDirectories: z.array(workingDirectoryPathSchema).min(1),
+});
+
+export function addWorkingDirectories(
+  database: Database,
+  input: z.input<typeof addWorkingDirectoriesInput>,
+): void {
+  const { actorId, projectId, workingDirectories } = addWorkingDirectoriesInput.parse(input);
+
+  database.transaction((transaction) => {
+    requireActor(transaction, actorId);
+    requireProject(transaction, projectId);
+    const currentWorkingDirectories = readProjectWorkingDirectories(transaction, projectId);
+    const updatedWorkingDirectories = [
+      ...new Set([...currentWorkingDirectories, ...workingDirectories]),
+    ];
+    if (updatedWorkingDirectories.length === currentWorkingDirectories.length) {
+      return;
+    }
+
+    writeProjectWorkingDirectories(transaction, projectId, updatedWorkingDirectories);
+  });
+}
+
+export const removeWorkingDirectoryInput = z.strictObject({
+  actorId: actorIdSchema,
+  projectId: idSchema,
+  workingDirectory: workingDirectoryPathSchema,
+});
+
+export function removeWorkingDirectory(
+  database: Database,
+  input: z.input<typeof removeWorkingDirectoryInput>,
+): void {
+  const { actorId, projectId, workingDirectory } = removeWorkingDirectoryInput.parse(input);
+
+  database.transaction((transaction) => {
+    requireActor(transaction, actorId);
+    requireProject(transaction, projectId);
+    const currentWorkingDirectories = readProjectWorkingDirectories(transaction, projectId);
+    if (!currentWorkingDirectories.includes(workingDirectory)) {
+      throw new WorkingDirectoryNotFoundError(projectId, workingDirectory);
+    }
+
+    writeProjectWorkingDirectories(
+      transaction,
+      projectId,
+      currentWorkingDirectories.filter((path) => path !== workingDirectory),
+    );
   });
 }

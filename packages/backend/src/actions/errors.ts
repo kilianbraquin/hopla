@@ -76,6 +76,13 @@ export class ProjectPositionOutOfRangeError extends ActionError {
   }
 }
 
+export class WorkingDirectoryNotFoundError extends ActionError {
+  constructor(projectId: number, workingDirectory: string) {
+    super(`Project ${projectId} has no working directory ${workingDirectory}`);
+    this.name = "WorkingDirectoryNotFoundError";
+  }
+}
+
 export class TagNotFoundError extends ActionError {
   constructor(tagId: number) {
     super(`Tag ${tagId} does not exist`);
