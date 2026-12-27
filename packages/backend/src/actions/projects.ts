@@ -189,8 +189,8 @@ export function listProjects(database: Database) {
     .all();
 }
 
-// The client alone shows how many active tasks a project holds: the tool of the MCP server lists
-// the projects with listProjects, without it.
+// The client alone shows how many active tasks a project holds: the tool of the MCP server gives
+// the active parent tasks of a project instead.
 export function listProjectsWithActiveTaskCount(database: Database) {
   const activeTaskCounts = database
     .select({ projectId: tasks.projectId, activeTaskCount: count() })
