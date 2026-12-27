@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, KeyboardEvent } from "react";
 import {
   TaskProjectLabel,
   TaskProjectOptions,
@@ -27,9 +27,17 @@ function TruncatedSelectItem(props: ComponentProps<typeof SelectItem>) {
   return <SelectItem {...props} className="*:[span]:last:min-w-0" />;
 }
 
+// Radix selects the option on the keydown of Enter without preventing its keypress, which would then
+// click the button that a dialog opened by the selection has just focused.
+function preventEnterKeyPress(event: KeyboardEvent) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+  }
+}
+
 export function TaskProjectSelectContent({ projects }: { projects: Project[] }) {
   return (
-    <SelectContent className="max-w-72">
+    <SelectContent className="max-w-72" onKeyDown={preventEnterKeyPress}>
       <SelectGroup>
         <TaskProjectOptions
           projects={projects}
