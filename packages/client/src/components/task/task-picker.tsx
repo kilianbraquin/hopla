@@ -1,5 +1,5 @@
 import { IconPlus } from "@tabler/icons-react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
@@ -14,6 +14,7 @@ import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
+import { recognizeLink } from "@/lib/links";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
@@ -24,8 +25,14 @@ function splitWords(text: string): string[] {
   return textWithoutCaseAndDiacritics.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
 }
 
+// A link counts for its label, such as the key of a ticket: every address holds words like "https"
+// or "github".
 function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string): boolean {
-  const words = splitWords([title, ...links].join(" "));
+  if (links.includes(query)) {
+    return true;
+  }
+  const linkLabels = links.map((url) => recognizeLink(url)?.label ?? "");
+  const words = splitWords([title, ...linkLabels].join(" "));
   return splitWords(query).every((queryWord) => words.some((word) => word.startsWith(queryWord)));
 }
 
@@ -42,8 +49,14 @@ export function TaskPicker({
 }) {
   const { query, trimmedQuery, changeQuery, nameOption, listRef } = useCommandQuery();
   const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
+  const hasJustPickedRef = useRef(false);
   const referencedTaskId = parseTaskReference(trimmedQuery);
   const namedTaskId = referencedTaskId ?? parseNumber(trimmedQuery);
+
+  function startNextPick() {
+    changeQuery("");
+    hasJustPickedRef.current = true;
+  }
 
   function listCandidates(): TaskSummary[] {
     if (activeTasks === undefined) {
@@ -74,7 +87,7 @@ export function TaskPicker({
       title={m.task_create_with_title({ title: trimmedQuery })}
       onSelect={() => {
         onCreate(trimmedQuery);
-        changeQuery("");
+        startNextPick();
       }}
     />
   );
@@ -83,9 +96,11 @@ export function TaskPicker({
     <Command
       shouldFilter={false}
       onKeyDown={(event) => {
-        // The query is empty once a task is picked or created: a key held down would go on picking
-        // the tasks the list then shows.
-        if (event.key === "Enter" && event.repeat) {
+        // The query is empty once a task is picked or created: Enter pressed twice or held down
+        // would pick a task that the list then shows.
+        if (event.key !== "Enter") {
+          hasJustPickedRef.current = false;
+        } else if (event.repeat || hasJustPickedRef.current) {
           event.preventDefault();
         }
       }}
@@ -117,7 +132,7 @@ export function TaskPicker({
                 end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
                 onSelect={() => {
                   onPick(candidate.id);
-                  changeQuery("");
+                  startNextPick();
                 }}
               />
             ))}
