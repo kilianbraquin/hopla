@@ -9,8 +9,6 @@ const settingsQueryOptions = queryOptions({
   queryFn: fetchSettings,
   // Kept forever, the settings are only missing until they are loaded for the first time.
   gcTime: Infinity,
-  // No agent changes the settings: only another tab does, which the refetch on focus covers.
-  refetchInterval: false,
 });
 
 export function useSettings(): Settings | undefined {
