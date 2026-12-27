@@ -65,6 +65,24 @@ test("the task that connects the agent names the MCP server and itself", () => {
   expect(description).toContain(`Hopla#${connectionTask.id}`);
 });
 
+test("the task that chooses the workflow gives the message to send in the language asked for", () => {
+  const messages = { en: "Set up my Hopla workflow", fr: "Configure mon workflow Hopla" } as const;
+
+  for (const locale of ["en", "fr"] as const) {
+    database = openTestDatabase();
+    createGettingStartedTasks(database, {
+      actorId: ACTOR_ID,
+      locale,
+      mcpServerUrl: MCP_SERVER_URL,
+    });
+
+    const descriptions = listTasks(database, {}).map(
+      (task) => getTask(database, { taskId: task.id }).description,
+    );
+    expect(descriptions).toContainEqual(expect.stringContaining(messages[locale]));
+  }
+});
+
 test("creating the getting started tasks records who created them", () => {
   createEnglishTasks();
 
