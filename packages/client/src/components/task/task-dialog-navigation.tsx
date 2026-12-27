@@ -2,17 +2,25 @@ import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskSummary } from "@/lib/api";
-import { withSelectedTask } from "@/lib/selected-task";
+import {
+  isSelectedAmongSiblings,
+  withSelectedTask,
+  withTaskSelectedAmongSiblings,
+} from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
 
 const PREVIOUS_TASK_HOTKEY: HotkeyChord = "ArrowUp";
 const NEXT_TASK_HOTKEY: HotkeyChord = "ArrowDown";
+
+function includesTask(taskIds: number[], taskId: string): boolean {
+  return taskIds.some((candidateId) => String(candidateId) === taskId);
+}
 
 function findNeighborTaskIds(
   taskIds: number[],
@@ -156,19 +164,27 @@ export function TaskDialogNavigation({
   listedTaskIds: number[] | undefined;
   onLastListedTaskReached: (() => void) | undefined;
 }) {
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const listedTaskIdsInOrder = useListedTaskIdsInFirstOrder(listedTaskIds ?? []);
   const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
+  const isListed = includesTask(listedTaskIdsInOrder, selectedTaskId);
+  const areSiblingsLoaded = includesTask(siblingTaskIdsInOrder, selectedTaskId);
   // A subtask with a row of its own is handled as any other task of the list, which going through
-  // its siblings would leave.
-  const isListed = listedTaskIdsInOrder.some((taskId) => String(taskId) === selectedTaskId);
+  // its siblings would leave, unless it was selected among them.
+  const goesThroughSiblings =
+    areSiblingsLoaded && (isSelectedAmongSiblings(searchParams) || !isListed);
+  // Until the rows are loaded, nothing tells whether the selected task has one.
+  const areRowsLoaded = listedTaskIdsInOrder.length > 0;
+  const isNavigationMissingFromAddress =
+    areRowsLoaded && goesThroughSiblings && !isSelectedAmongSiblings(searchParams);
   const { previousTaskId, nextTaskId } = findNeighborTaskIds(
-    isListed ? listedTaskIdsInOrder : siblingTaskIdsInOrder,
+    goesThroughSiblings ? siblingTaskIdsInOrder : listedTaskIdsInOrder,
     selectedTaskId,
   );
 
   function selectTask(taskId: number) {
-    setSearchParams((searchParams) => withSelectedTask(searchParams, taskId), { replace: true });
+    const withNeighborTask = goesThroughSiblings ? withTaskSelectedAmongSiblings : withSelectedTask;
+    setSearchParams(withNeighborTask(searchParams, taskId), { replace: true });
     if (taskId === listedTaskIds?.at(-1)) {
       onLastListedTaskReached?.();
     }
@@ -182,6 +198,16 @@ export function TaskDialogNavigation({
   }
   return (
     <div className="flex shrink-0 items-center @md:-ml-3">
+      {/* A subtask without a row can get one while it is selected, as when it leaves the backlog:
+          the list would then give no way back to its siblings. */}
+      {isNavigationMissingFromAddress && (
+        <Navigate
+          to={{
+            search: withTaskSelectedAmongSiblings(searchParams, Number(selectedTaskId)).toString(),
+          }}
+          replace
+        />
+      )}
       <TaskDialogNavigationButton
         label={m.task_dialog_previous_task()}
         hotkey={PREVIOUS_TASK_HOTKEY}

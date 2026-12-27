@@ -21,7 +21,10 @@ export type SubtaskProjectChange = {
   projectId: number | null;
 };
 
-async function detachAndSetProject({ subtask, projectId }: SubtaskProjectChange): Promise<void> {
+async function unassignParentTaskAndSetProject({
+  subtask,
+  projectId,
+}: SubtaskProjectChange): Promise<void> {
   await setParentTask(subtask.id, null);
   await setTaskProject(subtask.id, projectId);
 }
@@ -37,9 +40,9 @@ export function SubtaskProjectChangeDialog({
 }) {
   const queryClient = useQueryClient();
   const changeProject = useMutation({
-    mutationFn: detachAndSetProject,
+    mutationFn: unassignParentTaskAndSetProject,
     onError: () => toast.error(m.project_edit_failed()),
-    // The subtask is already detached when only the change of its project fails.
+    // The parent task is already unassigned when only the change of the project fails.
     onSettled: () => invalidateDatabaseQueries(queryClient),
   });
 
