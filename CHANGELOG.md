@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.14.0](https://github.com/kilianbraquin/hopla/compare/v1.13.0...v1.14.0) (2026-12-27)
+
+
+### Features
+
+* group tasks under a parent task ([#120](https://github.com/kilianbraquin/hopla/issues/120)) ([7edc9f6](https://github.com/kilianbraquin/hopla/commit/7edc9f6ca2d4ddbf4c898c5e04f083a938aff5dd))
+
+
+### Bug Fixes
+
+* give the focus back to the project select once the project change of a subtask is confirmed or canceled ([#126](https://github.com/kilianbraquin/hopla/issues/126)) ([b386001](https://github.com/kilianbraquin/hopla/commit/b386001bf651522c2f87e48858607f16a029cd51))
+* go through the archived subtasks with the arrows of the task dialog ([#124](https://github.com/kilianbraquin/hopla/issues/124)) ([a9d9ca7](https://github.com/kilianbraquin/hopla/commit/a9d9ca7738e361dc95e2e797018cba570f1ac3a4))
+* keep the arrows of the task dialog among the subtasks of a parent task ([#122](https://github.com/kilianbraquin/hopla/issues/122)) ([bb1d704](https://github.com/kilianbraquin/hopla/commit/bb1d704e480e836b5e75d1764d482b97a67adcb6))
+* keep the confirmation open when the Enter key changes the project of a subtask ([#125](https://github.com/kilianbraquin/hopla/issues/125)) ([85d1eb1](https://github.com/kilianbraquin/hopla/commit/85d1eb1df878fd398b4a3384112aed46adae81cc))
+
 ## [1.13.0](https://github.com/kilianbraquin/hopla/compare/v1.12.1...v1.13.0) (2026-12-26)
 
 
