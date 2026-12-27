@@ -6,7 +6,6 @@ import { Navigate, useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { TaskSummary } from "@/lib/api";
 import {
   isSelectedAmongSiblings,
   withSelectedTask,
@@ -125,15 +124,6 @@ const NO_SIBLINGS: { parentTaskId: number | null; taskIds: number[] } = {
   taskIds: [],
 };
 
-function keepActiveOrSelectedSubtasks(
-  subtasks: TaskSummary[],
-  selectedTaskId: string,
-): TaskSummary[] {
-  return subtasks.filter(
-    (subtask) => subtask.archivedAt === null || String(subtask.id) === selectedTaskId,
-  );
-}
-
 function useSiblingTaskIdsInFirstOrder(selectedTaskId: string): number[] {
   const [siblings, setSiblings] = useState(NO_SIBLINGS);
   const { data: selectedTask } = useQuery(taskQueryOptions(selectedTaskId));
@@ -144,10 +134,9 @@ function useSiblingTaskIdsInFirstOrder(selectedTaskId: string): number[] {
     taskQueryOptions(parentTaskId === null ? undefined : String(parentTaskId)),
   );
   const siblingsInOrder = siblings.parentTaskId === parentTaskId ? siblings.taskIds : [];
-  const listedSiblings = keepActiveOrSelectedSubtasks(parentTask?.subtasks ?? [], selectedTaskId);
   const taskIds = addNewlyListedTaskIds(
     siblingsInOrder,
-    listedSiblings.map((subtask) => subtask.id),
+    (parentTask?.subtasks ?? []).map((subtask) => subtask.id),
   );
   if (parentTaskId !== siblings.parentTaskId || taskIds !== siblings.taskIds) {
     setSiblings({ parentTaskId, taskIds });
@@ -169,12 +158,9 @@ export function TaskDialogNavigation({
   const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
   const isListed = includesTask(listedTaskIdsInOrder, selectedTaskId);
   const isSubtask = includesTask(siblingTaskIdsInOrder, selectedTaskId);
-  const hasOtherSiblings = isSubtask && siblingTaskIdsInOrder.length > 1;
   // A subtask with a row of its own is handled as any other task of the list, which going through
-  // its siblings would leave, unless it was selected among them. The siblings leave out the archived
-  // ones: a subtask of an archived parent task would often have no task to go to.
-  const goesThroughSiblings =
-    hasOtherSiblings && (isSelectedAmongSiblings(searchParams) || !isListed);
+  // its siblings would leave, unless it was selected among them.
+  const goesThroughSiblings = isSubtask && (isSelectedAmongSiblings(searchParams) || !isListed);
   // Until the rows are loaded, nothing tells whether the selected task has one.
   const areRowsLoaded = listedTaskIdsInOrder.length > 0;
   const isSubtaskWithoutRow = isSubtask && areRowsLoaded && !isListed;
