@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: jdx/mise-action@v5.6.2
+      - uses: jdx/mise-action@v5.7.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm lint
@@ -55,7 +55,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: jdx/mise-action@v5.6.2
+      - uses: jdx/mise-action@v5.7.1
       - run: pnpm install --frozen-lockfile
       - run: mise run archive
       - run: mise run archive-check

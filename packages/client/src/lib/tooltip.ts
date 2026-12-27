@@ -1,7 +1,7 @@
 import type { FocusEvent } from "react";
 
-// A button has the focus again once the menu it opened closes, and it keeps the one a dialog gave back
-// to it: its tooltip would open then, and each time the browser window gets active.
+// A button has the focus again once the menu it opened closes: its tooltip would open then, when the
+// keyboard closed the menu.
 export function keepTooltipClosedOnFocus(focusEvent: FocusEvent) {
   focusEvent.preventDefault();
 }

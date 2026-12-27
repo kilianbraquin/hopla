@@ -43,11 +43,11 @@ A build of the client bundles its dependencies. Their licenses are written to `.
 A build of the client holds the [Geist](https://github.com/vercel/geist-font) font, from the `@fontsource-variable/geist` package. It is under the SIL Open Font License 1.1:
 
 ```
-Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) Geist-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------
