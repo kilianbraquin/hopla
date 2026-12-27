@@ -55,6 +55,8 @@ const listTasksQuery = z.strictObject({
   anyOfTagIds: repeatedQueryParam(tagIdOrNullQueryParam).optional(),
   pullRequestNumber: idQueryParam.optional(),
   query: listTasksInput.shape.query,
+  hasSubtasks: booleanQueryParam.optional(),
+  withoutGroupedSubtasks: booleanQueryParam.optional(),
   sorting: taskSortingSchema.optional(),
   limit: z.coerce.number().pipe(z.int().positive()).optional(),
 });

@@ -12,8 +12,9 @@ import {
 const DEFAULT_LISTED_TASK_COUNT = 50;
 
 // The client lists every task of a view, where an agent that gives no limit would read every
-// archived task: the tool alone has a default limit.
-const listTasksToolInput = listTasksInput.extend({
+// archived task: the tool alone has a default limit. The subtasks without a row of their own are a
+// matter of the rows of the client.
+const listTasksToolInput = listTasksInput.omit({ withoutGroupedSubtasks: true }).extend({
   limit: listTasksInput.shape.limit.default(DEFAULT_LISTED_TASK_COUNT),
 });
 
@@ -22,7 +23,14 @@ type TaskSummary = ReturnType<typeof listTasks>[number];
 // An agent reads every character of an answer, and a list repeats each field for every task: the
 // summary an agent gets leaves out the color of the project and the creation date, and does not
 // tell the archiving date an active task does not have.
-function toAgentTaskSummary({ createdAt: _createdAt, archivedAt, project, ...task }: TaskSummary) {
+function toAgentTaskSummary({
+  createdAt: _createdAt,
+  parentTask: _parentTask,
+  subtaskProgress: _subtaskProgress,
+  archivedAt,
+  project,
+  ...task
+}: TaskSummary) {
   return {
     ...task,
     ...(archivedAt === null ? {} : { archivedAt }),
@@ -59,6 +67,7 @@ export const taskTools: ToolRegistration[] = [
         actors: _actors,
         linkStatuses: _linkStatuses,
         linkChecks: _linkChecks,
+        subtasks: _subtasks,
         description,
         ...taskSummary
       } = getTask(database, {

@@ -54,17 +54,17 @@ Hopla is the to-do list of all the work of a developer who codes with agents: th
 
 ## Vocabulary
 
-A concept has one word, in the backend and in the client. These are the ones a new name reuses, with the ones `packages/backend/CLAUDE.md` defines (actor, integration, setting):
+A concept has one word, in the backend and in the client. These are the ones a new name reuses, with the ones `packages/backend/CLAUDE.md` defines (actor, integration, setting, repository):
 
 - Archived, active: a task is archived once its status is final, `DONE` or `CANCELED` (`FINAL_TASK_STATUSES` and `ACTIVE_TASK_STATUSES` in the backend, `ARCHIVED_STATUSES` in the client), and active otherwise.
 - Selected: the selected task is the one a page shows in a dialog over it, named by `?task=` in its address, whether its rows list the task or not.
 - View, listed: a view is a page that lists tasks (`tasks`, `project`, `tag` and `archive`), and every view but the Archive page keeps its own preferences. A task is listed when it is among the rows of a view.
+- Parent task, subtask, grouped: a parent task is a task that has subtasks, which are tasks of its project, on a single level. A subtask is grouped, without a row of its own on the Tasks page and the page of its project, while its parent task is active, unless that one is in the backlog and the subtask is `NEXT` or `IN_PROGRESS`.
 - Observation: what an integration last read of a link of a task, one per kind (`LINK_OBSERVATION_KINDS` in the backend: its status, its comments and, for a pull request, its checks), kept with the value the user last saw. A comment of someone else is unanswered until the user comments after it on the same page. The checks are those of the last commit: finished (passing or failing), running or none.
 - Signal, seen: a signal is an observation whose value is not the seen one (for checks, once finished). It has its observation's kind, which `enabledSignalKinds` enables per integration. A task is signaled once one of its links has a signal, and marking the task as seen gives its signals their value as the seen one.
 - Task suggestion, ignored: a task suggestion is a page an integration found that could become a task, named by its URL (a Jira issue assigned to the user, a pull request whose review is asked of the user). It is listed until a task has a link to that page, or until the user ignores it.
 - Inbox, synchronization: the inbox is the page that lists the task suggestions, and `GET /api/inbox` also tells the signaled tasks, which the rows of the views and the dialog of a task read. A synchronization reads Jira and GitHub again, and records what it reads as observations and task suggestions.
 - Working directory: a folder of the machine of the user that a new Claude Code session opens in, named by its path. A project has its working directories, in an order of its own, which the `workingDirectoriesByProjectId` setting keeps, and two projects can have the same one.
-- Repository, repository source: a repository is a clone on the machine of the backend that an enabled integration knows, named as that integration names it (`owner/name`) and found by its path. Two clones of one remote repository are two repositories. A repository source is what an integration knows of these clones, Claude Code being the only one for now. A working directory whose path is the one of a repository is named by it.
 - Filters, view filters: the filters of a task list are what its page asks the backend for (`TaskFilters`: its project or its tag, its archived or its active tasks), which the user does not change. Its view filters are what the user narrows its rows to (`ViewFilters` and the query on the Archive page, `useListedStatuses` elsewhere), which `listTasks` applies (`anyOfStatuses`, `anyOfProjectIds`, `anyOfTagIds` and `query`).
 
 ## Integrations

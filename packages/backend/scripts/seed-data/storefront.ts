@@ -8,6 +8,15 @@ export const storefront: SeedProject = {
   color: "sky",
   tasks: [
     {
+      title: "Make the card payments of the checkout reliable",
+      description:
+        "One card payment out of twenty fails or is charged twice. Each cause has its own subtask, from the most frequent one.",
+      tags: ["payments"],
+      status: "IN_PROGRESS",
+      createdDaysAgo: 57,
+      updatedDaysAgo: 5,
+    },
+    {
       title: "Set up the continuous integration of the storefront",
       status: "DONE",
       createdDaysAgo: 47,
@@ -42,6 +51,7 @@ export const storefront: SeedProject = {
       description:
         "The checkout no longer fails when the bank asks for a confirmation: it shows the 3D Secure step, then places the order once the payment is confirmed.",
       tags: ["payments"],
+      parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1405",
       status: "DONE",
       links: [`${PULL_REQUESTS}/2113`, "https://docs.stripe.com/payments/3d-secure"],
@@ -171,6 +181,7 @@ export const storefront: SeedProject = {
     {
       title: "Fix the double charge when the pay button is clicked twice",
       tags: ["bug", "payments"],
+      parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1452",
       status: "DONE",
       links: [`${PULL_REQUESTS}/2171`],
@@ -202,11 +213,32 @@ export const storefront: SeedProject = {
     {
       title: "Fix the payment that fails after the 3D Secure step on Safari",
       tags: ["bug", "payments"],
+      parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1481",
       status: "IN_PROGRESS",
       links: [`${PULL_REQUESTS}/2197`],
       createdDaysAgo: 4,
       updatedDaysAgo: 1,
+    },
+    {
+      title: "Tell the customer why their bank refused a card",
+      parentTaskTitle: "Make the card payments of the checkout reliable",
+      jiraKey: "SHOP-1482",
+      status: "NEXT",
+      createdDaysAgo: 4,
+    },
+    {
+      title: "Retry a refused payment without a new order",
+      parentTaskTitle: "Make the card payments of the checkout reliable",
+      status: "BACKLOG",
+      createdDaysAgo: 4,
+    },
+    {
+      title: "Send every payment through a second provider",
+      parentTaskTitle: "Make the card payments of the checkout reliable",
+      status: "CANCELED",
+      createdDaysAgo: 20,
+      updatedDaysAgo: 18,
     },
     {
       title: "Keep the filters of the catalog in the URL",

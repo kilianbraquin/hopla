@@ -7,6 +7,7 @@ export type SeedTask = {
   status: TaskStatus;
   links?: string[];
   tags?: string[];
+  parentTaskTitle?: string;
   createdDaysAgo: number;
   updatedDaysAgo?: number;
 };

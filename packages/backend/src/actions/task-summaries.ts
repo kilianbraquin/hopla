@@ -1,4 +1,5 @@
-import { asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { asc, count, desc, eq, ne, sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import type { z } from "zod";
 import type { Transaction } from "../database/client.ts";
 import { links, projects, tasks, type TaskStatus } from "../database/schema.ts";
@@ -21,12 +22,34 @@ const statusSortingRank = sql`case ${tasks.status} ${sql.join(
   sql` `,
 )} end`;
 
+const parentTasks = alias(tasks, "parent_tasks");
+
+function selectSubtaskProgressByParentTaskId(transaction: Transaction, parentTaskIds: number[]) {
+  const progresses = transaction
+    .select({
+      parentTaskId: tasks.parentTaskId,
+      done: count(sql`case when ${eq(tasks.status, "DONE")} then 1 end`),
+      total: count(sql`case when ${ne(tasks.status, "CANCELED")} then 1 end`),
+    })
+    .from(tasks)
+    .where(inJsonArray(tasks.parentTaskId, parentTaskIds))
+    .groupBy(tasks.parentTaskId)
+    .all();
+  return new Map(
+    progresses.map(({ parentTaskId, ...subtaskProgress }) => [parentTaskId, subtaskProgress]),
+  );
+}
+
 export function selectTaskSummaries(
   transaction: Transaction,
   condition: SQL | undefined,
-  { sorting = "modificationDate", limit }: { sorting?: TaskSorting; limit?: number } = {},
+  {
+    sorting = "modificationDate",
+    modificationDate = tasks.updatedAt,
+    limit,
+  }: { sorting?: TaskSorting; modificationDate?: SQLWrapper; limit?: number } = {},
 ) {
-  const mostRecentlyModifiedFirst = [desc(tasks.updatedAt), desc(tasks.id)];
+  const mostRecentlyModifiedFirst = [desc(modificationDate), desc(tasks.id)];
   const sortingOrders: Record<TaskSorting, SQL[]> = {
     status: [asc(statusSortingRank), ...mostRecentlyModifiedFirst],
     modificationDate: mostRecentlyModifiedFirst,
@@ -43,12 +66,16 @@ export function selectTaskSummaries(
       projectId: tasks.projectId,
       projectName: projects.name,
       projectColor: projects.color,
+      parentTaskId: parentTasks.id,
+      parentTaskTitle: parentTasks.title,
+      parentTaskStatus: parentTasks.status,
       createdAt: tasks.createdAt,
       updatedAt: tasks.updatedAt,
       archivedAt: tasks.archivedAt,
     })
     .from(tasks)
     .leftJoin(projects, eq(projects.id, tasks.projectId))
+    .leftJoin(parentTasks, eq(parentTasks.id, tasks.parentTaskId))
     .where(condition)
     .orderBy(...sortingOrders[sorting]);
   const taskSummaries = (limit === undefined ? orderedTasks : orderedTasks.limit(limit)).all();
@@ -63,14 +90,30 @@ export function selectTaskSummaries(
     .all();
   const linksByTaskId = Map.groupBy(taskLinks, (link) => link.taskId);
   const tagsByTaskId = selectTagsByTaskId(transaction, taskIds);
+  const subtaskProgressByParentTaskId = selectSubtaskProgressByParentTaskId(transaction, taskIds);
 
-  return taskSummaries.map(({ projectId, projectName, projectColor, ...task }) => ({
-    ...task,
-    links: (linksByTaskId.get(task.id) ?? []).map((link) => link.url),
-    project:
-      projectId === null || projectName === null || projectColor === null
-        ? null
-        : { id: projectId, name: projectName, color: projectColor },
-    tags: tagsByTaskId.get(task.id) ?? [],
-  }));
+  return taskSummaries.map(
+    ({
+      projectId,
+      projectName,
+      projectColor,
+      parentTaskId,
+      parentTaskTitle,
+      parentTaskStatus,
+      ...task
+    }) => ({
+      ...task,
+      links: (linksByTaskId.get(task.id) ?? []).map((link) => link.url),
+      project:
+        projectId === null || projectName === null || projectColor === null
+          ? null
+          : { id: projectId, name: projectName, color: projectColor },
+      parentTask:
+        parentTaskId === null || parentTaskTitle === null || parentTaskStatus === null
+          ? null
+          : { id: parentTaskId, title: parentTaskTitle, status: parentTaskStatus },
+      subtaskProgress: subtaskProgressByParentTaskId.get(task.id) ?? null,
+      tags: tagsByTaskId.get(task.id) ?? [],
+    }),
+  );
 }
