@@ -8,10 +8,10 @@ import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_CODE_NAME } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 
-export function copyCode(code: string) {
-  navigator.clipboard.writeText(code).then(
-    () => toast.success(m.code_copied()),
-    () => toast.error(m.code_copy_failed()),
+export function copyText(text: string) {
+  navigator.clipboard.writeText(text).then(
+    () => toast.success(m.text_copied()),
+    () => toast.error(m.text_copy_failed()),
   );
 }
 
@@ -39,7 +39,7 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
 
   function copyBlock() {
     if (codeRef.current !== null) {
-      copyCode(codeRef.current.textContent.trimEnd());
+      copyText(codeRef.current.textContent.trimEnd());
     }
   }
 
@@ -64,7 +64,7 @@ export function InlineCopyableCode({ code }: { code: string }) {
           variant="outline"
           size="xs"
           className="h-5 rounded-sm px-1.5 align-middle font-mono font-normal text-foreground"
-          onClick={() => copyCode(code)}
+          onClick={() => copyText(code)}
         >
           {code}
           <IconCopy className="text-muted-foreground" aria-hidden />
@@ -96,7 +96,7 @@ export function ClaudeCodeCommand({ command }: { command: string }) {
       <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">
         <CommandWords command={command} />
       </code>
-      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyCode(command)} />
+      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(command)} />
     </div>
   );
 }
@@ -113,7 +113,7 @@ export function TerminalCommand({ command, className }: { command: string; class
         <span className="min-w-0 flex-1 text-xs text-muted-foreground">
           {m.label_in_a_terminal()}
         </span>
-        <CopyCodeButton onCopy={() => copyCode(command)} />
+        <CopyCodeButton onCopy={() => copyText(command)} />
       </div>
       <code className="block pr-3 font-mono text-xs wrap-anywhere">
         <CommandWords command={command} />

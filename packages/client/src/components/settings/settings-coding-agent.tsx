@@ -4,7 +4,7 @@ import {
 } from "@hopla/backend/coding-agent-setup";
 import { SETUP_WORKFLOW_PROMPT } from "@hopla/backend/setup-workflow-prompt";
 import { IconCopy, IconRobot } from "@tabler/icons-react";
-import { ClaudeCodeCommand, copyCode, InlineCopyableCode } from "@/components/copyable-code";
+import { ClaudeCodeCommand, copyText, InlineCopyableCode } from "@/components/copyable-code";
 import {
   SettingsRow,
   SettingsSection,
@@ -36,7 +36,7 @@ export function CodingAgentSetup() {
         <SettingsSurface>
           <ClaudeCodeCommand command={CLAUDE_CODE_SETUP_WORKFLOW_COMMAND} />
           <SettingsRow icon={<IconRobot aria-hidden />} label={m.settings_workflow_other_agent()}>
-            <Button variant="outline" size="sm" onClick={() => copyCode(SETUP_WORKFLOW_PROMPT)}>
+            <Button variant="outline" size="sm" onClick={() => copyText(SETUP_WORKFLOW_PROMPT)}>
               <IconCopy aria-hidden />
               {m.settings_workflow_copy_prompt()}
             </Button>
