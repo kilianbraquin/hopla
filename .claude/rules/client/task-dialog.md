@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/client/src/components/task/task-dialog*.tsx"
-  - "packages/client/src/components/task/task-{content,subtasks,reference-copy-button}.tsx"
+  - "packages/client/src/components/task/task-{content,rows,subtasks,reference-copy-button}.tsx"
   - "packages/client/src/components/task/{task-list,new-task-dialog}.tsx"
   - "packages/client/src/components/layout/page.tsx"
   - "packages/client/src/components/{markdown,search}.tsx"

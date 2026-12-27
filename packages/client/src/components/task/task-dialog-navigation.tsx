@@ -169,9 +169,12 @@ export function TaskDialogNavigation({
   const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
   const isListed = includesTask(listedTaskIdsInOrder, selectedTaskId);
   const isSubtask = includesTask(siblingTaskIdsInOrder, selectedTaskId);
+  const hasOtherSiblings = isSubtask && siblingTaskIdsInOrder.length > 1;
   // A subtask with a row of its own is handled as any other task of the list, which going through
-  // its siblings would leave, unless it was selected among them.
-  const goesThroughSiblings = isSubtask && (isSelectedAmongSiblings(searchParams) || !isListed);
+  // its siblings would leave, unless it was selected among them. The siblings leave out the archived
+  // ones: a subtask of an archived parent task would often have no task to go to.
+  const goesThroughSiblings =
+    hasOtherSiblings && (isSelectedAmongSiblings(searchParams) || !isListed);
   // Until the rows are loaded, nothing tells whether the selected task has one.
   const areRowsLoaded = listedTaskIdsInOrder.length > 0;
   const isSubtaskWithoutRow = isSubtask && areRowsLoaded && !isListed;
