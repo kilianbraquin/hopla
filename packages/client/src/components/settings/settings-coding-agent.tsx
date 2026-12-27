@@ -1,9 +1,11 @@
-import { CODING_AGENT_MESSAGES } from "@hopla/backend/coding-agent-setup";
+import { CODING_AGENT_MESSAGES, MCP_SERVER_PATH } from "@hopla/backend/coding-agent-setup";
 import { CodingAgentMessage } from "@/components/copyable-code";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import { MCP_SERVER_URL } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
+
+// The backend serves the MCP server on the origin of the application.
+const MCP_SERVER_URL = `${window.location.origin}${MCP_SERVER_PATH}`;
 
 const MESSAGES = CODING_AGENT_MESSAGES[getLocale()];
 

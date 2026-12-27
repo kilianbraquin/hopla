@@ -54,7 +54,7 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-// A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command.
+// A word moves to the next line as a whole: a line would otherwise end after a hyphen of the host of a URL.
 function WholeWords({ text }: { text: string }) {
   return text.split(" ").map((word, wordIndex) => (
     <Fragment key={wordIndex}>
