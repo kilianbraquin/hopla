@@ -14,7 +14,7 @@ The outcome is a verdict: fix nothing and commit nothing, and merge the pull req
 
 ## Steps
 
-1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is nothing to publish: say so. Continue only if the request asks whether `main` is safe or has regressions, as a `refactor` or a `chore` can break what works too.
+1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`, once the CI of the last commit of `main` is finished, as its `release` job updates it. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is nothing to publish: say so. Continue only if the request asks whether `main` is safe or has regressions, as a `refactor` or a `chore` can break what works too.
 2. Prepare both releases in a new folder of the scratchpad with `sh .claude/skills/check-release/scripts/prepare-releases.sh <folder>`. The code to check is the one of `<folder>/last-release` and `<folder>/next-release`, never the one of the checkout, which can be on another branch. Start the next release from `<folder>/archive/hopla`, its extracted archive, which is what the user installs. The commands below start from the checkout all the same, as mise trusts no new folder.
 3. Run the checks of the project (the ones `CLAUDE.md` lists under Tooling) with `mise exec -- pnpm --dir <folder>/next-release <check>`, then `mise exec -- sh -c 'cd <folder>/next-release && mise-tasks/archive-check'`. Read the result of the CI on the last commit of `main` too: it does not run on the pull request of the release.
 4. Read the whole diff, as below, and write down what each `feat` and `fix` announces, then each behavior the diff can break: these are what the next steps try first.
@@ -43,15 +43,15 @@ env HOPLA_DATABASE_PATH=<folder>/data/hopla.db HOPLA_BACKUP_FOLDER=<folder>/data
 2. Explain what it prints:
    - A table that is not `unchanged` is explained by one of the migrations it names. The script cannot tell a rename from a loss: compare the counts of what is removed with the ones of what is added. A loss that no migration announces stops the release.
    - For a line `UNREADABLE`, check that the action still takes the input the script gives. If it does, the data cannot be read, which stops the release.
-   - A line `0 read` confirms nothing: name in the verdict what neither database held.
-   - An error that tells the script is outdated, or that a file of `src` is not found, is no regression: a function was renamed or moved. A dependency that is not found is one that the archive does not hold, which stops the release. Run a corrected copy of the script from `<folder>`, and report it in the verdict.
+   - Name in the verdict what was read from neither database. A line `0 read` confirms nothing. The settings that are not stored are counted too, with their default: the rows of the `settings` table tell how many are. The task suggestions leave out the ones that are ignored or that a task already links to.
+   - An error that tells the script is outdated, or that a file of `src`, a table or a column is not found, is no regression: what the script reads was renamed or moved. A dependency that is not found is one that the archive does not hold, which stops the release. Run a corrected copy of the script from `<folder>`, and report it in the verdict.
 3. Create `<folder>/data`, then seed a database with `<run> <folder>/last-release/packages/backend/scripts/seed.ts`: the one of the user can lack the case that a migration changes.
 4. Start the last release on it with `<run> <folder>/last-release/packages/backend/src/index.ts`. Change through it what the release touches, such as the settings, take a screenshot of the main pages, and leave a window open on it.
 5. Stop it, run `check-upgrade.ts` on `<folder>/data/hopla.db`, then start the next release on it with `<run> <folder>/archive/hopla/packages/backend/src/index.ts`. When it applies a migration, check that it wrote `hopla-before-<migration>.db` in the backup folder first. Look at what the window left open does before reloading it.
 
 ## What changed
 
-Call what the diff touches in both releases with the same input, and compare the answers: the API, the MCP server, the reading of pages. Write these scripts in `<folder>`, never in the checkout. One that imports a dependency goes in the `packages/backend` of its release, where Node finds it: `@modelcontextprotocol/client` is there for the MCP server.
+Call what the diff touches in both releases with the same input, and compare the answers: the API, the MCP server, the reading of pages. Write these scripts in `<folder>`, never in the checkout. One that imports a dependency goes in `packages/backend` of `<folder>/last-release` or `<folder>/next-release`, where Node finds it: `@modelcontextprotocol/client`, for the MCP server, is there and not in the archive.
 
 Try the input that the change is about, then the one it could have broken: the former value, an empty or accented text, an address with a `%`, a site that does not answer.
 
@@ -92,12 +92,12 @@ Answer in the language of the conversation, in this order:
 4. What was checked, in a few lines.
 5. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
 6. What was not tried or not confirmed, and why. A step that was skipped is named here, never left out.
-7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request.
+7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. Without a `feat` or a `fix`, there is none: tell that nothing is to publish, and ask nothing.
 
 ## Merging
 
 Once the user agrees, fetch first. If `main` has no commit since the check, merge. Otherwise that commit is released with the others:
 
 1. Read its diff. When it can break something, run the steps again in a new folder, as the former one is deleted, and try only what it can break.
-2. Wait for the CI of `main` on this commit before reading the notes: its `release` job updates the pull request of the release.
+2. Read the notes of the pull request again, once the CI of `main` on this commit is finished.
 3. Give the verdict on this commit and ask again: the agreement was for the release that was checked.

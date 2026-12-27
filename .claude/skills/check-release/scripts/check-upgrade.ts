@@ -168,11 +168,10 @@ async function migrate(releaseFolder: string, databasePath: string): Promise<Ope
   return openDatabase(databasePath);
 }
 
-function readLinkObservations({ $client }: OpenedDatabase): object[] {
+function selectLinkObservationRows({ $client }: OpenedDatabase): Row[] {
   return $client
     .prepare("select link_id as linkId, kind, seen_value as seenValue from link_observations")
-    .all()
-    .map((row) => ({ ...row, seenValue: JSON.parse(String(row.seenValue)) }));
+    .all();
 }
 
 // Writes to the database: the tables are compared before.
@@ -200,13 +199,20 @@ async function requireReadableData(releaseFolder: string, database: OpenedDataba
     "listTaskSuggestions",
   );
 
+  // Outside of the reads below: a column that was renamed makes this script outdated, not the data
+  // unreadable.
+  const linkObservationRows = selectLinkObservationRows(database);
+
   const countReadsByName: Record<string, () => number> = {
     settings: () => Object.keys(getSettings(database)).length,
     tasks: () => listTasks(database, {}).map(({ id }) => getTask(database, { taskId: id })).length,
     // No action reads every observation. This one parses the stored value and the seen one of each
     // observation it is given.
     "link observations": () => {
-      const observations = readLinkObservations(database);
+      const observations = linkObservationRows.map((row) => ({
+        ...row,
+        seenValue: JSON.parse(String(row.seenValue)),
+      }));
       updateLinkObservationSeenValues(database, { observations });
       return observations.length;
     },
