@@ -1,7 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { SETUP_WORKFLOW_PROMPT_NAME } from "../coding-agent-setup.ts";
-
-const SETUP_WORKFLOW_PROMPT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
+export const SETUP_WORKFLOW_PROMPT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
 
 ## Before you ask
 
@@ -53,17 +50,3 @@ Propose these rules too, which no answer changes, and leave out the ones I refus
 In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else: write the whole file again, and remove from my global instructions the rules you moved. In another agent, a section named Hopla in the file of its user instructions, which you replace without touching the rest of the file, apart from the rules you moved into it.
 
 Show me the whole text before you write it, with the rules you would remove from elsewhere, and write it once I agree. Then tell me that it applies from the next session, that I can edit it by hand, and that an exception for one project goes in the instructions of that project.`;
-
-export function registerSetupWorkflowPrompt(server: McpServer): void {
-  server.registerPrompt(
-    SETUP_WORKFLOW_PROMPT_NAME,
-    {
-      title: "Set up the Hopla workflow",
-      description:
-        "Choose when and how your agent tracks work in Hopla, and write it to its instructions",
-    },
-    () => ({
-      messages: [{ role: "user", content: { type: "text", text: SETUP_WORKFLOW_PROMPT } }],
-    }),
-  );
-}
