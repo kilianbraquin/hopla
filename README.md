@@ -62,15 +62,15 @@ Declare the MCP server of the service for every project:
 claude mcp add --transport http --scope user hopla http://127.0.0.1:2282/mcp
 ```
 
-Hopla does not decide when your agent tracks a piece of work, what it writes in a task or who archives it: these are your workflow, which lives in the instructions of your agent. To choose it, run the prompt of the server in a new session:
+Hopla does not decide when your agent tracks a piece of work, what it writes in a task or who archives it: these are your workflow, which lives in the instructions of your agent. To choose it, send this message to your agent in a new session:
 
 ```
-/mcp__hopla__setup-workflow
+Set up my Hopla workflow
 ```
 
-The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Run it again to revise them, or edit the file by hand.
+The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Send it again to revise them, or edit the file by hand.
 
-With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then copy the prompt from the Coding agent tab of the settings and send it to your agent in a new session: it writes your answers to its own instructions.
+With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then send it the same message in a new session: it writes your answers to its own instructions. The Coding agent tab of the settings gives both messages to send to any agent.
 
 Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task.
 

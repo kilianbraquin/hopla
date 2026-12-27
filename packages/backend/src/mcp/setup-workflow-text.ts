@@ -1,4 +1,4 @@
-export const SETUP_WORKFLOW_PROMPT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
+export const SETUP_WORKFLOW_TEXT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
 
 ## Before you ask
 

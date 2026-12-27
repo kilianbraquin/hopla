@@ -1,8 +1,6 @@
 export const MCP_SERVER_PATH = "/mcp";
 
-export const MCP_SERVER_NAME = "hopla";
-
-export const SETUP_WORKFLOW_PROMPT_NAME = "setup-workflow";
+const MCP_SERVER_NAME = "hopla";
 
 export const CODING_AGENT_MESSAGES = {
   en: {

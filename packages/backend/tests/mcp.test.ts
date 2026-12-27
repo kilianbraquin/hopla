@@ -197,19 +197,6 @@ test("setupWorkflow answers the text that sets up the workflow with its line bre
   expect(text).toContain("\n\n## The questions\n\n");
 });
 
-test("the setup-workflow prompt is the only prompt, and a message of the user that names the file the workflow is written to", async () => {
-  const { prompts } = await client.listPrompts();
-  const { messages } = await client.getPrompt({ name: "setup-workflow" });
-
-  expect(prompts.map((prompt) => prompt.name)).toEqual(["setup-workflow"]);
-  expect(messages).toEqual([
-    {
-      role: "user",
-      content: { type: "text", text: expect.stringContaining("~/.claude/rules/hopla.md") },
-    },
-  ]);
-});
-
 test("a session creates and updates a task, and a later session resumes it from its description", async () => {
   const created = await callForJson("createTask", {
     actorId: "agent-11111111",
