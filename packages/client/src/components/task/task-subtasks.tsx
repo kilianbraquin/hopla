@@ -54,7 +54,7 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
         <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
         <AddSubtaskButton task={task} />
       </div>
-      {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} areSiblings />}
+      {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} areSubtasksOfSelectedTask />}
       {archivedSubtasks.length > 0 && (
         <button
           type="button"
@@ -69,7 +69,7 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
           {m.subtasks_archived()}
         </button>
       )}
-      {areArchivedSubtasksShown && <TaskRows tasks={archivedSubtasks} areSiblings />}
+      {areArchivedSubtasksShown && <TaskRows tasks={archivedSubtasks} areSubtasksOfSelectedTask />}
     </section>
   );
 }

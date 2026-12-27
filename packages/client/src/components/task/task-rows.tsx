@@ -21,7 +21,7 @@ const TaskListItem = memo(function TaskListItem({
   signals,
   signaledSubtasks,
   viewSearch,
-  isAmongSiblings,
+  isSubtaskOfSelectedTask,
   hasMenuOpen,
   onMenuTarget,
   renderRowEnd,
@@ -30,13 +30,13 @@ const TaskListItem = memo(function TaskListItem({
   signals: Signal[];
   signaledSubtasks: SignaledTask[];
   viewSearch: string;
-  isAmongSiblings: boolean;
+  isSubtaskOfSelectedTask: boolean;
   hasMenuOpen: boolean;
   onMenuTarget: (taskId: number) => void;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const viewSearchParams = new URLSearchParams(viewSearch);
-  const selectedTaskSearchParams = isAmongSiblings
+  const selectedTaskSearchParams = isSubtaskOfSelectedTask
     ? withTaskSelectedAmongSiblings(viewSearchParams, task.id)
     : withSelectedTask(viewSearchParams, task.id);
 
@@ -97,13 +97,13 @@ const TaskListItem = memo(function TaskListItem({
 export function TaskRows({
   tasks,
   listedTaskIds = NO_LISTED_TASKS,
-  areSiblings = false,
+  areSubtasksOfSelectedTask = false,
   renderRowEnd,
 }: {
   tasks: TaskSummary[];
   // Tells the subtasks with a row of their own: rows without a parent task have none to tell.
   listedTaskIds?: ReadonlySet<number>;
-  areSiblings?: boolean;
+  areSubtasksOfSelectedTask?: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
@@ -125,7 +125,7 @@ export function TaskRows({
             signals={findSignalsOfTask(inbox, task.id)}
             signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
             viewSearch={viewSearch}
-            isAmongSiblings={areSiblings}
+            isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
             hasMenuOpen={isMenuOpen && task.id === targetTaskId}
             onMenuTarget={setTargetTaskId}
             renderRowEnd={renderRowEnd}
