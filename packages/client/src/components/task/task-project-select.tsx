@@ -1,11 +1,15 @@
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 import {
   TaskProjectLabel,
   TaskProjectOptions,
   useTaskProjectControls,
 } from "@/components/task/task-project-controls";
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
+import {
+  type SubtaskProjectChange,
+  SubtaskProjectChangeDialog,
+} from "@/components/task/task-subtask-project-change-dialog";
 import {
   Select,
   SelectContent,
@@ -60,7 +64,28 @@ function ProjectSelect({
   );
 }
 
-export function TaskProjectSelect({ task }: { task: Pick<TaskDetails, "id" | "project"> }) {
-  const { project, projects, changeProject } = useTaskProjectControls(task);
-  return <ProjectSelect project={project} projects={projects} onProjectChange={changeProject} />;
+export function TaskProjectSelect({
+  task,
+}: {
+  task: Pick<TaskDetails, "id" | "title" | "project" | "parentTask">;
+}) {
+  // The change to confirm outlives the parent task of the subtask: the dialog keeps it while it closes.
+  const [subtaskProjectChange, setSubtaskProjectChange] = useState<SubtaskProjectChange>();
+  const [isConfirmingProjectChange, setIsConfirmingProjectChange] = useState(false);
+  const { project, projects, changeProject } = useTaskProjectControls(task, (projectChange) => {
+    setSubtaskProjectChange(projectChange);
+    setIsConfirmingProjectChange(true);
+  });
+  return (
+    <>
+      <ProjectSelect project={project} projects={projects} onProjectChange={changeProject} />
+      {subtaskProjectChange !== undefined && (
+        <SubtaskProjectChangeDialog
+          projectChange={subtaskProjectChange}
+          open={isConfirmingProjectChange}
+          onOpenChange={setIsConfirmingProjectChange}
+        />
+      )}
+    </>
+  );
 }

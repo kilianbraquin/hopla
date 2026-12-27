@@ -150,7 +150,13 @@ export async function fetchTask(taskId: string): Promise<TaskDetails> {
   return response.json();
 }
 
-type NewTask = { title: string; status: TaskStatus; projectId?: number; links?: string[] };
+type NewTask = {
+  title: string;
+  status: TaskStatus;
+  projectId?: number;
+  parentTaskId?: number;
+  links?: string[];
+};
 
 export async function createTask(newTask: NewTask): Promise<number> {
   const response = await client.tasks.$post({ json: newTask });
@@ -249,6 +255,16 @@ export async function setTaskProject(taskId: number, projectId: number | null): 
       ? await client.tasks[":id"].project.$delete({ param })
       : await client.tasks[":id"].project.$put({ param, json: { projectId } });
   assertStatus(response, 204, `Changing the project of task ${taskId}`);
+}
+
+export async function setParentTask(taskId: number, parentTaskId: number | null): Promise<void> {
+  const param = { id: String(taskId) };
+  const parentTask = client.tasks[":id"]["parent-task"];
+  const response =
+    parentTaskId === null
+      ? await parentTask.$delete({ param })
+      : await parentTask.$put({ param, json: { parentTaskId } });
+  assertStatus(response, 204, `Changing the parent task of task ${taskId}`);
 }
 
 export async function setTaskTagAssigned(

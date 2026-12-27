@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useSearchParams } from "react-router";
 import { TaskBody } from "@/components/task/task-content";
+import { TaskDialogMenu } from "@/components/task/task-dialog-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
@@ -149,6 +150,7 @@ function TaskDialog({
               <>
                 <TaskSessionsMenu actors={task.actors} />
                 <TaskWorkingDirectoryActions task={task} />
+                <TaskDialogMenu task={task} />
               </>
             )}
             <TaskDialogCloseButton />

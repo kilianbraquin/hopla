@@ -1,13 +1,19 @@
 import { IconArrowsLeftRight, IconFolders, IconHistory, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { TagIcon } from "@/components/tag-icon";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
 import {
   TaskProjectOptions,
   useTaskProjectControls,
 } from "@/components/task/task-project-controls";
+import { TaskParentTaskMenuItems } from "@/components/task/task-parent-task-controls";
+import { TaskParentTaskDialog } from "@/components/task/task-parent-task-picker";
 import { ClaudeCodeSessionMenuItems } from "@/components/task/task-session-menu-items";
+import {
+  type SubtaskProjectChange,
+  SubtaskProjectChangeDialog,
+} from "@/components/task/task-subtask-project-change-dialog";
 import { useTaskTagControls } from "@/components/task/task-tag-controls";
 import { TaskStatusOptions, useTaskStatusControls } from "@/components/task/task-status-controls";
 import {
@@ -63,11 +69,32 @@ function ResumeSessionMenuItem({ sessions }: { sessions: ClaudeCodeSessionActor[
   );
 }
 
-type MenuTask = Pick<TaskSummary, "id" | "title" | "status" | "project" | "tags" | "links">;
+// As far from its icon as the label of a submenu is, which it is listed with.
+function AlignedContextMenuItem(props: ComponentProps<typeof ContextMenuItem>) {
+  return <ContextMenuItem {...props} className="gap-2.5" />;
+}
 
-function TaskMenuItems({ task, onDelete }: { task: MenuTask; onDelete: () => void }) {
+type MenuTask = Pick<
+  TaskSummary,
+  "id" | "title" | "status" | "project" | "parentTask" | "subtaskProgress" | "tags" | "links"
+>;
+
+function TaskMenuItems({
+  task,
+  onSubtaskProjectChange,
+  onParentTaskChoose,
+  onDelete,
+}: {
+  task: MenuTask;
+  onSubtaskProjectChange: (projectChange: SubtaskProjectChange) => void;
+  onParentTaskChoose: () => void;
+  onDelete: () => void;
+}) {
   const { status, changeStatus } = useTaskStatusControls(task);
-  const { projects, projectValue, changeProject } = useTaskProjectControls(task);
+  const { projects, projectValue, changeProject } = useTaskProjectControls(
+    task,
+    onSubtaskProjectChange,
+  );
   const { tags, isTagAssigned, toggleTag } = useTaskTagControls(task);
   const workingDirectories = useProjectWorkingDirectories(task.project?.id ?? null);
   const newSessionPrompt = useTaskNewSessionPrompt(task.id);
@@ -125,6 +152,11 @@ function TaskMenuItems({ task, onDelete }: { task: MenuTask; onDelete: () => voi
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
+      <TaskParentTaskMenuItems
+        task={task}
+        MenuItem={AlignedContextMenuItem}
+        onChoose={onParentTaskChoose}
+      />
       {(canOpenNewSession || claudeCodeSessions.length > 0) && (
         <>
           <ContextMenuSeparator />
@@ -157,13 +189,27 @@ export function TaskContextMenu({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  // The task to delete outlives the menu and its target: the dialog keeps it while it closes.
+  // What a dialog is opened for outlives the menu and its target: the dialog keeps it while it closes.
   const [taskToDelete, setTaskToDelete] = useState<MenuTask>();
   const [isConfirmingDeletion, setIsConfirmingDeletion] = useState(false);
+  const [taskToAttach, setTaskToAttach] = useState<MenuTask>();
+  const [isChoosingParentTask, setIsChoosingParentTask] = useState(false);
+  const [subtaskProjectChange, setSubtaskProjectChange] = useState<SubtaskProjectChange>();
+  const [isConfirmingProjectChange, setIsConfirmingProjectChange] = useState(false);
 
   function confirmDeletion(task: MenuTask) {
     setTaskToDelete(task);
     setIsConfirmingDeletion(true);
+  }
+
+  function chooseParentTask(task: MenuTask) {
+    setTaskToAttach(task);
+    setIsChoosingParentTask(true);
+  }
+
+  function confirmProjectChange(projectChange: SubtaskProjectChange) {
+    setSubtaskProjectChange(projectChange);
+    setIsConfirmingProjectChange(true);
   }
 
   return (
@@ -172,10 +218,29 @@ export function TaskContextMenu({
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent className="max-w-72">
           {targetTask !== undefined && (
-            <TaskMenuItems task={targetTask} onDelete={() => confirmDeletion(targetTask)} />
+            <TaskMenuItems
+              task={targetTask}
+              onSubtaskProjectChange={confirmProjectChange}
+              onParentTaskChoose={() => chooseParentTask(targetTask)}
+              onDelete={() => confirmDeletion(targetTask)}
+            />
           )}
         </ContextMenuContent>
       </ContextMenu>
+      {taskToAttach !== undefined && (
+        <TaskParentTaskDialog
+          task={taskToAttach}
+          open={isChoosingParentTask}
+          onOpenChange={setIsChoosingParentTask}
+        />
+      )}
+      {subtaskProjectChange !== undefined && (
+        <SubtaskProjectChangeDialog
+          projectChange={subtaskProjectChange}
+          open={isConfirmingProjectChange}
+          onOpenChange={setIsConfirmingProjectChange}
+        />
+      )}
       {taskToDelete !== undefined && (
         <TaskDeleteDialog
           task={taskToDelete}

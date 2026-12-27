@@ -85,9 +85,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
       </div>
       <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
         <TaskDescription taskId={task.id} description={task.description} isFoldable={hasSubtasks} />
-        {hasSubtasks && (
-          <TaskSubtasks subtasks={task.subtasks} subtaskProgress={task.subtaskProgress} />
-        )}
+        {hasSubtasks && <TaskSubtasks task={task} />}
       </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />

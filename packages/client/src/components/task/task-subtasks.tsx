@@ -1,16 +1,46 @@
-import { IconChevronRight } from "@tabler/icons-react";
+import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
+import { TaskPickerPopoverContent } from "@/components/task/task-picker";
 import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
+import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-export function TaskSubtasks({
-  subtasks,
-  subtaskProgress,
-}: Pick<TaskDetails, "subtasks" | "subtaskProgress">) {
+function AddSubtaskButton({ task }: { task: TaskDetails }) {
+  return (
+    // Modal, as the dialog blocks the scroll of what is outside of it, which the popover is.
+    <Popover modal>
+      <Tooltip>
+        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={m.subtask_add()}
+              className="-mr-2 ml-auto text-muted-foreground"
+            >
+              <IconPlus aria-hidden />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{m.subtask_add()}</TooltipContent>
+      </Tooltip>
+      <TaskPickerPopoverContent align="end" aria-label={m.subtask_add()}>
+        <TaskSubtaskPicker task={task} />
+      </TaskPickerPopoverContent>
+    </Popover>
+  );
+}
+
+export function TaskSubtasks({ task }: { task: TaskDetails }) {
+  const { subtasks, subtaskProgress } = task;
   const headingId = useId();
   const [areArchivedSubtasksShown, setAreArchivedSubtasksShown] = useState(false);
   const activeSubtasks = subtasks.filter((subtask) => subtask.archivedAt === null);
@@ -24,6 +54,7 @@ export function TaskSubtasks({
           {m.label_subtasks()}
         </h2>
         <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
+        <AddSubtaskButton task={task} />
       </div>
       {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} listedTaskIds={subtaskIds} />}
       {archivedSubtasks.length > 0 && (
