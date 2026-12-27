@@ -63,8 +63,7 @@ function TaskDialogBody({ task, error }: { task: TaskDetails | undefined; error:
   return <TaskBody task={task} />;
 }
 
-// The tasks of the page the dialog is over, in the order of its rows, or nothing for a page without
-// a list.
+// A page without a list gives none.
 type ListedTasksProps = { listedTaskIds?: number[]; onLastListedTaskReached?: () => void };
 
 function TaskDialog({

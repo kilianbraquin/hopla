@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { TaskSummary } from "@/lib/api";
 import { withSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
@@ -111,8 +112,15 @@ const NO_SIBLINGS: { parentTaskId: number | null; taskIds: number[] } = {
   taskIds: [],
 };
 
-// The selected subtask and the active subtasks of its parent task, or nothing for a task that is
-// not a subtask.
+function keepActiveOrSelectedSubtasks(
+  subtasks: TaskSummary[],
+  selectedTaskId: string,
+): TaskSummary[] {
+  return subtasks.filter(
+    (subtask) => subtask.archivedAt === null || String(subtask.id) === selectedTaskId,
+  );
+}
+
 function useSiblingTaskIdsInFirstOrder(selectedTaskId: string): number[] {
   const [siblings, setSiblings] = useState(NO_SIBLINGS);
   const { data: selectedTask } = useQuery(taskQueryOptions(selectedTaskId));
@@ -123,9 +131,7 @@ function useSiblingTaskIdsInFirstOrder(selectedTaskId: string): number[] {
     taskQueryOptions(parentTaskId === null ? undefined : String(parentTaskId)),
   );
   const siblingsInOrder = siblings.parentTaskId === parentTaskId ? siblings.taskIds : [];
-  const listedSiblings = (parentTask?.subtasks ?? []).filter(
-    (subtask) => subtask.archivedAt === null || String(subtask.id) === selectedTaskId,
-  );
+  const listedSiblings = keepActiveOrSelectedSubtasks(parentTask?.subtasks ?? [], selectedTaskId);
   const taskIds = addNewlyListedTaskIds(
     siblingsInOrder,
     listedSiblings.map((subtask) => subtask.id),
