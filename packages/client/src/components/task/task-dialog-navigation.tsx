@@ -28,6 +28,10 @@ function findNeighborTaskIds(
   };
 }
 
+function isConfirmationOpen(): boolean {
+  return document.querySelector('[role="alertdialog"]') !== null;
+}
+
 function useTaskSelectionHotkey(
   hotkey: HotkeyChord,
   taskId: number | undefined,
@@ -42,8 +46,9 @@ function useTaskSelectionHotkey(
     },
     {
       // A key without a task to select stays the one of the browser, which scrolls the task, and a
-      // key that a select or a menu already took is not a hotkey.
-      enabled: () => taskId !== undefined,
+      // key that a select or a menu already took is not a hotkey. Selecting another task would close
+      // the confirmation that is open over this one.
+      enabled: () => taskId !== undefined && !isConfirmationOpen(),
       ignoreDefaultPrevented: true,
     },
   );
