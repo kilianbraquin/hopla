@@ -40,29 +40,16 @@ function ProjectHeader({ project }: { project: Project | null }) {
   );
 }
 
-function groupTasksWithoutProject(tasks: TaskSummary[], projects: Project[]): TaskGroup {
-  const tasksWithoutProject = tasks.filter((task) => task.project === null);
-  // The header is shown once there is a project to tell these tasks from.
-  if (projects.length === 0) {
-    return groupWithoutHeader(tasksWithoutProject);
-  }
-  return {
-    key: getProjectValue(null),
-    header: <ProjectHeader project={null} />,
-    tasks: tasksWithoutProject,
-  };
-}
-
 export function groupTasksByProject(tasks: TaskSummary[], projects: Project[]): TaskGroup[] {
-  const groups: TaskGroup[] = [
-    groupTasksWithoutProject(tasks, projects),
-    ...projects.map((project) => ({
-      key: getProjectValue(project.id),
-      header: <ProjectHeader project={project} />,
-      tasks: tasks.filter((task) => task.project?.id === project.id),
-    })),
-  ];
-  return groups.filter((group) => group.tasks.length > 0);
+  // The tasks without a project have a header once there is a project to tell them from.
+  const hasHeaders = projects.length > 0;
+  return [null, ...projects]
+    .map((project) => ({
+      key: getProjectValue(project?.id ?? null),
+      header: hasHeaders ? <ProjectHeader project={project} /> : null,
+      tasks: tasks.filter((task) => task.project?.id === project?.id),
+    }))
+    .filter((group) => group.tasks.length > 0);
 }
 
 function formatArchivingDay({ id, archivedAt }: TaskSummary): string {
