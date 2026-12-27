@@ -21,7 +21,7 @@ export function TaskDialogParentTask({
       >
         <span className="sr-only">{m.label_parent_task()}</span>
         <TaskReferencePill task={parentTask} />
-        <span className="truncate">{parentTask.title}</span>
+        <span className="max-w-72 truncate">{parentTask.title}</span>
       </Link>
       <IconChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </div>
