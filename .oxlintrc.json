@@ -11,7 +11,11 @@
   "ignorePatterns": ["packages/client/src/components/ui", "packages/client/src/hooks"],
   "overrides": [
     {
-      "files": ["packages/backend/src/links/**", "packages/backend/src/coding-agent-setup.ts"],
+      "files": [
+        "packages/backend/src/links/**",
+        "packages/backend/src/coding-agent-setup.ts",
+        "packages/backend/src/mcp/setup-workflow-prompt.ts"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
