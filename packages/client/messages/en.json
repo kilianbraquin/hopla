@@ -239,6 +239,8 @@
   "settings_mcp_server_description": "Lets your agent read and update your tasks:",
   "settings_workflow": "Workflow",
   "settings_workflow_description": "The {prompt} prompt asks which work gets a task and what your agent writes in it, run it again to change your answers",
+  "settings_workflow_other_agent": "With another agent",
+  "settings_workflow_copy_prompt": "Copy the prompt",
   "settings_integrations": "Integrations",
   "settings_integrations_all": "All integrations",
   "integration_enable": "Enable {name}",

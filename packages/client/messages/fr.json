@@ -239,6 +239,8 @@
   "settings_mcp_server_description": "Permet à votre agent de lire et de modifier vos tâches :",
   "settings_workflow": "Workflow",
   "settings_workflow_description": "Le prompt {prompt} demande quel travail devient une tâche et ce que votre agent y écrit, relancez-le pour changer vos réponses",
+  "settings_workflow_other_agent": "Avec un autre agent",
+  "settings_workflow_copy_prompt": "Copier le prompt",
   "settings_integrations": "Intégrations",
   "settings_integrations_all": "Toutes les intégrations",
   "integration_enable": "Activer {name}",

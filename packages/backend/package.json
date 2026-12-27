@@ -13,7 +13,8 @@
   "exports": {
     "./api": "./src/api/routes.ts",
     "./coding-agent-setup": "./src/coding-agent-setup.ts",
-    "./link-addresses": "./src/links/addresses.ts"
+    "./link-addresses": "./src/links/addresses.ts",
+    "./setup-workflow-prompt": "./src/mcp/setup-workflow-prompt.ts"
   },
   "scripts": {
     "dev": "node --watch src/index.ts",

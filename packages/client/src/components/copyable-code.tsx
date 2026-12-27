@@ -8,7 +8,7 @@ import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_CODE_NAME } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 
-function copyCode(code: string) {
+export function copyCode(code: string) {
   navigator.clipboard.writeText(code).then(
     () => toast.success(m.code_copied()),
     () => toast.error(m.code_copy_failed()),

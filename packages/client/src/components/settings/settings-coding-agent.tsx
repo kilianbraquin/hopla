@@ -2,8 +2,15 @@ import {
   CLAUDE_CODE_SETUP_WORKFLOW_COMMAND,
   SETUP_WORKFLOW_PROMPT_NAME,
 } from "@hopla/backend/coding-agent-setup";
-import { ClaudeCodeCommand, InlineCopyableCode } from "@/components/copyable-code";
-import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
+import { SETUP_WORKFLOW_PROMPT } from "@hopla/backend/setup-workflow-prompt";
+import { IconCopy, IconRobot } from "@tabler/icons-react";
+import { ClaudeCodeCommand, copyCode, InlineCopyableCode } from "@/components/copyable-code";
+import {
+  SettingsRow,
+  SettingsSection,
+  SettingsSurface,
+} from "@/components/settings/settings-surface";
+import { Button } from "@/components/ui/button";
 import { CLAUDE_CODE_MCP_SERVER_COMMAND, MCP_SERVER_URL } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 
@@ -28,6 +35,12 @@ export function CodingAgentSetup() {
       >
         <SettingsSurface>
           <ClaudeCodeCommand command={CLAUDE_CODE_SETUP_WORKFLOW_COMMAND} />
+          <SettingsRow icon={<IconRobot aria-hidden />} label={m.settings_workflow_other_agent()}>
+            <Button variant="outline" size="sm" onClick={() => copyCode(SETUP_WORKFLOW_PROMPT)}>
+              <IconCopy aria-hidden />
+              {m.settings_workflow_copy_prompt()}
+            </Button>
+          </SettingsRow>
         </SettingsSurface>
       </SettingsSection>
     </div>
