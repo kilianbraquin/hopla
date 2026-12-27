@@ -6,6 +6,7 @@ import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pi
 import { TaskRows } from "@/components/task/task-rows";
 import type { Project, TaskSummary } from "@/lib/api";
 import { formatDay } from "@/lib/format";
+import { getProjectValue } from "@/lib/projects";
 
 // A group without a header shows its rows alone. It holds at least one task.
 export type TaskGroup = { key: string; header: ReactNode; tasks: TaskSummary[] };
@@ -14,29 +15,41 @@ export function groupWithoutHeader(tasks: TaskSummary[]): TaskGroup {
   return { key: "without-header", header: null, tasks };
 }
 
-function ProjectHeader({ project }: { project: Project }) {
+const PROJECT_HEADER_LABEL_CLASS_NAME =
+  "flex items-center gap-2 text-lg leading-6 font-semibold [&>svg]:size-5 [&>svg]:shrink-0";
+
+function ProjectHeader({ project }: { project: Project | null }) {
   return (
     <h2 className="mb-2 border-b pb-2.5">
-      <Link
-        to={`/projects/${project.id}`}
-        className="flex items-center gap-2 rounded-sm text-lg leading-6 font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-5 [&>svg]:shrink-0"
-      >
-        <TaskProjectLabel project={project} />
-      </Link>
+      {project === null ? (
+        <span className={PROJECT_HEADER_LABEL_CLASS_NAME}>
+          <TaskProjectLabel project={null} />
+        </span>
+      ) : (
+        <Link
+          to={`/projects/${project.id}`}
+          className={cn(
+            PROJECT_HEADER_LABEL_CLASS_NAME,
+            "rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          )}
+        >
+          <TaskProjectLabel project={project} />
+        </Link>
+      )}
     </h2>
   );
 }
 
 export function groupTasksByProject(tasks: TaskSummary[], projects: Project[]): TaskGroup[] {
-  const groups: TaskGroup[] = [
-    groupWithoutHeader(tasks.filter((task) => task.project === null)),
-    ...projects.map((project) => ({
-      key: String(project.id),
-      header: <ProjectHeader project={project} />,
-      tasks: tasks.filter((task) => task.project?.id === project.id),
-    })),
-  ];
-  return groups.filter((group) => group.tasks.length > 0);
+  // The tasks without a project have a header once there is a project to tell them from.
+  const hasProjects = projects.length > 0;
+  return [null, ...projects]
+    .map((project) => ({
+      key: getProjectValue(project?.id ?? null),
+      header: hasProjects ? <ProjectHeader project={project} /> : null,
+      tasks: tasks.filter((task) => task.project?.id === project?.id),
+    }))
+    .filter((group) => group.tasks.length > 0);
 }
 
 function formatArchivingDay({ id, archivedAt }: TaskSummary): string {

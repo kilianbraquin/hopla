@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "no_project": "Aucun projet",
-  "no_tag": "Aucun tag",
+  "no_project": "Sans projet",
+  "no_tag": "Sans tag",
   "page_tasks": "Tâches",
   "page_archive": "Archives",
   "page_settings": "Réglages",
