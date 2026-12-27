@@ -1,8 +1,4 @@
-import {
-  CLAUDE_CODE_SETUP_WORKFLOW_COMMAND,
-  CODING_AGENT_MESSAGES,
-  SETUP_WORKFLOW_PROMPT_NAME,
-} from "../coding-agent-setup.ts";
+import { CODING_AGENT_MESSAGES } from "../coding-agent-setup.ts";
 
 export const GETTING_STARTED_LOCALES = ["en", "fr"] as const;
 
@@ -43,12 +39,10 @@ If the connection works, this task moves to the archive`,
     },
     workflowChoice: {
       title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. The \`${SETUP_WORKFLOW_PROMPT_NAME}\` prompt asks you these questions, then your agent saves your answers in its instructions. Copy it from the [settings](/settings/coding-agent) and send it to your agent, in a new session
-
-With Claude Code, this command is enough, in a new session too:
+      description: `When to create a task, what to write in it, who archives it: you decide. Your agent asks you these questions, then saves your answers in its instructions. To start, send it this message, in a new session:
 
 \`\`\`
-${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
+${CODING_AGENT_MESSAGES.en.workflow}
 \`\`\`
 
 Once your answers are saved, ask your agent to mark this task as done`,
@@ -93,12 +87,10 @@ Si la connexion fonctionne, cette tâche part dans les archives`,
     },
     workflowChoice: {
       title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Le prompt \`${SETUP_WORKFLOW_PROMPT_NAME}\` vous pose ces questions, puis votre agent enregistre vos réponses dans ses instructions. Copiez-le depuis les [réglages](/settings/coding-agent) et envoyez-le à votre agent, dans une nouvelle session
-
-Avec Claude Code, cette commande suffit, dans une nouvelle session aussi :
+      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous pose ces questions, puis enregistre vos réponses dans ses instructions. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
 
 \`\`\`
-${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
+${CODING_AGENT_MESSAGES.fr.workflow}
 \`\`\`
 
 Une fois vos réponses enregistrées, demandez à votre agent de marquer cette tâche comme terminée`,

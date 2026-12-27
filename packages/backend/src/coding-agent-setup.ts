@@ -10,9 +10,11 @@ export const CODING_AGENT_MESSAGES = {
   en: {
     connection: (mcpServerUrl: string) =>
       `Add the HTTP MCP server ${mcpServerUrl} to your user configuration, under the name ${MCP_SERVER_NAME}`,
+    workflow: "Set up my Hopla workflow",
   },
   fr: {
     connection: (mcpServerUrl: string) =>
       `Ajoute le serveur MCP HTTP ${mcpServerUrl} à ta configuration utilisateur, sous le nom ${MCP_SERVER_NAME}`,
+    workflow: "Configure mon workflow Hopla",
   },
 };
