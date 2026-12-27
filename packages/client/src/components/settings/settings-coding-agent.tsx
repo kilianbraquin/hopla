@@ -34,13 +34,13 @@ export function CodingAgentSetup() {
         description={m.settings_workflow_description({ prompt: SETUP_WORKFLOW_PROMPT_NAME })}
       >
         <SettingsSurface>
-          <ClaudeCodeCommand command={CLAUDE_CODE_SETUP_WORKFLOW_COMMAND} />
-          <SettingsRow icon={<IconRobot aria-hidden />} label={m.settings_workflow_other_agent()}>
+          <SettingsRow icon={<IconRobot aria-hidden />} label={m.settings_workflow_any_agent()}>
             <Button variant="outline" size="sm" onClick={() => copyText(SETUP_WORKFLOW_PROMPT)}>
               <IconCopy aria-hidden />
               {m.settings_workflow_copy_prompt()}
             </Button>
           </SettingsRow>
+          <ClaudeCodeCommand command={CLAUDE_CODE_SETUP_WORKFLOW_COMMAND} />
         </SettingsSurface>
       </SettingsSection>
     </div>
