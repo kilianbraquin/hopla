@@ -23,7 +23,7 @@ export function SettingsSection({
   children,
 }: {
   title: string;
-  description?: ReactNode;
+  description?: string;
   children: ReactNode;
 }) {
   const titleId = useId();

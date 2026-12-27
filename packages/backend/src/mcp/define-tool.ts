@@ -29,6 +29,13 @@ const WRITE_THAT_ONLY_ADDS: ToolAnnotations = {
   openWorldHint: false,
 };
 
+function writeAnswer(result: unknown): string {
+  if (result === undefined) {
+    return "Done";
+  }
+  return typeof result === "string" ? result : JSON.stringify(result);
+}
+
 export function defineTool<Input>({
   name,
   description,
@@ -47,8 +54,7 @@ export function defineTool<Input>({
     server.registerTool(name, { description, inputSchema, annotations: hints }, (input) => {
       try {
         const result = run(database, input);
-        const text = result === undefined ? "Done" : JSON.stringify(result);
-        return { content: [{ type: "text", text }] };
+        return { content: [{ type: "text", text: writeAnswer(result) }] };
       } catch (error) {
         // The SDK turns any thrown error into a tool error for the agent, so an
         // unexpected one would otherwise leave no trace on the server.

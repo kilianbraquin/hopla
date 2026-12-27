@@ -1,7 +1,6 @@
 ---
 paths:
   - "packages/client/src/components/settings/settings-coding-agent.tsx"
-  - "packages/client/src/lib/coding-agent-setup.ts"
   - "packages/backend/src/coding-agent-setup.ts"
   - "packages/backend/src/actions/getting-started-task-texts.ts"
 ---
@@ -9,5 +8,6 @@ paths:
 # Setup of a coding agent
 
 - Keep what the getting started tasks give to set up an agent in the settings too (`settings-coding-agent.tsx`): the tasks leave the list once done, and the setup may have to be done again.
-- Tell what any coding agent can use first, and give the command of Claude Code as the one of Claude Code: Hopla is not tied to one agent.
-- Name the server and the prompt with the constants of `packages/backend/src/coding-agent-setup.ts`, and change the README with them: no check fails when it still gives the old name, and the command the user copies then runs nothing.
+- Write a message that the settings and the getting started tasks both give to send to the agent in `CODING_AGENT_MESSAGES` of `packages/backend/src/coding-agent-setup.ts`, in each language, not in the messages of the client: no check fails when two copies differ.
+- Tell what any coding agent can use first: Hopla is not tied to one agent.
+- Change the README with the name of the server and with the message that sets up the workflow: it gives both, and no check fails when it still gives the old ones.

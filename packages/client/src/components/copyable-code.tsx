@@ -1,14 +1,12 @@
 import { IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Fragment, type ReactNode, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import ClaudeIcon from "@/icons/brands/claude.svg?react";
-import { CLAUDE_CODE_NAME } from "@/lib/coding-agent-setup";
 import { m } from "@/paraglide/messages.js";
 
-export function copyText(text: string) {
+function copyText(text: string) {
   navigator.clipboard.writeText(text).then(
     () => toast.success(m.text_copied()),
     () => toast.error(m.text_copy_failed()),
@@ -56,47 +54,11 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-export function InlineCopyableCode({ code }: { code: string }) {
+export function CodingAgentMessage({ message }: { message: string }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="outline"
-          size="xs"
-          className="h-5 rounded-sm px-1.5 align-middle font-mono font-normal text-foreground"
-          onClick={() => copyText(code)}
-        >
-          {code}
-          <IconCopy className="text-muted-foreground" aria-hidden />
-          <span className="sr-only">{m.action_copy()}</span>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{m.action_copy()}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-// A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command.
-function CommandWords({ command }: { command: string }) {
-  return command.split(" ").map((word, wordIndex) => (
-    <Fragment key={wordIndex}>
-      {wordIndex > 0 && " "}
-      <span className="inline-block max-w-full">{word}</span>
-    </Fragment>
-  ));
-}
-
-export function ClaudeCodeCommand({ command }: { command: string }) {
-  return (
-    <div className="flex items-start gap-3 px-4 py-3">
-      <span title={CLAUDE_CODE_NAME} className="flex h-6 shrink-0 items-center">
-        <ClaudeIcon className="size-4 text-muted-foreground" aria-hidden />
-        <span className="sr-only">{CLAUDE_CODE_NAME}</span>
-      </span>
-      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">
-        <CommandWords command={command} />
-      </code>
-      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(command)} />
+    <div className="flex items-start gap-3 px-4 py-3.5">
+      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">{message}</code>
+      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(message)} />
     </div>
   );
 }
@@ -115,9 +77,7 @@ export function TerminalCommand({ command, className }: { command: string; class
         </span>
         <CopyCodeButton onCopy={() => copyText(command)} />
       </div>
-      <code className="block pr-3 font-mono text-xs wrap-anywhere">
-        <CommandWords command={command} />
-      </code>
+      <code className="block pr-3 font-mono text-xs wrap-anywhere">{command}</code>
     </div>
   );
 }

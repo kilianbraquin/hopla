@@ -68,6 +68,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
     "removeLink",
     "removeWorkingDirectory",
     "renameTag",
+    "setupWorkflow",
     "unassignParentTask",
     "unassignProject",
     "unassignTag",
@@ -116,6 +117,7 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
     "listProjects",
     "listTags",
     "listTasks",
+    "setupWorkflow",
   ]);
   expect(namesOfToolsWith("idempotentHint")).toEqual([
     "addLink",
@@ -188,17 +190,11 @@ test("the instructions fit in what Claude Code keeps of the instructions of a se
   expect(client.getInstructions()?.length).toBeLessThanOrEqual(claudeCodeInstructionsLimit);
 });
 
-test("the setup-workflow prompt is the only prompt, and a message of the user that names the file the workflow is written to", async () => {
-  const { prompts } = await client.listPrompts();
-  const { messages } = await client.getPrompt({ name: "setup-workflow" });
+test("setupWorkflow answers the text that sets up the workflow with its line breaks, not as JSON", async () => {
+  const { text } = await call("setupWorkflow", {});
 
-  expect(prompts.map((prompt) => prompt.name)).toEqual(["setup-workflow"]);
-  expect(messages).toEqual([
-    {
-      role: "user",
-      content: { type: "text", text: expect.stringContaining("~/.claude/rules/hopla.md") },
-    },
-  ]);
+  expect(text).toContain("~/.claude/rules/hopla.md");
+  expect(text).toContain("\n\n## The questions\n\n");
 });
 
 test("a session creates and updates a task, and a later session resumes it from its description", async () => {
