@@ -1,7 +1,14 @@
+import { z } from "zod";
 import { findTasks, findTasksInput } from "../actions/search-queries.ts";
 import { registerTaskActor, registerTaskActorInput } from "../actions/task-actors.ts";
-import { getTask, listTasks, listTasksInput } from "../actions/task-queries.ts";
+import {
+  getTask,
+  listTaskDescriptions,
+  listTasks,
+  listTasksInput,
+} from "../actions/task-queries.ts";
 import { createTask, createTaskInput, updateTask, updateTaskInput } from "../actions/tasks.ts";
+import type { Database } from "../database/client.ts";
 import {
   defineTool,
   DESTRUCTIVE_AND_IDEMPOTENT,
@@ -16,6 +23,12 @@ const DEFAULT_LISTED_TASK_COUNT = 50;
 // matter of the rows of the client.
 const listTasksToolInput = listTasksInput.omit({ withoutGroupedSubtasks: true }).extend({
   limit: listTasksInput.shape.limit.default(DEFAULT_LISTED_TASK_COUNT),
+  withDescription: z
+    .boolean()
+    .default(false)
+    .describe(
+      "true gives each task with its whole description, which makes the answer several times longer: narrow the tasks with the filters, or lower the limit when archived tasks are among them",
+    ),
 });
 
 type TaskSummary = ReturnType<typeof listTasks>[number];
@@ -38,6 +51,24 @@ function toAgentTaskSummary({
     ...(subtaskProgress === null ? {} : { subtaskProgress }),
     project: project === null ? null : { id: project.id, name: project.name },
   };
+}
+
+function listAgentTaskSummaries(
+  database: Database,
+  { withDescription, ...input }: z.output<typeof listTasksToolInput>,
+) {
+  const taskSummaries = listTasks(database, input).map(toAgentTaskSummary);
+  if (!withDescription) {
+    return taskSummaries;
+  }
+
+  const taskDescriptions = listTaskDescriptions(database, {
+    taskIds: taskSummaries.map((task) => task.id),
+  });
+  const descriptionByTaskId = new Map(
+    taskDescriptions.map(({ taskId, description }) => [taskId, description]),
+  );
+  return taskSummaries.map((task) => ({ ...task, description: descriptionByTaskId.get(task.id) }));
 }
 
 export const taskTools: ToolRegistration[] = [
@@ -86,10 +117,10 @@ export const taskTools: ToolRegistration[] = [
   }),
   defineTool({
     name: "listTasks",
-    description: `List tasks, most recently modified first unless a sorting is given, without their description (read one with getTask), ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag), pullRequestNumber (tasks with a link to a GitHub pull request of that number, in any repository), hasSubtasks (true for the parent tasks, false for the tasks without subtasks), and query (tasks that have each of its words, whole or in part, in their title or in one of their links). A subtask is listed with its parent task, and a parent task with the progress of its subtasks (subtaskProgress: the done ones and the total, without the canceled ones).`,
+    description: `List tasks, most recently modified first unless a sorting is given, without their description unless withDescription is true, ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag), pullRequestNumber (tasks with a link to a GitHub pull request of that number, in any repository), hasSubtasks (true for the parent tasks, false for the tasks without subtasks), and query (tasks that have each of its words, whole or in part, in their title or in one of their links). A subtask is listed with its parent task, and a parent task with the progress of its subtasks (subtaskProgress: the done ones and the total, without the canceled ones).`,
     inputSchema: listTasksToolInput,
     annotations: READ_ONLY,
-    run: (database, input) => listTasks(database, input).map(toAgentTaskSummary),
+    run: listAgentTaskSummaries,
   }),
   defineTool({
     name: "findTasks",

@@ -6,7 +6,7 @@ import { createProject } from "../../src/actions/projects.ts";
 import { findTasks } from "../../src/actions/search-queries.ts";
 import { addLink } from "../../src/actions/links.ts";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
-import { getTask, listTasks } from "../../src/actions/task-queries.ts";
+import { getTask, listTaskDescriptions, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
 import { TASK_STATUSES, type TaskStatus } from "../../src/database/schema.ts";
@@ -543,6 +543,26 @@ test("a listed or found task comes without its description, which reading the ta
   expect(foundTask).not.toHaveProperty("description");
   expect(getTask(database, { taskId: reportTaskId }).description).toBe(
     "Figures of the last quarter",
+  );
+});
+
+test("the descriptions of several tasks are read together, a task without one included", () => {
+  updateTask(database, {
+    actorId: "agent-00000001",
+    taskId: reportTaskId,
+    description: "Figures of the last quarter",
+  });
+  updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, description: null });
+
+  const taskDescriptions = listTaskDescriptions(database, {
+    taskIds: [reportTaskId, invoiceTaskId],
+  });
+
+  expect(new Map(taskDescriptions.map((task) => [task.taskId, task.description]))).toEqual(
+    new Map([
+      [reportTaskId, "Figures of the last quarter"],
+      [invoiceTaskId, null],
+    ]),
   );
 });
 
