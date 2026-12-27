@@ -13,6 +13,10 @@ export const storefront: SeedProject = {
         "One card payment out of twenty fails or is charged twice. Each cause has its own subtask, from the most frequent one.",
       tags: ["payments"],
       status: "IN_PROGRESS",
+      links: [
+        "https://hopla-demo.atlassian.net/wiki/spaces/SHOP/pages/65904/Card+payments%3A+failures+by+cause",
+        "https://hopla-demo.slack.com/archives/C06PAYMENTS/p1794856789000300",
+      ],
       createdDaysAgo: 57,
       updatedDaysAgo: 5,
     },

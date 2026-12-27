@@ -4,7 +4,7 @@ Personal task tracker that coding agents write through an MCP server, with a web
 
 ![The tasks of a project in the web client](docs/project.webp)
 
-![A task with its description and its links](docs/task.webp)
+![A parent task with its description, its subtasks and its links](docs/task.webp)
 
 ## What Hopla is
 
