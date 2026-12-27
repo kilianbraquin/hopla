@@ -61,8 +61,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: mise run archive
       - run: mise run archive-check
-      # The verification of an archive, in README.md and in the script that updates the formula,
-      # names this file and main: it refuses the next release once either one is renamed.
+      # The command of README.md that verifies an archive names this file and main: it refuses the
+      # next release once either one is renamed.
       - uses: actions/attest@v4.2.2
         with:
           subject-path: dist/hopla-*.tar.gz
