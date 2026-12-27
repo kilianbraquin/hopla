@@ -1,6 +1,6 @@
 import { IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Fragment, type ReactNode, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -54,22 +54,10 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-// A word moves to the next line as a whole: a line would otherwise end after a hyphen of the host of a URL.
-function WholeWords({ text }: { text: string }) {
-  return text.split(" ").map((word, wordIndex) => (
-    <Fragment key={wordIndex}>
-      {wordIndex > 0 && " "}
-      <span className="inline-block max-w-full">{word}</span>
-    </Fragment>
-  ));
-}
-
 export function CodingAgentMessage({ message }: { message: string }) {
   return (
     <div className="flex items-start gap-3 px-4 py-3.5">
-      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">
-        <WholeWords text={message} />
-      </code>
+      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">{message}</code>
       <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(message)} />
     </div>
   );
@@ -89,9 +77,7 @@ export function TerminalCommand({ command, className }: { command: string; class
         </span>
         <CopyCodeButton onCopy={() => copyText(command)} />
       </div>
-      <code className="block pr-3 font-mono text-xs wrap-anywhere">
-        <WholeWords text={command} />
-      </code>
+      <code className="block pr-3 font-mono text-xs wrap-anywhere">{command}</code>
     </div>
   );
 }
