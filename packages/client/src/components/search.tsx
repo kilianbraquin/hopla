@@ -1,7 +1,7 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import Fuse, { type IFuseOptions } from "fuse.js";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import Fuse from "fuse.js";
+import { type ReactNode, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
 import { LabelledStatusIcon } from "@/components/status-icon";
@@ -21,7 +21,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { fetchTasks, NotFoundError, type TaskFilters, type TaskSummary } from "@/lib/api";
+import { MATCHING_OPTIONS, useActiveTasks } from "@/lib/active-tasks";
+import { fetchTasks, NotFoundError, type TaskSummary } from "@/lib/api";
 import { useProjects } from "@/lib/projects";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { restoreFocus } from "@/lib/dialog-focus";
@@ -39,25 +40,6 @@ import { m } from "@/paraglide/messages.js";
 export const SEARCH_HOTKEY: HotkeyChord = "Mod+K";
 const LISTED_TASK_COUNT = 20;
 const WITHOUT_OPTION_CHECK_MARK = "[&>svg:last-child]:hidden";
-const ACTIVE_TASK_FILTERS: TaskFilters = { archived: false };
-
-const MATCHING_OPTIONS = {
-  threshold: 0.3,
-  ignoreLocation: true,
-  ignoreDiacritics: true,
-} satisfies IFuseOptions<unknown>;
-
-const TASK_FUSE_OPTIONS: IFuseOptions<TaskSummary> = {
-  ...MATCHING_OPTIONS,
-  keys: [
-    { name: "title", weight: 3 },
-    { name: "links", weight: 2 },
-    { name: "tags.name", weight: 2 },
-    { name: "project.name", weight: 1 },
-  ],
-  useTokenSearch: true,
-  tokenMatch: "all",
-};
 
 type SearchablePage = { path: string; title: string; icon: ReactNode };
 type SearchablePageGroup = { heading: string; pages: SearchablePage[] };
@@ -111,10 +93,6 @@ const NUMBER = /^\d+$/;
 
 function parseNumber(text: string): number | null {
   return NUMBER.test(text) ? Number(text) : null;
-}
-
-function searchTasks(fuse: Fuse<TaskSummary>, query: string): TaskSummary[] {
-  return fuse.search(query, { limit: LISTED_TASK_COUNT }).map((result) => result.item);
 }
 
 type ListedTask = Pick<TaskSummary, "id" | "title" | "status">;
@@ -193,11 +171,7 @@ function SearchItem({
 function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const { data: activeTasks, isLoadingError: haveActiveTasksLoadFailed } = useQuery({
-    queryKey: ["tasks", ACTIVE_TASK_FILTERS],
-    queryFn: () => fetchTasks(ACTIVE_TASK_FILTERS),
-  });
-  const fuse = useMemo(() => new Fuse(activeTasks ?? [], TASK_FUSE_OPTIONS), [activeTasks]);
+  const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
   const pageGroups = useSearchablePageGroups();
   const [searchParams] = useSearchParams();
 
@@ -224,7 +198,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
     if (!isSearching) {
       return (activeTasks ?? []).slice(0, LISTED_TASK_COUNT);
     }
-    const matchingTasks = referencedTaskId === null ? searchTasks(fuse, trimmedQuery) : [];
+    const matchingTasks = referencedTaskId === null ? searchActiveTasks(trimmedQuery) : [];
     return keepFirstOfEachTask([
       ...(namedTask === undefined ? [] : [namedTask]),
       ...pullRequestTasks,
