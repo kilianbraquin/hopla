@@ -26,7 +26,8 @@ export function useIsIntegrationEnabled(integrationId: IntegrationId): boolean {
   return useSettings()?.enabledIntegrations.includes(integrationId) ?? false;
 }
 
-// As the backend does, a change of the working directories keeps the ones of the other projects.
+// The cache must hold what the backend stores, which keeps the working directories of the projects
+// that a change leaves out.
 function applyChangedSettings(settings: Settings, changedSettings: Partial<Settings>): Settings {
   return {
     ...settings,
