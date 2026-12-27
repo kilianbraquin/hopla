@@ -7,6 +7,10 @@ import {
 } from "@/components/task/task-project-controls";
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
 import {
+  type SubtaskProjectChange,
+  SubtaskProjectChangeDialog,
+} from "@/components/task/task-subtask-project-change-dialog";
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -15,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Project, TaskDetails } from "@/lib/api";
+import { useDialogSubject } from "@/lib/dialog-subject";
 import { getProjectValue } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
@@ -60,7 +65,26 @@ function ProjectSelect({
   );
 }
 
-export function TaskProjectSelect({ task }: { task: Pick<TaskDetails, "id" | "project"> }) {
-  const { project, projects, changeProject } = useTaskProjectControls(task);
-  return <ProjectSelect project={project} projects={projects} onProjectChange={changeProject} />;
+export function TaskProjectSelect({
+  task,
+}: {
+  task: Pick<TaskDetails, "id" | "title" | "project" | "parentTask">;
+}) {
+  const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
+  const { project, projects, changeProject } = useTaskProjectControls(
+    task,
+    subtaskProjectChange.openFor,
+  );
+  return (
+    <>
+      <ProjectSelect project={project} projects={projects} onProjectChange={changeProject} />
+      {subtaskProjectChange.subject !== undefined && (
+        <SubtaskProjectChangeDialog
+          projectChange={subtaskProjectChange.subject}
+          open={subtaskProjectChange.isOpen}
+          onOpenChange={subtaskProjectChange.setIsOpen}
+        />
+      )}
+    </>
+  );
 }

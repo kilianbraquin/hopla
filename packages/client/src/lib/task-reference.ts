@@ -14,6 +14,12 @@ export function parseTaskReference(text: string): number | null {
   return taskId === undefined ? null : Number(taskId);
 }
 
+const NUMBER = /^\d+$/;
+
+export function parseNumber(text: string): number | null {
+  return NUMBER.test(text) ? Number(text) : null;
+}
+
 export function taskPath(taskId: number): string {
   return `/tasks/${taskId}`;
 }

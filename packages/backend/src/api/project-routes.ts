@@ -5,6 +5,7 @@ import { CLIENT_ACTOR_ID } from "../actions/actors.ts";
 import {
   ProjectNotFoundError,
   ProjectPositionOutOfRangeError,
+  SubtaskProjectError,
   TaskNotFoundError,
 } from "../actions/errors.ts";
 import {
@@ -113,6 +114,9 @@ export function createProjectRoutes(database: Database) {
           if (error instanceof TaskNotFoundError || error instanceof ProjectNotFoundError) {
             return context.json({ error: error.message }, 404);
           }
+          if (error instanceof SubtaskProjectError) {
+            return context.json({ error: error.message }, 409);
+          }
           throw error;
         }
       },
@@ -127,6 +131,9 @@ export function createProjectRoutes(database: Database) {
       } catch (error) {
         if (error instanceof TaskNotFoundError) {
           return context.json({ error: error.message }, 404);
+        }
+        if (error instanceof SubtaskProjectError) {
+          return context.json({ error: error.message }, 409);
         }
         throw error;
       }

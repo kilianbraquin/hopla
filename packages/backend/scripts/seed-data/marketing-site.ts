@@ -173,7 +173,29 @@ export const marketingSite: SeedProject = {
       updatedDaysAgo: 1,
     },
     {
+      title: "Open the marketing site to Spain",
+      description: "The Spanish site starts with the pricing page and the pages of ten brands.",
+      status: "BACKLOG",
+      createdDaysAgo: 9,
+    },
+    {
+      title: "Estimate the orders the shop would get from Spain",
+      parentTaskTitle: "Open the marketing site to Spain",
+      status: "DONE",
+      createdDaysAgo: 9,
+      updatedDaysAgo: 7,
+    },
+    {
+      title: "Reserve the domain of the Spanish site",
+      description:
+        "The domain has to be reserved before the end of the month, long before the site opens.",
+      parentTaskTitle: "Open the marketing site to Spain",
+      status: "NEXT",
+      createdDaysAgo: 7,
+    },
+    {
       title: "Translate the marketing pages into Spanish",
+      parentTaskTitle: "Open the marketing site to Spain",
       jiraKey: "MKT-335",
       status: "BACKLOG",
       createdDaysAgo: 7,

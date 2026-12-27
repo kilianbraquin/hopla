@@ -8,6 +8,7 @@ import {
   PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME,
   TaskPropertyAddButton,
 } from "@/components/task/task-property-add-button";
+import { TaskSubtasks } from "@/components/task/task-subtasks";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
@@ -73,6 +74,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
   // Marked by the body, which the dialog always shows, rather than by what shows the signals:
   // showing a task is reading its signals.
   const signals = useSignalsMarkedSeen(task.id);
+  const hasSubtasks = task.subtasks.length > 0;
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
     // the title. The description comes before the panel in the document, so that the focus goes
@@ -81,8 +83,9 @@ export function TaskBody({ task }: { task: TaskDetails }) {
       <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
         <TaskTitle taskId={task.id} title={task.title} />
       </div>
-      <div className="@container order-last min-w-0 p-4 @md:px-6 @md:pb-6">
-        <TaskDescription taskId={task.id} description={task.description} />
+      <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
+        <TaskDescription taskId={task.id} description={task.description} isFoldable={hasSubtasks} />
+        {hasSubtasks && <TaskSubtasks task={task} />}
       </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />

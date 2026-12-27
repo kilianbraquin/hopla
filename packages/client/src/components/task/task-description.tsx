@@ -1,4 +1,6 @@
+import { IconChevronDown } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
 import { type MouseEvent, useId, useState } from "react";
 import { toast } from "sonner";
 import { Markdown } from "@/components/markdown";
@@ -12,6 +14,11 @@ function isClickOnTheTextItself(event: MouseEvent<HTMLElement>): boolean {
     event.target instanceof Element && event.target.closest("a, button") !== null;
   const endsTextSelection = window.getSelection()?.isCollapsed === false;
   return !isOnLinkOrButton && !endsTextSelection;
+}
+
+// The keyboard reaches a link that the folded description hides.
+function isBelow(element: Element, container: Element): boolean {
+  return element.getBoundingClientRect().bottom > container.getBoundingClientRect().bottom;
 }
 
 function DescriptionField({
@@ -54,16 +61,46 @@ function DescriptionField({
   );
 }
 
+const FOLDED_HEIGHT_IN_PIXELS = 160;
+const LINE_HEIGHT_IN_PIXELS = 24;
+// Folding to hide less than two lines would take as much room as it saves.
+const LEAST_HIDDEN_HEIGHT_IN_PIXELS = 2 * LINE_HEIGHT_IN_PIXELS;
+
+function useIsLongEnoughToFold() {
+  const [isLongEnoughToFold, setIsLongEnoughToFold] = useState(false);
+
+  function observeText(text: HTMLDivElement) {
+    function measureText() {
+      setIsLongEnoughToFold(
+        text.offsetHeight >= FOLDED_HEIGHT_IN_PIXELS + LEAST_HIDDEN_HEIGHT_IN_PIXELS,
+      );
+    }
+    // The observer calls back once the text is painted, which would show it whole before it folds.
+    measureText();
+    const observer = new ResizeObserver(measureText);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }
+
+  return { isLongEnoughToFold, observeText };
+}
+
 export function TaskDescription({
   taskId,
   description: savedDescription,
+  isFoldable,
 }: {
   taskId: number;
   description: string | null;
+  isFoldable: boolean;
 }) {
   const queryClient = useQueryClient();
   const editHintId = useId();
   const [isEditing, setIsEditing] = useState(false);
+  const [isUnfolded, setIsUnfolded] = useState(false);
+  const { isLongEnoughToFold, observeText } = useIsLongEnoughToFold();
+  const hasFoldButton = isFoldable && isLongEnoughToFold;
+  const isFolded = hasFoldButton && !isUnfolded;
   const save = useMutation({
     mutationFn: (newDescription: string | null) =>
       updateTask(taskId, { description: newDescription }),
@@ -96,27 +133,54 @@ export function TaskDescription({
     );
   }
   return (
-    <div
-      role="group"
-      aria-label={m.description_field()}
-      aria-describedby={editHintId}
-      tabIndex={0}
-      className="-mx-2 cursor-default rounded-lg px-2 py-1 outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      onClick={(event) => {
-        if (isClickOnTheTextItself(event)) {
-          setIsEditing(true);
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && event.target === event.currentTarget) {
-          setIsEditing(true);
-        }
-      }}
-    >
-      <Markdown>{description}</Markdown>
-      <span id={editHintId} hidden>
-        {m.description_edit_hint()}
-      </span>
+    <div>
+      <div
+        role="group"
+        aria-label={m.description_field()}
+        aria-describedby={editHintId}
+        tabIndex={0}
+        className="-mx-2 cursor-default rounded-lg px-2 py-1 outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        onClick={(event) => {
+          if (isClickOnTheTextItself(event)) {
+            setIsEditing(true);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.target === event.currentTarget) {
+            setIsEditing(true);
+          }
+        }}
+      >
+        <div
+          className={cn(
+            isFolded && "overflow-clip mask-[linear-gradient(to_bottom,black_35%,transparent)]",
+          )}
+          style={{ maxHeight: isFolded ? FOLDED_HEIGHT_IN_PIXELS : undefined }}
+          onFocus={(event) => {
+            if (isFolded && isBelow(event.target, event.currentTarget)) {
+              setIsUnfolded(true);
+            }
+          }}
+        >
+          <div ref={isFoldable ? observeText : undefined} className="flow-root">
+            <Markdown>{description}</Markdown>
+          </div>
+        </div>
+        <span id={editHintId} hidden>
+          {m.description_edit_hint()}
+        </span>
+      </div>
+      {hasFoldButton && (
+        <button
+          type="button"
+          aria-expanded={isUnfolded}
+          className="mt-1 flex w-full items-center justify-center gap-1 rounded-md py-1 text-sm text-muted-foreground outline-none hover:bg-muted/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          onClick={() => setIsUnfolded(!isUnfolded)}
+        >
+          <IconChevronDown className={cn("size-4", isUnfolded && "rotate-180")} aria-hidden />
+          {isUnfolded ? m.description_fold() : m.description_unfold()}
+        </button>
+      )}
     </div>
   );
 }

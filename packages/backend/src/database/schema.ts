@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnySQLiteColumn,
   check,
   index,
   integer,
@@ -27,6 +28,9 @@ export const tasks = sqliteTable(
     description: text("description"),
     status: text("status", { enum: TASK_STATUSES }).notNull(),
     projectId: integer("project_id").references(() => projects.id),
+    parentTaskId: integer("parent_task_id").references((): AnySQLiteColumn => tasks.id, {
+      onDelete: "set null",
+    }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
     archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
@@ -34,6 +38,7 @@ export const tasks = sqliteTable(
   (table) => [
     check("tasks_status_check", sql`${table.status} in (${taskStatusList})`),
     index("tasks_status_index").on(table.status),
+    index("tasks_parent_task_id_index").on(table.parentTaskId),
     // The Archive page reads the archived tasks in this order, a page at a time.
     index("tasks_archived_at_updated_at_index").on(table.archivedAt, table.updatedAt),
   ],

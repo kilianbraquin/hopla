@@ -12,8 +12,9 @@ import {
 const DEFAULT_LISTED_TASK_COUNT = 50;
 
 // The client lists every task of a view, where an agent that gives no limit would read every
-// archived task: the tool alone has a default limit.
-const listTasksToolInput = listTasksInput.extend({
+// archived task: the tool alone has a default limit. The subtasks without a row of their own are a
+// matter of the rows of the client.
+const listTasksToolInput = listTasksInput.omit({ withoutGroupedSubtasks: true }).extend({
   limit: listTasksInput.shape.limit.default(DEFAULT_LISTED_TASK_COUNT),
 });
 
@@ -21,11 +22,20 @@ type TaskSummary = ReturnType<typeof listTasks>[number];
 
 // An agent reads every character of an answer, and a list repeats each field for every task: the
 // summary an agent gets leaves out the color of the project and the creation date, and does not
-// tell the archiving date an active task does not have.
-function toAgentTaskSummary({ createdAt: _createdAt, archivedAt, project, ...task }: TaskSummary) {
+// tell the archiving date, the parent task or the progress of the subtasks that a task does not have.
+function toAgentTaskSummary({
+  createdAt: _createdAt,
+  parentTask,
+  subtaskProgress,
+  archivedAt,
+  project,
+  ...task
+}: TaskSummary) {
   return {
     ...task,
     ...(archivedAt === null ? {} : { archivedAt }),
+    ...(parentTask === null ? {} : { parentTask }),
+    ...(subtaskProgress === null ? {} : { subtaskProgress }),
     project: project === null ? null : { id: project.id, name: project.name },
   };
 }
@@ -34,7 +44,7 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "createTask",
     description:
-      "Create a task, optionally with its links, its project (projectId, from listProjects) and its tags (tagIds, from listTags). Returns the id of the new task.",
+      "Create a task, optionally with its links, its project (projectId, from listProjects), its parent task (parentTaskId, which makes it a subtask, in the project of the parent task whatever the projectId) and its tags (tagIds, from listTags). Returns the id of the new task.",
     inputSchema: createTaskInput,
     run: (database, input) => ({ taskId: createTask(database, input) }),
   }),
@@ -49,7 +59,7 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "getTask",
     description:
-      "Read a task: its fields, description, links, project and tags. The actor reading it joins the actors of the task.",
+      "Read a task: its fields, description, links, project and tags, with its parent task when it is a subtask, or with the id, the title and the status of its subtasks, archived ones included, when it is a parent task. The actor reading it joins the actors of the task.",
     inputSchema: registerTaskActorInput,
     // Registering who reads a task changes nothing of the task: the tool is still a read.
     annotations: READ_ONLY,
@@ -59,17 +69,24 @@ export const taskTools: ToolRegistration[] = [
         actors: _actors,
         linkStatuses: _linkStatuses,
         linkChecks: _linkChecks,
+        subtasks,
         description,
         ...taskSummary
       } = getTask(database, {
         taskId: input.taskId,
       });
-      return { ...toAgentTaskSummary(taskSummary), description };
+      return {
+        ...toAgentTaskSummary(taskSummary),
+        description,
+        ...(subtasks.length === 0
+          ? {}
+          : { subtasks: subtasks.map(({ id, title, status }) => ({ id, title, status })) }),
+      };
     },
   }),
   defineTool({
     name: "listTasks",
-    description: `List tasks, most recently modified first unless a sorting is given, without their description (read one with getTask), ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag), pullRequestNumber (tasks with a link to a GitHub pull request of that number, in any repository), and query (tasks that have each of its words, whole or in part, in their title or in one of their links).`,
+    description: `List tasks, most recently modified first unless a sorting is given, without their description (read one with getTask), ${DEFAULT_LISTED_TASK_COUNT} at most unless a limit is given. Archived tasks are among them unless they are filtered out. Optional filters, which a task must all match: archived (true for DONE and CANCELED tasks, false for active tasks), a projectId, a tagId (tasks that carry that tag), updatedSince (tasks modified at or after that date and time), anyOfStatuses, anyOfProjectIds and anyOfTagIds (tasks that have one of several statuses, projects or tags, null among the projects keeping the tasks without a project, and among the tags the tasks without a tag), pullRequestNumber (tasks with a link to a GitHub pull request of that number, in any repository), hasSubtasks (true for the parent tasks, false for the tasks without subtasks), and query (tasks that have each of its words, whole or in part, in their title or in one of their links). A subtask is listed with its parent task, and a parent task with the progress of its subtasks (subtaskProgress: the done ones and the total, without the canceled ones).`,
     inputSchema: listTasksToolInput,
     annotations: READ_ONLY,
     run: (database, input) => listTasks(database, input).map(toAgentTaskSummary),

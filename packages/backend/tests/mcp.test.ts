@@ -52,6 +52,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
 
   expect(tools.map((tool) => tool.name).toSorted()).toEqual([
     "addLink",
+    "assignParentTask",
     "assignProject",
     "assignTag",
     "createActorId",
@@ -65,6 +66,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
     "listTasks",
     "removeLink",
     "renameTag",
+    "unassignParentTask",
     "unassignProject",
     "unassignTag",
     "updateLink",
@@ -115,18 +117,22 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
   ]);
   expect(namesOfToolsWith("idempotentHint")).toEqual([
     "addLink",
+    "assignParentTask",
     "assignProject",
     "assignTag",
     "renameTag",
+    "unassignParentTask",
     "unassignProject",
     "unassignTag",
     "updateProject",
     "updateTask",
   ]);
   expect(namesOfToolsWith("destructiveHint")).toEqual([
+    "assignParentTask",
     "assignProject",
     "removeLink",
     "renameTag",
+    "unassignParentTask",
     "unassignProject",
     "updateLink",
     "updateProject",
@@ -259,6 +265,100 @@ test("the reads of a task give its archiving date once it is archived", async ()
   expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toMatchObject(
     archivedTask,
   );
+});
+
+test("a session groups tasks under a parent task and reads the group from either side", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release", status: "IN_PROGRESS" });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+  await call("createTask", { actorId, title: "Take the screenshots", status: "DONE" });
+
+  expect((await call("assignParentTask", { actorId, taskId: 3, parentTaskId: 1 })).text).toBe(
+    "Done",
+  );
+
+  const parentTask = await callForJson("getTask", { actorId, taskId: 1 });
+  expect(parentTask).toMatchObject({
+    subtaskProgress: { done: 1, total: 2 },
+    subtasks: [
+      { id: 2, title: "Write the changelog", status: "BACKLOG" },
+      { id: 3, title: "Take the screenshots", status: "DONE" },
+    ],
+  });
+  expect(parentTask).not.toHaveProperty("parentTask");
+  const subtask = await callForJson("getTask", { actorId, taskId: 2 });
+  expect(subtask).toMatchObject({
+    parentTask: { id: 1, title: "Publish the release", status: "IN_PROGRESS" },
+  });
+  expect(subtask).not.toHaveProperty("subtasks");
+  expect(subtask).not.toHaveProperty("subtaskProgress");
+
+  expect((await call("unassignParentTask", { actorId, taskId: 3 })).text).toBe("Done");
+
+  expect(await callForJson("getTask", { actorId, taskId: 3 })).not.toHaveProperty("parentTask");
+});
+
+test("getTask gives the subtasks of a parent task by their id, title and status alone", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release" });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+
+  expect(await callForJson("getTask", { actorId, taskId: 1 })).toHaveProperty("subtasks", [
+    { id: 2, title: "Write the changelog", status: "BACKLOG" },
+  ]);
+});
+
+test("listTasks lists the parent tasks, and does not take the filter on the rows of the client", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release" });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+
+  expect(await callForJson("listTasks", { hasSubtasks: true })).toMatchObject([
+    { id: 1, subtaskProgress: { done: 0, total: 1 } },
+  ]);
+  expect(await callForJson("listTasks", { hasSubtasks: false })).toMatchObject([
+    { id: 2, parentTask: { id: 1 } },
+  ]);
+  expect((await call("listTasks", { withoutGroupedSubtasks: true })).isError).toBe(true);
+});
+
+test("listProjects gives the active parent tasks of each project, and nothing for a project without one", async () => {
+  const actorId = "agent-11111111";
+  await call("createProject", { actorId, name: "Storefront" });
+  await call("createProject", { actorId, name: "Back office" });
+  await call("createTask", { actorId, title: "Publish the release", projectId: 1 });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+  await call("createTask", { actorId, title: "Rework the menu", projectId: 1, status: "DONE" });
+  await call("createTask", { actorId, title: "Draw the icons", parentTaskId: 3 });
+  await call("createTask", { actorId, title: "Export the refunds", projectId: 2 });
+
+  const projects = await callForJson("listProjects", {});
+
+  expect(projects).toEqual([
+    {
+      id: 1,
+      name: "Storefront",
+      description: null,
+      color: expect.any(String),
+      parentTasks: [{ id: 1, title: "Publish the release", status: "BACKLOG" }],
+    },
+    { id: 2, name: "Back office", description: null, color: expect.any(String) },
+  ]);
+});
+
+test("a second level of subtasks comes back as a tool error that tells what to do", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release" });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+
+  const secondLevel = await call("createTask", {
+    actorId,
+    title: "List the fixes",
+    parentTaskId: 2,
+  });
+
+  expect(secondLevel.isError).toBe(true);
+  expect(secondLevel.text).toContain("choose task 1 as the parent task");
 });
 
 test("listTasks returns 50 tasks at most unless a limit is given, where its action returns them all", async () => {

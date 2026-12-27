@@ -15,6 +15,9 @@ const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
     "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 hover:ring-status-canceled",
 };
 
+const PILL_CLASS_NAME =
+  "h-5 min-w-(--task-reference-pill-width) shrink-0 rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset";
+
 // The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
 // resolves it in its own font, where `ch` is a little wider than its tabular digits.
 export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): CSSProperties {
@@ -24,7 +27,15 @@ export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): C
   } as CSSProperties;
 }
 
-export function TaskReferencePill({
+export function TaskReferencePill({ task }: { task: Pick<TaskSummary, "id" | "status"> }) {
+  return (
+    <span className={cn(PILL_CLASS_NAME, "leading-5", STATUS_CLASS_NAMES[task.status])}>
+      #{task.id}
+    </span>
+  );
+}
+
+export function TaskReferencePillCopyButton({
   task,
   className,
 }: {
@@ -34,11 +45,7 @@ export function TaskReferencePill({
   return (
     <TaskReferenceCopyButton
       taskId={task.id}
-      className={cn(
-        "h-5 min-w-(--task-reference-pill-width) shrink-0 cursor-pointer rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset",
-        STATUS_CLASS_NAMES[task.status],
-        className,
-      )}
+      className={cn(PILL_CLASS_NAME, "cursor-pointer", STATUS_CLASS_NAMES[task.status], className)}
     >
       #{task.id}
     </TaskReferenceCopyButton>

@@ -2,11 +2,23 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
 import { CLIENT_ACTOR_ID } from "../actions/actors.ts";
-import { ProjectNotFoundError, TagNotFoundError, TaskNotFoundError } from "../actions/errors.ts";
+import {
+  ParentTaskIsSubtaskError,
+  ProjectNotFoundError,
+  TagNotFoundError,
+  TaskHasSubtasksError,
+  TaskIsItsOwnParentError,
+  TaskNotFoundError,
+} from "../actions/errors.ts";
 import {
   createGettingStartedTasks,
   createGettingStartedTasksInput,
 } from "../actions/getting-started-tasks.ts";
+import {
+  assignParentTask,
+  assignParentTaskInput,
+  unassignParentTask,
+} from "../actions/parent-tasks.ts";
 import { dateTimeSchema, statusSchema, taskSortingSchema } from "../actions/schemas.ts";
 import { getTask, listTasks, listTasksInput } from "../actions/task-queries.ts";
 import {
@@ -43,6 +55,8 @@ const listTasksQuery = z.strictObject({
   anyOfTagIds: repeatedQueryParam(tagIdOrNullQueryParam).optional(),
   pullRequestNumber: idQueryParam.optional(),
   query: listTasksInput.shape.query,
+  hasSubtasks: booleanQueryParam.optional(),
+  withoutGroupedSubtasks: booleanQueryParam.optional(),
   sorting: taskSortingSchema.optional(),
   limit: z.coerce.number().pipe(z.int().positive()).optional(),
 });
@@ -51,6 +65,7 @@ const newTaskBody = createTaskInput.pick({
   title: true,
   status: true,
   projectId: true,
+  parentTaskId: true,
   links: true,
 });
 
@@ -61,6 +76,8 @@ const taskChangesBody = updateTaskInput.pick({
   description: true,
   status: true,
 });
+
+const assignedParentTaskBody = assignParentTaskInput.pick({ parentTaskId: true });
 
 export function createTaskRoutes(database: Database) {
   return new Hono()
@@ -82,8 +99,11 @@ export function createTaskRoutes(database: Database) {
         });
         return context.json({ id: taskId }, 201);
       } catch (error) {
-        if (error instanceof ProjectNotFoundError) {
+        if (error instanceof ProjectNotFoundError || error instanceof TaskNotFoundError) {
           return context.json({ error: error.message }, 404);
+        }
+        if (error instanceof ParentTaskIsSubtaskError) {
+          return context.json({ error: error.message }, 409);
         }
         throw error;
       }
@@ -129,6 +149,47 @@ export function createTaskRoutes(database: Database) {
     .delete("/tasks/:id", zValidator("param", taskParams), (context) => {
       try {
         deleteTask(database, { actorId: CLIENT_ACTOR_ID, taskId: context.req.valid("param").id });
+        return context.body(null, 204);
+      } catch (error) {
+        if (error instanceof TaskNotFoundError) {
+          return context.json({ error: error.message }, 404);
+        }
+        throw error;
+      }
+    })
+    .put(
+      "/tasks/:id/parent-task",
+      zValidator("param", taskParams),
+      zValidator("json", assignedParentTaskBody),
+      (context) => {
+        try {
+          assignParentTask(database, {
+            ...context.req.valid("json"),
+            actorId: CLIENT_ACTOR_ID,
+            taskId: context.req.valid("param").id,
+          });
+          return context.body(null, 204);
+        } catch (error) {
+          if (error instanceof TaskNotFoundError) {
+            return context.json({ error: error.message }, 404);
+          }
+          if (
+            error instanceof TaskIsItsOwnParentError ||
+            error instanceof ParentTaskIsSubtaskError ||
+            error instanceof TaskHasSubtasksError
+          ) {
+            return context.json({ error: error.message }, 409);
+          }
+          throw error;
+        }
+      },
+    )
+    .delete("/tasks/:id/parent-task", zValidator("param", taskParams), (context) => {
+      try {
+        unassignParentTask(database, {
+          actorId: CLIENT_ACTOR_ID,
+          taskId: context.req.valid("param").id,
+        });
         return context.body(null, 204);
       } catch (error) {
         if (error instanceof TaskNotFoundError) {

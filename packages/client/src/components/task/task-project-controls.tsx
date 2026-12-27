@@ -2,12 +2,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
+import type { SubtaskProjectChange } from "@/components/task/task-subtask-project-change-dialog";
 import { setTaskProject, type Project, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
-export function useTaskProjectControls(task: Pick<TaskSummary, "id" | "project">) {
+export function useTaskProjectControls(
+  task: Pick<TaskSummary, "id" | "title" | "project" | "parentTask">,
+  onSubtaskProjectChange: (projectChange: SubtaskProjectChange) => void,
+) {
   const queryClient = useQueryClient();
   const projects = useProjects();
   const setProject = useMutation({
@@ -22,7 +26,16 @@ export function useTaskProjectControls(task: Pick<TaskSummary, "id" | "project">
       : (projects.find((candidate) => candidate.id === projectId) ?? task.project);
 
   function changeProject(selectedValue: string) {
-    setProject.mutate(parseProjectValue(selectedValue));
+    const selectedProjectId = parseProjectValue(selectedValue);
+    if (task.parentTask === null) {
+      setProject.mutate(selectedProjectId);
+    } else if (selectedProjectId !== projectId) {
+      onSubtaskProjectChange({
+        subtask: task,
+        parentTask: task.parentTask,
+        projectId: selectedProjectId,
+      });
+    }
   }
 
   return {

@@ -10,7 +10,7 @@ import { assignTag, createTag, listTags } from "../../src/actions/tags.ts";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, deleteTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
-import { links, taskActors, taskTags } from "../../src/database/schema.ts";
+import { links, taskActors, tasks, taskTags } from "../../src/database/schema.ts";
 import { actorIdsThatChangedTask } from "./actors-that-changed-task.ts";
 import { openTestDatabase } from "../test-database.ts";
 
@@ -183,6 +183,24 @@ test("deleting a task leaves the other tasks as they are", () => {
   deleteTask(database, { actorId: "agent-00000001", taskId: reportTaskId });
 
   expect(getTask(database, { taskId: slidesTaskId })).toEqual(slidesTask);
+});
+
+test("deleting a parent task keeps its subtasks, without a parent task", () => {
+  const releaseTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Publish the release",
+  });
+  const changelogTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Write the changelog",
+    parentTaskId: releaseTaskId,
+  });
+
+  deleteTask(database, { actorId: "agent-00000001", taskId: releaseTaskId });
+
+  expect(
+    database.select({ id: tasks.id, parentTaskId: tasks.parentTaskId }).from(tasks).all(),
+  ).toEqual([{ id: changelogTaskId, parentTaskId: null }]);
 });
 
 test("the id of a deleted task is not given to a new task", () => {

@@ -7,7 +7,14 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { fetchInbox, type Inbox, type Signal, updateSeenLinkObservations } from "@/lib/api";
+import {
+  fetchInbox,
+  type Inbox,
+  type Signal,
+  type SignaledTask,
+  type TaskSummary,
+  updateSeenLinkObservations,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -43,6 +50,24 @@ const NO_SIGNALS: Signal[] = [];
 
 export function findSignalsOfTask(inbox: Inbox | undefined, taskId: number): Signal[] {
   return inbox?.signaledTasks.find((task) => task.id === taskId)?.signals ?? NO_SIGNALS;
+}
+
+// The same array for every task without them, for the same reason.
+const NO_SIGNALED_SUBTASKS: SignaledTask[] = [];
+
+// An archived parent task stands for none of its subtasks, which are listed as any other task.
+export function findUnlistedSignaledSubtasks(
+  inbox: Inbox | undefined,
+  task: TaskSummary,
+  listedTaskIds: ReadonlySet<number>,
+): SignaledTask[] {
+  if (inbox === undefined || task.subtaskProgress === null || task.archivedAt !== null) {
+    return NO_SIGNALED_SUBTASKS;
+  }
+  const signaledSubtasks = inbox.signaledTasks.filter(
+    ({ id, parentTask }) => parentTask?.id === task.id && !listedTaskIds.has(id),
+  );
+  return signaledSubtasks.length === 0 ? NO_SIGNALED_SUBTASKS : signaledSubtasks;
 }
 
 function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean {

@@ -11,6 +11,7 @@ import {
   type LinkStatus,
 } from "../../src/actions/link-observations.ts";
 import { removeLink, updateLink } from "../../src/actions/links.ts";
+import { assignParentTask } from "../../src/actions/parent-tasks.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { type Settings, updateSettings } from "../../src/actions/settings.ts";
@@ -124,6 +125,18 @@ test("observing the same status again keeps the date of its change", () => {
   expect(listSignaledTasks(database)[0]?.signals[0]?.changedAt).toEqual(
     new Date("2026-03-01T10:00:00Z"),
   );
+});
+
+test("a signaled subtask tells its parent task", () => {
+  const releaseTaskId = createTask(database, { actorId: ACTOR_ID, title: "Publish the release" });
+  assignParentTask(database, { actorId: ACTOR_ID, taskId, parentTaskId: releaseTaskId });
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(listSignaledTasks(database)).toMatchObject([
+    { id: taskId, parentTask: { id: releaseTaskId, title: "Publish the release" } },
+  ]);
 });
 
 test("a later change replaces the status of a signal and keeps the one last seen", () => {

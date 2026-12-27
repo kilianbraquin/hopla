@@ -97,6 +97,10 @@ function seedTask(
     status: task.status === "BACKLOG" ? "BACKLOG" : "NEXT",
     links: [...ticketLinks, ...(task.links ?? [])],
     projectId,
+    parentTaskId:
+      task.parentTaskTitle === undefined
+        ? undefined
+        : findSeededTask(database, task.parentTaskTitle).id,
     tagIds: (task.tags ?? []).map((name) => findOrCreateTag(database, creatorId, name)),
   });
 

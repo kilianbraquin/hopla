@@ -20,7 +20,7 @@ export function TaskDeleteDialog({
   open,
   onOpenChange,
 }: {
-  task: Pick<TaskSummary, "id" | "title">;
+  task: Pick<TaskSummary, "id" | "title" | "subtaskProgress">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -37,7 +37,9 @@ export function TaskDeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{m.task_delete_title()}</AlertDialogTitle>
           <AlertDialogDescription>
-            {m.task_delete_description({ title: task.title })}
+            {task.subtaskProgress === null
+              ? m.task_delete_description({ title: task.title })
+              : m.task_delete_description_with_subtasks({ title: task.title })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

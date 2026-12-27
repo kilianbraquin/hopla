@@ -3,6 +3,7 @@ paths:
   - "packages/client/src/components/layout/app-sidebar.tsx"
   - "packages/client/src/components/layout/nav-*.tsx"
   - "packages/client/src/components/search.tsx"
+  - "packages/client/src/lib/active-tasks.ts"
   - "packages/client/src/components/task/new-task-dialog.tsx"
 ---
 

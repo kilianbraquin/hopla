@@ -10,12 +10,33 @@ import {
   updateProject,
   updateProjectInput,
 } from "../actions/projects.ts";
+import { listTasks } from "../actions/task-queries.ts";
+import type { Database } from "../database/client.ts";
 import {
   defineTool,
   DESTRUCTIVE_AND_IDEMPOTENT,
   READ_ONLY,
   type ToolRegistration,
 } from "./define-tool.ts";
+
+function listProjectsWithActiveParentTasks(database: Database) {
+  const activeParentTasks = listTasks(database, {
+    archived: false,
+    hasSubtasks: true,
+    sorting: "status",
+  });
+  const parentTasksByProjectId = Map.groupBy(activeParentTasks, (task) => task.project?.id);
+
+  return listProjects(database).map((project) => {
+    const parentTasks = parentTasksByProjectId.get(project.id);
+    return parentTasks === undefined
+      ? project
+      : {
+          ...project,
+          parentTasks: parentTasks.map(({ id, title, status }) => ({ id, title, status })),
+        };
+  });
+}
 
 export const projectTools: ToolRegistration[] = [
   defineTool({
@@ -35,22 +56,24 @@ export const projectTools: ToolRegistration[] = [
   }),
   defineTool({
     name: "listProjects",
-    description: "List the projects, with their id, name, description and color.",
+    description:
+      "List the projects, with their id, name, description and color, and the active parent tasks they hold (parentTasks: their id, title and status).",
     inputSchema: z.strictObject({}),
     annotations: READ_ONLY,
-    run: listProjects,
+    run: listProjectsWithActiveParentTasks,
   }),
   defineTool({
     name: "assignProject",
     description:
-      "Put a task in an existing project. A task belongs to a single project: the project it had is replaced.",
+      "Put a task in an existing project. A task belongs to a single project: the project it had is replaced. The subtasks of a parent task move with it, and a subtask is refused until it is taken out of its parent task.",
     inputSchema: assignProjectInput,
     annotations: DESTRUCTIVE_AND_IDEMPOTENT,
     run: assignProject,
   }),
   defineTool({
     name: "unassignProject",
-    description: "Take a task out of its project.",
+    description:
+      "Take a task out of its project. The subtasks of a parent task leave it too, and a subtask is refused until it is taken out of its parent task.",
     inputSchema: unassignProjectInput,
     annotations: DESTRUCTIVE_AND_IDEMPOTENT,
     run: unassignProject,

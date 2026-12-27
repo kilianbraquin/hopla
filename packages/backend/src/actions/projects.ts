@@ -1,9 +1,9 @@
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { PROJECT_COLORS, type ProjectColor, projects, tasks } from "../database/schema.ts";
 import { isTaskActive } from "./conditions.ts";
-import { ProjectPositionOutOfRangeError } from "./errors.ts";
+import { ProjectPositionOutOfRangeError, SubtaskProjectError } from "./errors.ts";
 import { requireActor, requireProject, requireTask } from "./lookups.ts";
 import {
   actorIdSchema,
@@ -16,7 +16,32 @@ import {
 import { removeProjectWorkingDirectories } from "./settings.ts";
 import { recordTaskChange } from "./task-changes.ts";
 
-type TaskProject = { id: number; projectId: number | null };
+type TaskProject = { id: number; projectId: number | null; parentTaskId: number | null };
+
+function changeTaskProject(
+  transaction: Transaction,
+  actorId: string,
+  task: TaskProject,
+  projectId: number | null,
+): void {
+  if (task.projectId === projectId) {
+    return;
+  }
+  if (task.parentTaskId !== null) {
+    throw new SubtaskProjectError(task.id, task.parentTaskId);
+  }
+
+  const movedTasks = transaction
+    .update(tasks)
+    .set({ projectId })
+    .where(or(eq(tasks.id, task.id), eq(tasks.parentTaskId, task.id)))
+    .returning({ id: tasks.id })
+    .all();
+  const changedAt = new Date();
+  for (const movedTask of movedTasks) {
+    recordTaskChange(transaction, movedTask.id, actorId, changedAt);
+  }
+}
 
 export function attachProject(
   transaction: Transaction,
@@ -25,12 +50,7 @@ export function attachProject(
   projectId: number,
 ): void {
   requireProject(transaction, projectId);
-  if (task.projectId === projectId) {
-    return;
-  }
-
-  transaction.update(tasks).set({ projectId }).where(eq(tasks.id, task.id)).run();
-  recordTaskChange(transaction, task.id, actorId);
+  changeTaskProject(transaction, actorId, task, projectId);
 }
 
 function orderedProjectIds(transaction: Transaction): number[] {
@@ -169,8 +189,8 @@ export function listProjects(database: Database) {
     .all();
 }
 
-// The client alone shows how many active tasks a project holds: the tool of the MCP server lists
-// the projects with listProjects, without it.
+// The client alone shows how many active tasks a project holds: the tool of the MCP server gives
+// the active parent tasks of a project instead.
 export function listProjectsWithActiveTaskCount(database: Database) {
   const activeTaskCounts = database
     .select({ projectId: tasks.projectId, activeTaskCount: count() })
@@ -218,11 +238,6 @@ export function unassignProject(
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
     const task = requireTask(transaction, taskId);
-    if (task.projectId === null) {
-      return;
-    }
-
-    transaction.update(tasks).set({ projectId: null }).where(eq(tasks.id, taskId)).run();
-    recordTaskChange(transaction, taskId, actorId);
+    changeTaskProject(transaction, actorId, task, null);
   });
 }
