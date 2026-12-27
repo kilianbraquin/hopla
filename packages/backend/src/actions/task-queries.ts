@@ -78,6 +78,21 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
   });
 }
 
+export const listTaskDescriptionsInput = z.strictObject({ taskIds: z.array(idSchema) });
+
+export function listTaskDescriptions(
+  database: Database,
+  input: z.input<typeof listTaskDescriptionsInput>,
+) {
+  const { taskIds } = listTaskDescriptionsInput.parse(input);
+
+  return database
+    .select({ taskId: tasks.id, description: tasks.description })
+    .from(tasks)
+    .where(inJsonArray(tasks.id, taskIds))
+    .all();
+}
+
 function carriesOneOfTags(transaction: Transaction, tagIds: number[]): SQL {
   return inArray(
     tasks.id,

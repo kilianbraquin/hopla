@@ -12,8 +12,8 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 ## Actions
 
-- Actions are named verb + Object in camelCase, the object being the entity touched (Task, ParentTask, Link, Project, Tag, ActorId, TaskActor, Settings, WorkingDirectory, IntegrationConnection, JiraConnection, LinkObservation, TaskSuggestion).
-- An action takes the database and a single input object, validated by an exported Zod schema. The MCP tools reuse these schemas as they are, but for `listTasks`, whose tool gives `limit` a default and leaves out `withoutGroupedSubtasks`.
+- Actions are named verb + Object in camelCase, the object being the entity touched (Task, TaskDescription, ParentTask, Link, Project, Tag, ActorId, TaskActor, Settings, WorkingDirectory, IntegrationConnection, JiraConnection, LinkObservation, TaskSuggestion).
+- An action takes the database and a single input object, validated by an exported Zod schema. The MCP tools reuse these schemas as they are, but for `listTasks`, whose tool gives `limit` a default, adds `withDescription` and leaves out `withoutGroupedSubtasks`.
 - `listTasks` narrows, sorts and limits the tasks itself: the client applies none of it to the tasks of a task list, and only its search over the active tasks does. A filter named `anyOf…` keeps the tasks that have one of several values, where the others take a single value, and a task must match every filter given.
 - Every write runs in a transaction and records the change of its task (`recordTaskChange` in `actions/task-changes.ts`), which moves the modification date of the task and registers the `actorId` among its actors. Only `insertTask` sets that date in its own query, as a task is not created without one, and calls `registerTaskActorWithChange` instead. A write that changes nothing records nothing and does not fail. Nothing keeps what a change was: a task has no history.
 - Two kinds of writes record no change. The ones that change no task that remains: an actor, the settings, a connection, a project or a tag that is created, changed, moved or deleted, and a deleted task, whose subtasks only lose their parent task. And the writes of the inbox, which take no `actorId`: what a link tells and what the user saw of it are not changes to its task, though a signal moves its modification date, as the rule of the inbox tells.
@@ -22,7 +22,7 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 - An actor is whoever reads or changes a task: a session of an agent or the user of the client. It is a row of `actors` (tool, optional session id). A session of an agent registers itself with `createActorId`, and the actor of the client (id and tool `client`) is created by a migration and cannot be registered.
 - A write that takes an `actorId` starts with `requireActor`, so an unknown `actorId` is refused even when the write changes nothing. `updateSettings` and `updateJiraConnection` take none: they are the user setting up the application.
-- Only the `getTask` tool of the MCP server registers who reads a task (`registerTaskActor`), so that a session that only reads a task is among its actors. A read of the API registers nobody: the client reads the tasks it shows every few seconds.
+- Only the `getTask` tool of the MCP server registers who reads a task (`registerTaskActor`), so that a session that only reads a task to work on it is among its actors. `listTasks` registers nobody, even when it gives the descriptions: going through the tasks of a project is not working on each of them. A read of the API registers nobody: the client reads the tasks it shows every few seconds.
 
 ## Database
 
