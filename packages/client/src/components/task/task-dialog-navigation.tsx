@@ -174,8 +174,7 @@ export function TaskDialogNavigation({
   const goesThroughSiblings = isSubtask && (isSelectedAmongSiblings(searchParams) || !isListed);
   // Until the rows are loaded, nothing tells whether the selected task has one.
   const areRowsLoaded = listedTaskIdsInOrder.length > 0;
-  const isNavigationMissingFromAddress =
-    areRowsLoaded && goesThroughSiblings && !isSelectedAmongSiblings(searchParams);
+  const isSubtaskWithoutRow = isSubtask && areRowsLoaded && !isListed;
   const { previousTaskId, nextTaskId } = findNeighborTaskIds(
     goesThroughSiblings ? siblingTaskIdsInOrder : listedTaskIdsInOrder,
     selectedTaskId,
@@ -199,7 +198,7 @@ export function TaskDialogNavigation({
     <div className="flex shrink-0 items-center @md:-ml-3">
       {/* A subtask without a row can get one while it is selected, as when it leaves the backlog:
           the list would then give no way back to its siblings. */}
-      {isNavigationMissingFromAddress && (
+      {isSubtaskWithoutRow && !isSelectedAmongSiblings(searchParams) && (
         <Navigate
           to={{
             search: withTaskSelectedAmongSiblings(searchParams, Number(selectedTaskId)).toString(),
