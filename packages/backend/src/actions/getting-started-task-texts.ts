@@ -1,6 +1,6 @@
 import {
   CLAUDE_CODE_SETUP_WORKFLOW_COMMAND,
-  MCP_SERVER_NAME,
+  CODING_AGENT_MESSAGES,
   SETUP_WORKFLOW_PROMPT_NAME,
 } from "../coding-agent-setup.ts";
 
@@ -30,7 +30,7 @@ export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingSta
       }) => `Once connected to Hopla, your agent can create your tasks and keep them up to date while it works. To connect it, send it this message:
 
 \`\`\`
-Add the HTTP MCP server ${mcpServerUrl} to your user configuration, under the name ${MCP_SERVER_NAME}
+${CODING_AGENT_MESSAGES.en.connection(mcpServerUrl)}
 \`\`\`
 
 Then this one, in a new session:
@@ -80,7 +80,7 @@ Firefox cannot install it`,
       }) => `Une fois connecté à Hopla, votre agent peut créer vos tâches et les tenir à jour pendant qu'il travaille. Pour le connecter, envoyez-lui ce message :
 
 \`\`\`
-Ajoute le serveur MCP HTTP ${mcpServerUrl} à ta configuration utilisateur, sous le nom ${MCP_SERVER_NAME}
+${CODING_AGENT_MESSAGES.fr.connection(mcpServerUrl)}
 \`\`\`
 
 Puis celui-ci, dans une nouvelle session :
