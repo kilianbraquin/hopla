@@ -106,7 +106,7 @@ export function TaskPicker({
         // would pick a task that the list then shows.
         if (event.key !== "Enter") {
           hasJustPickedRef.current = false;
-        } else if (event.repeat || hasJustPickedRef.current) {
+        } else if (event.repeat || (hasJustPickedRef.current && query === "")) {
           event.preventDefault();
         }
       }}

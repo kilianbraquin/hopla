@@ -5,7 +5,11 @@ import { TaskSignals } from "@/components/task/task-signals";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import type { Signal, SignaledTask, TaskSummary } from "@/lib/api";
 import { findSignalsOfTask, findUnlistedSignaledSubtasks, useInbox } from "@/lib/inbox";
-import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
+import {
+  withoutSelectedTask,
+  withSelectedTask,
+  withTaskSelectedAmongSiblings,
+} from "@/lib/selected-task";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -17,6 +21,7 @@ const TaskListItem = memo(function TaskListItem({
   signals,
   signaledSubtasks,
   viewSearch,
+  isSubtaskOfSelectedTask,
   hasMenuOpen,
   onMenuTarget,
   renderRowEnd,
@@ -25,11 +30,15 @@ const TaskListItem = memo(function TaskListItem({
   signals: Signal[];
   signaledSubtasks: SignaledTask[];
   viewSearch: string;
+  isSubtaskOfSelectedTask: boolean;
   hasMenuOpen: boolean;
   onMenuTarget: (taskId: number) => void;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
-  const selectedTaskSearch = withSelectedTask(new URLSearchParams(viewSearch), task.id).toString();
+  const viewSearchParams = new URLSearchParams(viewSearch);
+  const selectedTaskSearchParams = isSubtaskOfSelectedTask
+    ? withTaskSelectedAmongSiblings(viewSearchParams, task.id)
+    : withSelectedTask(viewSearchParams, task.id);
 
   const isSignaled = signals.length > 0 || signaledSubtasks.length > 0;
 
@@ -53,7 +62,7 @@ const TaskListItem = memo(function TaskListItem({
       />
       {/* The link covers the row, under the pill: a button inside a link would not be valid. */}
       <Link
-        to={{ search: selectedTaskSearch }}
+        to={{ search: selectedTaskSearchParams.toString() }}
         className="min-w-0 flex-1 outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
       >
         <span className="sr-only">{STATUS_LABELS[task.status]}</span>
@@ -88,11 +97,13 @@ const TaskListItem = memo(function TaskListItem({
 export function TaskRows({
   tasks,
   listedTaskIds = NO_LISTED_TASKS,
+  areSubtasksOfSelectedTask = false,
   renderRowEnd,
 }: {
   tasks: TaskSummary[];
   // Tells the subtasks with a row of their own: rows without a parent task have none to tell.
   listedTaskIds?: ReadonlySet<number>;
+  areSubtasksOfSelectedTask?: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
@@ -114,6 +125,7 @@ export function TaskRows({
             signals={findSignalsOfTask(inbox, task.id)}
             signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
             viewSearch={viewSearch}
+            isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
             hasMenuOpen={isMenuOpen && task.id === targetTaskId}
             onMenuTarget={setTargetTaskId}
             renderRowEnd={renderRowEnd}
