@@ -22,15 +22,14 @@ export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked:
     <TaskPicker
       placeholder={m.parent_task_search_placeholder()}
       keepCandidates={(tasks) =>
-        putParentTasksFirst(
-          tasks.filter(
-            (candidate) =>
-              candidate.id !== task.id &&
-              candidate.id !== task.parentTask?.id &&
-              canHaveSubtasks(candidate),
-          ),
+        tasks.filter(
+          (candidate) =>
+            candidate.id !== task.id &&
+            candidate.id !== task.parentTask?.id &&
+            canHaveSubtasks(candidate),
         )
       }
+      sortWithoutQuery={putParentTasksFirst}
       onPick={(parentTaskId) => {
         changeParentTask.mutate(parentTaskId);
         onPicked();

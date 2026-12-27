@@ -39,11 +39,13 @@ function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string
 export function TaskPicker({
   placeholder,
   keepCandidates,
+  sortWithoutQuery = (candidates) => candidates,
   onPick,
   onCreate,
 }: {
   placeholder: string;
   keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
+  sortWithoutQuery?: (candidates: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
@@ -66,8 +68,12 @@ export function TaskPicker({
     if (referencedTaskId !== null) {
       return namedCandidates;
     }
-    const matchingTasks = trimmedQuery === "" ? activeTasks : searchActiveTasks(trimmedQuery);
-    const matchingCandidates = keepCandidates(matchingTasks.filter(({ id }) => id !== namedTaskId));
+    if (trimmedQuery === "") {
+      return sortWithoutQuery(keepCandidates(activeTasks)).slice(0, LISTED_CANDIDATE_COUNT);
+    }
+    const matchingCandidates = keepCandidates(
+      searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId),
+    );
     return [...namedCandidates, ...matchingCandidates].slice(0, LISTED_CANDIDATE_COUNT);
   }
   const candidates = listCandidates();
