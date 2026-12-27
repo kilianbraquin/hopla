@@ -129,6 +129,24 @@ export function updateSettings(
   });
 }
 
+function readProjectWorkingDirectories(transaction: Transaction, projectId: number): string[] {
+  return getSettings(transaction).workingDirectoriesByProjectId[projectId] ?? [];
+}
+
+function writeProjectWorkingDirectories(
+  transaction: Transaction,
+  projectId: number,
+  workingDirectories: string[],
+): void {
+  const { workingDirectoriesByProjectId } = getSettings(transaction);
+  writeSettings(transaction, {
+    workingDirectoriesByProjectId: {
+      ...workingDirectoriesByProjectId,
+      [projectId]: workingDirectories,
+    },
+  });
+}
+
 export const addWorkingDirectoriesInput = z.strictObject({
   actorId: actorIdSchema,
   projectId: idSchema,
@@ -144,21 +162,15 @@ export function addWorkingDirectories(
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
     requireProject(transaction, projectId);
-    const { workingDirectoriesByProjectId } = getSettings(transaction);
-    const currentWorkingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
-    const newWorkingDirectories = [
+    const currentWorkingDirectories = readProjectWorkingDirectories(transaction, projectId);
+    const updatedWorkingDirectories = [
       ...new Set([...currentWorkingDirectories, ...workingDirectories]),
     ];
-    if (newWorkingDirectories.length === currentWorkingDirectories.length) {
+    if (updatedWorkingDirectories.length === currentWorkingDirectories.length) {
       return;
     }
 
-    writeSettings(transaction, {
-      workingDirectoriesByProjectId: {
-        ...workingDirectoriesByProjectId,
-        [projectId]: newWorkingDirectories,
-      },
-    });
+    writeProjectWorkingDirectories(transaction, projectId, updatedWorkingDirectories);
   });
 }
 
@@ -177,19 +189,15 @@ export function removeWorkingDirectory(
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
     requireProject(transaction, projectId);
-    const { workingDirectoriesByProjectId } = getSettings(transaction);
-    const currentWorkingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
+    const currentWorkingDirectories = readProjectWorkingDirectories(transaction, projectId);
     if (!currentWorkingDirectories.includes(workingDirectory)) {
       throw new WorkingDirectoryNotFoundError(projectId, workingDirectory);
     }
 
-    writeSettings(transaction, {
-      workingDirectoriesByProjectId: {
-        ...workingDirectoriesByProjectId,
-        [projectId]: currentWorkingDirectories.filter(
-          (currentWorkingDirectory) => currentWorkingDirectory !== workingDirectory,
-        ),
-      },
-    });
+    writeProjectWorkingDirectories(
+      transaction,
+      projectId,
+      currentWorkingDirectories.filter((path) => path !== workingDirectory),
+    );
   });
 }
