@@ -202,6 +202,12 @@ Start the backend from this archive, on a temporary database, and check that it 
 mise run archive-check
 ```
 
-A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attaches the archive to the GitHub release.
+A release is published by merging the pull request `chore: release <version>`, which [release-please](https://github.com/googleapis/release-please) opens on `main` and updates from its commits: it sets the version and writes `CHANGELOG.md`, then the CI attests the archive and attaches it to the GitHub release.
+
+Check that a downloaded archive was built by the CI of this repository:
+
+```sh
+gh attestation verify hopla-<version>.tar.gz --repo kilianbraquin/hopla --signer-workflow kilianbraquin/hopla/.github/workflows/ci.yml --source-ref refs/heads/main
+```
 
 Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it: update its `url` and its `sha256`, the digest that the release gives for the archive.
