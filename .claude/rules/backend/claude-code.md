@@ -5,7 +5,7 @@ paths:
   - "packages/backend/src/repositories/**"
   - "packages/backend/src/api/{claude-code,repository}-routes.ts"
   - "packages/backend/src/actions/settings.ts"
-  - "packages/backend/src/mcp/working-directory-tools.ts"
+  - "packages/backend/src/mcp/{project,working-directory}-tools.ts"
   - "packages/backend/tests/integrations/claude-code/**"
   - "packages/backend/tests/repositories/**"
   - "packages/backend/tests/api/{claude-code,repositories}.test.ts"

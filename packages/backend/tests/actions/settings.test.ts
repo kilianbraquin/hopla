@@ -268,6 +268,32 @@ test("working directories are added after the ones of their project, without the
   });
 });
 
+test("adding the same working directories again changes nothing", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+  const input = {
+    actorId,
+    projectId,
+    workingDirectories: ["/Users/me/billing", "/Users/me/packages"],
+  };
+
+  addWorkingDirectories(database, input);
+  addWorkingDirectories(database, input);
+
+  expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [projectId]: ["/Users/me/billing", "/Users/me/packages"],
+  });
+});
+
+test("adding no working directory is refused", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+
+  expect(() =>
+    addWorkingDirectories(database, { actorId, projectId, workingDirectories: [] }),
+  ).toThrow(ZodError);
+});
+
 test("a removed working directory leaves the other ones of its project in their order", () => {
   const actorId = "agent-00000001";
   const billingId = createProject(database, { actorId, name: "billing" });
