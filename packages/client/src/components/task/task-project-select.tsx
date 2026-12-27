@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { type ComponentProps, useState } from "react";
+import type { ComponentProps } from "react";
 import {
   TaskProjectLabel,
   TaskProjectOptions,
@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Project, TaskDetails } from "@/lib/api";
+import { useDialogSubject } from "@/lib/dialog-subject";
 import { getProjectValue } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
@@ -69,21 +70,19 @@ export function TaskProjectSelect({
 }: {
   task: Pick<TaskDetails, "id" | "title" | "project" | "parentTask">;
 }) {
-  // The change to confirm outlives the parent task of the subtask: the dialog keeps it while it closes.
-  const [subtaskProjectChange, setSubtaskProjectChange] = useState<SubtaskProjectChange>();
-  const [isConfirmingProjectChange, setIsConfirmingProjectChange] = useState(false);
-  const { project, projects, changeProject } = useTaskProjectControls(task, (projectChange) => {
-    setSubtaskProjectChange(projectChange);
-    setIsConfirmingProjectChange(true);
-  });
+  const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
+  const { project, projects, changeProject } = useTaskProjectControls(
+    task,
+    subtaskProjectChange.openFor,
+  );
   return (
     <>
       <ProjectSelect project={project} projects={projects} onProjectChange={changeProject} />
-      {subtaskProjectChange !== undefined && (
+      {subtaskProjectChange.subject !== undefined && (
         <SubtaskProjectChangeDialog
-          projectChange={subtaskProjectChange}
-          open={isConfirmingProjectChange}
-          onOpenChange={setIsConfirmingProjectChange}
+          projectChange={subtaskProjectChange.subject}
+          open={subtaskProjectChange.isOpen}
+          onOpenChange={subtaskProjectChange.setIsOpen}
         />
       )}
     </>

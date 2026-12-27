@@ -1,5 +1,4 @@
 import { IconPlus } from "@tabler/icons-react";
-import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
@@ -11,7 +10,7 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command";
-import { PopoverContent } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
@@ -20,18 +19,8 @@ import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
 
-function putParentTasksFirst(tasks: TaskSummary[]): TaskSummary[] {
-  return [
-    ...tasks.filter((task) => task.subtaskProgress !== null),
-    ...tasks.filter((task) => task.subtaskProgress === null),
-  ];
-}
-
 function withoutCaseAndDiacritics(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string): boolean {
@@ -43,12 +32,12 @@ function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string
 
 export function TaskPicker({
   placeholder,
-  isCandidate,
+  keepCandidates,
   onPick,
   onCreate,
 }: {
   placeholder: string;
-  isCandidate: (activeTask: TaskSummary) => boolean;
+  keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
@@ -61,20 +50,13 @@ export function TaskPicker({
     if (activeTasks === undefined) {
       return [];
     }
-    const namedCandidates = activeTasks.filter(
-      (activeTask) => activeTask.id === namedTaskId && isCandidate(activeTask),
-    );
+    const namedCandidates = keepCandidates(activeTasks.filter(({ id }) => id === namedTaskId));
     if (referencedTaskId !== null) {
       return namedCandidates;
     }
     const matchingTasks = trimmedQuery === "" ? activeTasks : searchActiveTasks(trimmedQuery);
-    const matchingCandidates = matchingTasks.filter(
-      (matchingTask) => matchingTask.id !== namedTaskId && isCandidate(matchingTask),
-    );
-    return [...namedCandidates, ...putParentTasksFirst(matchingCandidates)].slice(
-      0,
-      LISTED_CANDIDATE_COUNT,
-    );
+    const matchingCandidates = keepCandidates(matchingTasks.filter(({ id }) => id !== namedTaskId));
+    return [...namedCandidates, ...matchingCandidates].slice(0, LISTED_CANDIDATE_COUNT);
   }
   const candidates = listCandidates();
   // A reference names a task that exists: it is not the title of a new one.
@@ -148,14 +130,13 @@ export function TaskPicker({
   );
 }
 
-export function TaskPickerPopoverContent({
-  className,
-  ...props
-}: ComponentProps<typeof PopoverContent>) {
-  return (
-    <PopoverContent
-      className={cn("w-96 max-w-[calc(100vw-2rem)] gap-0 p-0", className)}
-      {...props}
-    />
-  );
+export function TaskPickerPopover(props: Omit<ComponentProps<typeof Popover>, "modal">) {
+  // Modal, as the dialog of a task blocks the scroll of what is outside of it, which the popover is.
+  return <Popover {...props} modal />;
+}
+
+export function TaskPickerPopoverContent(
+  props: Omit<ComponentProps<typeof PopoverContent>, "className">,
+) {
+  return <PopoverContent {...props} className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0" />;
 }

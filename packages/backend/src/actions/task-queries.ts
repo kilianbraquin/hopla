@@ -16,7 +16,14 @@ import {
 import { alias } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { actors, links, taskActors, tasks, taskTags } from "../database/schema.ts";
+import {
+  actors,
+  FINAL_TASK_STATUSES,
+  links,
+  taskActors,
+  tasks,
+  taskTags,
+} from "../database/schema.ts";
 import { findGithubPullRequest } from "../links/addresses.ts";
 import {
   containsText,
@@ -30,7 +37,7 @@ import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
-import { selectTaskSummaries } from "./task-summaries.ts";
+import { parentTasks, selectTaskSummaries } from "./task-summaries.ts";
 
 export const getTaskInput = z.strictObject({ taskId: idSchema });
 
@@ -92,21 +99,12 @@ function selectParentTaskIds(transaction: Transaction) {
     .where(isNotNull(tasks.parentTaskId));
 }
 
-function selectTaskIds(transaction: Transaction, condition: SQL) {
-  return transaction.select({ id: tasks.id }).from(tasks).where(condition);
-}
-
 // A subtask to do is not left out with a parent task of the backlog, which is not to be started.
-function isNotGroupedSubtask(transaction: Transaction): SQL | undefined {
-  return or(
-    isNull(tasks.parentTaskId),
-    notInArray(tasks.parentTaskId, selectTaskIds(transaction, isTaskActive)),
-    and(
-      inArray(tasks.status, ["NEXT", "IN_PROGRESS"]),
-      inArray(tasks.parentTaskId, selectTaskIds(transaction, eq(tasks.status, "BACKLOG"))),
-    ),
-  );
-}
+const isNotGroupedSubtask = or(
+  isNull(parentTasks.id),
+  inArray(parentTasks.status, [...FINAL_TASK_STATUSES]),
+  and(eq(parentTasks.status, "BACKLOG"), inArray(tasks.status, ["NEXT", "IN_PROGRESS"])),
+);
 
 // The row of a parent task stands for its grouped subtasks: their activity brings it forward.
 function latestModificationDateWithSubtasks(transaction: Transaction): SQL {
@@ -267,14 +265,14 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
       );
     }
     if (withoutGroupedSubtasks) {
-      conditions.push(isNotGroupedSubtask(transaction));
+      conditions.push(isNotGroupedSubtask);
     }
 
     return selectTaskSummaries(transaction, and(...conditions), {
       sorting,
       modificationDate: withoutGroupedSubtasks
         ? latestModificationDateWithSubtasks(transaction)
-        : tasks.updatedAt,
+        : undefined,
       limit,
     });
   });

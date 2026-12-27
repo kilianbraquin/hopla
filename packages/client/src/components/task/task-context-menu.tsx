@@ -1,6 +1,6 @@
 import { IconArrowsLeftRight, IconFolders, IconHistory, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { TagIcon } from "@/components/tag-icon";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
 import {
@@ -33,6 +33,7 @@ import {
 import { WorkingDirectoryContextMenuItems } from "@/components/working-directory-actions";
 import type { TaskSummary } from "@/lib/api";
 import { hasClaudeCodeSession, type ClaudeCodeSessionActor } from "@/lib/claude-session";
+import { useDialogSubject } from "@/lib/dialog-subject";
 import { keepMenuOpenOnSelect } from "@/lib/menu";
 import { useTaskNewSessionPrompt } from "@/lib/new-session-prompt";
 import { useIsIntegrationEnabled } from "@/lib/settings";
@@ -189,28 +190,9 @@ export function TaskContextMenu({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  // What a dialog is opened for outlives the menu and its target: the dialog keeps it while it closes.
-  const [taskToDelete, setTaskToDelete] = useState<MenuTask>();
-  const [isConfirmingDeletion, setIsConfirmingDeletion] = useState(false);
-  const [taskToAttach, setTaskToAttach] = useState<MenuTask>();
-  const [isChoosingParentTask, setIsChoosingParentTask] = useState(false);
-  const [subtaskProjectChange, setSubtaskProjectChange] = useState<SubtaskProjectChange>();
-  const [isConfirmingProjectChange, setIsConfirmingProjectChange] = useState(false);
-
-  function confirmDeletion(task: MenuTask) {
-    setTaskToDelete(task);
-    setIsConfirmingDeletion(true);
-  }
-
-  function chooseParentTask(task: MenuTask) {
-    setTaskToAttach(task);
-    setIsChoosingParentTask(true);
-  }
-
-  function confirmProjectChange(projectChange: SubtaskProjectChange) {
-    setSubtaskProjectChange(projectChange);
-    setIsConfirmingProjectChange(true);
-  }
+  const deletion = useDialogSubject<MenuTask>();
+  const parentTaskChoice = useDialogSubject<MenuTask>();
+  const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
 
   return (
     <>
@@ -220,32 +202,32 @@ export function TaskContextMenu({
           {targetTask !== undefined && (
             <TaskMenuItems
               task={targetTask}
-              onSubtaskProjectChange={confirmProjectChange}
-              onParentTaskChoose={() => chooseParentTask(targetTask)}
-              onDelete={() => confirmDeletion(targetTask)}
+              onSubtaskProjectChange={subtaskProjectChange.openFor}
+              onParentTaskChoose={() => parentTaskChoice.openFor(targetTask)}
+              onDelete={() => deletion.openFor(targetTask)}
             />
           )}
         </ContextMenuContent>
       </ContextMenu>
-      {taskToAttach !== undefined && (
+      {parentTaskChoice.subject !== undefined && (
         <TaskParentTaskDialog
-          task={taskToAttach}
-          open={isChoosingParentTask}
-          onOpenChange={setIsChoosingParentTask}
+          task={parentTaskChoice.subject}
+          open={parentTaskChoice.isOpen}
+          onOpenChange={parentTaskChoice.setIsOpen}
         />
       )}
-      {subtaskProjectChange !== undefined && (
+      {subtaskProjectChange.subject !== undefined && (
         <SubtaskProjectChangeDialog
-          projectChange={subtaskProjectChange}
-          open={isConfirmingProjectChange}
-          onOpenChange={setIsConfirmingProjectChange}
+          projectChange={subtaskProjectChange.subject}
+          open={subtaskProjectChange.isOpen}
+          onOpenChange={subtaskProjectChange.setIsOpen}
         />
       )}
-      {taskToDelete !== undefined && (
+      {deletion.subject !== undefined && (
         <TaskDeleteDialog
-          task={taskToDelete}
-          open={isConfirmingDeletion}
-          onOpenChange={setIsConfirmingDeletion}
+          task={deletion.subject}
+          open={deletion.isOpen}
+          onOpenChange={deletion.setIsOpen}
         />
       )}
     </>

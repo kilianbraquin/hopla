@@ -162,7 +162,7 @@ export function TaskDescription({
             }
           }}
         >
-          <div ref={observeText} className="flow-root">
+          <div ref={isFoldable ? observeText : undefined} className="flow-root">
             <Markdown>{description}</Markdown>
           </div>
         </div>

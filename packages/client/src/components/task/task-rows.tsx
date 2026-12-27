@@ -10,6 +10,8 @@ import { STATUS_LABELS } from "@/lib/task-statuses";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
+const NO_LISTED_TASKS: ReadonlySet<number> = new Set();
+
 const TaskListItem = memo(function TaskListItem({
   task,
   signals,
@@ -85,11 +87,12 @@ const TaskListItem = memo(function TaskListItem({
 
 export function TaskRows({
   tasks,
-  listedTaskIds,
+  listedTaskIds = NO_LISTED_TASKS,
   renderRowEnd,
 }: {
   tasks: TaskSummary[];
-  listedTaskIds: ReadonlySet<number>;
+  // Tells the subtasks with a row of their own: rows without a parent task have none to tell.
+  listedTaskIds?: ReadonlySet<number>;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);

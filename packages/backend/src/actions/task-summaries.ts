@@ -22,7 +22,7 @@ const statusSortingRank = sql`case ${tasks.status} ${sql.join(
   sql` `,
 )} end`;
 
-const parentTasks = alias(tasks, "parent_tasks");
+export const parentTasks = alias(tasks, "parent_tasks");
 
 function selectSubtaskProgressByParentTaskId(transaction: Transaction, parentTaskIds: number[]) {
   const progresses = transaction

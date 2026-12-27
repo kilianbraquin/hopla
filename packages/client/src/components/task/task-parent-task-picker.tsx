@@ -3,17 +3,33 @@ import { useParentTaskMutation } from "@/components/task/task-parent-task-contro
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { TaskSummary } from "@/lib/api";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { canHaveSubtasks } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
 type TaskProps = { task: Pick<TaskSummary, "id" | "parentTask"> };
+
+// The tasks that already have subtasks are the likely ones.
+function putParentTasksFirst(tasks: TaskSummary[]): TaskSummary[] {
+  return [
+    ...tasks.filter((task) => task.subtaskProgress !== null),
+    ...tasks.filter((task) => task.subtaskProgress === null),
+  ];
+}
 
 export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked: () => void }) {
   const changeParentTask = useParentTaskMutation(task.id);
   return (
     <TaskPicker
       placeholder={m.parent_task_search_placeholder()}
-      isCandidate={({ id, parentTask }) =>
-        id !== task.id && id !== task.parentTask?.id && parentTask === null
+      keepCandidates={(tasks) =>
+        putParentTasksFirst(
+          tasks.filter(
+            (candidate) =>
+              candidate.id !== task.id &&
+              candidate.id !== task.parentTask?.id &&
+              canHaveSubtasks(candidate),
+          ),
+        )
       }
       onPick={(parentTaskId) => {
         changeParentTask.mutate(parentTaskId);

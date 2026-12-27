@@ -1,13 +1,13 @@
 import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
-import { TaskPickerPopoverContent } from "@/components/task/task-picker";
+import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
 import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
@@ -15,8 +15,7 @@ import { m } from "@/paraglide/messages.js";
 
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
-    // Modal, as the dialog blocks the scroll of what is outside of it, which the popover is.
-    <Popover modal>
+    <TaskPickerPopover>
       <Tooltip>
         <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
           <PopoverTrigger asChild>
@@ -35,7 +34,7 @@ function AddSubtaskButton({ task }: { task: TaskDetails }) {
       <TaskPickerPopoverContent align="end" aria-label={m.subtask_add()}>
         <TaskSubtaskPicker task={task} />
       </TaskPickerPopoverContent>
-    </Popover>
+    </TaskPickerPopover>
   );
 }
 
@@ -45,7 +44,6 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
   const [areArchivedSubtasksShown, setAreArchivedSubtasksShown] = useState(false);
   const activeSubtasks = subtasks.filter((subtask) => subtask.archivedAt === null);
   const archivedSubtasks = subtasks.filter((subtask) => subtask.archivedAt !== null);
-  const subtaskIds = new Set(subtasks.map((subtask) => subtask.id));
 
   return (
     <section aria-labelledby={headingId} style={taskReferencePillWidthStyle(subtasks)}>
@@ -56,7 +54,7 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
         <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
         <AddSubtaskButton task={task} />
       </div>
-      {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} listedTaskIds={subtaskIds} />}
+      {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} />}
       {archivedSubtasks.length > 0 && (
         <button
           type="button"
@@ -71,7 +69,7 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
           {m.subtasks_archived()}
         </button>
       )}
-      {areArchivedSubtasksShown && <TaskRows tasks={archivedSubtasks} listedTaskIds={subtaskIds} />}
+      {areArchivedSubtasksShown && <TaskRows tasks={archivedSubtasks} />}
     </section>
   );
 }

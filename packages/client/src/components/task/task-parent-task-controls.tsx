@@ -4,6 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { setParentTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { canHaveParentTask } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
 export function useParentTaskMutation(taskId: number) {
@@ -25,8 +26,7 @@ export function TaskParentTaskMenuItems({
   onChoose: () => void;
 }) {
   const changeParentTask = useParentTaskMutation(task.id);
-  // The subtasks have a single level: a parent task is not a subtask.
-  if (task.subtaskProgress !== null) {
+  if (!canHaveParentTask(task)) {
     return null;
   }
   return (
