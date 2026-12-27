@@ -52,6 +52,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
 
   expect(tools.map((tool) => tool.name).toSorted()).toEqual([
     "addLink",
+    "addWorkingDirectories",
     "assignParentTask",
     "assignProject",
     "assignTag",
@@ -65,6 +66,7 @@ test("the server exposes every action as a tool and gives its instructions", asy
     "listTags",
     "listTasks",
     "removeLink",
+    "removeWorkingDirectory",
     "renameTag",
     "unassignParentTask",
     "unassignProject",
@@ -117,6 +119,7 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
   ]);
   expect(namesOfToolsWith("idempotentHint")).toEqual([
     "addLink",
+    "addWorkingDirectories",
     "assignParentTask",
     "assignProject",
     "assignTag",
@@ -131,6 +134,7 @@ test("reads are marked read-only, the writes that can be replayed idempotent and
     "assignParentTask",
     "assignProject",
     "removeLink",
+    "removeWorkingDirectory",
     "renameTag",
     "unassignParentTask",
     "unassignProject",
@@ -162,6 +166,13 @@ test("the fields of the write tools say what they hold", async () => {
   for (const toolName of ["createProject", "updateProject"]) {
     expect(fieldSchema(toolName, "description")).toContain("What the project covers");
   }
+  const workingDirectoryPurpose = "Absolute path of a folder of the user's machine";
+  expect(fieldSchema("addWorkingDirectories", "workingDirectories")).toContain(
+    workingDirectoryPurpose,
+  );
+  expect(fieldSchema("removeWorkingDirectory", "workingDirectory")).toContain(
+    workingDirectoryPurpose,
+  );
 });
 
 test("the instructions give the pages of the application on the origin the session reached", () => {

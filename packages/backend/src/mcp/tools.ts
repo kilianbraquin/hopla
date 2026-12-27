@@ -6,6 +6,7 @@ import { parentTaskTools } from "./parent-task-tools.ts";
 import { projectTools } from "./project-tools.ts";
 import { tagTools } from "./tag-tools.ts";
 import { taskTools } from "./task-tools.ts";
+import { workingDirectoryTools } from "./working-directory-tools.ts";
 
 export function registerTools(server: McpServer, database: Database): void {
   const toolRegistrations = [
@@ -14,6 +15,7 @@ export function registerTools(server: McpServer, database: Database): void {
     ...parentTaskTools,
     ...linkTools,
     ...projectTools,
+    ...workingDirectoryTools,
     ...tagTools,
   ];
   for (const registerTool of toolRegistrations) {

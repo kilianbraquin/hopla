@@ -1,8 +1,14 @@
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
-import { requireProject } from "./lookups.ts";
-import { idSchema, taskSortingSchema, workingDirectoryPathSchema } from "./schemas.ts";
+import { WorkingDirectoryNotFoundError } from "./errors.ts";
+import { requireActor, requireProject } from "./lookups.ts";
+import {
+  actorIdSchema,
+  idSchema,
+  taskSortingSchema,
+  workingDirectoryPathSchema,
+} from "./schemas.ts";
 
 const INTEGRATION_IDS = ["claude-code", "jira", "github"] as const;
 
@@ -120,5 +126,70 @@ export function updateSettings(
       requireProject(transaction, Number(projectId));
     }
     writeSettings(transaction, changedSettings);
+  });
+}
+
+export const addWorkingDirectoriesInput = z.strictObject({
+  actorId: actorIdSchema,
+  projectId: idSchema,
+  workingDirectories: z.array(workingDirectoryPathSchema).min(1),
+});
+
+export function addWorkingDirectories(
+  database: Database,
+  input: z.input<typeof addWorkingDirectoriesInput>,
+): void {
+  const { actorId, projectId, workingDirectories } = addWorkingDirectoriesInput.parse(input);
+
+  database.transaction((transaction) => {
+    requireActor(transaction, actorId);
+    requireProject(transaction, projectId);
+    const { workingDirectoriesByProjectId } = getSettings(transaction);
+    const currentWorkingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
+    const newWorkingDirectories = [
+      ...new Set([...currentWorkingDirectories, ...workingDirectories]),
+    ];
+    if (newWorkingDirectories.length === currentWorkingDirectories.length) {
+      return;
+    }
+
+    writeSettings(transaction, {
+      workingDirectoriesByProjectId: {
+        ...workingDirectoriesByProjectId,
+        [projectId]: newWorkingDirectories,
+      },
+    });
+  });
+}
+
+export const removeWorkingDirectoryInput = z.strictObject({
+  actorId: actorIdSchema,
+  projectId: idSchema,
+  workingDirectory: workingDirectoryPathSchema,
+});
+
+export function removeWorkingDirectory(
+  database: Database,
+  input: z.input<typeof removeWorkingDirectoryInput>,
+): void {
+  const { actorId, projectId, workingDirectory } = removeWorkingDirectoryInput.parse(input);
+
+  database.transaction((transaction) => {
+    requireActor(transaction, actorId);
+    requireProject(transaction, projectId);
+    const { workingDirectoriesByProjectId } = getSettings(transaction);
+    const currentWorkingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
+    if (!currentWorkingDirectories.includes(workingDirectory)) {
+      throw new WorkingDirectoryNotFoundError(projectId, workingDirectory);
+    }
+
+    writeSettings(transaction, {
+      workingDirectoriesByProjectId: {
+        ...workingDirectoriesByProjectId,
+        [projectId]: currentWorkingDirectories.filter(
+          (currentWorkingDirectory) => currentWorkingDirectory !== workingDirectory,
+        ),
+      },
+    });
   });
 }
