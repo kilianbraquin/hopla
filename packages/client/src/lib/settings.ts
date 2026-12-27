@@ -26,6 +26,18 @@ export function useIsIntegrationEnabled(integrationId: IntegrationId): boolean {
   return useSettings()?.enabledIntegrations.includes(integrationId) ?? false;
 }
 
+// As the backend does, a change of the working directories keeps the ones of the other projects.
+function applyChangedSettings(settings: Settings, changedSettings: Partial<Settings>): Settings {
+  return {
+    ...settings,
+    ...changedSettings,
+    workingDirectoriesByProjectId: {
+      ...settings.workingDirectoriesByProjectId,
+      ...changedSettings.workingDirectoriesByProjectId,
+    },
+  };
+}
+
 export function useUpdateSettings() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -34,7 +46,7 @@ export function useUpdateSettings() {
       await queryClient.cancelQueries(settingsQueryOptions);
       const previousSettings = queryClient.getQueryData(settingsQueryOptions.queryKey);
       queryClient.setQueryData(settingsQueryOptions.queryKey, (settings) =>
-        settings === undefined ? undefined : { ...settings, ...changedSettings },
+        settings === undefined ? undefined : applyChangedSettings(settings, changedSettings),
       );
       return previousSettings;
     },

@@ -80,10 +80,7 @@ export function ProjectWorkingDirectories({ projectId }: { projectId: Project["i
 
   function saveWorkingDirectories(newWorkingDirectories: string[]) {
     updateSettings.mutate({
-      workingDirectoriesByProjectId: {
-        ...workingDirectoriesByProjectId,
-        [projectId]: newWorkingDirectories,
-      },
+      workingDirectoriesByProjectId: { [projectId]: newWorkingDirectories },
     });
   }
 

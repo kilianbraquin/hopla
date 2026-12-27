@@ -167,7 +167,7 @@ test("the checks are refused as a signal kind of Jira, which tells no state of a
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 
-test("the working directories are stored as a whole, each project with its own in the order they are given", () => {
+test("the working directories of a project are stored in the order they are given, and leave the ones of the other projects as they are", () => {
   const billingId = createProject(database, { actorId: "agent-00000001", name: "billing" });
   const websiteId = createProject(database, { actorId: "agent-00000001", name: "website" });
 
@@ -186,6 +186,7 @@ test("the working directories are stored as a whole, each project with its own i
     workingDirectoriesByProjectId: { [billingId]: ["/Users/me/billing"] },
   });
   expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [websiteId]: ["/Users/me/website", "/Users/me/packages"],
     [billingId]: ["/Users/me/billing"],
   });
 });

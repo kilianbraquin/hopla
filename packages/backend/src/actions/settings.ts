@@ -103,6 +103,24 @@ function writeSettings(transaction: Transaction, changedSettings: Partial<Settin
   }
 }
 
+function readProjectWorkingDirectories(transaction: Transaction, projectId: number): string[] {
+  return getSettings(transaction).workingDirectoriesByProjectId[projectId] ?? [];
+}
+
+function writeProjectWorkingDirectories(
+  transaction: Transaction,
+  projectId: number,
+  workingDirectories: string[],
+): void {
+  const { workingDirectoriesByProjectId } = getSettings(transaction);
+  writeSettings(transaction, {
+    workingDirectoriesByProjectId: {
+      ...workingDirectoriesByProjectId,
+      [projectId]: workingDirectories,
+    },
+  });
+}
+
 export function removeProjectWorkingDirectories(transaction: Transaction, projectId: number): void {
   const { [projectId]: removedWorkingDirectories, ...workingDirectoriesByProjectId } =
     getSettings(transaction).workingDirectoriesByProjectId;
@@ -119,31 +137,18 @@ export function updateSettings(
   database: Database,
   input: z.input<typeof updateSettingsInput>,
 ): void {
-  const changedSettings = updateSettingsInput.parse(input);
+  const { workingDirectoriesByProjectId = {}, ...changedSettings } =
+    updateSettingsInput.parse(input);
 
   database.transaction((transaction) => {
-    for (const projectId of Object.keys(changedSettings.workingDirectoriesByProjectId ?? {})) {
-      requireProject(transaction, Number(projectId));
+    // An agent may have changed the working directories of the other projects since the client read
+    // them.
+    for (const [key, workingDirectories] of Object.entries(workingDirectoriesByProjectId)) {
+      const projectId = Number(key);
+      requireProject(transaction, projectId);
+      writeProjectWorkingDirectories(transaction, projectId, workingDirectories);
     }
     writeSettings(transaction, changedSettings);
-  });
-}
-
-function readProjectWorkingDirectories(transaction: Transaction, projectId: number): string[] {
-  return getSettings(transaction).workingDirectoriesByProjectId[projectId] ?? [];
-}
-
-function writeProjectWorkingDirectories(
-  transaction: Transaction,
-  projectId: number,
-  workingDirectories: string[],
-): void {
-  const { workingDirectoriesByProjectId } = getSettings(transaction);
-  writeSettings(transaction, {
-    workingDirectoriesByProjectId: {
-      ...workingDirectoriesByProjectId,
-      [projectId]: workingDirectories,
-    },
   });
 }
 
