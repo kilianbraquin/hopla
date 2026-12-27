@@ -1,6 +1,7 @@
 // Usage: node check-upgrade.ts <folder of prepare-releases.sh> <database>
 // Migrates a copy of the database with the last release, then with the next one, and tells what the
-// next one changed in it, in names and counts alone, as the database can be the one of the user.
+// next one changed in it and whether it reads what is stored, in names and counts alone, as the
+// database can be the one of the user.
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
@@ -9,6 +10,8 @@ import { pathToFileURL } from "node:url";
 type Row = Record<string, unknown>;
 type Table = { columns: string[]; rowsByKey: Map<string, Row> };
 type OpenedDatabase = { $client: DatabaseSync };
+type Action = (database: OpenedDatabase, input?: object) => unknown;
+type StoredDataRead = { name: string; read: () => void };
 
 const MIGRATIONS_TABLE = "__drizzle_migrations";
 // The table where SQLite keeps the last id of each table, which has no primary key.
@@ -135,15 +138,17 @@ function requireSoundMigration(before: DatabaseSync, after: DatabaseSync): void 
   }
 }
 
-// The message of an error can hold the value that could not be read, and Node prints its cause: only
-// its class is told.
-function readWithoutPrintingValues<Result>(name: string, read: () => Result): Result {
+// The message of an error can hold the value that could not be read: only its class is told.
+function isReadable({ name, read }: StoredDataRead): boolean {
   try {
-    return read();
+    read();
   } catch (error) {
     const errorClass = error instanceof Error ? error.constructor.name : typeof error;
-    throw new Error(`The next release cannot read the ${name} of the database (${errorClass})`);
+    console.log(`${name}: UNREADABLE (${errorClass})`);
+    return false;
   }
+  console.log(`${name}: read`);
+  return true;
 }
 
 async function copyDatabase(sourcePath: string, copyPath: string): Promise<void> {
@@ -163,18 +168,80 @@ async function migrate(releaseFolder: string, databasePath: string): Promise<Ope
   return openDatabase(databasePath);
 }
 
-async function readWithRelease(releaseFolder: string, database: OpenedDatabase): Promise<void> {
-  const actionsUrl = pathToFileURL(join(releaseFolder, "packages/backend/src/actions")).href;
-  const { getSettings } = (await import(`${actionsUrl}/settings.ts`)) as {
-    getSettings: (database: OpenedDatabase) => object;
-  };
-  const { listTasks } = (await import(`${actionsUrl}/task-queries.ts`)) as {
-    listTasks: (database: OpenedDatabase, input: object) => object[];
-  };
-  const settings = readWithoutPrintingValues("settings", () => getSettings(database));
-  console.log(`settings read: ${Object.keys(settings).join(", ")}`);
-  const tasks = readWithoutPrintingValues("tasks", () => listTasks(database, {}));
-  console.log(`tasks read: ${tasks.length}`);
+async function importAction(
+  releaseFolder: string,
+  fileName: string,
+  actionName: string,
+): Promise<Action> {
+  const actionPath = join(releaseFolder, "packages/backend/src/actions", fileName);
+  const actionModule = (await import(pathToFileURL(actionPath).href)) as Record<string, unknown>;
+  const action = actionModule[actionName];
+  if (typeof action !== "function") {
+    throw new Error(`${actionPath} exports no ${actionName}: this script is outdated`);
+  }
+  return action as Action;
+}
+
+function readTaskIds({ $client }: OpenedDatabase): number[] {
+  return $client
+    .prepare("select id from tasks")
+    .all()
+    .map(({ id }) => Number(id));
+}
+
+function readSeenValues({ $client }: OpenedDatabase): object[] {
+  return $client
+    .prepare("select link_id, kind, seen_value from link_observations")
+    .all()
+    .map((row) => ({
+      linkId: Number(row.link_id),
+      kind: row.kind,
+      seenValue: JSON.parse(String(row.seen_value)),
+    }));
+}
+
+// Writes to the database: the tables are compared before.
+async function requireReadableData(releaseFolder: string, database: OpenedDatabase): Promise<void> {
+  const getSettings = await importAction(releaseFolder, "settings.ts", "getSettings");
+  const listTasks = await importAction(releaseFolder, "task-queries.ts", "listTasks");
+  const getTask = await importAction(releaseFolder, "task-queries.ts", "getTask");
+  const updateLinkObservationSeenValues = await importAction(
+    releaseFolder,
+    "link-observations.ts",
+    "updateLinkObservationSeenValues",
+  );
+  const getJiraConnection = await importAction(
+    releaseFolder,
+    "jira-connection.ts",
+    "getJiraConnection",
+  );
+  const listTaskSuggestions = await importAction(
+    releaseFolder,
+    "task-suggestions.ts",
+    "listTaskSuggestions",
+  );
+
+  const reads: StoredDataRead[] = [
+    { name: "settings", read: () => getSettings(database) },
+    { name: "list of tasks", read: () => listTasks(database, {}) },
+    {
+      name: "each task",
+      read: () => readTaskIds(database).forEach((taskId) => getTask(database, { taskId })),
+    },
+    {
+      // No action reads every observation. This one parses the stored value and the seen one of
+      // each observation it is given.
+      name: "link observations",
+      read: () =>
+        updateLinkObservationSeenValues(database, { observations: readSeenValues(database) }),
+    },
+    { name: "Jira connection", read: () => getJiraConnection(database) },
+    { name: "task suggestions", read: () => listTaskSuggestions(database) },
+  ];
+  const unreadableNames = reads.filter((read) => !isReadable(read)).map(({ name }) => name);
+  if (unreadableNames.length > 0) {
+    throw new Error(`The next release cannot read: ${unreadableNames.join(", ")}`);
+  }
 }
 
 async function checkUpgrade(folder: string, databasePath: string): Promise<void> {
@@ -195,7 +262,7 @@ async function checkUpgrade(folder: string, databasePath: string): Promise<void>
       reportMigrations(before, nextRelease.$client);
       reportTables(before, nextRelease.$client);
       requireSoundMigration(before, nextRelease.$client);
-      await readWithRelease(nextReleaseFolder, nextRelease);
+      await requireReadableData(nextReleaseFolder, nextRelease);
     } finally {
       before.close();
       nextRelease.$client.close();

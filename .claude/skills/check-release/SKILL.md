@@ -14,9 +14,9 @@ The outcome is a verdict: fix nothing and commit nothing, and merge the pull req
 
 ## Steps
 
-1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is no release to check: say so and stop.
+1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is nothing to publish: say so, then stop, unless the request asks whether `main` is safe or has regressions, as a `refactor` or a `chore` can break what works.
 2. Check out and build both releases in a new folder of the scratchpad with `sh .claude/skills/check-release/scripts/prepare-releases.sh <folder>`. The code to check is the one of `<folder>/last-release` and `<folder>/next-release`, never the one of the checkout, which can be on another branch. The commands below start from the checkout all the same, as mise trusts no new folder.
-3. Run the checks of the project (the ones `CLAUDE.md` lists under Tooling) with `mise exec -- pnpm --dir <folder>/next-release <check>`, then `mise exec -- sh -c 'cd <folder>/next-release && mise-tasks/archive && mise-tasks/archive-check'`. Read the result of the CI on the last commit of `main` too: it does not run on the pull request of the release.
+3. Run the checks of the project (the ones `CLAUDE.md` lists under Tooling) with `mise exec -- pnpm --dir <folder>/next-release <check>`, then `mise exec -- sh -c 'cd <folder>/next-release && mise-tasks/archive && mise-tasks/archive-check'`. Extract the archive outside of `next-release`, where Node would find a dependency that the archive does not hold: `mkdir <folder>/archive && tar -xzf <folder>/next-release/dist/hopla-*.tar.gz -C <folder>/archive`. It is what the user installs: start the next release from `<folder>/archive/hopla`, never from its checkout, as `archive-check` only tries the start and the page of the client. Read the result of the CI on the last commit of `main` too: it does not run on the pull request of the release.
 4. Read the whole diff, as below, and write down what each `feat` and `fix` announces, then each behavior the diff can break: these are what the next steps try first.
 5. Try the upgrade, then the parts that changed, then the interface, as below.
 6. Clean up, then give the verdict.
@@ -39,11 +39,11 @@ Start each script and each backend with the Node of the service, whose version c
 env HOPLA_DATABASE_PATH=<folder>/data/hopla.db HOPLA_BACKUP_FOLDER=<folder>/data/backups HOPLA_PORT=<n> "$(brew --prefix)/opt/node/bin/node"
 ```
 
-1. Run `<run> .claude/skills/check-release/scripts/check-upgrade.ts <folder> <database>` on the file of `~/Library/Application Support/Hopla/backups` that was written last (`ls -t`, as the names do not sort by date). It migrates a copy with the last release, then with the next one, and prints what the next one changed, in names and counts alone. Never give it `hopla.db`, which the service writes to, and never start a backend on a copy of these data: it would synchronize them with the accounts of the user.
-2. Explain each line that is not `unchanged` by one of the migrations it names. The script cannot tell a rename from a loss: compare the counts of what is removed with the ones of what is added. A loss that no migration announces stops the release.
-3. Create `<folder>/data`, then seed a database with `<run> <folder>/last-release/packages/backend/scripts/seed.ts`: the one of the user can lack the case that a migration changes.
+1. Run `<run> .claude/skills/check-release/scripts/check-upgrade.ts <folder> <database>` on the file of `~/Library/Application Support/Hopla/backups` that was written last (`ls -t`, as the names do not sort by date). It migrates a copy with the last release, then with the next one, and prints what the next one changed and whether it reads the settings, the tasks, the link observations, the Jira connection and the task suggestions, in names and counts alone. Never give it `hopla.db`, which the service writes to, and never start a backend on a copy of these data: it would synchronize them with the accounts of the user.
+2. Explain each table that is not `unchanged` by one of the migrations it names. The script cannot tell a rename from a loss: compare the counts of what is removed with the ones of what is added. A loss that no migration announces stops the release, and so does a line `UNREADABLE`, once you checked that the action it calls still takes the input the script gives. An error that tells the script is outdated is no regression: the action was renamed or moved, so run a corrected copy of the script from `<folder>`, and report it in the verdict.
+3. Create `<folder>/data`, then seed a database with `<run> <folder>/last-release/packages/backend/scripts/seed.ts`: the one of the user can lack the case that a migration changes. The seed has no Jira connection: only the database of the user tells whether a stored one is still read.
 4. Start the last release on it with `<run> <folder>/last-release/packages/backend/src/index.ts`. Change through it what the release touches, such as the settings, take a screenshot of the main pages, and leave a window open on it.
-5. Stop it, run `check-upgrade.ts` on `<folder>/data/hopla.db`, then start the `index.ts` of `next-release` with the same prefix. When it applies a migration, check that it wrote `hopla-before-<migration>.db` in the backup folder first. Look at what the window left open does before reloading it.
+5. Stop it, run `check-upgrade.ts` on `<folder>/data/hopla.db`, then start the next release on it with `<run> <folder>/archive/hopla/packages/backend/src/index.ts`. When it applies a migration, check that it wrote `hopla-before-<migration>.db` in the backup folder first. Look at what the window left open does before reloading it.
 
 ## What changed
 
@@ -88,4 +88,12 @@ Answer in the language of the conversation, in this order:
 4. What was checked, in a few lines.
 5. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
 6. What was not tried or not confirmed, and why. A step that was skipped is named here, never left out.
-7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. Once the user agrees, fetch first: a commit that reached `main` since the check is released with the others, so check it before merging.
+7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request.
+
+## Merging
+
+Once the user agrees, fetch first: a commit that reached `main` since the check is released with the others. When there is one:
+
+1. Run the steps again in a new folder, as the script refuses one that holds the releases and the former one is deleted. The diff to read is the one since the commit that was checked, and what it cannot break is not tried again.
+2. Wait for the CI of `main` on this commit: its `release` job updates the pull request of the release, whose notes must list the commit when it is a `feat` or a `fix`.
+3. Give the verdict on this commit and ask again: the agreement was for the release that was checked.
