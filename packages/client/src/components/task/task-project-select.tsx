@@ -52,7 +52,7 @@ export function TaskProjectSelectContent({ projects }: { projects: Project[] }) 
 // Radix opens the select on the pointerdown of a mouse without focusing its trigger, and a dialog opened
 // by the selection would then give the focus back to what had it before.
 function focusTrigger(event: PointerEvent<HTMLButtonElement>) {
-  event.currentTarget.focus();
+  event.currentTarget.focus({ preventScroll: true });
 }
 
 function ProjectSelect({
