@@ -70,6 +70,8 @@ Hopla does not decide when your agent tracks a piece of work, what it writes in 
 
 The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Run it again to revise them, or edit the file by hand.
 
+With another agent, copy the prompt from the Coding agent tab of the settings and send it to your agent, which writes your answers to its own instructions.
+
 Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task.
 
 ## Service

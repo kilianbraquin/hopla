@@ -43,15 +43,13 @@ If the connection works, this task moves to the archive`,
     },
     workflowChoice: {
       title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. In a new session, run the \`${SETUP_WORKFLOW_PROMPT_NAME}\` prompt of the Hopla MCP server: it asks you these questions, then your agent saves your answers in its instructions
+      description: `When to create a task, what to write in it, who archives it: you decide. The \`${SETUP_WORKFLOW_PROMPT_NAME}\` prompt asks you these questions, then your agent saves your answers in its instructions. Copy it from the [settings](/settings/coding-agent) and send it to your agent, in a new session
 
-With Claude Code:
+With Claude Code, this command is enough:
 
 \`\`\`
 ${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
 \`\`\`
-
-With another agent, look for it among its commands (it must support MCP prompts)
 
 Once your answers are saved, ask your agent to mark this task as done`,
     },
@@ -95,15 +93,13 @@ Si la connexion fonctionne, cette tâche part dans les archives`,
     },
     workflowChoice: {
       title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Dans une nouvelle session, lancez le prompt \`${SETUP_WORKFLOW_PROMPT_NAME}\` du serveur MCP de Hopla : il vous pose ces questions, puis votre agent enregistre vos réponses dans ses instructions
+      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Le prompt \`${SETUP_WORKFLOW_PROMPT_NAME}\` vous pose ces questions, puis votre agent enregistre vos réponses dans ses instructions. Copiez-le depuis les [réglages](/settings/coding-agent) et envoyez-le à votre agent, dans une nouvelle session
 
-Avec Claude Code :
+Avec Claude Code, cette commande suffit :
 
 \`\`\`
 ${CLAUDE_CODE_SETUP_WORKFLOW_COMMAND}
 \`\`\`
-
-Avec un autre agent, cherchez-le parmi ses commandes (il doit prendre en charge les prompts MCP)
 
 Une fois vos réponses enregistrées, demandez à votre agent de marquer cette tâche comme terminée`,
     },
