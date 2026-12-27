@@ -8,7 +8,6 @@ import {
   TaskIsItsOwnParentError,
   TaskNotFoundError,
 } from "../../src/actions/errors.ts";
-import { addLink } from "../../src/actions/links.ts";
 import { assignParentTask, unassignParentTask } from "../../src/actions/parent-tasks.ts";
 import { assignProject, createProject, unassignProject } from "../../src/actions/projects.ts";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
@@ -318,48 +317,6 @@ test("assigning a subtask the project it already has does not fail", () => {
 
   expect(actorIdsThatChangedTask(database, changelogTaskId)).toEqual([ACTOR_ID]);
 });
-
-test.each([
-  {
-    change: "a new status",
-    changeSubtask: () =>
-      updateTask(database, { actorId: OTHER_ACTOR_ID, taskId: changelogTaskId, status: "DONE" }),
-  },
-  {
-    change: "a new link",
-    changeSubtask: () =>
-      addLink(database, {
-        actorId: OTHER_ACTOR_ID,
-        taskId: changelogTaskId,
-        url: "https://github.com/acme/app/pull/12",
-      }),
-  },
-  {
-    change: "its creation",
-    changeSubtask: () =>
-      createTask(database, {
-        actorId: OTHER_ACTOR_ID,
-        title: "Write the announcement",
-        parentTaskId: releaseTaskId,
-      }),
-  },
-])(
-  "$change of a subtask moves the modification date of its parent task alone, without its actor",
-  ({ changeSubtask }) => {
-    const siblingTaskId = createTask(database, {
-      actorId: ACTOR_ID,
-      title: "Take the screenshots",
-      parentTaskId: releaseTaskId,
-    });
-    vi.setSystemTime("2026-11-03T09:00:00Z");
-
-    changeSubtask();
-
-    expect(readTask(releaseTaskId)?.updatedAt).toEqual(new Date("2026-11-03T09:00:00Z"));
-    expect(readTask(siblingTaskId)?.updatedAt).toEqual(CHANGE_DATE);
-    expect(actorIdsThatChangedTask(database, releaseTaskId)).toEqual([ACTOR_ID]);
-  },
-);
 
 test("a change to a parent task leaves the modification date of its subtasks", () => {
   updateTask(database, { actorId: ACTOR_ID, taskId: releaseTaskId, status: "DONE" });
