@@ -168,11 +168,10 @@ export function TaskDialogNavigation({
   const listedTaskIdsInOrder = useListedTaskIdsInFirstOrder(listedTaskIds ?? []);
   const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
   const isListed = includesTask(listedTaskIdsInOrder, selectedTaskId);
-  const areSiblingsLoaded = includesTask(siblingTaskIdsInOrder, selectedTaskId);
+  const isSubtask = includesTask(siblingTaskIdsInOrder, selectedTaskId);
   // A subtask with a row of its own is handled as any other task of the list, which going through
   // its siblings would leave, unless it was selected among them.
-  const goesThroughSiblings =
-    areSiblingsLoaded && (isSelectedAmongSiblings(searchParams) || !isListed);
+  const goesThroughSiblings = isSubtask && (isSelectedAmongSiblings(searchParams) || !isListed);
   // Until the rows are loaded, nothing tells whether the selected task has one.
   const areRowsLoaded = listedTaskIdsInOrder.length > 0;
   const isNavigationMissingFromAddress =
