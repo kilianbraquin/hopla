@@ -77,8 +77,8 @@ export function InlineCopyableCode({ code }: { code: string }) {
 }
 
 // A word moves to the next line as a whole: a line would otherwise end after the hyphens of an option of a command.
-function CommandWords({ command }: { command: string }) {
-  return command.split(" ").map((word, wordIndex) => (
+function WholeWords({ text }: { text: string }) {
+  return text.split(" ").map((word, wordIndex) => (
     <Fragment key={wordIndex}>
       {wordIndex > 0 && " "}
       <span className="inline-block max-w-full">{word}</span>
@@ -94,7 +94,7 @@ export function ClaudeCodeCommand({ command }: { command: string }) {
         <span className="sr-only">{CLAUDE_CODE_NAME}</span>
       </span>
       <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">
-        <CommandWords command={command} />
+        <WholeWords text={command} />
       </code>
       <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(command)} />
     </div>
@@ -116,7 +116,7 @@ export function TerminalCommand({ command, className }: { command: string; class
         <CopyCodeButton onCopy={() => copyText(command)} />
       </div>
       <code className="block pr-3 font-mono text-xs wrap-anywhere">
-        <CommandWords command={command} />
+        <WholeWords text={command} />
       </code>
     </div>
   );
