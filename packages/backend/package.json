@@ -24,7 +24,7 @@
     "db:reset": "rm -f \"${HOPLA_DATABASE_PATH:?HOPLA_DATABASE_PATH is not set}\" && node scripts/seed.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "@hono/zod-validator": "^0.9.2",
     "@modelcontextprotocol/hono": "^2.0.2",
     "@modelcontextprotocol/server": "^2.6.0",

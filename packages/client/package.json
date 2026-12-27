@@ -21,9 +21,9 @@
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/react": "0.5.4",
     "@fontsource-variable/geist": "^5.3.1",
-    "@tabler/icons-react": "^3.61.0",
+    "@tabler/icons-react": "^3.62.0",
     "@tanstack/react-hotkeys": "^1.1.0",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.108.10",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
@@ -50,7 +50,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vite-plugin-svgr": "^5.2.0"
   }
 }
