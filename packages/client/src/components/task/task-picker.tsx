@@ -19,15 +19,14 @@ import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
 
-function withoutCaseAndDiacritics(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function splitWords(text: string): string[] {
+  const textWithoutCaseAndDiacritics = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return textWithoutCaseAndDiacritics.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
 }
 
 function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string): boolean {
-  const titleAndLinks = withoutCaseAndDiacritics([title, ...links].join(" "));
-  return withoutCaseAndDiacritics(query)
-    .split(/\s+/)
-    .every((word) => titleAndLinks.includes(word));
+  const words = splitWords([title, ...links].join(" "));
+  return splitWords(query).every((queryWord) => words.some((word) => word.startsWith(queryWord)));
 }
 
 export function TaskPicker({
