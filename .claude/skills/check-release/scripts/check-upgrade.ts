@@ -1,6 +1,7 @@
 // Usage: node check-upgrade.ts <folder of prepare-releases.sh> <database>
 // Migrates a copy of the database with the last release, then with the next one, and tells what the
-// next one changed in it, in names and counts alone, as the database can be the one of the user.
+// next one changed in it and whether it reads what is stored, in names and counts alone, as the
+// database can be the one of the user.
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
@@ -135,17 +136,6 @@ function requireSoundMigration(before: DatabaseSync, after: DatabaseSync): void 
   }
 }
 
-// The message of an error can hold the value that could not be read, and Node prints its cause: only
-// its class is told.
-function readWithoutPrintingValues<Result>(name: string, read: () => Result): Result {
-  try {
-    return read();
-  } catch (error) {
-    const errorClass = error instanceof Error ? error.constructor.name : typeof error;
-    throw new Error(`The next release cannot read the ${name} of the database (${errorClass})`);
-  }
-}
-
 async function copyDatabase(sourcePath: string, copyPath: string): Promise<void> {
   const source = new DatabaseSync(sourcePath, { readOnly: true });
   try {
@@ -155,30 +145,99 @@ async function copyDatabase(sourcePath: string, copyPath: string): Promise<void>
   }
 }
 
+async function importFunction<Imported>(
+  releaseFolder: string,
+  path: string,
+  functionName: string,
+): Promise<Imported> {
+  const modulePath = join(releaseFolder, "packages/backend/src", path);
+  const importedModule = (await import(pathToFileURL(modulePath).href)) as Record<string, unknown>;
+  const importedFunction = importedModule[functionName];
+  if (typeof importedFunction !== "function") {
+    throw new Error(`${modulePath} exports no ${functionName}: this script is outdated`);
+  }
+  return importedFunction as Imported;
+}
+
 async function migrate(releaseFolder: string, databasePath: string): Promise<OpenedDatabase> {
-  const clientUrl = pathToFileURL(join(releaseFolder, "packages/backend/src/database/client.ts"));
-  const { openDatabase } = (await import(clientUrl.href)) as {
-    openDatabase: (path: string) => OpenedDatabase;
-  };
+  const openDatabase = await importFunction<(path: string) => OpenedDatabase>(
+    releaseFolder,
+    "database/client.ts",
+    "openDatabase",
+  );
   return openDatabase(databasePath);
 }
 
-async function readWithRelease(releaseFolder: string, database: OpenedDatabase): Promise<void> {
-  const actionsUrl = pathToFileURL(join(releaseFolder, "packages/backend/src/actions")).href;
-  const { getSettings } = (await import(`${actionsUrl}/settings.ts`)) as {
-    getSettings: (database: OpenedDatabase) => object;
+function selectLinkObservationRows({ $client }: OpenedDatabase): Row[] {
+  return $client
+    .prepare("select link_id as linkId, kind, seen_value as seenValue from link_observations")
+    .all();
+}
+
+// Writes to the database: the tables are compared before.
+async function requireReadableData(releaseFolder: string, database: OpenedDatabase): Promise<void> {
+  function importAction<Result>(fileName: string, actionName: string) {
+    return importFunction<(database: OpenedDatabase, input?: object) => Result>(
+      releaseFolder,
+      join("actions", fileName),
+      actionName,
+    );
+  }
+  const getSettings = await importAction<object>("settings.ts", "getSettings");
+  const listTasks = await importAction<{ id: number }[]>("task-queries.ts", "listTasks");
+  const getTask = await importAction<object>("task-queries.ts", "getTask");
+  const updateLinkObservationSeenValues = await importAction<void>(
+    "link-observations.ts",
+    "updateLinkObservationSeenValues",
+  );
+  const getJiraConnection = await importAction<object | undefined>(
+    "jira-connection.ts",
+    "getJiraConnection",
+  );
+  const listTaskSuggestions = await importAction<object[]>(
+    "task-suggestions.ts",
+    "listTaskSuggestions",
+  );
+
+  // Outside of the reads below: a column that was renamed makes this script outdated, not the data
+  // unreadable.
+  const linkObservationRows = selectLinkObservationRows(database);
+
+  const countReadsByName: Record<string, () => number> = {
+    settings: () => Object.keys(getSettings(database)).length,
+    tasks: () => listTasks(database, {}).map(({ id }) => getTask(database, { taskId: id })).length,
+    // No action reads every observation. This one parses the stored value and the seen one of each
+    // observation it is given.
+    "link observations": () => {
+      const observations = linkObservationRows.map((row) => ({
+        ...row,
+        seenValue: JSON.parse(String(row.seenValue)),
+      }));
+      updateLinkObservationSeenValues(database, { observations });
+      return observations.length;
+    },
+    "Jira connection": () => (getJiraConnection(database) === undefined ? 0 : 1),
+    "task suggestions of the enabled integrations": () => listTaskSuggestions(database).length,
   };
-  const { listTasks } = (await import(`${actionsUrl}/task-queries.ts`)) as {
-    listTasks: (database: OpenedDatabase, input: object) => object[];
-  };
-  const settings = readWithoutPrintingValues("settings", () => getSettings(database));
-  console.log(`settings read: ${Object.keys(settings).join(", ")}`);
-  const tasks = readWithoutPrintingValues("tasks", () => listTasks(database, {}));
-  console.log(`tasks read: ${tasks.length}`);
+
+  const unreadableNames: string[] = [];
+  for (const [name, countReads] of Object.entries(countReadsByName)) {
+    try {
+      console.log(`${name}: ${countReads()} read`);
+    } catch (error) {
+      // The message of an error can hold the value that could not be read: only its class is told.
+      const errorClass = error instanceof Error ? error.constructor.name : typeof error;
+      console.log(`${name}: UNREADABLE (${errorClass})`);
+      unreadableNames.push(name);
+    }
+  }
+  if (unreadableNames.length > 0) {
+    throw new Error(`The next release cannot read: ${unreadableNames.join(", ")}`);
+  }
 }
 
 async function checkUpgrade(folder: string, databasePath: string): Promise<void> {
-  const nextReleaseFolder = join(folder, "next-release");
+  const nextReleaseFolder = join(folder, "archive/hopla");
   // In the folder of the check, which is deleted at its end, even when this script is interrupted.
   const copyFolder = mkdtempSync(join(folder, "upgrade-"));
   try {
@@ -195,7 +254,7 @@ async function checkUpgrade(folder: string, databasePath: string): Promise<void>
       reportMigrations(before, nextRelease.$client);
       reportTables(before, nextRelease.$client);
       requireSoundMigration(before, nextRelease.$client);
-      await readWithRelease(nextReleaseFolder, nextRelease);
+      await requireReadableData(nextReleaseFolder, nextRelease);
     } finally {
       before.close();
       nextRelease.$client.close();
