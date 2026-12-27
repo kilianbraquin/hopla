@@ -68,6 +68,7 @@
   "task_dialog_close": "Fermer",
   "task_dialog_previous_task": "Tâche précédente",
   "task_dialog_next_task": "Tâche suivante",
+  "subtasks_done": "Sous-tâches terminées : {done} sur {total}",
   "task_delete_title": "Supprimer cette tâche ?",
   "task_delete_description": "« {title} » sera supprimée définitivement, avec ses liens",
   "task_delete_failed": "Impossible de supprimer la tâche",

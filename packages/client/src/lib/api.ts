@@ -46,7 +46,7 @@ export type GithubPullRequest = InferResponseType<
 >;
 type LinkPage = InferResponseType<(typeof client)["link-pages"]["$get"], 200>;
 export type Inbox = InferResponseType<typeof client.inbox.$get, 200>;
-type SignaledTask = Inbox["signaledTasks"][number];
+export type SignaledTask = Inbox["signaledTasks"][number];
 export type Signal = SignaledTask["signals"][number];
 export type TaskSuggestion = Inbox["taskSuggestions"][number];
 export type Synchronization = NonNullable<Inbox["synchronization"]>;
@@ -67,6 +67,7 @@ export type TaskListQuery = TaskFilters & {
   anyOfTagIds?: (number | null)[];
   pullRequestNumber?: number;
   query?: string;
+  withoutGroupedSubtasks?: boolean;
   sorting?: InferRequestType<typeof client.tasks.$get>["query"]["sorting"];
   limit?: number;
 };
@@ -107,6 +108,7 @@ export async function fetchTasks({
   anyOfTagIds,
   pullRequestNumber,
   query,
+  withoutGroupedSubtasks,
   sorting,
   limit,
 }: TaskListQuery): Promise<TaskSummary[]> {
@@ -124,6 +126,10 @@ export async function fetchTasks({
       ),
       pullRequestNumber: pullRequestNumber === undefined ? undefined : String(pullRequestNumber),
       query,
+      withoutGroupedSubtasks:
+        withoutGroupedSubtasks === undefined
+          ? undefined
+          : toBooleanQueryParam(withoutGroupedSubtasks),
       sorting,
       limit: limit === undefined ? undefined : String(limit),
     },

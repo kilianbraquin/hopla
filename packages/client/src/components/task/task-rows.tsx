@@ -2,8 +2,9 @@ import { cn } from "cn";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
 import { TaskReferencePill } from "@/components/task/task-reference-pill";
 import { TaskSignals } from "@/components/task/task-signals";
-import type { Signal, TaskSummary } from "@/lib/api";
-import { findSignalsOfTask, useInbox } from "@/lib/inbox";
+import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
+import type { Signal, SignaledTask, TaskSummary } from "@/lib/api";
+import { findSignalsOfTask, findUnlistedSignaledSubtasks, useInbox } from "@/lib/inbox";
 import { withoutSelectedTask, withSelectedTask } from "@/lib/selected-task";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 import { memo, type ReactNode, useState } from "react";
@@ -12,6 +13,7 @@ import { Link, useSearchParams } from "react-router";
 const TaskListItem = memo(function TaskListItem({
   task,
   signals,
+  signaledSubtasks,
   viewSearch,
   hasMenuOpen,
   onMenuTarget,
@@ -19,12 +21,15 @@ const TaskListItem = memo(function TaskListItem({
 }: {
   task: TaskSummary;
   signals: Signal[];
+  signaledSubtasks: SignaledTask[];
   viewSearch: string;
   hasMenuOpen: boolean;
   onMenuTarget: (taskId: number) => void;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const selectedTaskSearch = withSelectedTask(new URLSearchParams(viewSearch), task.id).toString();
+
+  const isSignaled = signals.length > 0 || signaledSubtasks.length > 0;
 
   function targetMenu() {
     onMenuTarget(task.id);
@@ -55,12 +60,13 @@ const TaskListItem = memo(function TaskListItem({
           <span
             className={cn(
               "mr-2",
-              signals.length > 0 && "font-medium",
+              isSignaled && "font-medium",
               task.status === "CANCELED" && "text-muted-foreground line-through",
             )}
           >
             {task.title}
           </span>
+          <TaskSubtaskProgress subtaskProgress={task.subtaskProgress} className="mr-2" />
           {task.tags.map((tag) => (
             <span
               key={tag.id}
@@ -70,7 +76,7 @@ const TaskListItem = memo(function TaskListItem({
             </span>
           ))}
         </span>
-        {signals.length > 0 && <TaskSignals signals={signals} />}
+        {isSignaled && <TaskSignals signals={signals} signaledSubtasks={signaledSubtasks} />}
       </Link>
       {renderRowEnd?.(task)}
     </div>
@@ -79,9 +85,11 @@ const TaskListItem = memo(function TaskListItem({
 
 export function TaskRows({
   tasks,
+  listedTaskIds,
   renderRowEnd,
 }: {
   tasks: TaskSummary[];
+  listedTaskIds: ReadonlySet<number>;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
@@ -101,6 +109,7 @@ export function TaskRows({
             key={task.id}
             task={task}
             signals={findSignalsOfTask(inbox, task.id)}
+            signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
             viewSearch={viewSearch}
             hasMenuOpen={isMenuOpen && task.id === targetTaskId}
             onMenuTarget={setTargetTaskId}

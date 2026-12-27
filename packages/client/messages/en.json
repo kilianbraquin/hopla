@@ -68,6 +68,7 @@
   "task_dialog_close": "Close",
   "task_dialog_previous_task": "Previous task",
   "task_dialog_next_task": "Next task",
+  "subtasks_done": "Subtasks done: {done} of {total}",
   "task_delete_title": "Delete this task?",
   "task_delete_description": "“{title}” will be permanently deleted, along with its links",
   "task_delete_failed": "Couldn't delete the task",

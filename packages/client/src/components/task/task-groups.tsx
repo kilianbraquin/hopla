@@ -63,15 +63,18 @@ export function TaskGroups({
   renderRowEnd?: (task: TaskSummary) => ReactNode;
   className?: string;
 }) {
+  const listedTasks = taskGroups.flatMap((taskGroup) => taskGroup.tasks);
+  const listedTaskIds = new Set(listedTasks.map((task) => task.id));
+
   return (
     <div
       className={cn("flex flex-col gap-10", className)}
-      style={taskReferencePillWidthStyle(taskGroups.flatMap((taskGroup) => taskGroup.tasks))}
+      style={taskReferencePillWidthStyle(listedTasks)}
     >
       {taskGroups.map(({ key, header, tasks }) => (
         <section key={key}>
           {header}
-          <TaskRows tasks={tasks} renderRowEnd={renderRowEnd} />
+          <TaskRows tasks={tasks} listedTaskIds={listedTaskIds} renderRowEnd={renderRowEnd} />
         </section>
       ))}
     </div>
