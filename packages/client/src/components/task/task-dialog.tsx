@@ -1,8 +1,10 @@
 import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { useSearchParams } from "react-router";
 import { TaskBody } from "@/components/task/task-content";
+import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
+import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
@@ -60,17 +62,22 @@ function TaskDialogBody({ task, error }: { task: TaskDetails | undefined; error:
   return <TaskBody task={task} />;
 }
 
+// The tasks of the page the dialog is over, in the order of its rows, or nothing for a page without
+// a list.
+type ListedTasksProps = { listedTaskIds?: number[]; onLastListedTaskReached?: () => void };
+
 function TaskDialog({
   taskId,
-  navigation,
+  listedTaskIds,
+  onLastListedTaskReached,
   onClose,
 }: {
   taskId: string;
-  navigation: ReactNode;
   onClose: () => void;
-}) {
+} & ListedTasksProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const { data: task, error } = useQuery(taskQueryOptions(taskId));
+  const parentTask = task?.parentTask ?? null;
 
   return (
     <Dialog
@@ -96,8 +103,10 @@ function TaskDialog({
         }}
         onCloseAutoFocus={() => {
           // The row of the task comes first, as it is no longer the one that opened the dialog once
-          // another task was selected.
-          const rowLink = findRowLink(taskId);
+          // another task was selected. The row of its parent task stands for a subtask without one.
+          const rowLink =
+            findRowLink(taskId) ??
+            (parentTask === null ? undefined : findRowLink(String(parentTask.id)));
           if (rowLink === undefined) {
             restoreFocus();
           } else {
@@ -118,11 +127,16 @@ function TaskDialog({
             into it by the space their icon stands inside them, which lines the drawings of these
             icons up with the title and with the right edge of the cards. */}
         <header className="flex shrink-0 items-center gap-2 border-b p-2 @md:px-6">
-          {navigation !== null && <div className="@md:-ml-3">{navigation}</div>}
+          <TaskDialogNavigation
+            selectedTaskId={taskId}
+            listedTaskIds={listedTaskIds}
+            onLastListedTaskReached={onLastListedTaskReached}
+          />
+          {parentTask !== null && <TaskDialogParentTask parentTask={parentTask} />}
           {task !== undefined && (
             <TaskReferenceCopyButton
               taskId={task.id}
-              className="-mr-1 -ml-1.5 inline-flex h-6 min-w-0 items-center rounded-md pr-1 pl-1.5 text-sm hover:bg-muted"
+              className="-mr-1 -ml-1.5 inline-flex h-6 min-w-0 items-center rounded-md pr-1 pl-1.5 text-sm hover:bg-muted @2xl:shrink-0"
             >
               <span className="truncate font-medium">
                 <span className="font-normal text-muted-foreground">{TASK_REFERENCE_PREFIX}</span>#
@@ -150,11 +164,7 @@ function TaskDialog({
   );
 }
 
-export function SelectedTaskDialog({
-  renderNavigation,
-}: {
-  renderNavigation?: (selectedTaskId: string) => ReactNode;
-}) {
+export function SelectedTaskDialog(listedTasksProps: ListedTasksProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTaskId = findSelectedTaskId(searchParams);
   if (selectedTaskId === null) {
@@ -163,7 +173,7 @@ export function SelectedTaskDialog({
   return (
     <TaskDialog
       taskId={selectedTaskId}
-      navigation={renderNavigation?.(selectedTaskId) ?? null}
+      {...listedTasksProps}
       onClose={() => setSearchParams(withoutSelectedTask)}
     />
   );

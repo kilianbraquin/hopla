@@ -7,7 +7,6 @@ import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { TaskBacklogToggle } from "@/components/task/task-backlog-toggle";
 import { TaskFilterChips } from "@/components/task/task-filter-chips";
 import { TaskFilterMenu } from "@/components/task/task-filter-menu";
-import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import {
   groupTasksByArchivingDay,
   groupTasksByProject,
@@ -194,7 +193,7 @@ function ViewTasks({
     : undefined;
   const taskGroups =
     shownTasks === undefined ? undefined : groupViewTasks(view, shownTasks, projects);
-  const listedTaskIds = taskGroups?.flatMap((group) => group.tasks).map((task) => task.id);
+  const listedTaskIds = (taskGroups ?? []).flatMap((group) => group.tasks).map((task) => task.id);
 
   return (
     <>
@@ -208,15 +207,7 @@ function ViewTasks({
         onRowsEndReached={showMoreTasks}
       />
       {/* The dialog stays while the rows give way to an empty state, as when its task was the last one of the view. */}
-      <SelectedTaskDialog
-        renderNavigation={(selectedTaskId) => (
-          <TaskDialogNavigation
-            selectedTaskId={selectedTaskId}
-            listedTaskIds={listedTaskIds}
-            onLastListedTaskReached={showMoreTasks}
-          />
-        )}
-      />
+      <SelectedTaskDialog listedTaskIds={listedTaskIds} onLastListedTaskReached={showMoreTasks} />
     </>
   );
 }

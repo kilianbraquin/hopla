@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
-import { TaskReferencePill } from "@/components/task/task-reference-pill";
+import { TaskReferencePillCopyButton } from "@/components/task/task-reference-pill";
 import { TaskSignals } from "@/components/task/task-signals";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import type { Signal, SignaledTask, TaskSummary } from "@/lib/api";
@@ -45,7 +45,7 @@ const TaskListItem = memo(function TaskListItem({
       onPointerDown={targetMenu}
     >
       {/* The area of the pill that reacts to a click is as tall as a row of one line, which the pill is not. */}
-      <TaskReferencePill
+      <TaskReferencePillCopyButton
         task={task}
         className="relative z-10 before:absolute before:inset-x-0 before:-inset-y-1.5"
       />

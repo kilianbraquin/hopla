@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/client/src/components/task/task-dialog*.tsx"
-  - "packages/client/src/components/task/task-{content,reference-copy-button}.tsx"
+  - "packages/client/src/components/task/task-{content,subtasks,reference-copy-button}.tsx"
   - "packages/client/src/components/task/{task-list,new-task-dialog}.tsx"
   - "packages/client/src/components/layout/page.tsx"
   - "packages/client/src/components/{markdown,search}.tsx"
@@ -15,10 +15,11 @@ paths:
 
 - Name the selected task in the address (`?task=`, read and written by `src/lib/selected-task.ts`), so that the Back button of the browser closes the dialog and a reload keeps it open.
 - Keep `/tasks/<id>` an address that names a task (`TaskRedirect`): a reference to the task in a description and the instructions of the MCP server give it.
-- Lay out the body of a task (`TaskBody`) from the same elements at every width, its columns placed by a container query of the dialog: a body rendered again when the dialog crosses the width of two columns loses what was being typed in it.
-- Give the dialog the tasks in the order of the rows it opens from (`ViewTasks`): its navigation follows that order.
-- Keep the order the rows had when the dialog opened until it closes: a task that leaves the rows, or that a change sorts again, stays selectable at its place, so that handling a task then going to the next one follows the list.
-- Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog.
+- Lay out the body of a task (`TaskBody`) from the same elements at every width, with or without subtasks, its columns placed by a container query of the dialog: a body rendered again when the dialog crosses the width of two columns, or when the task gets its first subtask, loses what was being typed in it.
+- Give the dialog the tasks in the order of the rows it opens from (`ViewTasks`): its navigation follows that order, for a subtask with a row of its own too, as going through its siblings would leave the list without a way back to its place.
+- Let the navigation of a subtask without a row go through the active subtasks of its parent task, on a page without a list too.
+- Keep the order the rows had when the dialog opened until it closes, and the one of the subtasks until another parent task takes their place: a task that leaves the rows, or that a change sorts again, stays selectable at its place, so that handling a task then going to the next one follows the list.
+- Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog, or goes back to the parent task that a subtask was opened from, whose rows add an entry.
 - Let Escape give a field its saved value back before it closes the dialog.
 - Mark the signals of a task as seen once the dialog shows the task, without a button or a toast: opening a task is reading its signals.
 - Mark as seen a signal that comes while the dialog shows its task too, and show it with the others: the dialog is where the signals of its task are read, however long it stays open.

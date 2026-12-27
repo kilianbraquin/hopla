@@ -1,11 +1,13 @@
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
+import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { withSelectedTask } from "@/lib/selected-task";
+import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
 
 const PREVIOUS_TASK_HOTKEY: HotkeyChord = "ArrowUp";
@@ -82,6 +84,58 @@ function TaskDialogNavigationButton({
   );
 }
 
+// The tasks keep the order their rows had when the dialog opened, whatever leaves the rows or is
+// sorted again since: handling a task then going to the next one follows that order. A task
+// listed since comes after them, as the ones of the next page of the Archive page do.
+function addNewlyListedTaskIds(taskIdsInOrder: number[], listedTaskIds: number[]): number[] {
+  const taskIdsAlreadyInOrder = new Set(taskIdsInOrder);
+  const newlyListedTaskIds = listedTaskIds.filter(
+    (listedTaskId) => !taskIdsAlreadyInOrder.has(listedTaskId),
+  );
+  return newlyListedTaskIds.length === 0
+    ? taskIdsInOrder
+    : [...taskIdsInOrder, ...newlyListedTaskIds];
+}
+
+function useListedTaskIdsInFirstOrder(listedTaskIds: number[]): number[] {
+  const [taskIdsInFirstOrder, setTaskIdsInFirstOrder] = useState(listedTaskIds);
+  const taskIds = addNewlyListedTaskIds(taskIdsInFirstOrder, listedTaskIds);
+  if (taskIds !== taskIdsInFirstOrder) {
+    setTaskIdsInFirstOrder(taskIds);
+  }
+  return taskIds;
+}
+
+const NO_SIBLINGS: { parentTaskId: number | null; taskIds: number[] } = {
+  parentTaskId: null,
+  taskIds: [],
+};
+
+// The selected subtask and the active subtasks of its parent task, or nothing for a task that is
+// not a subtask.
+function useSiblingTaskIdsInFirstOrder(selectedTaskId: string): number[] {
+  const [siblings, setSiblings] = useState(NO_SIBLINGS);
+  const { data: selectedTask } = useQuery(taskQueryOptions(selectedTaskId));
+  // Until the selected task is read, it is one of the siblings the navigation went through.
+  const parentTaskId =
+    selectedTask === undefined ? siblings.parentTaskId : (selectedTask.parentTask?.id ?? null);
+  const { data: parentTask } = useQuery(
+    taskQueryOptions(parentTaskId === null ? undefined : String(parentTaskId)),
+  );
+  const siblingsInOrder = siblings.parentTaskId === parentTaskId ? siblings.taskIds : [];
+  const listedSiblings = (parentTask?.subtasks ?? []).filter(
+    (subtask) => subtask.archivedAt === null || String(subtask.id) === selectedTaskId,
+  );
+  const taskIds = addNewlyListedTaskIds(
+    siblingsInOrder,
+    listedSiblings.map((subtask) => subtask.id),
+  );
+  if (parentTaskId !== siblings.parentTaskId || taskIds !== siblings.taskIds) {
+    setSiblings({ parentTaskId, taskIds });
+  }
+  return taskIds;
+}
+
 export function TaskDialogNavigation({
   selectedTaskId,
   listedTaskIds,
@@ -89,22 +143,16 @@ export function TaskDialogNavigation({
 }: {
   selectedTaskId: string;
   listedTaskIds: number[] | undefined;
-  onLastListedTaskReached?: () => void;
+  onLastListedTaskReached: (() => void) | undefined;
 }) {
   const [, setSearchParams] = useSearchParams();
-  // The tasks keep the order their rows had when the dialog opened, whatever leaves the rows or is
-  // sorted again since: handling a task then going to the next one follows that order. A task
-  // listed since comes after them, as the ones of the next page of the Archive page do.
-  const [taskIdsInFirstListedOrder, setTaskIdsInFirstListedOrder] = useState(listedTaskIds ?? []);
-  const taskIdsAlreadyInOrder = new Set(taskIdsInFirstListedOrder);
-  const newlyListedTaskIds = (listedTaskIds ?? []).filter(
-    (listedTaskId) => !taskIdsAlreadyInOrder.has(listedTaskId),
-  );
-  if (newlyListedTaskIds.length > 0) {
-    setTaskIdsInFirstListedOrder([...taskIdsInFirstListedOrder, ...newlyListedTaskIds]);
-  }
+  const listedTaskIdsInOrder = useListedTaskIdsInFirstOrder(listedTaskIds ?? []);
+  const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
+  // A subtask with a row of its own is handled as any other task of the list, which going through
+  // its siblings would leave.
+  const isListed = listedTaskIdsInOrder.some((taskId) => String(taskId) === selectedTaskId);
   const { previousTaskId, nextTaskId } = findNeighborTaskIds(
-    taskIdsInFirstListedOrder,
+    isListed ? listedTaskIdsInOrder : siblingTaskIdsInOrder,
     selectedTaskId,
   );
 
@@ -118,8 +166,11 @@ export function TaskDialogNavigation({
   useTaskSelectionHotkey(PREVIOUS_TASK_HOTKEY, previousTaskId, selectTask);
   useTaskSelectionHotkey(NEXT_TASK_HOTKEY, nextTaskId, selectTask);
 
+  if (listedTaskIds === undefined && siblingTaskIdsInOrder.length === 0) {
+    return null;
+  }
   return (
-    <div className="flex shrink-0 items-center">
+    <div className="flex shrink-0 items-center @md:-ml-3">
       <TaskDialogNavigationButton
         label={m.task_dialog_previous_task()}
         hotkey={PREVIOUS_TASK_HOTKEY}
