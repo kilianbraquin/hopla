@@ -9,7 +9,8 @@ paths:
 
 # Settings
 
-- Save a change of the working directories at once, the whole setting each time.
+- Save a change of the working directories at once, and send the ones of the changed project alone: the backend keeps the ones of the other projects, which an agent may have changed since the page read them.
+- Keep the settings polled: an agent changes the working directories too, and a page that holds old ones of a project erases its change to that project with the next save.
 - Change the sorting of a view through the same setting from the settings and from the sorting menu of its task list.
 - Show the connection to GitHub without a form: GitHub is connected from `gh`, not from the client.
 - Show the message of a failed read of the connection to Jira or to GitHub in place of its summary, even when it was read before, and keep the buttons and the dialog around it: these queries do not poll, so no toast tells the failure, and the last connection read would pass for the current one.

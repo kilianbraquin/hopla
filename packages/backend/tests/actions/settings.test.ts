@@ -1,8 +1,18 @@
 import { beforeEach, expect, test } from "vitest";
 import { ZodError } from "zod";
-import { ProjectNotFoundError } from "../../src/actions/errors.ts";
+import {
+  ActorNotFoundError,
+  ProjectNotFoundError,
+  WorkingDirectoryNotFoundError,
+} from "../../src/actions/errors.ts";
 import { createProject } from "../../src/actions/projects.ts";
-import { getSettings, type Settings, updateSettings } from "../../src/actions/settings.ts";
+import {
+  addWorkingDirectories,
+  getSettings,
+  removeWorkingDirectory,
+  type Settings,
+  updateSettings,
+} from "../../src/actions/settings.ts";
 import type { Database } from "../../src/database/client.ts";
 import { settings } from "../../src/database/schema.ts";
 import { openTestDatabase } from "../test-database.ts";
@@ -157,7 +167,7 @@ test("the checks are refused as a signal kind of Jira, which tells no state of a
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 
-test("the working directories are stored as a whole, each project with its own in the order they are given", () => {
+test("the working directories of a project are stored in the order they are given, and leave the ones of the other projects as they are", () => {
   const billingId = createProject(database, { actorId: "agent-00000001", name: "billing" });
   const websiteId = createProject(database, { actorId: "agent-00000001", name: "website" });
 
@@ -176,6 +186,7 @@ test("the working directories are stored as a whole, each project with its own i
     workingDirectoriesByProjectId: { [billingId]: ["/Users/me/billing"] },
   });
   expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [websiteId]: ["/Users/me/website", "/Users/me/packages"],
     [billingId]: ["/Users/me/billing"],
   });
 });
@@ -229,4 +240,122 @@ test("the working directories of a project that does not exist are refused and n
     }),
   ).toThrow(ProjectNotFoundError);
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
+});
+
+test("working directories are added after the ones of their project, without the ones it already has", () => {
+  const actorId = "agent-00000001";
+  const billingId = createProject(database, { actorId, name: "billing" });
+  const websiteId = createProject(database, { actorId, name: "website" });
+  addWorkingDirectories(database, {
+    actorId,
+    projectId: websiteId,
+    workingDirectories: ["/Users/me/website"],
+  });
+
+  addWorkingDirectories(database, {
+    actorId,
+    projectId: billingId,
+    workingDirectories: ["/Users/me/packages"],
+  });
+  addWorkingDirectories(database, {
+    actorId,
+    projectId: billingId,
+    workingDirectories: ["/Users/me/billing", "/Users/me/packages/", "/Users/me/billing/"],
+  });
+
+  expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [websiteId]: ["/Users/me/website"],
+    [billingId]: ["/Users/me/packages", "/Users/me/billing"],
+  });
+});
+
+test("adding the same working directories again changes nothing", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+  const input = {
+    actorId,
+    projectId,
+    workingDirectories: ["/Users/me/billing", "/Users/me/packages"],
+  };
+
+  addWorkingDirectories(database, input);
+  addWorkingDirectories(database, input);
+
+  expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [projectId]: ["/Users/me/billing", "/Users/me/packages"],
+  });
+});
+
+test("adding no working directory is refused", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+
+  expect(() =>
+    addWorkingDirectories(database, { actorId, projectId, workingDirectories: [] }),
+  ).toThrow(ZodError);
+});
+
+test("a removed working directory leaves the other ones of its project in their order", () => {
+  const actorId = "agent-00000001";
+  const billingId = createProject(database, { actorId, name: "billing" });
+  const websiteId = createProject(database, { actorId, name: "website" });
+  updateSettings(database, {
+    workingDirectoriesByProjectId: {
+      [billingId]: ["/Users/me/packages", "/Users/me/billing", "/Users/me/tools"],
+      [websiteId]: ["/Users/me/billing"],
+    },
+  });
+
+  removeWorkingDirectory(database, {
+    actorId,
+    projectId: billingId,
+    workingDirectory: "/Users/me/billing/",
+  });
+
+  expect(getSettings(database).workingDirectoriesByProjectId).toEqual({
+    [billingId]: ["/Users/me/packages", "/Users/me/tools"],
+    [websiteId]: ["/Users/me/billing"],
+  });
+});
+
+test("removing a working directory that the project does not have is refused", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+
+  expect(() =>
+    removeWorkingDirectory(database, {
+      actorId,
+      projectId,
+      workingDirectory: "/Users/me/billing",
+    }),
+  ).toThrow(WorkingDirectoryNotFoundError);
+});
+
+test("working directories are neither added nor removed by an unknown actor or for a project that does not exist", () => {
+  const actorId = "agent-00000001";
+  const projectId = createProject(database, { actorId, name: "billing" });
+  const path = "/Users/me/billing";
+  addWorkingDirectories(database, { actorId, projectId, workingDirectories: [path] });
+
+  expect(() =>
+    addWorkingDirectories(database, {
+      actorId: "agent-unknown",
+      projectId,
+      workingDirectories: ["/Users/me/packages"],
+    }),
+  ).toThrow(ActorNotFoundError);
+  expect(() =>
+    removeWorkingDirectory(database, {
+      actorId: "agent-unknown",
+      projectId,
+      workingDirectory: path,
+    }),
+  ).toThrow(ActorNotFoundError);
+  expect(() =>
+    addWorkingDirectories(database, { actorId, projectId: 42, workingDirectories: [path] }),
+  ).toThrow(ProjectNotFoundError);
+  expect(() =>
+    removeWorkingDirectory(database, { actorId, projectId: 42, workingDirectory: path }),
+  ).toThrow(ProjectNotFoundError);
+  expect(getSettings(database).workingDirectoriesByProjectId).toEqual({ [projectId]: [path] });
 });

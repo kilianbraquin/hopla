@@ -12,7 +12,7 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 ## Actions
 
-- Actions are named verb + Object in camelCase, the object being the entity touched (Task, ParentTask, Link, Project, Tag, ActorId, TaskActor, Settings, IntegrationConnection, JiraConnection, LinkObservation, TaskSuggestion).
+- Actions are named verb + Object in camelCase, the object being the entity touched (Task, ParentTask, Link, Project, Tag, ActorId, TaskActor, Settings, WorkingDirectory, IntegrationConnection, JiraConnection, LinkObservation, TaskSuggestion).
 - An action takes the database and a single input object, validated by an exported Zod schema. The MCP tools reuse these schemas as they are, but for `listTasks`, whose tool gives `limit` a default and leaves out `withoutGroupedSubtasks`.
 - `listTasks` narrows, sorts and limits the tasks itself: the client applies none of it to the tasks of a task list, and only its search over the active tasks does. A filter named `anyOf…` keeps the tasks that have one of several values, where the others take a single value, and a task must match every filter given.
 - Every write runs in a transaction and records the change of its task (`recordTaskChange` in `actions/task-changes.ts`), which moves the modification date of the task and registers the `actorId` among its actors. Only `insertTask` sets that date in its own query, as a task is not created without one, and calls `registerTaskActorWithChange` instead. A write that changes nothing records nothing and does not fail. Nothing keeps what a change was: a task has no history.

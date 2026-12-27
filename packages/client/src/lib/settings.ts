@@ -9,8 +9,6 @@ const settingsQueryOptions = queryOptions({
   queryFn: fetchSettings,
   // Kept forever, the settings are only missing until they are loaded for the first time.
   gcTime: Infinity,
-  // No agent changes the settings: only another tab does, which the refetch on focus covers.
-  refetchInterval: false,
 });
 
 export function useSettings(): Settings | undefined {
@@ -28,6 +26,19 @@ export function useIsIntegrationEnabled(integrationId: IntegrationId): boolean {
   return useSettings()?.enabledIntegrations.includes(integrationId) ?? false;
 }
 
+// The cache must hold what the backend stores, which keeps the working directories of the projects
+// that a change leaves out.
+function applyChangedSettings(settings: Settings, changedSettings: Partial<Settings>): Settings {
+  return {
+    ...settings,
+    ...changedSettings,
+    workingDirectoriesByProjectId: {
+      ...settings.workingDirectoriesByProjectId,
+      ...changedSettings.workingDirectoriesByProjectId,
+    },
+  };
+}
+
 export function useUpdateSettings() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -36,7 +47,7 @@ export function useUpdateSettings() {
       await queryClient.cancelQueries(settingsQueryOptions);
       const previousSettings = queryClient.getQueryData(settingsQueryOptions.queryKey);
       queryClient.setQueryData(settingsQueryOptions.queryKey, (settings) =>
-        settings === undefined ? undefined : { ...settings, ...changedSettings },
+        settings === undefined ? undefined : applyChangedSettings(settings, changedSettings),
       );
       return previousSettings;
     },
