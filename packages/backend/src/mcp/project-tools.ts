@@ -10,6 +10,7 @@ import {
   updateProject,
   updateProjectInput,
 } from "../actions/projects.ts";
+import { getSettings } from "../actions/settings.ts";
 import { listTasks } from "../actions/task-queries.ts";
 import type { Database } from "../database/client.ts";
 import {
@@ -19,7 +20,7 @@ import {
   type ToolRegistration,
 } from "./define-tool.ts";
 
-function listProjectsWithActiveParentTasks(database: Database) {
+function listProjectsWithParentTasksAndWorkingDirectories(database: Database) {
   const activeParentTasks = listTasks(database, {
     archived: false,
     hasSubtasks: true,
@@ -27,14 +28,18 @@ function listProjectsWithActiveParentTasks(database: Database) {
   });
   const parentTasksByProjectId = Map.groupBy(activeParentTasks, (task) => task.project?.id);
 
+  const { workingDirectoriesByProjectId } = getSettings(database);
+
   return listProjects(database).map((project) => {
-    const parentTasks = parentTasksByProjectId.get(project.id);
-    return parentTasks === undefined
-      ? project
-      : {
-          ...project,
-          parentTasks: parentTasks.map(({ id, title, status }) => ({ id, title, status })),
-        };
+    const parentTasks = parentTasksByProjectId.get(project.id) ?? [];
+    const workingDirectories = workingDirectoriesByProjectId[project.id] ?? [];
+    return {
+      ...project,
+      ...(workingDirectories.length > 0 && { workingDirectories }),
+      ...(parentTasks.length > 0 && {
+        parentTasks: parentTasks.map(({ id, title, status }) => ({ id, title, status })),
+      }),
+    };
   });
 }
 
@@ -57,10 +62,10 @@ export const projectTools: ToolRegistration[] = [
   defineTool({
     name: "listProjects",
     description:
-      "List the projects, with their id, name, description and color, and the active parent tasks they hold (parentTasks: their id, title and status).",
+      "List the projects, with their id, name, description and color, their working directories (workingDirectories: their paths, the first one being the one a new session opens in by default) and the active parent tasks they hold (parentTasks: their id, title and status). Each of these two fields is left out of a project that has none.",
     inputSchema: z.strictObject({}),
     annotations: READ_ONLY,
-    run: listProjectsWithActiveParentTasks,
+    run: listProjectsWithParentTasksAndWorkingDirectories,
   }),
   defineTool({
     name: "assignProject",

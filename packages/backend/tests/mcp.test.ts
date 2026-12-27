@@ -357,6 +357,35 @@ test("listProjects gives the active parent tasks of each project, and nothing fo
   ]);
 });
 
+test("a session adds working directories to a project, reads them in listProjects and removes them", async () => {
+  const actorId = "agent-11111111";
+  await call("createProject", { actorId, name: "Storefront" });
+  await call("createProject", { actorId, name: "Back office" });
+  const listWorkingDirectories = async () =>
+    z
+      .array(z.object({ name: z.string(), workingDirectories: z.array(z.string()).optional() }))
+      .parse(await callForJson("listProjects", {}));
+
+  const added = await call("addWorkingDirectories", {
+    actorId,
+    projectId: 1,
+    workingDirectories: ["/repositories/storefront", "/repositories/design-system"],
+  });
+  expect(added).toEqual({ text: "Done", isError: false });
+  expect(await listWorkingDirectories()).toEqual([
+    {
+      name: "Storefront",
+      workingDirectories: ["/repositories/storefront", "/repositories/design-system"],
+    },
+    { name: "Back office" },
+  ]);
+
+  for (const workingDirectory of ["/repositories/storefront", "/repositories/design-system"]) {
+    await call("removeWorkingDirectory", { actorId, projectId: 1, workingDirectory });
+  }
+  expect(await listWorkingDirectories()).toEqual([{ name: "Storefront" }, { name: "Back office" }]);
+});
+
 test("a second level of subtasks comes back as a tool error that tells what to do", async () => {
   const actorId = "agent-11111111";
   await call("createTask", { actorId, title: "Publish the release" });
