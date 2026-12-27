@@ -419,6 +419,27 @@ test("listTasks returns 50 tasks at most unless a limit is given, where its acti
   expect(await call("listTasks", { unknownFilter: true })).toMatchObject({ isError: true });
 });
 
+test("listTasks gives the whole description of the tasks it lists once asked for", async () => {
+  const actorId = "agent-11111111";
+  const longDescription = "Sign in from a link sent by email. ".repeat(200).trim();
+  await call("createProject", { actorId, name: "Storefront" });
+  await call("createTask", {
+    actorId,
+    title: "Add magic link sign-in",
+    description: longDescription,
+    projectId: 1,
+  });
+  await call("createTask", { actorId, title: "Rework the menu", projectId: 1 });
+  await call("createTask", { actorId, title: "Export the refunds", description: "As a CSV file." });
+
+  expect(
+    await callForJson("listTasks", { projectId: 1, sorting: "title", withDescription: true }),
+  ).toMatchObject([
+    { id: 1, description: longDescription },
+    { id: 2, description: null },
+  ]);
+});
+
 test("a session creates a tag, puts it on a task and finds the task from it", async () => {
   const created = await callForJson("createTag", { actorId: "agent-11111111", name: "bug" });
   expect(created).toEqual({ tagId: 1 });
