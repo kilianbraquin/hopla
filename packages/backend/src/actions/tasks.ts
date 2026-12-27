@@ -4,6 +4,7 @@ import type { Database, Transaction } from "../database/client.ts";
 import { FINAL_TASK_STATUSES, tasks, type TaskStatus } from "../database/schema.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
+import { attachParentTask } from "./parent-tasks.ts";
 import { attachProject } from "./projects.ts";
 import {
   actorIdSchema,
@@ -50,11 +51,13 @@ export const createTaskInput = z.strictObject({
   status: statusSchema.default("BACKLOG"),
   links: z.array(linkUrlSchema).default([]),
   projectId: idSchema.optional(),
+  parentTaskId: idSchema.optional(),
   tagIds: z.array(idSchema).default([]),
 });
 
 export function createTask(database: Database, input: z.input<typeof createTaskInput>): number {
-  const { actorId, links, projectId, tagIds, ...fields } = createTaskInput.parse(input);
+  const { actorId, links, projectId, parentTaskId, tagIds, ...fields } =
+    createTaskInput.parse(input);
 
   return database.transaction((transaction) => {
     requireActor(transaction, actorId);
@@ -64,7 +67,15 @@ export function createTask(database: Database, input: z.input<typeof createTaskI
       insertLink(transaction, actorId, taskId, url);
     }
     if (projectId !== undefined) {
-      attachProject(transaction, actorId, { id: taskId, projectId: null }, projectId);
+      attachProject(
+        transaction,
+        actorId,
+        { id: taskId, projectId: null, parentTaskId: null },
+        projectId,
+      );
+    }
+    if (parentTaskId !== undefined) {
+      attachParentTask(transaction, actorId, { id: taskId, parentTaskId: null }, parentTaskId);
     }
     for (const tagId of tagIds) {
       attachTag(transaction, actorId, taskId, tagId);

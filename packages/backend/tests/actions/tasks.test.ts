@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { beforeEach, expect, test } from "vitest";
 import { ZodError } from "zod";
 import {
@@ -194,12 +193,8 @@ test("deleting a parent task keeps its subtasks, without a parent task", () => {
   const changelogTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Write the changelog",
+    parentTaskId: releaseTaskId,
   });
-  database
-    .update(tasks)
-    .set({ parentTaskId: releaseTaskId })
-    .where(eq(tasks.id, changelogTaskId))
-    .run();
 
   deleteTask(database, { actorId: "agent-00000001", taskId: releaseTaskId });
 

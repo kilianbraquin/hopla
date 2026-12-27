@@ -1,9 +1,9 @@
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { PROJECT_COLORS, type ProjectColor, projects, tasks } from "../database/schema.ts";
 import { isTaskActive } from "./conditions.ts";
-import { ProjectPositionOutOfRangeError } from "./errors.ts";
+import { ProjectPositionOutOfRangeError, SubtaskProjectError } from "./errors.ts";
 import { requireActor, requireProject, requireTask } from "./lookups.ts";
 import {
   actorIdSchema,
@@ -16,7 +16,7 @@ import {
 import { removeProjectWorkingDirectories } from "./settings.ts";
 import { recordTaskChange } from "./task-changes.ts";
 
-type TaskProject = { id: number; projectId: number | null };
+type TaskProject = { id: number; projectId: number | null; parentTaskId: number | null };
 
 function changeTaskProject(
   transaction: Transaction,
@@ -27,9 +27,20 @@ function changeTaskProject(
   if (task.projectId === projectId) {
     return;
   }
+  if (task.parentTaskId !== null) {
+    throw new SubtaskProjectError(task.id, task.parentTaskId);
+  }
 
-  transaction.update(tasks).set({ projectId }).where(eq(tasks.id, task.id)).run();
-  recordTaskChange(transaction, task.id, actorId);
+  const movedTasks = transaction
+    .update(tasks)
+    .set({ projectId })
+    .where(or(eq(tasks.id, task.id), eq(tasks.parentTaskId, task.id)))
+    .returning({ id: tasks.id })
+    .all();
+  const changedAt = new Date();
+  for (const movedTask of movedTasks) {
+    recordTaskChange(transaction, movedTask.id, actorId, changedAt);
+  }
 }
 
 export function attachProject(

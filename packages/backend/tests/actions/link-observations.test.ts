@@ -11,6 +11,7 @@ import {
   type LinkStatus,
 } from "../../src/actions/link-observations.ts";
 import { removeLink, updateLink } from "../../src/actions/links.ts";
+import { assignParentTask } from "../../src/actions/parent-tasks.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { type Settings, updateSettings } from "../../src/actions/settings.ts";
@@ -122,6 +123,19 @@ test("observing the same status again keeps the date of its change", () => {
   observeStatus(PULL_REQUEST_URL, APPROVED);
 
   expect(listSignaledTasks(database)[0]?.signals[0]?.changedAt).toEqual(
+    new Date("2026-03-01T10:00:00Z"),
+  );
+});
+
+test("a signal moves the modification date of the parent task of its task", () => {
+  const releaseTaskId = createTask(database, { actorId: ACTOR_ID, title: "Publish the release" });
+  assignParentTask(database, { actorId: ACTOR_ID, taskId, parentTaskId: releaseTaskId });
+  observeStatus(PULL_REQUEST_URL, REVIEW_NEEDED);
+  vi.setSystemTime("2026-03-01T10:00:00Z");
+
+  observeStatus(PULL_REQUEST_URL, APPROVED);
+
+  expect(getTask(database, { taskId: releaseTaskId }).updatedAt).toEqual(
     new Date("2026-03-01T10:00:00Z"),
   );
 });

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createProject } from "../../src/actions/projects.ts";
+import { createTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
 import { actorIdsThatChangedTask } from "../actions/actors-that-changed-task.ts";
 import { TEST_HOST } from "../test-app.ts";
@@ -108,6 +109,23 @@ test("DELETE /api/tasks/:id/project answers 404 for a task that does not exist",
   const response = await deleteTaskProject(9999);
 
   expect(response.status).toBe(404);
+});
+
+test("PUT and DELETE /api/tasks/:id/project answer 409 for a subtask", async () => {
+  const supportProjectId = createProject(database, { actorId: ACTOR_ID, name: "support" });
+  const subtaskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Test the export",
+    parentTaskId: invoiceTaskId,
+  });
+
+  const moved = await putTaskProject(subtaskId, { projectId: supportProjectId });
+  const takenOut = await deleteTaskProject(subtaskId);
+
+  expect(moved.status).toBe(409);
+  expect(takenOut.status).toBe(409);
+  const task = await (await get(`/api/tasks/${subtaskId}`)).json();
+  expect(task.project).toMatchObject({ id: billingProjectId });
 });
 
 test("GET /api/projects lists the projects with the number of their active tasks", async () => {

@@ -1,9 +1,11 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getTask, listTasks } from "../../src/actions/task-queries.ts";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import { createApp } from "../../src/app.ts";
 import type { Database } from "../../src/database/client.ts";
+import { tasks } from "../../src/database/schema.ts";
 import { actorIdsThatChangedTask } from "../actions/actors-that-changed-task.ts";
 import { TEST_HOST } from "../test-app.ts";
 import { openTestDatabase } from "../test-database.ts";
@@ -38,6 +40,29 @@ async function patchTask(taskId: number, body: unknown): Promise<Response> {
     headers: { host: TEST_HOST, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+async function putTaskParentTask(taskId: number, body: unknown): Promise<Response> {
+  return app.request(`/api/tasks/${taskId}/parent-task`, {
+    method: "PUT",
+    headers: { host: TEST_HOST, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function deleteTaskParentTask(taskId: number): Promise<Response> {
+  return app.request(`/api/tasks/${taskId}/parent-task`, {
+    method: "DELETE",
+    headers: { host: TEST_HOST },
+  });
+}
+
+function parentTaskIdOf(taskId: number) {
+  return database
+    .select({ parentTaskId: tasks.parentTaskId })
+    .from(tasks)
+    .where(eq(tasks.id, taskId))
+    .get()?.parentTaskId;
 }
 
 async function deleteTask(taskId: number): Promise<Response> {
@@ -289,6 +314,78 @@ test("POST /api/tasks answers 404 for a project that does not exist and 400 for 
   expect(emptyTitle.status).toBe(400);
   expect(otherField.status).toBe(400);
   expect(await (await get("/api/tasks?archived=false")).json()).toHaveLength(2);
+});
+
+test("POST /api/tasks creates a subtask in the project of its parent task", async () => {
+  const response = await postTask({ title: "Test the export", parentTaskId: invoiceTaskId });
+
+  expect(response.status).toBe(201);
+  const { id: subtaskId } = await response.json();
+  expect(parentTaskIdOf(subtaskId)).toBe(invoiceTaskId);
+  expect(getTask(database, { taskId: subtaskId }).project).toMatchObject({ id: billingProjectId });
+});
+
+test("POST /api/tasks answers 404 for a parent task that does not exist and 409 for a subtask", async () => {
+  const subtaskId = createTask(database, {
+    actorId: ACTOR_ID,
+    title: "Test the export",
+    parentTaskId: invoiceTaskId,
+  });
+
+  const unknownParentTask = await postTask({ title: "Send the reminders", parentTaskId: 9999 });
+  const secondLevel = await postTask({ title: "Send the reminders", parentTaskId: subtaskId });
+
+  expect(unknownParentTask.status).toBe(404);
+  expect(secondLevel.status).toBe(409);
+});
+
+test("PUT /api/tasks/:id/parent-task makes the task a subtask in the name of the client actor", async () => {
+  const response = await putTaskParentTask(cleanupTaskId, { parentTaskId: invoiceTaskId });
+
+  expect(response.status).toBe(204);
+  expect(parentTaskIdOf(cleanupTaskId)).toBe(invoiceTaskId);
+  expect(actorIdsThatChangedTask(database, cleanupTaskId)).toContain("client");
+});
+
+test("PUT /api/tasks/:id/parent-task answers 404 for a task that does not exist and 400 without a parent task", async () => {
+  const unknownTask = await putTaskParentTask(9999, { parentTaskId: invoiceTaskId });
+  const unknownParentTask = await putTaskParentTask(invoiceTaskId, { parentTaskId: 9999 });
+  const missingParentTask = await putTaskParentTask(invoiceTaskId, {});
+
+  expect(unknownTask.status).toBe(404);
+  expect(unknownParentTask.status).toBe(404);
+  expect(missingParentTask.status).toBe(400);
+});
+
+test("PUT /api/tasks/:id/parent-task answers 409 for the task itself and for a second level, both ways", async () => {
+  await putTaskParentTask(cleanupTaskId, { parentTaskId: invoiceTaskId });
+  const otherTaskId = createTask(database, { actorId: ACTOR_ID, title: "Send the reminders" });
+
+  const itself = await putTaskParentTask(otherTaskId, { parentTaskId: otherTaskId });
+  const underSubtask = await putTaskParentTask(otherTaskId, { parentTaskId: cleanupTaskId });
+  const withSubtasks = await putTaskParentTask(invoiceTaskId, { parentTaskId: otherTaskId });
+
+  expect(itself.status).toBe(409);
+  expect(underSubtask.status).toBe(409);
+  expect(withSubtasks.status).toBe(409);
+  expect(parentTaskIdOf(otherTaskId)).toBeNull();
+  expect(parentTaskIdOf(invoiceTaskId)).toBeNull();
+});
+
+test("DELETE /api/tasks/:id/parent-task takes the subtask out of its parent task in the name of the client actor", async () => {
+  await putTaskParentTask(cleanupTaskId, { parentTaskId: invoiceTaskId });
+
+  const response = await deleteTaskParentTask(cleanupTaskId);
+
+  expect(response.status).toBe(204);
+  expect(parentTaskIdOf(cleanupTaskId)).toBeNull();
+  expect(actorIdsThatChangedTask(database, cleanupTaskId)).toContain("client");
+});
+
+test("DELETE /api/tasks/:id/parent-task answers 404 for a task that does not exist", async () => {
+  const response = await deleteTaskParentTask(9999);
+
+  expect(response.status).toBe(404);
 });
 
 test("PATCH /api/tasks/:id changes the status in the name of the client actor", async () => {

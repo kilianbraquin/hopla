@@ -14,6 +14,40 @@ export class TaskNotFoundError extends ActionError {
   }
 }
 
+export class TaskIsItsOwnParentError extends ActionError {
+  constructor(taskId: number) {
+    super(`Task ${taskId} cannot be its own parent task`);
+    this.name = "TaskIsItsOwnParentError";
+  }
+}
+
+export class ParentTaskIsSubtaskError extends ActionError {
+  constructor(taskId: number, parentTaskId: number) {
+    super(
+      `Task ${taskId} cannot have subtasks, as it is a subtask of task ${parentTaskId}: take it out of its parent task first, or choose task ${parentTaskId} as the parent task`,
+    );
+    this.name = "ParentTaskIsSubtaskError";
+  }
+}
+
+export class TaskHasSubtasksError extends ActionError {
+  constructor(taskId: number) {
+    super(
+      `Task ${taskId} cannot have a parent task, as it has subtasks: take them out of it first`,
+    );
+    this.name = "TaskHasSubtasksError";
+  }
+}
+
+export class SubtaskProjectError extends ActionError {
+  constructor(taskId: number, parentTaskId: number) {
+    super(
+      `Task ${taskId} stays in the project of its parent task ${parentTaskId}: take it out of its parent task first, or change the project of task ${parentTaskId}, which moves all its subtasks`,
+    );
+    this.name = "SubtaskProjectError";
+  }
+}
+
 export class LinkNotFoundError extends ActionError {
   constructor(taskId: number, url: string) {
     super(`Task ${taskId} has no link ${url}`);
