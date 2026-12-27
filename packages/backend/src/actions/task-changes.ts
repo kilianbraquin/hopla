@@ -11,8 +11,12 @@ export function moveTaskModificationDate(
   transaction.update(tasks).set({ updatedAt: modifiedAt }).where(eq(tasks.id, taskId)).run();
 }
 
-export function recordTaskChange(transaction: Transaction, taskId: number, actorId: string): void {
-  const changedAt = new Date();
+export function recordTaskChange(
+  transaction: Transaction,
+  taskId: number,
+  actorId: string,
+  changedAt = new Date(),
+): void {
   moveTaskModificationDate(transaction, taskId, changedAt);
   registerTaskActorWithChange(transaction, taskId, actorId, changedAt);
 }

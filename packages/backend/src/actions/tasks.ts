@@ -15,6 +15,7 @@ import {
 } from "./schemas.ts";
 import { attachTag } from "./tags.ts";
 import { registerTaskActorWithChange } from "./task-actors.ts";
+import { recordTaskChange } from "./task-changes.ts";
 
 const TASK_FIELDS = ["title", "description", "status"] as const;
 
@@ -99,10 +100,10 @@ export function updateTask(database: Database, input: z.input<typeof updateTaskI
     const archivedAt = newStatus === task.status ? task.archivedAt : archivedAtOfNewStatus;
     transaction
       .update(tasks)
-      .set({ ...changes, updatedAt: changedAt, archivedAt })
+      .set({ ...changes, archivedAt })
       .where(eq(tasks.id, taskId))
       .run();
-    registerTaskActorWithChange(transaction, taskId, actorId, changedAt);
+    recordTaskChange(transaction, taskId, actorId, changedAt);
   });
 }
 

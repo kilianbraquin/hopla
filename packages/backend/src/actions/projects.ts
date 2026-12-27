@@ -18,6 +18,20 @@ import { recordTaskChange } from "./task-changes.ts";
 
 type TaskProject = { id: number; projectId: number | null };
 
+function changeTaskProject(
+  transaction: Transaction,
+  actorId: string,
+  task: TaskProject,
+  projectId: number | null,
+): void {
+  if (task.projectId === projectId) {
+    return;
+  }
+
+  transaction.update(tasks).set({ projectId }).where(eq(tasks.id, task.id)).run();
+  recordTaskChange(transaction, task.id, actorId);
+}
+
 export function attachProject(
   transaction: Transaction,
   actorId: string,
@@ -25,12 +39,7 @@ export function attachProject(
   projectId: number,
 ): void {
   requireProject(transaction, projectId);
-  if (task.projectId === projectId) {
-    return;
-  }
-
-  transaction.update(tasks).set({ projectId }).where(eq(tasks.id, task.id)).run();
-  recordTaskChange(transaction, task.id, actorId);
+  changeTaskProject(transaction, actorId, task, projectId);
 }
 
 function orderedProjectIds(transaction: Transaction): number[] {
@@ -218,11 +227,6 @@ export function unassignProject(
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
     const task = requireTask(transaction, taskId);
-    if (task.projectId === null) {
-      return;
-    }
-
-    transaction.update(tasks).set({ projectId: null }).where(eq(tasks.id, taskId)).run();
-    recordTaskChange(transaction, taskId, actorId);
+    changeTaskProject(transaction, actorId, task, null);
   });
 }
