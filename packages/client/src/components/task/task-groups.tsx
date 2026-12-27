@@ -42,11 +42,11 @@ function ProjectHeader({ project }: { project: Project | null }) {
 
 export function groupTasksByProject(tasks: TaskSummary[], projects: Project[]): TaskGroup[] {
   // The tasks without a project have a header once there is a project to tell them from.
-  const hasHeaders = projects.length > 0;
+  const hasProjects = projects.length > 0;
   return [null, ...projects]
     .map((project) => ({
       key: getProjectValue(project?.id ?? null),
-      header: hasHeaders ? <ProjectHeader project={project} /> : null,
+      header: hasProjects ? <ProjectHeader project={project} /> : null,
       tasks: tasks.filter((task) => task.project?.id === project?.id),
     }))
     .filter((group) => group.tasks.length > 0);
