@@ -31,14 +31,12 @@ function listProjectsWithParentTasksAndWorkingDirectories(database: Database) {
   const { workingDirectoriesByProjectId } = getSettings(database);
 
   return listProjects(database).map((project) => {
-    const parentTasks = parentTasksByProjectId.get(project.id) ?? [];
+    const parentTasks = parentTasksByProjectId.get(project.id);
     const workingDirectories = workingDirectoriesByProjectId[project.id] ?? [];
     return {
       ...project,
       ...(workingDirectories.length > 0 && { workingDirectories }),
-      ...(parentTasks.length > 0 && {
-        parentTasks: parentTasks.map(({ id, title, status }) => ({ id, title, status })),
-      }),
+      parentTasks: parentTasks?.map(({ id, title, status }) => ({ id, title, status })),
     };
   });
 }

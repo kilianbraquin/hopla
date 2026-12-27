@@ -6,8 +6,12 @@ import { SettingsSection, SettingsSurface } from "@/components/settings/settings
 import { WorkingDirectoryPopover } from "@/components/settings/settings-working-directory-picker";
 import { INTERACTIVE_ITEM_SENSORS, SortableProvider } from "@/components/sortable-provider";
 import type { Project } from "@/lib/api";
-import { useSettings, useUpdateSettings } from "@/lib/settings";
-import { useAbbreviatedPath, useWorkingDirectoryName } from "@/lib/working-directories";
+import { useUpdateSettings } from "@/lib/settings";
+import {
+  useAbbreviatedPath,
+  useProjectWorkingDirectories,
+  useWorkingDirectoryName,
+} from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
 const WORKING_DIRECTORY_ROW_BOX_CLASS_NAME =
@@ -70,13 +74,8 @@ function WorkingDirectoryItem({
 }
 
 export function ProjectWorkingDirectories({ projectId }: { projectId: Project["id"] }) {
-  const workingDirectoriesByProjectId = useSettings()?.workingDirectoriesByProjectId;
+  const workingDirectories = useProjectWorkingDirectories(projectId);
   const updateSettings = useUpdateSettings();
-
-  if (workingDirectoriesByProjectId === undefined) {
-    return null;
-  }
-  const workingDirectories = workingDirectoriesByProjectId[projectId] ?? [];
 
   function saveWorkingDirectories(newWorkingDirectories: string[]) {
     updateSettings.mutate({
