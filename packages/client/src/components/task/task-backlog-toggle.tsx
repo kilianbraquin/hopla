@@ -17,15 +17,7 @@ export function TaskBacklogToggle({
   isBacklogListed: boolean;
   onToggle: () => void;
 }) {
-  useHotkey(
-    BACKLOG_HOTKEY,
-    () => {
-      if (!isDialogOpen()) {
-        onToggle();
-      }
-    },
-    { requireReset: true },
-  );
+  useHotkey(BACKLOG_HOTKEY, onToggle, { enabled: () => !isDialogOpen(), requireReset: true });
 
   const Icon = isBacklogListed ? IconEye : IconEyeOff;
   const actionLabel = isBacklogListed ? m.backlog_hide() : m.backlog_show();

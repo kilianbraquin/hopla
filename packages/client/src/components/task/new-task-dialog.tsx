@@ -167,11 +167,7 @@ export function NewTaskDialog({
 }) {
   const [, setSearchParams] = useSearchParams();
 
-  useHotkey(NEW_TASK_HOTKEY, () => {
-    if (!isDialogOpen()) {
-      onOpenChange(true);
-    }
-  });
+  useHotkey(NEW_TASK_HOTKEY, () => onOpenChange(true), { enabled: () => !isDialogOpen() });
 
   function closeAndSelectTask(createdTaskId: number) {
     onOpenChange(false);
