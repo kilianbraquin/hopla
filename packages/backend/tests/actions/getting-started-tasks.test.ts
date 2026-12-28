@@ -27,13 +27,16 @@ function listTitles(): string[] {
   return listTasks(database, { sorting: "status" }).map((task) => task.title);
 }
 
-test("a new database gets the getting started tasks, the setup of the agent first and the optional ones in BACKLOG", () => {
+test("a new database gets the getting started tasks, numbered in the order they are listed, with the optional ones in BACKLOG", () => {
   createEnglishTasks();
 
   expect(listTasks(database, { sorting: "status" })).toMatchObject([
-    { title: "Connect your coding agent and choose its workflow", status: "NEXT" },
-    { title: "Enable Claude Code, Jira and GitHub", status: "BACKLOG" },
-    { title: "Install Hopla as an application", status: "BACKLOG" },
+    { id: 1, title: "Connect your coding agent", status: "NEXT" },
+    { id: 2, title: "Connect the tools you use", status: "BACKLOG" },
+    { id: 3, title: "Install Hopla as an application (optional)", status: "BACKLOG" },
+  ]);
+  expect(listTasks(database, { sorting: "creationDate" }).map((task) => task.id)).toEqual([
+    1, 2, 3,
   ]);
 });
 
@@ -45,9 +48,9 @@ test("the getting started tasks are written in the language asked for", () => {
   });
 
   expect(listTitles()).toEqual([
-    "Connecter votre agent de code et choisir son workflow",
-    "Activer Claude Code, Jira et GitHub",
-    "Installer Hopla comme application",
+    "Connecter votre agent de code",
+    "Brancher les outils que vous utilisez",
+    "Installer Hopla comme application (facultatif)",
   ]);
 });
 

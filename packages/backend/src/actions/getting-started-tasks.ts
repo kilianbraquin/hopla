@@ -37,17 +37,31 @@ export function createGettingStartedTasks(
       return;
     }
 
-    // A list shows the last created task first among the ones of a status.
-    insertTask(transaction, actorId, { ...applicationInstallation, status: "BACKLOG" });
-    insertTask(transaction, actorId, { ...integrations, status: "BACKLOG" });
-    const taskId = insertTask(transaction, actorId, {
-      title: agentSetup.title,
-      status: "NEXT",
-    });
+    // Every sorting by date shows the last created task first: the tasks are numbered in the order
+    // of the list, so each one is dated before the previous one.
+    const firstTaskTimestamp = Date.now();
+    const agentSetupTaskId = insertTask(
+      transaction,
+      actorId,
+      { title: agentSetup.title, status: "NEXT" },
+      new Date(firstTaskTimestamp),
+    );
     transaction
       .update(tasks)
-      .set({ description: agentSetup.describe({ taskId, mcpServerUrl }) })
-      .where(eq(tasks.id, taskId))
+      .set({ description: agentSetup.describe({ taskId: agentSetupTaskId, mcpServerUrl }) })
+      .where(eq(tasks.id, agentSetupTaskId))
       .run();
+    insertTask(
+      transaction,
+      actorId,
+      { ...integrations, status: "BACKLOG" },
+      new Date(firstTaskTimestamp - 1),
+    );
+    insertTask(
+      transaction,
+      actorId,
+      { ...applicationInstallation, status: "BACKLOG" },
+      new Date(firstTaskTimestamp - 2),
+    );
   });
 }
