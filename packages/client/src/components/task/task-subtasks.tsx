@@ -6,11 +6,8 @@ import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pi
 import { TaskRows } from "@/components/task/task-rows";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
-import { Button } from "@/components/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
-import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 const ROW_BUTTON_CLASS_NAME =
@@ -19,22 +16,19 @@ const ROW_BUTTON_CLASS_NAME =
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
     <TaskPickerPopover>
-      <Tooltip>
-        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={m.subtask_add()}
-              className="-mr-2 ml-auto text-muted-foreground"
-            >
-              <IconPlus aria-hidden />
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
-        <TooltipContent>{m.subtask_add()}</TooltipContent>
-      </Tooltip>
-      <TaskPickerPopoverContent align="end" aria-label={m.subtask_add()}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            ROW_BUTTON_CLASS_NAME,
+            "data-[state=open]:bg-muted data-[state=open]:text-foreground",
+          )}
+        >
+          <IconPlus className="size-4" aria-hidden />
+          {m.subtask_add()}
+        </button>
+      </PopoverTrigger>
+      <TaskPickerPopoverContent align="start" aria-label={m.subtask_add()}>
         <TaskSubtaskPicker task={task} />
       </TaskPickerPopoverContent>
     </TaskPickerPopover>
@@ -55,9 +49,9 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
           {m.label_subtasks()}
         </h2>
         <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
-        <AddSubtaskButton task={task} />
       </div>
       {activeSubtasks.length > 0 && <TaskRows tasks={activeSubtasks} areSubtasksOfSelectedTask />}
+      <AddSubtaskButton task={task} />
       {archivedSubtasks.length > 0 && (
         <button
           type="button"
