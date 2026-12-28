@@ -71,6 +71,19 @@ function listAgentTaskSummaries(
   return taskSummaries.map((task) => ({ ...task, description: descriptionByTaskId.get(task.id) }));
 }
 
+function toAgentSubtasks(subtasks: TaskSummary[]) {
+  return subtasks.map(({ id, title, status }) => ({ id, title, status }));
+}
+
+// The action registers nobody, unlike the tool: a session that reads a subtask does not work on its
+// parent task.
+function getAgentParentTask(database: Database, parentTaskId: number) {
+  const { id, title, status, description, links, subtasks } = getTask(database, {
+    taskId: parentTaskId,
+  });
+  return { id, title, status, description, links, subtasks: toAgentSubtasks(subtasks) };
+}
+
 export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "createTask",
@@ -90,7 +103,7 @@ export const taskTools: ToolRegistration[] = [
   defineTool({
     name: "getTask",
     description:
-      "Read a task: its fields, description, links, project and tags, with its parent task when it is a subtask, or with the id, the title and the status of its subtasks, archived ones included, when it is a parent task. The actor reading it joins the actors of the task.",
+      "Read a task: its fields, description, links, project and tags, with the id, the title and the status of its subtasks, archived ones included, when it is a parent task, or with its parent task when it is a subtask: the id, title, status, description and links of the parent task, and its subtasks, among which the task read. The actor reading it joins the actors of the task, not the ones of its parent task.",
     inputSchema: registerTaskActorInput,
     // Registering who reads a task changes nothing of the task: the tool is still a read.
     annotations: READ_ONLY,
@@ -109,9 +122,10 @@ export const taskTools: ToolRegistration[] = [
       return {
         ...toAgentTaskSummary(taskSummary),
         description,
-        ...(subtasks.length === 0
+        ...(taskSummary.parentTask === null
           ? {}
-          : { subtasks: subtasks.map(({ id, title, status }) => ({ id, title, status })) }),
+          : { parentTask: getAgentParentTask(database, taskSummary.parentTask.id) }),
+        ...(subtasks.length === 0 ? {} : { subtasks: toAgentSubtasks(subtasks) }),
       };
     },
   }),
