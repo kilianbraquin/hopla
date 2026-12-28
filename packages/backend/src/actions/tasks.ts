@@ -28,8 +28,8 @@ export function insertTask(
   transaction: Transaction,
   actorId: string,
   fields: Pick<typeof tasks.$inferInsert, (typeof TASK_FIELDS)[number]>,
+  createdAt = new Date(),
 ): number {
-  const createdAt = new Date();
   const task = transaction
     .insert(tasks)
     .values({

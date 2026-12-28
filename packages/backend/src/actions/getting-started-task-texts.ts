@@ -18,74 +18,86 @@ type GettingStartedTaskTexts = {
 export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingStartedTaskTexts> = {
   en: {
     agentSetup: {
-      title: "Connect your coding agent and choose its workflow",
+      title: "Connect your coding agent",
       describe: ({
         taskId,
         mcpServerUrl,
-      }) => `Once connected to Hopla, your agent can create your tasks and keep them up to date while it works. To connect it, send it this message:
+      }) => `Hopla is your to-do list: everything you have to do, in one place. Your coding agent can fill it in and keep it up to date while it works. To connect it, send it two messages.
+
+**1. Connect it to Hopla** by sending it this message:
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.en.connection(mcpServerUrl)}
 \`\`\`
 
-Then choose how it tracks your work: when to create a task, what to write in it, who archives it. It proposes a whole workflow, which you accept or adjust and which it saves in its instructions, then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
+**2. Choose how it tracks your work** by sending it this one, in a new session:
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.en.workflow}, then mark the task Hopla#${taskId} as done
-\`\`\``,
+\`\`\`
+
+It will suggest simple rules: when to create a task, what to write in it, who archives it. Keep them as they are or adjust them, then it will help you create your first projects.
+
+You can find these messages again in the settings, in the [Coding agent](/settings/coding-agent) tab.`,
     },
     integrations: {
-      title: "Enable Claude Code, Jira and GitHub",
-      description: `Enable the integrations of the tools you use:
+      title: "Connect the tools you use",
+      description: `Hopla is more useful once connected to your tools. Nothing is required: enable only what you need, from the [Integrations](/settings/integrations) page.
 
-- [Claude Code](/settings/integrations/claude-code): open a session from a task that is in a project
-- [Jira](/settings/integrations/jira): follow your tickets, and find the ones assigned to you in the inbox
-- [GitHub](/settings/integrations/github): follow your pull requests, and find the ones to review in the inbox`,
+- **Claude Code**: open a session right from a task, in the Claude Desktop app
+- **Jira**: follow the status and the comments of your tickets, and find the ones assigned to you
+- **GitHub**: follow the status, the comments and the CI of your pull requests, and find the ones you have to review`,
     },
     applicationInstallation: {
-      title: "Install Hopla as an application",
-      description: `Hopla opens in its own window, with its icon in the Dock, rather than in a tab among the others
+      title: "Install Hopla as an application (optional)",
+      description: `Hopla works very well in a browser tab: if that suits you, simply delete this task. If you would rather give it its own window, with its icon in the Dock, install it:
 
-- Chrome or Edge: the install icon in the address bar
-- Safari: File > Add to Dock
+- **Chrome or Edge**: click the install icon in the address bar
+- **Safari**: choose File > Add to Dock
 
-Firefox cannot install it`,
+**Note:** Firefox cannot install Hopla as an application`,
     },
   },
   fr: {
     agentSetup: {
-      title: "Connecter votre agent de code et choisir son workflow",
+      title: "Connecter votre agent de code",
       describe: ({
         taskId,
         mcpServerUrl,
-      }) => `Une fois connecté à Hopla, votre agent peut créer vos tâches et les tenir à jour pendant qu'il travaille. Pour le connecter, envoyez-lui ce message :
+      }) => `Hopla est votre liste de tâches : tout ce que vous avez à faire, au même endroit. Votre agent de code peut la remplir et la tenir à jour pendant qu'il travaille. Pour le connecter, envoyez-lui deux messages.
+
+**1. Connectez-le à Hopla** en lui envoyant ce message :
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.fr.connection(mcpServerUrl)}
 \`\`\`
 
-Choisissez ensuite comment il suit votre travail : quand créer une tâche, quoi y écrire, qui l'archive. Il vous propose un workflow complet, que vous acceptez ou ajustez et qu'il enregistre dans ses instructions, puis de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
+**2. Choisissez comment il suit votre travail** en lui envoyant celui-ci, dans une nouvelle session :
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.fr.workflow}, puis marque la tâche Hopla#${taskId} comme terminée
-\`\`\``,
+\`\`\`
+
+Il vous proposera des règles simples : quand créer une tâche, quoi y écrire, qui l'archive. Gardez-les telles quelles ou ajustez-les, puis il vous aidera à créer vos premiers projets.
+
+Vous retrouverez ces messages dans les réglages, onglet [Agent de code](/settings/coding-agent).`,
     },
     integrations: {
-      title: "Activer Claude Code, Jira et GitHub",
-      description: `Activez les intégrations des outils que vous utilisez :
+      title: "Brancher les outils que vous utilisez",
+      description: `Hopla est plus utile une fois relié à vos outils. Rien d'obligatoire : activez seulement ce qui vous sert, depuis la page [Intégrations](/settings/integrations).
 
-- [Claude Code](/settings/integrations/claude-code) : ouvrir une session depuis une tâche rangée dans un projet
-- [Jira](/settings/integrations/jira) : suivre vos tickets, et retrouver dans « À traiter » ceux qui vous sont assignés
-- [GitHub](/settings/integrations/github) : suivre vos pull requests, et retrouver dans « À traiter » celles à relire`,
+- **Claude Code** : ouvrez une session directement depuis une tâche, dans l'application Claude Desktop
+- **Jira** : suivez le statut et les commentaires de vos tickets, et retrouvez ceux qui vous sont assignés
+- **GitHub** : suivez le statut, les commentaires et la CI de vos pull requests, et retrouvez celles que vous devez relire`,
     },
     applicationInstallation: {
-      title: "Installer Hopla comme application",
-      description: `Hopla s'ouvre dans sa propre fenêtre, avec son icône dans le Dock, plutôt que dans un onglet parmi les autres
+      title: "Installer Hopla comme application (facultatif)",
+      description: `Hopla fonctionne très bien dans un onglet de votre navigateur : si cela vous convient, supprimez simplement cette tâche. Si vous préférez lui donner sa propre fenêtre, avec son icône dans le Dock, installez-le :
 
-- Chrome ou Edge : l'icône d'installation dans la barre d'adresse
-- Safari : Fichier > Ajouter au Dock
+- **Chrome ou Edge** : cliquez sur l'icône d'installation dans la barre d'adresse
+- **Safari** : choisissez Fichier > Ajouter au Dock
 
-Firefox ne permet pas de l'installer`,
+**Note :** Firefox ne peut pas installer Hopla comme application`,
     },
   },
 };

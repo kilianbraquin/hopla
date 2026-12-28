@@ -93,7 +93,7 @@ The integrations are optional and disabled at first: enable the ones you want in
 
 | Integration | What it adds                                                                                                                             | What it needs                                                          |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Claude Code | Opens a Claude Code session from a task, in a working directory of its project                                                           | The Claude desktop application                                         |
+| Claude Code | Opens a Claude Code session from a task, in a working directory of its project                                                           | The Claude Desktop application                                         |
 | GitHub      | Shows on a task what changed on its pull requests (status, comments, checks), and suggests in the inbox the ones you are asked to review | The [`gh` CLI](https://cli.github.com), signed in with `gh auth login` |
 | Jira        | Shows on a task what changed on its issues (status, comments), and suggests in the inbox the ones assigned to you                        | A Jira API token, which the settings help you to create                |
 
