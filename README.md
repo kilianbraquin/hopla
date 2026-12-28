@@ -68,7 +68,7 @@ Hopla does not decide when your agent tracks a piece of work, what it writes in 
 Set up my Hopla workflow
 ```
 
-The agent proposes a whole workflow, which you accept as it is or adjust, then writes it to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Send the message again to revise it, or edit the file by hand.
+The agent proposes a whole workflow, which you accept as it is or adjust, then writes it to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. When Hopla has no project yet, it then asks what you are working on and offers to create your first projects and tasks. Send the message again to revise your workflow, or edit the file by hand.
 
 With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then send it the same message in a new session: it writes your workflow to its own instructions. The Coding agent tab of the settings gives both messages to send to any agent.
 
