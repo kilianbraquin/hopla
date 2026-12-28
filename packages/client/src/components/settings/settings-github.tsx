@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   ConnectionDot,
   ConnectionFailureMessage,
@@ -11,7 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubConnection } from "@/lib/api";
 import { useGithubConnection } from "@/lib/github-connection";
-import { useSynchronizationMutation } from "@/lib/synchronization";
+import { useInbox } from "@/lib/inbox";
+import { listSynchronizationFailures, useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
 type ConnectionFailure = Exclude<GithubConnection["status"], "connected">;
@@ -42,16 +44,25 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
   );
 }
 
-function GithubConnectionOption() {
-  const { data: connection, error, isFetching, refetch } = useGithubConnection();
+// GitHub is connected from gh, outside of the client: the connection is only seen to work again when
+// it is read, and the inbox would tell the failure until the next synchronization.
+function useSynchronizationOnceReconnected(connection: GithubConnection | undefined) {
   const { mutate: synchronize } = useSynchronizationMutation();
+  const synchronization = useInbox()?.synchronization ?? null;
+  const isConnected = connection?.status === "connected";
+  const hasSynchronizationFailed =
+    listSynchronizationFailures(synchronization, ["github"]).length > 0;
 
-  async function checkConnection() {
-    const { data: checkedConnection } = await refetch();
-    if (checkedConnection?.status === "connected") {
+  useEffect(() => {
+    if (isConnected && hasSynchronizationFailed) {
       synchronize();
     }
-  }
+  }, [isConnected, hasSynchronizationFailed, synchronize]);
+}
+
+function GithubConnectionOption() {
+  const { data: connection, error, isFetching, refetch } = useGithubConnection();
+  useSynchronizationOnceReconnected(connection);
 
   const loadFailureMessage = (
     <p className="min-w-0 flex-1 text-destructive">
@@ -67,7 +78,7 @@ function GithubConnectionOption() {
     <>
       {error === null ? <ConnectionSummary connection={connection} /> : loadFailureMessage}
       {!isConnected && (
-        <Button variant="outline" size="sm" disabled={isFetching} onClick={checkConnection}>
+        <Button variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()}>
           {m.integration_github_connection_check()}
         </Button>
       )}
@@ -77,6 +88,7 @@ function GithubConnectionOption() {
 
 function GithubState() {
   const { data: connection, error, isPending } = useGithubConnection();
+  useSynchronizationOnceReconnected(connection);
   const isConnected = error === null && connection?.status === "connected";
   const isUnreachable = error === null && connection?.status === "unreachable";
   return (
