@@ -1,6 +1,6 @@
 import { IconArrowsLeftRight, IconFolders, IconHistory, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { TagIcon } from "@/components/tag-icon";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
 import {
@@ -183,28 +183,35 @@ function TaskMenuItems({
 // holds share this one, which shows the task it was opened on.
 export function TaskContextMenu({
   targetTask,
+  open,
   onOpenChange,
   children,
 }: {
   targetTask: MenuTask | undefined;
+  open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
+  // The menu still shows its task while it closes, once the rows no longer hold it.
+  const [lastTargetTask, setLastTargetTask] = useState(targetTask);
+  if (targetTask !== undefined && targetTask !== lastTargetTask) {
+    setLastTargetTask(targetTask);
+  }
   const deletion = useDialogSubject<MenuTask>();
   const parentTaskChoice = useDialogSubject<MenuTask>();
   const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
 
   return (
     <>
-      <ContextMenu onOpenChange={onOpenChange}>
+      <ContextMenu open={open} onOpenChange={onOpenChange}>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent className="max-w-72">
-          {targetTask !== undefined && (
+          {lastTargetTask !== undefined && (
             <TaskMenuItems
-              task={targetTask}
+              task={lastTargetTask}
               onSubtaskProjectChange={subtaskProjectChange.openFor}
-              onParentTaskChoose={() => parentTaskChoice.openFor(targetTask)}
-              onDelete={() => deletion.openFor(targetTask)}
+              onParentTaskChoose={() => parentTaskChoice.openFor(lastTargetTask)}
+              onDelete={() => deletion.openFor(lastTargetTask)}
             />
           )}
         </ContextMenuContent>

@@ -109,6 +109,10 @@ export function TaskRows({
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const targetTask = tasks.find((task) => task.id === targetTaskId);
+  // An action of the menu can take its task out of the rows, as removing the tag of the page does.
+  if (isMenuOpen && targetTask === undefined) {
+    setIsMenuOpen(false);
+  }
   // Without Jira and GitHub, or until the inbox loads, no task is signaled.
   const inbox = useInbox();
   const [searchParams] = useSearchParams();
@@ -116,7 +120,7 @@ export function TaskRows({
   const viewSearch = withoutSelectedTask(searchParams).toString();
 
   return (
-    <TaskContextMenu targetTask={targetTask} onOpenChange={setIsMenuOpen}>
+    <TaskContextMenu targetTask={targetTask} open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <div role="list">
         {tasks.map((task) => (
           <TaskListItem
