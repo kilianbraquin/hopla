@@ -315,6 +315,54 @@ test("getTask gives the subtasks of a parent task by their id, title and status 
   ]);
 });
 
+test("getTask gives a subtask with the description, the links and the subtasks of its parent task, whose actors the session does not join", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", {
+    actorId,
+    title: "Publish the release",
+    description: "Release the magic link sign-in.",
+    links: ["https://example.com/release"],
+  });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+  await call("createTask", {
+    actorId,
+    title: "Take the screenshots",
+    status: "DONE",
+    parentTaskId: 1,
+  });
+
+  const subtask = await callForJson("getTask", { actorId: "agent-00000002", taskId: 2 });
+
+  expect(subtask).toHaveProperty("parentTask", {
+    id: 1,
+    title: "Publish the release",
+    status: "BACKLOG",
+    description: "Release the magic link sign-in.",
+    links: ["https://example.com/release"],
+    subtasks: [
+      { id: 2, title: "Write the changelog", status: "BACKLOG" },
+      { id: 3, title: "Take the screenshots", status: "DONE" },
+    ],
+  });
+  expect(getTask(database, { taskId: 1 }).actors.map((actor) => actor.id)).toEqual([actorId]);
+});
+
+test("listTasks and findTasks give the parent task of a subtask by its id, title and status alone", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release", description: "In March." });
+  await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
+  const parentTask = { id: 1, title: "Publish the release", status: "BACKLOG" };
+
+  expect(await callForJson("listTasks", { hasSubtasks: false })).toHaveProperty(
+    [0, "parentTask"],
+    parentTask,
+  );
+  expect(await callForJson("findTasks", { query: "changelog" })).toHaveProperty(
+    [0, "parentTask"],
+    parentTask,
+  );
+});
+
 test("listTasks lists the parent tasks, and does not take the filter on the rows of the client", async () => {
   const actorId = "agent-11111111";
   await call("createTask", { actorId, title: "Publish the release" });
