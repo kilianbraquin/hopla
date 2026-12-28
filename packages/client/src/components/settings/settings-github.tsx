@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubConnection } from "@/lib/api";
 import { useGithubConnection } from "@/lib/github-connection";
+import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
 type ConnectionFailure = Exclude<GithubConnection["status"], "connected">;
@@ -43,6 +44,14 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
 
 function GithubConnectionOption() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
+  const { mutate: synchronize } = useSynchronizationMutation();
+
+  async function checkConnection() {
+    const { data: checkedConnection } = await refetch();
+    if (checkedConnection?.status === "connected") {
+      synchronize();
+    }
+  }
 
   const loadFailureMessage = (
     <p className="min-w-0 flex-1 text-destructive">
@@ -58,7 +67,7 @@ function GithubConnectionOption() {
     <>
       {error === null ? <ConnectionSummary connection={connection} /> : loadFailureMessage}
       {!isConnected && (
-        <Button variant="outline" size="sm" disabled={isFetching} onClick={() => refetch()}>
+        <Button variant="outline" size="sm" disabled={isFetching} onClick={checkConnection}>
           {m.integration_github_connection_check()}
         </Button>
       )}
