@@ -13,6 +13,9 @@ import type { TaskDetails } from "@/lib/api";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
+const ROW_BUTTON_CLASS_NAME =
+  "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
+
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
     <TaskPickerPopover>
@@ -59,7 +62,7 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
         <button
           type="button"
           aria-expanded={areArchivedSubtasksShown}
-          className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className={ROW_BUTTON_CLASS_NAME}
           onClick={() => setAreArchivedSubtasksShown(!areArchivedSubtasksShown)}
         >
           <IconChevronRight
