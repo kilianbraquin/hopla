@@ -183,10 +183,12 @@ function TaskMenuItems({
 // holds share this one, which shows the task it was opened on.
 export function TaskContextMenu({
   targetTask,
+  open,
   onOpenChange,
   children,
 }: {
   targetTask: MenuTask | undefined;
+  open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
@@ -196,7 +198,7 @@ export function TaskContextMenu({
 
   return (
     <>
-      <ContextMenu onOpenChange={onOpenChange}>
+      <ContextMenu open={open} onOpenChange={onOpenChange}>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent className="max-w-72">
           {targetTask !== undefined && (
