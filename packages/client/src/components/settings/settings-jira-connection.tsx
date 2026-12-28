@@ -26,6 +26,7 @@ import {
 } from "@/lib/api";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { jiraConnectionQueryOptions, useJiraConnection } from "@/lib/jira-connection";
+import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
 const API_TOKENS_URL = "https://id.atlassian.com/manage-profile/security/api-tokens";
@@ -71,6 +72,7 @@ function ConnectionForm({
   onSaved: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { mutate: synchronize } = useSynchronizationMutation();
   const [site, setSite] = useState(connection?.site ?? "");
   const [email, setEmail] = useState(connection?.email ?? "");
   const [apiToken, setApiToken] = useState("");
@@ -84,6 +86,7 @@ function ConnectionForm({
           email,
           status,
         });
+        synchronize();
         onSaved();
       }
     },

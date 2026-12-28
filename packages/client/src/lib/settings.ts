@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { toast } from "sonner";
 import { fetchSettings, type IntegrationId, type Settings, updateSettings } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
 const settingsQueryOptions = queryOptions({
@@ -41,6 +42,7 @@ function applyChangedSettings(settings: Settings, changedSettings: Partial<Setti
 
 export function useUpdateSettings() {
   const queryClient = useQueryClient();
+  const { mutate: synchronize } = useSynchronizationMutation();
   return useMutation({
     mutationFn: updateSettings,
     onMutate: async (changedSettings) => {
@@ -50,6 +52,13 @@ export function useUpdateSettings() {
         settings === undefined ? undefined : applyChangedSettings(settings, changedSettings),
       );
       return previousSettings;
+    },
+    onSuccess: (_nothing, { enabledIntegrations }) => {
+      // The inbox would tell what the last synchronization read before the change, such as a
+      // failure fixed since, until the next one.
+      if (enabledIntegrations !== undefined) {
+        synchronize();
+      }
     },
     onError: (_error, _changedSettings, previousSettings) => {
       queryClient.setQueryData(settingsQueryOptions.queryKey, previousSettings);
