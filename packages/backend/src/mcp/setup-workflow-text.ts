@@ -5,9 +5,8 @@ A workflow is the rules you follow to track the user's work in Hopla: when a pie
 Lead the exchange your own way, as long as you:
 
 - start from the rules the user already has;
-- show the user every rule you would write, change or remove, and wait for them to agree before you write anything;
-- write it in the right place, without touching the rest of the file;
-- show the user every project and task you would create, and wait for them to agree before you create any.
+- show the user every rule you would write, change or remove, and every project and task you would create, and wait for them to agree before you write or create anything;
+- write the workflow in the right place, without touching the rest of the file.
 
 ## Before you propose
 
@@ -110,18 +109,18 @@ Show the rules you would remove from elsewhere with the workflow. When the user 
 
 ## First projects and tasks
 
-Once the exchange about the workflow is over, even if nothing was written, call listProjects. If it returns a project, stop there and do not mention this part. Otherwise, offer to create the user's first projects and the tasks of their current work, which they can decline, and ask what they are working on at the moment, whether it is code or not. Look for nothing in their repositories or their tools before they answer: work that has no repository would be missed.
+Once the exchange about the workflow is over, even if nothing was written, call listProjects. If it returns a project, stop there without mentioning this part. Otherwise, call listTasks once, so that you propose no task that already exists, then offer to create the user's first projects and the tasks of their current work, and ask what they are working on, whether it is code or not. Look for nothing in their repositories or their tools before they answer: work that has no repository would be missed.
 
 From their answer, show in a single list:
 
-- the projects, each with a description that tells which work belongs to it, as you will choose the project of a task from it. A project needs no repository: do not ask for one;
-- the tasks of each project, written as the workflow asks. Everything the user names is a task, started or not: IN_PROGRESS when the work has started, and the status the workflow gives to a task for later otherwise.
+- the projects, each with a description that tells which work belongs to it. A project needs no repository: do not ask for one;
+- the tasks of each project, written as the workflow asks. Everything the user names is a task: IN_PROGRESS when the work has started, otherwise the status the workflow gives to a task for later.
 
-In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose:
+In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its inbox suggests the tickets assigned to the user and the reviews asked of them, but not their own pull requests.
 
-- Look for the work that has started (open pull requests, recent branches that are not merged) and for the reviews asked of them. Leave out the tickets assigned to them that have not started: the inbox of Hopla suggests them once its Jira integration is enabled.
+- Look for the work that has started (open pull requests, recent branches that are not merged) and for the reviews asked of them. Leave out the assigned tickets that have not started, which the inbox suggests.
 - Make one task of the ticket, the branch and the pull requests of one piece of work.
-- When you find more than the user can check at a glance, do not list it all as tasks to create: tell how many you found in each source, and ask which ones to keep. Tell them that the inbox suggests the reviews asked of them once the GitHub integration is enabled, but not their own pull requests.
+- When you find more than the user can check at a glance, tell how many you found in each source and ask which ones to keep, instead of listing them all. Tell them which of the others the inbox suggests.
 - Show only what this adds to the list or changes in it, with the working directories of the projects that have a repository.
 
-Once they agree to the list, search for the tasks that already exist, then create the projects, add their working directories, and create the tasks with their links: the inbox does not suggest a page that a task has a link to. Then tell the user what you created. If you added working directories and you are Claude Code, tell them to enable the Claude Code integration in the settings of Hopla, to open a session in them from a task.`;
+Once they agree to the list, create the projects, add their working directories, and create the tasks with their links, so that the inbox does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
