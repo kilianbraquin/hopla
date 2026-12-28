@@ -39,7 +39,7 @@ If the connection works, this task moves to the archive`,
     },
     workflowChoice: {
       title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. Your agent proposes a whole workflow, which you accept or adjust, then saves it in its instructions. To start, send it this message, in a new session:
+      description: `When to create a task, what to write in it, who archives it: you decide. Your agent proposes a whole workflow, which you accept or adjust, then saves it in its instructions. It then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.en.workflow}
@@ -87,7 +87,7 @@ Si la connexion fonctionne, cette tâche part dans les archives`,
     },
     workflowChoice: {
       title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous propose un workflow complet, que vous acceptez ou ajustez, puis l'enregistre dans ses instructions. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
+      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous propose un workflow complet, que vous acceptez ou ajustez, puis l'enregistre dans ses instructions. Il vous propose ensuite de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.fr.workflow}
