@@ -5,7 +5,7 @@ A workflow is the rules you follow to track the user's work in Hopla: when a pie
 Lead the exchange your own way, as long as you:
 
 - start from the rules the user already has;
-- show the whole text and wait for the user to agree before you write anything;
+- show the user every rule you would write, change or remove, and wait for them to agree before you write anything;
 - write it in the right place, without touching the rest of the file.
 
 ## Before you propose
@@ -105,4 +105,4 @@ Ask what they want to take from it or to change. They may have refused some of i
 
 In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else. In another agent, a section named Hopla in the file of its user instructions, whose other sections you leave untouched. In both cases, remove from the user's instructions the rules you moved, and no other.
 
-Show the rules you would remove from elsewhere with the workflow, and show the whole text again after each change the user asks for. Once they agree to the text as you showed it, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
+Show the rules you would remove from elsewhere with the workflow. When the user asks for a change, show only the rules it changes, before and after, with the other rules it makes you adapt, add or remove, and show the whole text again only if they ask for it. Once they agree to what you showed, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
