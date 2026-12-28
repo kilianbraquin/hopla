@@ -1,4 +1,7 @@
-import { beforeEach, expect, test } from "vitest";
+import { chmod, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { updateSettings } from "../../src/actions/settings.ts";
 import type { Database } from "../../src/database/client.ts";
 import type { Repository, RepositorySource } from "../../src/integrations/repository-source.ts";
@@ -76,6 +79,26 @@ test("readMachineRepositories leaves out a worktree and a clone that was deleted
   );
 
   expect(repositories).toEqual([{ name: "sam/player", path: "/Users/sam/Repos/player" }]);
+});
+
+test("readMachineRepositories leaves out a clone in a folder it cannot read and keeps the others", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "hopla-repositories-"));
+  const player = { name: "sam/player", path: join(directory, "player") };
+  const unreadableDirectory = join(directory, "unreadable");
+  const landing = { name: "sam/landing", path: join(unreadableDirectory, "landing") };
+  onTestFinished(async () => {
+    await chmod(unreadableDirectory, 0o700);
+    await rm(directory, { recursive: true });
+  });
+  await mkdir(join(player.path, ".git"), { recursive: true });
+  await mkdir(join(landing.path, ".git"), { recursive: true });
+  await chmod(unreadableDirectory, 0o000);
+
+  const { repositories } = await readMachineRepositories(database, [
+    claudeCodeSource([landing, player]),
+  ]);
+
+  expect(repositories).toEqual([player]);
 });
 
 test("readMachineRepositories returns a path several sources know once, as the first one names it", async () => {

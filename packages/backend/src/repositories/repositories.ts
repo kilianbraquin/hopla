@@ -13,6 +13,9 @@ type Machine = {
   isDirectory: (path: string) => Promise<boolean>;
 };
 
+// macOS answers EPERM, and not EACCES, for a folder that its privacy settings protect.
+const MISSING_OR_UNREADABLE_PATH_ERROR_CODES = ["ENOENT", "ENOTDIR", "EACCES", "EPERM"];
+
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
@@ -20,7 +23,8 @@ async function isDirectory(path: string): Promise<boolean> {
     if (
       error instanceof Error &&
       "code" in error &&
-      (error.code === "ENOENT" || error.code === "ENOTDIR")
+      typeof error.code === "string" &&
+      MISSING_OR_UNREADABLE_PATH_ERROR_CODES.includes(error.code)
     ) {
       return false;
     }
@@ -53,7 +57,7 @@ export async function readMachineRepositories(
       .map((repositorySource) => repositorySource.readRepositories()),
   );
   const knownRepositories = keepFirstRepositoryOfEachPath(sourceRepositories.flat());
-  // A worktree has a `.git` file, and a deleted clone nothing.
+  // A worktree has a `.git` file, a deleted clone nothing, and an unreadable one does not tell.
   const isCloneRoot = await Promise.all(
     knownRepositories.map((repository) => machine.isDirectory(join(repository.path, ".git"))),
   );
