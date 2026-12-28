@@ -9,9 +9,9 @@ Personal task tracker that coding agents write through an MCP server, with a web
 ## What Hopla is
 
 - The to-do list of all the work of a developer who codes with agents, the work without an agent included (a message to send, a review, a meeting to prepare).
-- The agents write the tasks and keep them up to date. A task has a status, a description, links, a project, tags and, for a goal too big for a single task, subtasks: a coding agent finds, creates and updates the tasks through the MCP server while it works, and the web client is where you see what to do next, correct a task by hand and create one from its title alone.
-- Hopla does not decide how the agent tracks the work: the instructions of the agent do, and a tool of the MCP server helps to write them (see [Claude Code](#claude-code)).
-- Three integrations add to it, all disabled in a new database. Claude Code opens a session from a task. Jira and GitHub read the status and the comments of the links of a task, tell what changed on the row of the task, and suggest as tasks, in an inbox, the Jira issues assigned to you and the pull requests you are asked to review.
+- The agents write the tasks and keep them up to date, through the MCP server, while they work. The web client is where you see what to do next, correct a task by hand and create one from its title alone.
+- A task has a status, a description, links, a project, tags and, for a goal too big for a single task, subtasks.
+- You decide how your agent tracks the work: the rules are in its own instructions, and Hopla helps it to write them (see [Connect your coding agent](#3-connect-your-coding-agent)).
 
 ## What Hopla is not
 
@@ -20,15 +20,20 @@ Personal task tracker that coding agents write through an MCP server, with a web
 - A hosted service: the backend listens on `127.0.0.1` only and must never be exposed on a network (see [SECURITY.md](SECURITY.md)).
 - A cross-platform application: it runs on macOS only, as it uses the login keychain and a LaunchAgent.
 
-## Requirements
+## What it looks like in use
 
-- macOS
-- [Homebrew](https://brew.sh), which installs Hopla and the Node it runs on
-- The [`gh` CLI](https://cli.github.com), signed in, for the GitHub integration
-- The Claude desktop application, for the `claude://` links that open a Claude Code session
-- A Jira API token, for the Jira integration
+With the workflow that Hopla recommends, a piece of work goes like this:
 
-## Installation
+1. You think of something while your agent works on another subject: "later, let customers save several delivery addresses". The agent creates the task `Hopla#16` in the right project, and goes on with its work.
+2. A few days later, you see the task in Hopla and send "start Hopla#16" in a new session. The agent reads the task, sets it to in progress and gets to work.
+3. The agent opens a pull request and adds it to the links of the task. With the GitHub integration, Hopla shows on the row of the task that changes are requested or that the checks fail.
+4. You tell the agent that the pull request is merged. It sets the task to done, which moves it to the archive.
+
+## Getting started
+
+### 1. Install Hopla
+
+You need macOS and [Homebrew](https://brew.sh). Each integration has its own requirements, which can wait (see [Integrations](#integrations)).
 
 Install Hopla with the full name of its formula, which is what makes Homebrew trust a formula that is not one of its own:
 
@@ -36,43 +41,97 @@ Install Hopla with the full name of its formula, which is what makes Homebrew tr
 brew install kilianbraquin/tap/hopla
 ```
 
-Start the service, a macOS LaunchAgent that serves the application on `http://127.0.0.1:2282`:
+Homebrew also installs the Node that Hopla runs on, with the dependencies of Node: about twenty formulas and a few hundred megabytes, less if you already have some of them.
+
+### 2. Open it
+
+Start the service, which runs Hopla in the background and starts it again at each login:
 
 ```sh
 brew services start hopla
 ```
 
-Check that it answers, then open it in a browser:
-
-```sh
-curl http://127.0.0.1:2282/health
-```
+Open Hopla in your browser, on `http://127.0.0.1:2282`:
 
 ```sh
 hopla open
 ```
 
-Install it as an application from the browser, so that it opens in its own window instead of a tab among the others: with the install icon of the address bar in Chrome or Edge, or with File > Add to Dock in Safari on macOS Sonoma or later. Firefox cannot install it.
+You can install it as an application from the browser, so that it opens in its own window instead of a tab among the others: with the install icon of the address bar in Chrome or Edge, or with File > Add to Dock in Safari on macOS Sonoma or later. Firefox cannot install it.
 
-## Claude Code
+### 3. Connect your coding agent
 
-Declare the MCP server of the service for every project:
+A new Hopla holds a few tasks to get started. The first one, "Connect your coding agent and choose its workflow", gives the two messages to send to your agent, which are also in the Coding agent tab of the settings. Any agent that supports HTTP MCP servers works.
+
+Connect the agent with this message:
+
+```
+Add the HTTP MCP server http://127.0.0.1:2282/mcp to your user configuration, under the name hopla
+```
+
+With Claude Code, you can run this command instead:
 
 ```sh
 claude mcp add --transport http --scope user hopla http://127.0.0.1:2282/mcp
 ```
 
-Hopla does not decide when your agent tracks a piece of work, what it writes in a task or who archives it: these are your workflow, which lives in the instructions of your agent. To choose it, send this message to your agent in a new session:
+Then choose how the agent tracks your work, with this message in a new session:
 
 ```
 Set up my Hopla workflow
 ```
 
-The agent proposes a whole workflow, which you accept as it is or adjust, then writes it to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. When Hopla has no project yet, it then asks what you are working on and offers to create your first projects and tasks. Send the message again to revise your workflow, or edit the file by hand.
+The agent proposes a whole workflow (when to create a task, what to write in it, who archives it), which you accept as it is or adjust. It writes the workflow to its own instructions, `~/.claude/rules/hopla.md` for Claude Code. When Hopla has no project yet, it then asks what you are working on and offers to create your first projects and tasks.
 
-With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then send it the same message in a new session: it writes your workflow to its own instructions. The Coding agent tab of the settings gives both messages to send to any agent.
+The workflow applies from the next session. To change it, send the message again or edit the file by hand.
 
-Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task.
+## Integrations
+
+Hopla works without any integration. They are all disabled at first, and you enable the ones you want in the Integrations tab of the settings.
+
+| Integration | What it adds                                                                                                                             | What it needs                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Claude Code | Opens a Claude Code session from a task, in a working directory of its project                                                           | The Claude desktop application                                         |
+| GitHub      | Shows on a task what changed on its pull requests (status, comments, checks), and suggests in the inbox the ones you are asked to review | The [`gh` CLI](https://cli.github.com), signed in with `gh auth login` |
+| Jira        | Shows on a task what changed on its issues (status, comments), and suggests in the inbox the ones assigned to you                        | A Jira API token, which the settings help you to create                |
+
+## Update
+
+The General tab of the settings tells when a newer release of Hopla is published. The backend asks GitHub for the latest release, and keeps what it found for an hour.
+
+```sh
+brew update
+```
+
+```sh
+brew upgrade hopla
+```
+
+```sh
+brew services restart hopla
+```
+
+- Run `brew update` first: `brew upgrade` reads the tap again once a day at most, and does not find a release published since.
+- Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
+
+## Uninstall
+
+Stop the service, then uninstall Hopla. Homebrew also removes the dependencies that nothing else uses:
+
+```sh
+brew services stop hopla
+```
+
+```sh
+brew uninstall hopla
+```
+
+Your data stays on the machine, so that you find your tasks again if you reinstall Hopla. To remove everything:
+
+- Delete the folder `~/Library/Application Support/Hopla`, which holds the database and its backups: your tasks are lost for good.
+- Delete `hopla.log` and `hopla.err.log` in the folder that `echo "$(brew --prefix)/var/log"` prints.
+- Delete the item `hopla:jira:<site>` in the Keychain Access application, if you connected Jira.
+- Remove the MCP server from your agent (`claude mcp remove --scope user hopla` for Claude Code), and the workflow from its instructions (`~/.claude/rules/hopla.md` for Claude Code).
 
 ## Service
 
@@ -94,16 +153,6 @@ brew services info hopla
 curl http://127.0.0.1:2282/health
 ```
 
-The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it. The backend asks GitHub for the latest release, and keeps what it found for an hour.
-
-Update the tap before you upgrade Hopla: `brew upgrade` reads it again once a day at most, and does not find a release published since. Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
-
-```sh
-brew update
-brew upgrade hopla
-brew services restart hopla
-```
-
 Read its logs:
 
 ```sh
@@ -114,7 +163,6 @@ tail -f "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err
 
 - The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
 - The Claude Code integration reads the title of a session in its files of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
-- Nothing was tested outside macOS.
 
 ## Contributing
 
