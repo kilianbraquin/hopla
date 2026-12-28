@@ -7,7 +7,7 @@ Lead the exchange your own way, as long as you:
 - start from the rules the user already has;
 - show the user every rule you would write, change or remove, and wait for them to agree before you write anything;
 - write it in the right place, without touching the rest of the file;
-- once the workflow is settled, show the user every project and task you would create, and wait for them to agree before you create any.
+- once the workflow is settled, show the user every project and task you would create or change, and wait for them to agree before you do it.
 
 ## Before you propose
 
@@ -114,8 +114,9 @@ Once the exchange about the workflow is over, even if nothing was written, call 
 
 From their answer, show in a single list:
 
-- the projects, each with a description that tells which work belongs to it. A project needs no repository: do not ask for one;
-- the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started, otherwise the status the workflow gives to a task for later.
+- the projects, each with a description that tells which work belongs to it, and with its working directories when the user named its repositories. A project needs no repository: do not ask for one;
+- the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started, otherwise the status the workflow gives to a task for later;
+- the active tasks that Hopla already has without a project and that belong to one of these projects, to assign to it.
 
 In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its inbox suggests the Jira tickets assigned to the user and the reviews asked of them, but not their own pull requests.
 
@@ -124,4 +125,4 @@ In the same message, offer to complete the list from their repositories, GitHub 
 - When you find more than the user can check at a glance, tell how many you found in each source and ask which ones to keep, instead of listing them all. Tell them which of the others the inbox suggests.
 - Show only what this adds to the list or changes in it, with the working directories of the projects that have a repository.
 
-Once they agree to the list, create the projects, add their working directories, and create the tasks with their links, so that the inbox does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
+Once they agree to the list, create the projects, add their working directories, assign the existing tasks to them, and create the new tasks with their links, so that the inbox does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
