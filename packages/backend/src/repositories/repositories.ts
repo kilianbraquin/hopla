@@ -3,7 +3,6 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { getSettings } from "../actions/settings.ts";
 import type { Database } from "../database/client.ts";
-import { hasOneOfErrorCodes } from "../error-codes.ts";
 import type { Repository, RepositorySource } from "../integrations/repository-source.ts";
 import { REPOSITORY_SOURCES } from "./repository-sources.ts";
 
@@ -14,17 +13,13 @@ type Machine = {
   isDirectory: (path: string) => Promise<boolean>;
 };
 
-// macOS answers EPERM, and not EACCES, for a folder that its privacy settings protect.
-const MISSING_OR_UNREADABLE_PATH_ERROR_CODES = ["ENOENT", "ENOTDIR", "EACCES", "EPERM"];
-
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
-  } catch (error) {
-    if (hasOneOfErrorCodes(error, MISSING_OR_UNREADABLE_PATH_ERROR_CODES)) {
-      return false;
-    }
-    throw error;
+  } catch {
+    // Whatever keeps one path from being read (it is deleted, protected, or on a disk that does not
+    // answer), the other repositories are still listed.
+    return false;
   }
 }
 
