@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.15.0](https://github.com/kilianbraquin/hopla/compare/v1.14.0...v1.15.0) (2026-12-28)
+
+
+### Features
+
+* copy the setup-workflow prompt from the settings ([#133](https://github.com/kilianbraquin/hopla/issues/133)) ([3b32a92](https://github.com/kilianbraquin/hopla/commit/3b32a92ea870984d31963a8e9b3c55ce3f29b4f7))
+* let agents list tasks with their description ([#134](https://github.com/kilianbraquin/hopla/issues/134)) ([9926845](https://github.com/kilianbraquin/hopla/commit/992684512b17a3592fa1f0795ea84b5a99e1ca14))
+* let agents read, add and remove the working directories of a project ([#131](https://github.com/kilianbraquin/hopla/issues/131)) ([bacad30](https://github.com/kilianbraquin/hopla/commit/bacad308898def5c93572e8731ab961ff1c4ee64))
+* offer to create the first projects and tasks when setting up an agent ([#137](https://github.com/kilianbraquin/hopla/issues/137)) ([cab29dc](https://github.com/kilianbraquin/hopla/commit/cab29dc597eaad54b1542b4b611f34999e3912fa))
+* recommend a whole workflow when setting up an agent ([#136](https://github.com/kilianbraquin/hopla/issues/136)) ([fba1625](https://github.com/kilianbraquin/hopla/commit/fba1625a868f78ee1ed52ec7964dca8a5e139c2f))
+* set up a coding agent from a single getting started task ([#138](https://github.com/kilianbraquin/hopla/issues/138)) ([c725ad5](https://github.com/kilianbraquin/hopla/commit/c725ad5f6259dd4dcd761c053663f27a38c9c714))
+* set up any coding agent with two messages to send it ([#135](https://github.com/kilianbraquin/hopla/issues/135)) ([eefaf27](https://github.com/kilianbraquin/hopla/commit/eefaf27c16ac0092b13a97987252a3ff033b4a62))
+* title the group of the tasks without a project ([#129](https://github.com/kilianbraquin/hopla/issues/129)) ([326baa9](https://github.com/kilianbraquin/hopla/commit/326baa9b45b8dc212c5d693ee9e236f6eaff9b38))
+
+
+### Bug Fixes
+
+* limit the width of the parent task title in the task dialog ([#127](https://github.com/kilianbraquin/hopla/issues/127)) ([179ef03](https://github.com/kilianbraquin/hopla/commit/179ef032006c64fe2431c5361a30190fdc50729e))
+
 ## [1.14.0](https://github.com/kilianbraquin/hopla/compare/v1.13.0...v1.14.0) (2026-12-27)
 
 
