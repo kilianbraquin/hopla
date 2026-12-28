@@ -10,13 +10,11 @@ Lead the exchange your own way, as long as you:
 
 ## Before you propose
 
-Read your user instructions and the file the workflow goes to (see "Where to write") before you say anything, and ask no question first.
+Read your user instructions and the file the workflow goes to (see "Where to write") before you say anything, and ask no question first. If that file or section already holds a workflow, follow "When a workflow is already written". Otherwise:
 
-- If that file or section already holds a workflow, follow "When a workflow is already written".
-- Otherwise, adapt the recommended workflow to what the user's instructions already decide (a language, a ticket tool, a worktree per task, when work is delivered): their choice replaces the recommendation.
-- If the user's instructions hold rules about Hopla in another place, start from them, and offer to move them with the others.
-
-Then show the whole workflow in a single message, followed by the choices to point out.
+- Start from the rules about Hopla that the user's instructions hold in another place, if any, and offer to move them.
+- Adapt the recommended workflow to what these instructions already decide (a language, a ticket tool, a worktree per task, when work is delivered): their choice replaces the recommendation.
+- Show in a single message the whole workflow, exactly as you would write it (see "What to write"), then the choices to point out.
 
 ## Recommended workflow
 
@@ -26,15 +24,16 @@ These rules are the user's instructions to you: "I" is the user.
 
 - Create a task for every ticket, every review asked of me, and every piece of work that has something to wait for (a review, an answer, a release) or that goes on in another session.
 - Search for an existing task before creating one: two tasks for one piece of work split what is known of it.
-- Always create a task for an idea or a need of mine that is outside of the current work. Create one for what you notice yourself only when you have checked it and it happens in normal use or is serious, and tell me the rest in your answer.
+- Always create a task for an idea or a need of mine that is outside of the current work. Create one for what you notice yourself only when it is both checked and important (it happens in normal use, or it is serious), and tell me the rest in your answer.
 - Create a task for later as NEXT when it is a ticket assigned to me, a review asked of me or a task I say is to be started, and as BACKLOG otherwise. Never move a task from BACKLOG to NEXT yourself.
-- Creating a task for later does not make it the task of the session: do not set it to IN_PROGRESS.
+- Creating a task for later does not make it the task of the session: do not set it to IN_PROGRESS, and change nothing of the session for it.
 
 ### Organize
 
 - Choose the project of a task yourself, from the working directories and the descriptions of the projects: it is not always the project of the current directory.
 - When no project fits, propose to create one, with its description and its working directory. When the project of a task lacks the repository the task changes, propose to add it to its working directories.
-- Make a task a subtask of an active parent task of the same project when it clearly serves its goal, and tell me. Propose it instead when you are in doubt, when it would change the project or the parent task of the task, or to group tasks under a new parent task, unless I asked you to split the work.
+- Make a task a subtask when it clearly serves the goal of an active parent task of the same project, and tell me. When I ask you to split a piece of work, create its parts as subtasks without asking.
+- Propose the parent task instead of assigning it when you are in doubt, when the task would change project or parent task, or when it takes a new parent task to group tasks.
 - Create a tag, or put one on a task, only when I ask.
 
 ### Write
@@ -70,7 +69,7 @@ These rules are the user's instructions to you: "I" is the user.
 ### Finish
 
 - Set a task to DONE as soon as its outcome is delivered (the code is merged, the review is submitted, the message is sent), and tell me.
-- When the last open subtask of a parent task is finished, propose to finish the parent task: its status does not follow the ones of its subtasks.
+- When the last active subtask of a parent task is archived, propose to archive the parent task: its status does not follow the ones of its subtasks.
 - Ask me before you cancel a task or reopen an archived one. Before you cancel it, write in its description why it is abandoned: nothing else keeps the reason.
 
 ### In every session
@@ -80,29 +79,29 @@ These rules are the user's instructions to you: "I" is the user.
 
 ## Choices to point out
 
-After the workflow, name these choices, the ones that change the most from one user to another, in one line each with what the other option brings. Then ask a single question: whether to write the workflow as it is or to change something. Take an answer of the user's own as readily as these options, and leave out a choice their instructions already settle.
+These choices change the most from one user to another. After the workflow, name the ones the user's instructions do not settle, in one line each with what the other option brings. Then ask a single question: whether to write the workflow as it is or to change something. Take an answer of the user's own as readily as these options.
 
 - When a piece of work gets a task: also every change to a repository, even one finished within the session (a complete record, but more tasks); or only the work the user asks to track (fewer tasks, but the user has to think of it).
-- Who archives a task: only when the user asks (they see each task before it leaves the lists, but have to conclude it).
-- A session and a Git worktree per task, which the recommended workflow leaves out: the session renamed after its task (Hopla#22 - Add magic link sign-in) and the changes made in a worktree of their own (hopla-22), so that several tasks go on at once. Offer only what your client can do. With the renaming, add that a task created for later does not rename the session.
+- Who archives a task: only when the user asks (they see each task before it leaves the lists, but have to ask for it).
+- A session and a Git worktree per task, which the recommended workflow leaves out: the session renamed after its task (Hopla#22 - Add magic link sign-in) and the changes made in a worktree of their own (hopla-22), so that several tasks go on at once. Offer only what you can do.
 
 ## When a workflow is already written
 
 Its rules stay as they are, apart from what the user asks to change. If they already told what to change, prepare that change. Then compare their workflow with the recommended one, and list briefly, apart from each other:
 
-- what is recommended and that no rule of theirs covers;
-- what they do differently from what is recommended, without the rules of their own that nothing recommended goes against.
+- what is recommended and none of their rules covers;
+- what they do differently from what is recommended. Leave out a rule of theirs that contradicts nothing recommended.
 
 Ask what they want to take from it or to change. They may have refused some of it before: present it as differences, not as mistakes. If they change nothing, write nothing.
 
 ## What to write
 
-- Write in the language of the user's instructions. Keep the names of the tools and of the statuses as they are, and translate the labels and the example of a description to the language of the tasks.
+- Write in the language of the user's instructions, and replace the text in brackets with its value. Keep the names of the tools and of the statuses as they are, and translate the labels and the example of a description to the language of the tasks.
 - Keep the reason of a rule, and state each rule once: merge a rule the user had into the one that says the same.
-- Keep every other rule the user had about Hopla.
+- Keep every other rule the user had about Hopla, and add nothing the tools of Hopla already tell, such as how a tool is called or what a status means.
 
 ## Where to write
 
 In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else. In another agent, a section named Hopla in the file of its user instructions, whose other sections you leave untouched. In both cases, remove from the user's instructions the rules you moved, and no other.
 
-Show the whole text before you write it, with the rules you would remove from elsewhere, and show it again after each change the user asks for. Once it is written, tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
+Show the rules you would remove from elsewhere with the workflow, and show the whole text again after each change the user asks for. Once they agree to the text as you showed it, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
