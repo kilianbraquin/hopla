@@ -1,6 +1,6 @@
 import { IconArrowsLeftRight, IconFolders, IconHistory, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { TagIcon } from "@/components/tag-icon";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
 import {
@@ -192,11 +192,6 @@ export function TaskContextMenu({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  // The menu still shows its task while it closes, once the rows no longer hold it.
-  const [lastTargetTask, setLastTargetTask] = useState(targetTask);
-  if (targetTask !== undefined && targetTask !== lastTargetTask) {
-    setLastTargetTask(targetTask);
-  }
   const deletion = useDialogSubject<MenuTask>();
   const parentTaskChoice = useDialogSubject<MenuTask>();
   const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
@@ -206,12 +201,12 @@ export function TaskContextMenu({
       <ContextMenu open={open} onOpenChange={onOpenChange}>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent className="max-w-72">
-          {lastTargetTask !== undefined && (
+          {targetTask !== undefined && (
             <TaskMenuItems
-              task={lastTargetTask}
+              task={targetTask}
               onSubtaskProjectChange={subtaskProjectChange.openFor}
-              onParentTaskChoose={() => parentTaskChoice.openFor(lastTargetTask)}
-              onDelete={() => deletion.openFor(lastTargetTask)}
+              onParentTaskChoose={() => parentTaskChoice.openFor(targetTask)}
+              onDelete={() => deletion.openFor(targetTask)}
             />
           )}
         </ContextMenuContent>

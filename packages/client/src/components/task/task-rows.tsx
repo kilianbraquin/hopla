@@ -32,7 +32,7 @@ const TaskListItem = memo(function TaskListItem({
   viewSearch: string;
   isSubtaskOfSelectedTask: boolean;
   hasMenuOpen: boolean;
-  onMenuTarget: (taskId: number) => void;
+  onMenuTarget: (task: TaskSummary) => void;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const viewSearchParams = new URLSearchParams(viewSearch);
@@ -43,7 +43,7 @@ const TaskListItem = memo(function TaskListItem({
   const isSignaled = signals.length > 0 || signaledSubtasks.length > 0;
 
   function targetMenu() {
-    onMenuTarget(task.id);
+    onMenuTarget(task);
   }
 
   return (
@@ -106,11 +106,15 @@ export function TaskRows({
   areSubtasksOfSelectedTask?: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
-  const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
+  const [targetTask, setTargetTask] = useState<TaskSummary>();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const targetTask = tasks.find((task) => task.id === targetTaskId);
+  const listedTargetTask = tasks.find((task) => task.id === targetTask?.id);
+  // The menu still shows its task while it closes, once the rows no longer hold it.
+  if (listedTargetTask !== undefined && listedTargetTask !== targetTask) {
+    setTargetTask(listedTargetTask);
+  }
   // An action of the menu can take its task out of the rows, as removing the tag of the page does.
-  if (isMenuOpen && targetTask === undefined) {
+  if (isMenuOpen && listedTargetTask === undefined) {
     setIsMenuOpen(false);
   }
   // Without Jira and GitHub, or until the inbox loads, no task is signaled.
@@ -130,8 +134,8 @@ export function TaskRows({
             signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
             viewSearch={viewSearch}
             isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
-            hasMenuOpen={isMenuOpen && task.id === targetTaskId}
-            onMenuTarget={setTargetTaskId}
+            hasMenuOpen={isMenuOpen && task.id === targetTask?.id}
+            onMenuTarget={setTargetTask}
             renderRowEnd={renderRowEnd}
           />
         ))}
