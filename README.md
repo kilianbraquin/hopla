@@ -68,9 +68,9 @@ Hopla does not decide when your agent tracks a piece of work, what it writes in 
 Set up my Hopla workflow
 ```
 
-The agent asks you a few questions, then writes your answers to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Send it again to revise them, or edit the file by hand.
+The agent proposes a whole workflow, which you accept as it is or adjust, then writes it to `~/.claude/rules/hopla.md`, which Claude Code loads in every project. Send the message again to revise it, or edit the file by hand.
 
-With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then send it the same message in a new session: it writes your answers to its own instructions. The Coding agent tab of the settings gives both messages to send to any agent.
+With another agent, add the HTTP MCP server `http://127.0.0.1:2282/mcp` to its user configuration, under the name `hopla`. Then send it the same message in a new session: it writes your workflow to its own instructions. The Coding agent tab of the settings gives both messages to send to any agent.
 
 Every integration is disabled in a new database: enable Claude Code in the settings of the application to open its sessions from a task.
 

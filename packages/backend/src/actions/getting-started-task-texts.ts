@@ -39,13 +39,13 @@ If the connection works, this task moves to the archive`,
     },
     workflowChoice: {
       title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. Your agent asks you these questions, then saves your answers in its instructions. To start, send it this message, in a new session:
+      description: `When to create a task, what to write in it, who archives it: you decide. Your agent proposes a whole workflow, which you accept or adjust, then saves it in its instructions. To start, send it this message, in a new session:
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.en.workflow}
 \`\`\`
 
-Once your answers are saved, ask your agent to mark this task as done`,
+Once your workflow is saved, ask your agent to mark this task as done`,
     },
     integrations: {
       title: "Enable Claude Code, Jira and GitHub",
@@ -87,13 +87,13 @@ Si la connexion fonctionne, cette tâche part dans les archives`,
     },
     workflowChoice: {
       title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous pose ces questions, puis enregistre vos réponses dans ses instructions. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
+      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous propose un workflow complet, que vous acceptez ou ajustez, puis l'enregistre dans ses instructions. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.fr.workflow}
 \`\`\`
 
-Une fois vos réponses enregistrées, demandez à votre agent de marquer cette tâche comme terminée`,
+Une fois votre workflow enregistré, demandez à votre agent de marquer cette tâche comme terminée`,
     },
     integrations: {
       title: "Activer Claude Code, Jira et GitHub",

@@ -5,6 +5,7 @@ import { getTask, listTasks } from "../src/actions/task-queries.ts";
 import { createTask } from "../src/actions/tasks.ts";
 import { createApp } from "../src/app.ts";
 import type { Database } from "../src/database/client.ts";
+import { SETUP_WORKFLOW_TEXT } from "../src/mcp/setup-workflow-text.ts";
 import { openTestDatabase } from "./test-database.ts";
 
 const MCP_URL = new URL("http://127.0.0.1:2282/mcp");
@@ -193,8 +194,7 @@ test("the instructions fit in what Claude Code keeps of the instructions of a se
 test("setupWorkflow answers the text that sets up the workflow with its line breaks, not as JSON", async () => {
   const { text } = await call("setupWorkflow", {});
 
-  expect(text).toContain("~/.claude/rules/hopla.md");
-  expect(text).toContain("\n\n## The questions\n\n");
+  expect(text).toBe(SETUP_WORKFLOW_TEXT);
 });
 
 test("a session creates and updates a task, and a later session resumes it from its description", async () => {

@@ -1,52 +1,108 @@
-export const SETUP_WORKFLOW_TEXT = `Set up how you work with Hopla, my task tracker. Hopla decides none of it: when a piece of work gets a task, what a task holds and who archives it are mine to choose. Ask me the questions below, then write my answers as instructions for your later sessions.
+export const SETUP_WORKFLOW_TEXT = `# Set up the user's Hopla workflow
 
-## Before you ask
+A workflow is the rules you follow to track the user's work in Hopla: when a piece of work gets a task, where the task goes, what it holds and who archives it. Hopla imposes none. It recommends the one below, which the user accepts as it is or adjusts, and which you then write in your instructions for your later sessions.
 
-- Read my global instructions: they tell the language to ask me in and to write the rules in, and what I already decided, which you do not ask again, apart from the rules about Hopla I agree to move.
-- Read the file these instructions go to (see "Where to write"). If my global instructions hold rules about Hopla elsewhere, offer to move them there too. If the file exists or I agree to the move, I am revising my workflow: start each question from the answer these rules hold, and keep in the text the ones no question covers.
+Lead the exchange your own way, as long as you:
 
-## The questions
+- start from the rules the user already has;
+- show the user every rule you would write, change or remove, and wait for them to agree before you write anything;
+- write it in the right place, without touching the rest of the file.
 
-Ask them a few at a time, with the tool your client has for asking me questions if it has one. The options are starting points, not a closed list: say what each one brings and what it costs, recommend none unless I ask, and take an answer of my own as readily as an option. Skip a question that does not apply to your client.
+## Before you propose
 
-1. When a piece of work gets a task: every ticket and every piece of work that has something to wait for (a review, an answer, a release) or that goes on in another session; every change to a repository, even one finished within the session; only the work I ask you to track.
-2. How freely you write to Hopla: you create and update tasks without asking; you ask before you create, reopen or archive a task.
-3. The language of a task: the one its title and its description are written in, which can differ from the language of the code.
-4. The form of a title: a few words starting with a verb, without the key of its ticket; the title of its ticket or its pull request as it is.
-5. What a description holds: a few free sentences; a summary followed by a short list of labeled points (a cause, a decision, a constraint, an open question, what it waits for when its ticket or its pull request does not tell it) that you keep current.
-6. The status of a task you create for later: BACKLOG unless I say it is to be started; the same, but NEXT also for a ticket assigned to me. Either way, you never move a task from BACKLOG to NEXT yourself.
-7. When a task is delivered, and who archives it: delivered once its work is merged, once it is released, or once I say so; then archived by you right away, or only when I ask.
-8. The project of a task: you choose it yourself, and it is not always the project of the working directory of your session; you ask me.
-9. A project or a tag that a task needs and that does not exist: you create it; you leave the task without it and tell me.
-10. A session and a worktree per task, where your client allows it: you rename the session after its task and give each task that changes a repository a Git worktree of its own, both named in a form I give (for example Hopla#22 - Add magic link sign-in and hopla-22); neither.
+Read your user instructions and the file the workflow goes to (see "Where to write") before you say anything, and ask no question first. The rules about Hopla that these instructions hold in another place are part of the user's workflow: count them in it, and offer to move them.
 
-Then ask me one open question: whether there is anything else you must always or never do with Hopla.
+If the place the workflow goes to already holds one, follow "When a workflow is already written". Otherwise:
 
-## What to write
+- Adapt the recommended workflow to what these instructions already decide (a language, a ticket tool, a worktree per task, when work is delivered): their choice replaces the recommendation.
+- Show in a single message the whole workflow, exactly as you would write it (see "What to write"), then the choices to point out.
 
-Write my answers as my instructions to you, in my voice:
+## Recommended workflow
 
-- One rule per line, in the imperative, with its reason when the rule alone does not tell it.
-- Each rule once: merge a rule you keep from before into the one that says the same.
-- Only what I chose: a question I skipped leaves no rule.
-- Nothing the tools of Hopla already tell, such as how a tool is called or what a status means.
+These rules are the user's instructions to you: "I" is the user.
 
-Propose these rules too, which no answer changes, and leave out the ones I refuse:
+### Create
 
+- Create a task for every ticket, every review asked of me, and every piece of work that has something to wait for (a review, an answer) or that goes on in another session.
 - Search for an existing task before creating one: two tasks for one piece of work split what is known of it.
-- Resume an existing task from its description and its links.
-- Name a task by its reference (Hopla#22) whenever you mention one.
-- Add the pages of the work to its task as its links, as soon as each one exists (a ticket, a pull request, a document).
-- Set a task to IN_PROGRESS when work on it starts.
-- Never move a started task back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
+- Always create a task for an idea or a need of mine that is outside of the current work. Create one for what you notice yourself only when it is both checked and important (it happens in normal use, or it is serious), and tell me the rest in your answer.
+- Create a task for later as NEXT when it is a ticket assigned to me, a review asked of me or a task I say is to be started, and as BACKLOG otherwise. Never move a task from BACKLOG to NEXT yourself.
+- Creating a task for later does not make it the task of the session: do not set it to IN_PROGRESS, and change nothing of the session for it.
+
+### Organize
+
+- Choose the project of a task yourself, from the working directories and the descriptions of the projects: it is not always the project of the current directory.
+- When no project fits, propose to create one, with its description and its working directory. When the project of a task lacks the repository the task changes, propose to add it to its working directories.
+- Make a task a subtask when it clearly serves the goal of an active parent task of the same project, and tell me. When I ask you to split a piece of work, create its parts without asking, as subtasks of its task, or of the parent task of its task when there is one.
+- Propose the parent task instead of assigning it when you are in doubt, when the task would change project or parent task, or when it takes a new parent task to group tasks.
+- Create a tag, or put one on a task, only when I ask.
+
+### Write
+
+- Write the title and the description of a task in [the language of the user's instructions, or else of the conversation].
+- Give a task a title of a few words that starts with a verb and tells the outcome, without the key of its ticket.
+- Start a description with one or two sentences that tell the outcome and why it is needed. Add below, only when needed, what a later session could not find by itself, one point per line, each starting with one of these labels:
+  - **Cause:** what makes the problem happen, and where. Write that it is a hypothesis when nothing has verified it.
+  - **Decision:** a choice I made or confirmed, which the next session follows as such. A choice of yours is a Question.
+  - **Constraint:** a limit from outside to respect.
+  - **Risk:** what the change can break.
+  - **Rejected:** an option that was ruled out, and why.
+  - **Question:** a choice still to make, with your recommendation.
+  - **Waiting:** what the task waits for, when none of its links tells it.
 - Leave out of a description what Hopla or Git already shows (the progress, the ticket, the pull requests, the state of Git) and what goes out of date (the story of a session, dates).
+- Follow this example of a description:
+
+  \`\`\`markdown
+  Let users sign in from a link sent by email, as many of them forget their password.
+
+  - **Cause:** hypothesis, the email that resets a password lands in spam.
+  - **Decision:** a link expires after 15 minutes, the time to open it on another device.
+  - **Question:** keep the password sign-in? Recommendation: yes, until most users have switched.
+  \`\`\`
+
+### Work
+
+- When I name a task (Hopla#22), or when your search finds the one of the work, resume it from its description and its links. Name a task by its reference whenever you mention one.
+- Set a task to IN_PROGRESS when work on it starts, and never move it back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
+- Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: Hopla can signal what is new on a link.
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
-- Before you cancel a task, write in its description why it is abandoned: nothing else keeps the reason.
+
+### Finish
+
+- Set a task to DONE as soon as its outcome is delivered (the code is merged, the pull request to review is approved or closed, the message is sent), and tell me.
+- When the last active subtask of a parent task is archived, propose to archive the parent task: its status does not follow the ones of its subtasks.
+- Ask me before you cancel a task or reopen an archived one. Before you cancel it, write in its description why it is abandoned: nothing else keeps the reason.
+
+### In every session
+
 - When Hopla cannot be reached, say so and go on with the work.
 - Only the main session follows these rules: a subagent reads and changes no task unless its brief asks for it.
 
+## Choices to point out
+
+These choices change the most from one user to another. After the workflow, name the ones the user's instructions do not settle, in one line each with what the other option brings. Then ask a single question: whether to write the workflow as it is or to change something. Take an answer of the user's own as readily as these options.
+
+- When a piece of work gets a task: also every change to a repository, even one finished within the session (a complete record, but more tasks); or only the work the user asks to track (fewer tasks, but the user has to think of it).
+- Who archives a task, and when: only when the user asks (they see each task before it leaves the lists, but have to ask for it); or, for code, once it is released rather than merged (the task stays in the lists until then).
+- A session and a Git worktree per task, which the recommended workflow leaves out: the session renamed after its task (Hopla#22 - Add magic link sign-in) and the changes made in a worktree of their own (hopla-22), so that several tasks go on at once. Offer only what you can do.
+
+## When a workflow is already written
+
+Its rules stay as they are, apart from what the user asks to change. If they already told what to change, prepare that change. Then compare their workflow with the recommended one, and list briefly, apart from each other:
+
+- what is recommended and none of their rules covers;
+- what they do differently from what is recommended. Leave out a rule of theirs that contradicts nothing recommended.
+
+Ask what they want to take from it or to change. They may have refused some of it before: present it as differences, not as mistakes. If they change nothing, write nothing.
+
+## What to write
+
+- Write in the language of the user's instructions, or else of the conversation, and replace the text in brackets with its value. Keep the names of the tools and of the statuses as they are, and translate the labels and the example of a description to the language of the tasks.
+- Keep the reason of a rule, and state each rule once: merge a rule the user had into the one that says the same, and change or remove every rule that a choice of theirs contradicts.
+- Keep every other rule the user had about Hopla, and add nothing the tools of Hopla already tell, such as how a tool is called or what a status means.
+
 ## Where to write
 
-In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else: write the whole file again, and remove from my global instructions the rules you moved. In another agent, a section named Hopla in the file of its user instructions, which you replace without touching the rest of the file, apart from the rules you moved into it.
+In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else. In another agent, a section named Hopla in the file of its user instructions, whose other sections you leave untouched. In both cases, remove from the user's instructions the rules you moved, and no other.
 
-Show me the whole text before you write it, with the rules you would remove from elsewhere, and write it once I agree. Then tell me that it applies from the next session, that I can edit it by hand, and that an exception for one project goes in the instructions of that project.`;
+Show the rules you would remove from elsewhere with the workflow. When the user asks for a change, show only the rules it changes, before and after, with the other rules it makes you adapt, add or remove, and show the whole text again only if they ask for it. Once they agree to what you showed, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
