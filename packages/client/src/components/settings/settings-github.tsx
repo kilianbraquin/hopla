@@ -46,7 +46,7 @@ function ConnectionSummary({ connection }: { connection: GithubConnection }) {
 
 // GitHub is connected from gh, outside of the client: the connection is only seen to work again when
 // it is read, and the inbox would tell the failure until the next synchronization.
-function useSynchronizationOnceReconnected(connection: GithubConnection | undefined) {
+function useFailedSynchronizationRetry(connection: GithubConnection | undefined) {
   const { mutate: synchronize } = useSynchronizationMutation();
   const synchronization = useInbox()?.synchronization ?? null;
   const isConnected = connection?.status === "connected";
@@ -62,7 +62,7 @@ function useSynchronizationOnceReconnected(connection: GithubConnection | undefi
 
 function GithubConnectionOption() {
   const { data: connection, error, isFetching, refetch } = useGithubConnection();
-  useSynchronizationOnceReconnected(connection);
+  useFailedSynchronizationRetry(connection);
 
   const loadFailureMessage = (
     <p className="min-w-0 flex-1 text-destructive">
@@ -88,7 +88,7 @@ function GithubConnectionOption() {
 
 function GithubState() {
   const { data: connection, error, isPending } = useGithubConnection();
-  useSynchronizationOnceReconnected(connection);
+  useFailedSynchronizationRetry(connection);
   const isConnected = error === null && connection?.status === "connected";
   const isUnreachable = error === null && connection?.status === "unreachable";
   return (
