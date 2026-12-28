@@ -7,19 +7,18 @@ type GettingStartedLocale = (typeof GETTING_STARTED_LOCALES)[number];
 type TaskText = { title: string; description: string };
 
 type GettingStartedTaskTexts = {
-  agentConnection: {
+  agentSetup: {
     title: string;
     describe: (context: { taskId: number; mcpServerUrl: string }) => string;
   };
-  workflowChoice: TaskText;
   integrations: TaskText;
   applicationInstallation: TaskText;
 };
 
 export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingStartedTaskTexts> = {
   en: {
-    agentConnection: {
-      title: "Connect your coding agent",
+    agentSetup: {
+      title: "Connect your coding agent and choose its workflow",
       describe: ({
         taskId,
         mcpServerUrl,
@@ -29,23 +28,11 @@ export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingSta
 ${CODING_AGENT_MESSAGES.en.connection(mcpServerUrl)}
 \`\`\`
 
-Then this one, in a new session:
+Then choose how it tracks your work: when to create a task, what to write in it, who archives it. It proposes a whole workflow, which you accept or adjust and which it saves in its instructions, then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
 
 \`\`\`
-Mark the task Hopla#${taskId} as done
-\`\`\`
-
-If the connection works, this task moves to the archive`,
-    },
-    workflowChoice: {
-      title: "Choose how your agent tracks your work",
-      description: `When to create a task, what to write in it, who archives it: you decide. Your agent proposes a whole workflow, which you accept or adjust, then saves it in its instructions. It then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
-
-\`\`\`
-${CODING_AGENT_MESSAGES.en.workflow}
-\`\`\`
-
-Once your workflow is saved, ask your agent to mark this task as done`,
+${CODING_AGENT_MESSAGES.en.workflow}, then mark the task Hopla#${taskId} as done
+\`\`\``,
     },
     integrations: {
       title: "Enable Claude Code, Jira and GitHub",
@@ -66,8 +53,8 @@ Firefox cannot install it`,
     },
   },
   fr: {
-    agentConnection: {
-      title: "Connecter votre agent de code",
+    agentSetup: {
+      title: "Connecter votre agent de code et choisir son workflow",
       describe: ({
         taskId,
         mcpServerUrl,
@@ -77,23 +64,11 @@ Firefox cannot install it`,
 ${CODING_AGENT_MESSAGES.fr.connection(mcpServerUrl)}
 \`\`\`
 
-Puis celui-ci, dans une nouvelle session :
+Choisissez ensuite comment il suit votre travail : quand créer une tâche, quoi y écrire, qui l'archive. Il vous propose un workflow complet, que vous acceptez ou ajustez et qu'il enregistre dans ses instructions, puis de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
 
 \`\`\`
-Marque la tâche Hopla#${taskId} comme terminée
-\`\`\`
-
-Si la connexion fonctionne, cette tâche part dans les archives`,
-    },
-    workflowChoice: {
-      title: "Choisir comment votre agent suit votre travail",
-      description: `Quand créer une tâche, quoi y écrire, qui l'archive : c'est vous qui décidez. Votre agent vous propose un workflow complet, que vous acceptez ou ajustez, puis l'enregistre dans ses instructions. Il vous propose ensuite de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
-
-\`\`\`
-${CODING_AGENT_MESSAGES.fr.workflow}
-\`\`\`
-
-Une fois votre workflow enregistré, demandez à votre agent de marquer cette tâche comme terminée`,
+${CODING_AGENT_MESSAGES.fr.workflow}, puis marque la tâche Hopla#${taskId} comme terminée
+\`\`\``,
     },
     integrations: {
       title: "Activer Claude Code, Jira et GitHub",
