@@ -97,23 +97,23 @@ The integrations are optional and disabled at first: enable the ones you want in
 | GitHub      | Shows on a task what changed on its pull requests (status, comments, checks), and suggests in the inbox the ones you are asked to review | The [`gh` CLI](https://cli.github.com), signed in with `gh auth login` |
 | Jira        | Shows on a task what changed on its issues (status, comments), and suggests in the inbox the ones assigned to you                        | A Jira API token, which the settings help you to create                |
 
+## Your data
+
+Your tasks are in a SQLite database on your machine, `~/Library/Application Support/Hopla/hopla.db`.
+
+The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
+
+The API token of the Jira integration is kept in the login keychain of macOS (an item named `hopla:jira:<site>`), not in the database, so that no backup holds it: a database that was restored or moved to another machine asks for the token again in the settings.
+
 ## Update
 
-The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it. You can also run its three steps yourself:
+The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it:
 
 ```sh
-brew update
+brew update && brew upgrade hopla && brew services restart hopla
 ```
 
-```sh
-brew upgrade hopla
-```
-
-```sh
-brew services restart hopla
-```
-
-- Run `brew update` first: `brew upgrade` reads the tap again once a day at most, and does not find a release published since.
+- `brew update` comes first: `brew upgrade` reads the tap again once a day at most, and does not find a release published since.
 - Restart the service after every update of Hopla, the one of a `brew upgrade` without argument included: Homebrew removes the files of the previous release, which the running service still serves the client from.
 
 ## Uninstall
@@ -139,13 +139,9 @@ Your data stays on the machine, so that you find your tasks again if you reinsta
 
 ## Service
 
-The service is a macOS LaunchAgent that the formula of Homebrew declares. It runs the backend of the installed release and restarts it after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
-
-The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
+The service is a macOS LaunchAgent that the formula of Homebrew declares. It runs the backend of the installed release and restarts it after a crash.
 
 The service runs with the `PATH` of its declaration, the folders of Homebrew then the ones of the system, where the GitHub integration looks for the `gh` CLI first. A `gh` that was installed another way (with mise, with nix or by hand) is found through the `PATH` of your login shell, which the service starts as an interactive one to read it.
-
-The API token of the Jira integration is kept in the login keychain of macOS (an item named `hopla:jira:<site>`), not in the database, so that no backup holds it: a database that was restored or moved to another machine asks for the token again in the settings.
 
 Check its state:
 

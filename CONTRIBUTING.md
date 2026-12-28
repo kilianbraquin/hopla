@@ -28,10 +28,10 @@ pnpm install
 
 The first compilation of the client downloads the plugin that reads the message files from jsDelivr, then keeps it in `packages/client/project.inlang/cache`: it needs a network connection.
 
-Create the development database with sample projects and tasks. The command fails when `data/hopla.db` already exists, which the first start of the backend creates:
+Create the development database with sample projects and tasks, with the development server stopped, as the command first deletes `data/hopla.db` when it exists:
 
 ```sh
-pnpm --filter @hopla/backend db:seed
+pnpm --filter @hopla/backend db:reset
 ```
 
 Start the development backend on `http://127.0.0.1:2283`, with its own database in `data/hopla.db` and its backups in `data/backups`, and the client on `http://localhost:2284`:
