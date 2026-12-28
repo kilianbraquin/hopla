@@ -16,15 +16,10 @@ type Machine = {
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      (error.code === "ENOENT" || error.code === "ENOTDIR")
-    ) {
-      return false;
-    }
-    throw error;
+  } catch {
+    // Whatever keeps one path from being read (it is deleted, protected, or on a disk that does not
+    // answer), the other repositories are still listed.
+    return false;
   }
 }
 
@@ -53,7 +48,7 @@ export async function readMachineRepositories(
       .map((repositorySource) => repositorySource.readRepositories()),
   );
   const knownRepositories = keepFirstRepositoryOfEachPath(sourceRepositories.flat());
-  // A worktree has a `.git` file, and a deleted clone nothing.
+  // A worktree has a `.git` file, a deleted clone nothing, and an unreadable one does not tell.
   const isCloneRoot = await Promise.all(
     knownRepositories.map((repository) => machine.isDirectory(join(repository.path, ".git"))),
   );

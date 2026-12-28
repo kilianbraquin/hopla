@@ -18,4 +18,4 @@ paths:
 - Change the working directories from the MCP server with the tools that add and remove one, not with a field of `updateProject` that replaces the list: an agent that sends the one it adds would erase the others.
 - Give the working directories to the agents in the `listProjects` tool, not in the action of the same name, which the API shares.
 - List a new repository source in `REPOSITORY_SOURCES` (`repositories/repository-sources.ts`), from `integrations/<id>/repository-source.ts`: an integration that is not listed there offers no repository.
-- Read `githubRepoPaths` of `~/.claude.json` with a schema, and let the route answer 500 once it no longer matches: it is a state Claude Code keeps for itself and documents nowhere, which may change shape.
+- Read `githubRepoPaths` and `projects` of `~/.claude.json` with a schema, and let the route answer 500 once it no longer matches: it is a state Claude Code keeps for itself and documents nowhere, which may change shape.

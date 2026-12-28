@@ -29,7 +29,7 @@ export function useAbbreviatedPath(path: string): string {
 }
 
 // A working directory that is a repository of the machine is named by that repository
-// (`owner/name`), and any other one by its folder.
+// (`owner/name` when its remote is known), and any other one by its folder.
 export function useWorkingDirectoryName(workingDirectory: string): string {
   const repositories = useMachineRepositories().data?.repositories;
   const repository = repositories?.find((candidate) => candidate.path === workingDirectory);

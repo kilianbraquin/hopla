@@ -23,13 +23,36 @@ test("the repository source of Claude Code returns every folder of its state und
   ]);
 });
 
+test("the repository source of Claude Code returns the projects of its state after its GitHub repositories, each named by its folder", async () => {
+  const repositories = await readRepositoriesOfState(
+    JSON.stringify({
+      githubRepoPaths: { "sam/player": ["/Users/sam/Repos/player"] },
+      projects: {
+        "/Users/sam/Repos/notes": { allowedTools: [] },
+        "/Users/sam/Repos/player": { allowedTools: [] },
+      },
+    }),
+  );
+
+  expect(repositories).toEqual([
+    { name: "sam/player", path: "/Users/sam/Repos/player" },
+    { name: "notes", path: "/Users/sam/Repos/notes" },
+    { name: "player", path: "/Users/sam/Repos/player" },
+  ]);
+});
+
 test("the repository source of Claude Code returns no repository while Claude Code has no state or knows no folder", async () => {
   expect(await readRepositoriesOfState(undefined)).toEqual([]);
   expect(await readRepositoriesOfState(JSON.stringify({ numStartups: 1 }))).toEqual([]);
 });
 
 test("the repository source of Claude Code throws for a state it does not expect", async () => {
-  const state = JSON.stringify({ githubRepoPaths: ["/Users/sam/Repos/player"] });
+  const statesWithPathsAlone = [
+    { githubRepoPaths: ["/Users/sam/Repos/player"] },
+    { projects: ["/Users/sam/Repos/player"] },
+  ];
 
-  await expect(readRepositoriesOfState(state)).rejects.toThrow();
+  for (const state of statesWithPathsAlone) {
+    await expect(readRepositoriesOfState(JSON.stringify(state))).rejects.toThrow();
+  }
 });
