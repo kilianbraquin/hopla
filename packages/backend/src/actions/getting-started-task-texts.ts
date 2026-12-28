@@ -28,7 +28,7 @@ export const GETTING_STARTED_TASK_TEXTS: Record<GettingStartedLocale, GettingSta
 ${CODING_AGENT_MESSAGES.en.connection(mcpServerUrl)}
 \`\`\`
 
-Then choose how it tracks your work: when to create a task, what to write in it, who archives it. It proposes a whole workflow, which you accept or adjust, then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
+Then choose how it tracks your work: when to create a task, what to write in it, who archives it. It proposes a whole workflow, which you accept or adjust and which it saves in its instructions, then offers to create your first projects, with the tasks of your current work. To start, send it this message, in a new session:
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.en.workflow}, then mark the task Hopla#${taskId} as done
@@ -64,7 +64,7 @@ Firefox cannot install it`,
 ${CODING_AGENT_MESSAGES.fr.connection(mcpServerUrl)}
 \`\`\`
 
-Choisissez ensuite comment il suit votre travail : quand créer une tâche, quoi y écrire, qui l'archive. Il vous propose un workflow complet, que vous acceptez ou ajustez, puis de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
+Choisissez ensuite comment il suit votre travail : quand créer une tâche, quoi y écrire, qui l'archive. Il vous propose un workflow complet, que vous acceptez ou ajustez et qu'il enregistre dans ses instructions, puis de créer vos premiers projets, avec les tâches de votre travail en cours. Pour commencer, envoyez-lui ce message, dans une nouvelle session :
 
 \`\`\`
 ${CODING_AGENT_MESSAGES.fr.workflow}, puis marque la tâche Hopla#${taskId} comme terminée
