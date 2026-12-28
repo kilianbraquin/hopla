@@ -373,6 +373,15 @@ test("the synchronizations asked for while one runs share another one that follo
   expect(readPullRequestReferences).toHaveLength(2);
 });
 
+test("a synchronization asked for once the ones before it have finished reads again", async () => {
+  const synchronizer = createTestSynchronizer();
+  await Promise.all([synchronizer.synchronize(), synchronizer.synchronize()]);
+
+  await synchronizer.synchronize();
+
+  expect(readPullRequestReferences).toHaveLength(3);
+});
+
 test("an integration enabled while a synchronization runs is read by the one asked for then", async () => {
   updateSettings(database, { enabledIntegrations: ["github"] });
   const synchronizer = createTestSynchronizer();
