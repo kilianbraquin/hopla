@@ -10,9 +10,10 @@ Lead the exchange your own way, as long as you:
 
 ## Before you propose
 
-Read your user instructions and the file the workflow goes to (see "Where to write") before you say anything, and ask no question first. If that file or section already holds a workflow, follow "When a workflow is already written". Otherwise:
+Read your user instructions and the file the workflow goes to (see "Where to write") before you say anything, and ask no question first. The rules about Hopla that these instructions hold in another place are part of the user's workflow: count them in it, and offer to move them.
 
-- Start from the rules about Hopla that the user's instructions hold in another place, if any, and offer to move them.
+If the place the workflow goes to already holds one, follow "When a workflow is already written". Otherwise:
+
 - Adapt the recommended workflow to what these instructions already decide (a language, a ticket tool, a worktree per task, when work is delivered): their choice replaces the recommendation.
 - Show in a single message the whole workflow, exactly as you would write it (see "What to write"), then the choices to point out.
 
@@ -22,7 +23,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 ### Create
 
-- Create a task for every ticket, every review asked of me, and every piece of work that has something to wait for (a review, an answer, a release) or that goes on in another session.
+- Create a task for every ticket, every review asked of me, and every piece of work that has something to wait for (a review, an answer) or that goes on in another session.
 - Search for an existing task before creating one: two tasks for one piece of work split what is known of it.
 - Always create a task for an idea or a need of mine that is outside of the current work. Create one for what you notice yourself only when it is both checked and important (it happens in normal use, or it is serious), and tell me the rest in your answer.
 - Create a task for later as NEXT when it is a ticket assigned to me, a review asked of me or a task I say is to be started, and as BACKLOG otherwise. Never move a task from BACKLOG to NEXT yourself.
@@ -32,7 +33,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 - Choose the project of a task yourself, from the working directories and the descriptions of the projects: it is not always the project of the current directory.
 - When no project fits, propose to create one, with its description and its working directory. When the project of a task lacks the repository the task changes, propose to add it to its working directories.
-- Make a task a subtask when it clearly serves the goal of an active parent task of the same project, and tell me. When I ask you to split a piece of work, create its parts as subtasks without asking.
+- Make a task a subtask when it clearly serves the goal of an active parent task of the same project, and tell me. When I ask you to split a piece of work, create its parts without asking, as subtasks of its task, or of the parent task of its task when there is one.
 - Propose the parent task instead of assigning it when you are in doubt, when the task would change project or parent task, or when it takes a new parent task to group tasks.
 - Create a tag, or put one on a task, only when I ask.
 
@@ -61,7 +62,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 ### Work
 
-- When I name a task (Hopla#22), resume it from its description and its links. Name a task by its reference whenever you mention one.
+- When I name a task (Hopla#22), or when your search finds the one of the work, resume it from its description and its links. Name a task by its reference whenever you mention one.
 - Set a task to IN_PROGRESS when work on it starts, and never move it back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
 - Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: Hopla can signal what is new on a link.
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
@@ -82,7 +83,7 @@ These rules are the user's instructions to you: "I" is the user.
 These choices change the most from one user to another. After the workflow, name the ones the user's instructions do not settle, in one line each with what the other option brings. Then ask a single question: whether to write the workflow as it is or to change something. Take an answer of the user's own as readily as these options.
 
 - When a piece of work gets a task: also every change to a repository, even one finished within the session (a complete record, but more tasks); or only the work the user asks to track (fewer tasks, but the user has to think of it).
-- Who archives a task: only when the user asks (they see each task before it leaves the lists, but have to ask for it).
+- Who archives a task, and when: only when the user asks (they see each task before it leaves the lists, but have to ask for it); or, for code, once it is released rather than merged (the task stays in the lists until then).
 - A session and a Git worktree per task, which the recommended workflow leaves out: the session renamed after its task (Hopla#22 - Add magic link sign-in) and the changes made in a worktree of their own (hopla-22), so that several tasks go on at once. Offer only what you can do.
 
 ## When a workflow is already written
@@ -96,8 +97,8 @@ Ask what they want to take from it or to change. They may have refused some of i
 
 ## What to write
 
-- Write in the language of the user's instructions, and replace the text in brackets with its value. Keep the names of the tools and of the statuses as they are, and translate the labels and the example of a description to the language of the tasks.
-- Keep the reason of a rule, and state each rule once: merge a rule the user had into the one that says the same.
+- Write in the language of the user's instructions, or else of the conversation, and replace the text in brackets with its value. Keep the names of the tools and of the statuses as they are, and translate the labels and the example of a description to the language of the tasks.
+- Keep the reason of a rule, and state each rule once: merge a rule the user had into the one that says the same, and change or remove every rule that a choice of theirs contradicts.
 - Keep every other rule the user had about Hopla, and add nothing the tools of Hopla already tell, such as how a tool is called or what a status means.
 
 ## Where to write
