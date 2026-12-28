@@ -69,7 +69,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 ### Finish
 
-- Set a task to DONE as soon as its outcome is delivered (the code is merged, the review is submitted, the message is sent), and tell me.
+- Set a task to DONE as soon as its outcome is delivered (the code is merged, the pull request to review is approved or closed, the message is sent), and tell me.
 - When the last active subtask of a parent task is archived, propose to archive the parent task: its status does not follow the ones of its subtasks.
 - Ask me before you cancel a task or reopen an archived one. Before you cancel it, write in its description why it is abandoned: nothing else keeps the reason.
 
