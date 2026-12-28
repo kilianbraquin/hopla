@@ -1,6 +1,6 @@
 # Hopla
 
-Personal task tracker: a Hono backend (SQLite, MCP server, API) and a React client. Commands are in `CONTRIBUTING.md`.
+Personal task tracker: a Hono backend (SQLite, MCP server, API) and a React client. Commands are in `CONTRIBUTING.md`, the ones of the service in `README.md`.
 
 The conventions of each package are in its own file, `packages/backend/CLAUDE.md` and `packages/client/CLAUDE.md`, which Claude Code loads once it reads a file of that package. Read the one of a package before planning a change to it. What only one feature needs is a rule of `.claude/rules`, loaded with the files of that feature.
 

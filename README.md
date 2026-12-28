@@ -57,11 +57,13 @@ Open Hopla in your browser, on `http://127.0.0.1:2282`:
 hopla open
 ```
 
+If the page does not load, wait a few seconds and reload it, then look at the state and the logs of the [service](#service).
+
 You can install it as an application from the browser, so that it opens in its own window instead of a tab among the others: with the install icon of the address bar in Chrome or Edge, or with File > Add to Dock in Safari on macOS Sonoma or later. Firefox cannot install it.
 
 ### 3. Connect your coding agent
 
-Any agent that supports HTTP MCP servers works. Send it the two messages below, which you also find in the first task of a new Hopla and in the Coding agent tab of the settings.
+Any agent that supports HTTP MCP servers works. Send it the two messages that the first task of a new Hopla gives: the second one also asks the agent to mark that task as done. They are below too, without that part, and in the Coding agent tab of the settings.
 
 Connect the agent with this message:
 
@@ -130,8 +132,10 @@ Your data stays on the machine, so that you find your tasks again if you reinsta
 
 - Delete the folder `~/Library/Application Support/Hopla`, which holds the database and its backups: your tasks are lost for good.
 - Delete the logs: `rm "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err.log"`.
-- Delete the item `hopla:jira:<site>` in the Keychain Access application, if you connected Jira.
+- Delete every item whose name starts with `hopla:jira:` in the Keychain Access application, if you connected Jira.
+- Remove the application you installed from the browser, if you did.
 - Remove the MCP server from your agent (`claude mcp remove --scope user hopla` for Claude Code), and the workflow from its instructions (`~/.claude/rules/hopla.md` for Claude Code).
+- Remove the tap from Homebrew: `brew untap kilianbraquin/tap`.
 
 ## Service
 
