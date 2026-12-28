@@ -16,6 +16,7 @@ paths:
 - Offer the first projects and tasks in that text only when Hopla has no project: the text is asked for again to revise the workflow, and an agent cannot tell for sure that a project without a working directory already exists.
 - Keep in that text that no project or task is created before the user agrees to the list of them: no tool deletes what an agent created by mistake.
 - Write that text so that it works in any agent, not in Claude Code alone: the tool answers the same one to all of them, and no check fails when it does not hold in another one.
+- Change the example of `README.md` ("What it looks like in use") with the rules of that text it follows, such as when a task is created or done: no check fails when it describes the former workflow.
 - Define a tool as `run: <action>` when the action returns what the tool answers.
 - Declare the hints of a write for what it does: `IDEMPOTENT` when it answers the same once replayed, as Claude Code replays such a call when the connection drops, and `DESTRUCTIVE` when it loses what was stored. A tool that declares nothing passes for destructive and open to the outside.
 - Leave out of `toAgentTaskSummary` in `mcp/task-tools.ts` what an agent does not need of a field added to the summary of a task: a field reaches the tools that read tasks unless it is left out there, and an agent reads every character of an answer.
