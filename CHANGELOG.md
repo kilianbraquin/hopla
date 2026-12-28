@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.16.0](https://github.com/kilianbraquin/hopla/compare/v1.15.0...v1.16.0) (2026-12-28)
+
+
+### Features
+
+* give agents the description, links and subtasks of the parent task of a subtask ([#144](https://github.com/kilianbraquin/hopla/issues/144)) ([2b3c927](https://github.com/kilianbraquin/hopla/commit/2b3c927ebfd9640283765f243a2b2ad0ba28a767))
+* make the getting started tasks clearer and more welcoming ([#147](https://github.com/kilianbraquin/hopla/issues/147)) ([f200a0c](https://github.com/kilianbraquin/hopla/commit/f200a0c06100084732c935365dc0f69df7428028))
+* suggest every repository opened in Claude Code ([#146](https://github.com/kilianbraquin/hopla/issues/146)) ([9ddfaa6](https://github.com/kilianbraquin/hopla/commit/9ddfaa6b053f572bfaa8cb34ebd57e9900da7ee0))
+* toggle the backlog with a keyboard shortcut ([#143](https://github.com/kilianbraquin/hopla/issues/143)) ([4567d09](https://github.com/kilianbraquin/hopla/commit/4567d096dee8ce2ef7cf158c685bd77cef9c72e5))
+
+
+### Bug Fixes
+
+* close the menu of a task that leaves its list ([#145](https://github.com/kilianbraquin/hopla/issues/145)) ([0bdfb82](https://github.com/kilianbraquin/hopla/commit/0bdfb829b98bec7d0dea096bfacd6665168a56db))
+* synchronize again after a change made during a synchronization ([#148](https://github.com/kilianbraquin/hopla/issues/148)) ([b660d44](https://github.com/kilianbraquin/hopla/commit/b660d440d7033d5ea0e231bb4764c5e1248afd38))
+* synchronize once an integration is enabled or connected ([#141](https://github.com/kilianbraquin/hopla/issues/141)) ([a055dd4](https://github.com/kilianbraquin/hopla/commit/a055dd42b273b84b1f5b309b451223a95626441c))
+
 ## [1.15.0](https://github.com/kilianbraquin/hopla/compare/v1.14.0...v1.15.0) (2026-12-28)
 
 
