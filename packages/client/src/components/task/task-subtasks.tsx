@@ -16,17 +16,14 @@ const ROW_BUTTON_CLASS_NAME =
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
     <TaskPickerPopover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            ROW_BUTTON_CLASS_NAME,
-            "data-[state=open]:bg-muted data-[state=open]:text-foreground",
-          )}
-        >
-          <IconPlus className="size-4" aria-hidden />
-          {m.subtask_add()}
-        </button>
+      <PopoverTrigger
+        className={cn(
+          ROW_BUTTON_CLASS_NAME,
+          "data-[state=open]:bg-muted data-[state=open]:text-foreground",
+        )}
+      >
+        <IconPlus className="size-4" aria-hidden />
+        {m.subtask_add()}
       </PopoverTrigger>
       <TaskPickerPopoverContent align="start" aria-label={m.subtask_add()}>
         <TaskSubtaskPicker task={task} />
