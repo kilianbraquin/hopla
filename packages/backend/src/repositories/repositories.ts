@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { getSettings } from "../actions/settings.ts";
 import type { Database } from "../database/client.ts";
+import { hasOneOfErrorCodes } from "../error-codes.ts";
 import type { Repository, RepositorySource } from "../integrations/repository-source.ts";
 import { REPOSITORY_SOURCES } from "./repository-sources.ts";
 
@@ -20,12 +21,7 @@ async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
   } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      typeof error.code === "string" &&
-      MISSING_OR_UNREADABLE_PATH_ERROR_CODES.includes(error.code)
-    ) {
+    if (hasOneOfErrorCodes(error, MISSING_OR_UNREADABLE_PATH_ERROR_CODES)) {
       return false;
     }
     throw error;

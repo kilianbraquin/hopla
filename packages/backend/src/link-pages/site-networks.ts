@@ -1,6 +1,7 @@
 import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
+import { hasOneOfErrorCodes } from "../error-codes.ts";
 
 type HostnameLookup = (hostname: string, options: { all: true }) => Promise<LookupAddress[]>;
 
@@ -57,15 +58,6 @@ export function isPrivateAddress(address: string): boolean {
   return privateAddresses.check(address, "ipv4");
 }
 
-function isUnresolvedHostnameError(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    typeof error.code === "string" &&
-    UNRESOLVED_HOSTNAME_ERROR_CODES.includes(error.code)
-  );
-}
-
 async function resolveHostname(
   hostname: string,
   lookUpHostname: HostnameLookup,
@@ -74,7 +66,7 @@ async function resolveHostname(
     const addresses = await lookUpHostname(hostname, { all: true });
     return addresses.map(({ address }) => address);
   } catch (error) {
-    if (isUnresolvedHostnameError(error)) {
+    if (hasOneOfErrorCodes(error, UNRESOLVED_HOSTNAME_ERROR_CODES)) {
       return [];
     }
     throw error;
