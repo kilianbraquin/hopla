@@ -13,6 +13,8 @@ paths:
 - Name choices of policy in the text that the `setupWorkflow` tool answers alone (`mcp/setup-workflow-text.ts`), as it reaches an agent only once the user asks to set up their workflow: the description of the tool keeps an agent from calling it on its own.
 - Keep that text a whole workflow that the user can accept in one answer, not a list of questions: a new user cannot answer them before having used Hopla.
 - Keep in that text that nothing is written before the user agrees to the whole of it: an agent that writes first can lose rules the user already had.
+- Offer the first projects and tasks in that text only when Hopla has no project: the text is asked for again to revise the workflow, and an agent cannot tell for sure that a project without a working directory already exists.
+- Keep in that text that no project or task is created before the user agrees to the list of them: no tool deletes what an agent created by mistake.
 - Write that text so that it works in any agent, not in Claude Code alone: the tool answers the same one to all of them, and no check fails when it does not hold in another one.
 - Define a tool as `run: <action>` when the action returns what the tool answers.
 - Declare the hints of a write for what it does: `IDEMPOTENT` when it answers the same once replayed, as Claude Code replays such a call when the connection drops, and `DESTRUCTIVE` when it loses what was stored. A tool that declares nothing passes for destructive and open to the outside.

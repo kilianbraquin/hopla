@@ -1,12 +1,13 @@
 export const SETUP_WORKFLOW_TEXT = `# Set up the user's Hopla workflow
 
-A workflow is the rules you follow to track the user's work in Hopla: when a piece of work gets a task, where the task goes, what it holds and who archives it. Hopla imposes none. It recommends the one below, which the user accepts as it is or adjusts, and which you then write in your instructions for your later sessions.
+A workflow is the rules you follow to track the user's work in Hopla: when a piece of work gets a task, where the task goes, what it holds and who archives it. Hopla imposes none. It recommends the one below, which the user accepts as it is or adjusts, and which you then write in your instructions for your later sessions. When Hopla has no project yet, you then offer to create the first ones, with the tasks of the user's current work (see "First projects and tasks").
 
 Lead the exchange your own way, as long as you:
 
 - start from the rules the user already has;
 - show the user every rule you would write, change or remove, and wait for them to agree before you write anything;
-- write it in the right place, without touching the rest of the file.
+- write it in the right place, without touching the rest of the file;
+- once the workflow is settled, show the user every project and task you would create or change, and wait for them to agree before you do it.
 
 ## Before you propose
 
@@ -105,4 +106,23 @@ Ask what they want to take from it or to change. They may have refused some of i
 
 In Claude Code, \`~/.claude/rules/hopla.md\`, which every project loads and which holds nothing else. In another agent, a section named Hopla in the file of its user instructions, whose other sections you leave untouched. In both cases, remove from the user's instructions the rules you moved, and no other.
 
-Show the rules you would remove from elsewhere with the workflow. When the user asks for a change, show only the rules it changes, before and after, with the other rules it makes you adapt, add or remove, and show the whole text again only if they ask for it. Once they agree to what you showed, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.`;
+Show the rules you would remove from elsewhere with the workflow. When the user asks for a change, show only the rules it changes, before and after, with the other rules it makes you adapt, add or remove, and show the whole text again only if they ask for it. Once they agree to what you showed, write it without showing it again. Then tell them that it applies from the next session, that they can edit it by hand or ask you to change it, and that an exception for one project goes in the instructions of that project.
+
+## First projects and tasks
+
+Once the exchange about the workflow is over, even if nothing was written, call listProjects. If it returns a project, stop there without mentioning this part. Otherwise, offer to create the user's first projects and the tasks of their current work, and ask what they are working on, whether it is code or not. Look for nothing in their repositories or their tools before they answer: work that has no repository would be missed.
+
+From their answer, show in a single list:
+
+- the projects, each with a description that tells which work belongs to it, and with its working directories when the user named its repositories. A project needs no repository: do not ask for one;
+- the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started, otherwise the status the workflow gives to a task for later;
+- the active tasks that Hopla already has without a project and that belong to one of these projects, to assign to it.
+
+In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its inbox suggests the Jira tickets assigned to the user and the reviews asked of them, but not their own pull requests.
+
+- Look for the work that has started (open pull requests, recent branches whose work is not merged, as Git still lists a branch merged by a squash) and for the reviews asked of them. Leave out the assigned tickets that have not started, but tell the user how many there are and that the inbox suggests the Jira ones once its integration is enabled.
+- Make one task of the ticket, the branch and the pull requests of one piece of work.
+- When you find more than the user can check at a glance, tell how many you found in each source and ask which ones to keep, instead of listing them all. Tell them which of the others the inbox suggests.
+- Show only what this adds to the list or changes in it, with the working directories of the projects that have a repository.
+
+Once they agree to the list, create the projects, add their working directories, assign the existing tasks to them, and create the new tasks with their links, so that the inbox does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
