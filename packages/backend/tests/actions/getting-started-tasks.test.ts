@@ -52,6 +52,10 @@ test("the getting started tasks are written in the language asked for", () => {
 });
 
 test("the task that sets up the agent gives its two messages in the language asked for, with the MCP server and the task itself", () => {
+  const connectionMessages = {
+    en: `Add the HTTP MCP server ${MCP_SERVER_URL} to your user configuration, under the name hopla`,
+    fr: `Ajoute le serveur MCP HTTP ${MCP_SERVER_URL} à ta configuration utilisateur, sous le nom hopla`,
+  };
   const workflowMessages = {
     en: (taskId: number) => `Set up my Hopla workflow, then mark the task Hopla#${taskId} as done`,
     fr: (taskId: number) =>
@@ -71,7 +75,7 @@ test("the task that sets up the agent gives its two messages in the language ask
       throw new Error("The getting started tasks are missing");
     }
     const { description } = getTask(database, { taskId: setupTask.id });
-    expect(description).toContain(MCP_SERVER_URL);
+    expect(description).toContain(connectionMessages[locale]);
     expect(description).toContain(workflowMessages[locale](setupTask.id));
   }
 });
