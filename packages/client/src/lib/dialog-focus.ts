@@ -1,4 +1,4 @@
-export const DIALOG_SELECTOR = ':is([role="dialog"], [role="alertdialog"])';
+const DIALOG_SELECTOR = ':is([role="dialog"], [role="alertdialog"])';
 const ROOT_SELECTOR = "#root";
 
 const lastFocusedElements = new WeakMap<Element, HTMLElement>();
@@ -27,6 +27,10 @@ document.addEventListener("focusout", ({ target, relatedTarget }) => {
     }
   }
 });
+
+export function isDialogOpen(): boolean {
+  return document.querySelector(DIALOG_SELECTOR) !== null;
+}
 
 function findTopmostOpenDialog(): HTMLElement | undefined {
   return [...document.querySelectorAll<HTMLElement>(`${DIALOG_SELECTOR}[data-state="open"]`)].at(

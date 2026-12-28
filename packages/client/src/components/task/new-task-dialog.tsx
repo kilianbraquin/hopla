@@ -27,17 +27,13 @@ import {
 } from "@/components/ui/select";
 import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { DIALOG_SELECTOR, restoreFocus } from "@/lib/dialog-focus";
+import { isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
 import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import { ACTIVE_STATUSES, parseTaskStatus, STATUS_LABELS } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
-
-function isAnotherDialogOpen(): boolean {
-  return document.querySelector(DIALOG_SELECTOR) !== null;
-}
 
 function isModifiedEnter(event: KeyboardEvent): boolean {
   return event.key === "Enter" && (event.metaKey || event.ctrlKey);
@@ -172,7 +168,7 @@ export function NewTaskDialog({
   const [, setSearchParams] = useSearchParams();
 
   useHotkey(NEW_TASK_HOTKEY, () => {
-    if (!isAnotherDialogOpen()) {
+    if (!isDialogOpen()) {
       onOpenChange(true);
     }
   });
