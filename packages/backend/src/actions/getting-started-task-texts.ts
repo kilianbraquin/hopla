@@ -44,7 +44,7 @@ You can find these messages again in the settings, in the [Coding agent](/settin
       title: "Connect the tools you use",
       description: `Hopla is more useful once connected to your tools. Nothing is required: enable only what you need, from the [Integrations](/settings/integrations) page.
 
-- **Claude Code**: open a session right from a task, in the Claude desktop app
+- **Claude Code**: open a session right from a task, in the Claude Desktop app
 - **Jira**: follow the status and the comments of your tickets, and find the ones assigned to you
 - **GitHub**: follow the status, the comments and the CI of your pull requests, and find the ones you have to review`,
     },
@@ -86,7 +86,7 @@ Vous retrouverez ces messages dans les réglages, onglet [Agent de code](/settin
       title: "Brancher les outils que vous utilisez",
       description: `Hopla est plus utile une fois relié à vos outils. Rien d'obligatoire : activez seulement ce qui vous sert, depuis la page [Intégrations](/settings/integrations).
 
-- **Claude Code** : ouvrez une session directement depuis une tâche, dans l'application de bureau Claude
+- **Claude Code** : ouvrez une session directement depuis une tâche, dans l'application Claude Desktop
 - **Jira** : suivez le statut et les commentaires de vos tickets, et retrouvez ceux qui vous sont assignés
 - **GitHub** : suivez le statut, les commentaires et la CI de vos pull requests, et retrouvez celles que vous devez relire`,
     },

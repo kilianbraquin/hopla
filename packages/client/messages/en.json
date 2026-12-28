@@ -247,7 +247,7 @@
   "integration_unreachable": "Unreachable",
   "integration_disabled_hint": "Enable the integration to see its options",
   "integration_connection": "Account",
-  "integration_claude_code_summary": "Open a session from a task, in the Claude desktop app",
+  "integration_claude_code_summary": "Open a session from a task, in the Claude Desktop app",
   "integration_jira_summary": "Follow your tickets and their comments",
   "integration_github_summary": "Follow your pull requests, their reviews and their CI",
   "integration_claude_code_new_session_prompt": "New session prompt",
