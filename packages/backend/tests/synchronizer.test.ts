@@ -6,7 +6,7 @@ import { updateSettings } from "../src/actions/settings.ts";
 import { listTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import type { Database } from "../src/database/client.ts";
-import { linkObservations } from "../src/database/schema.ts";
+import { linkObservations, settings } from "../src/database/schema.ts";
 import type { GithubPullRequestObservationsReading } from "../src/integrations/github/pull-request-observations.ts";
 import type {
   GithubPullRequest,
@@ -361,12 +361,66 @@ test("an integration that fails unexpectedly is logged and does not stop the oth
   expect(logError).toHaveBeenCalledWith("The synchronization with github failed", failure);
 });
 
-test("a synchronization asked for while another one runs waits for that one", async () => {
+test("the synchronizations asked for while one runs share another one that follows it", async () => {
   const synchronizer = createTestSynchronizer();
 
+  const runningSynchronization = synchronizer.synchronize();
+  const nextSynchronizations = [synchronizer.synchronize(), synchronizer.synchronize()];
+
+  await runningSynchronization;
+  expect(readPullRequestReferences).toHaveLength(1);
+  await Promise.all(nextSynchronizations);
+  expect(readPullRequestReferences).toHaveLength(2);
+});
+
+test("a synchronization asked for once the ones before it have finished reads again", async () => {
+  const synchronizer = createTestSynchronizer();
   await Promise.all([synchronizer.synchronize(), synchronizer.synchronize()]);
 
-  expect(readPullRequestReferences).toHaveLength(1);
+  await synchronizer.synchronize();
+
+  expect(readPullRequestReferences).toHaveLength(3);
+});
+
+test("an integration enabled while a synchronization runs is read by the one asked for then", async () => {
+  updateSettings(database, { enabledIntegrations: ["github"] });
+  const synchronizer = createTestSynchronizer();
+
+  const runningSynchronization = synchronizer.synchronize();
+  updateSettings(database, { enabledIntegrations: ["github", "jira"] });
+  const nextSynchronization = synchronizer.synchronize();
+
+  await runningSynchronization;
+  expect(synchronizer.getLastSynchronization()).not.toHaveProperty("jira");
+  await nextSynchronization;
+  expect(synchronizer.getLastSynchronization()).toMatchObject({ jira: "synchronized" });
+});
+
+test("the links of a task reopened while a synchronization runs are read by the one asked for then", async () => {
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "DONE" });
+  const synchronizer = createTestSynchronizer();
+
+  const runningSynchronization = synchronizer.synchronize();
+  updateTask(database, { actorId: ACTOR_ID, taskId, status: "NEXT" });
+  await Promise.all([runningSynchronization, synchronizer.synchronize()]);
+
+  expect(readIssueKeys).toEqual([[], ["APP-7"]]);
+});
+
+test("a synchronization that fails does not fail the one asked for while it runs", async () => {
+  database.insert(settings).values({ key: "unknownSetting", value: true }).run();
+  const synchronizer = createTestSynchronizer();
+
+  const failedSynchronization = synchronizer.synchronize();
+  database.delete(settings).where(eq(settings.key, "unknownSetting")).run();
+  const nextSynchronization = synchronizer.synchronize();
+
+  await expect(failedSynchronization).rejects.toThrow();
+  await nextSynchronization;
+  expect(synchronizer.getLastSynchronization()).toMatchObject({
+    github: "synchronized",
+    jira: "synchronized",
+  });
 });
 
 test("two tasks with a link to the same issue are each signaled, and the issue is read once", async () => {
