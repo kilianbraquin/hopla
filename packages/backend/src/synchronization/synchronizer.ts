@@ -62,6 +62,7 @@ export function createSynchronizer(
 ) {
   let lastSynchronization: Synchronization | null = null;
   let runningSynchronization: Promise<void> | null = null;
+  let nextSynchronization: Promise<void> | null = null;
 
   async function runSynchronization(): Promise<void> {
     const { enabledIntegrations } = getSettings(database);
@@ -86,13 +87,27 @@ export function createSynchronizer(
     lastSynchronization = synchronization;
   }
 
+  function startSynchronization(): Promise<void> {
+    nextSynchronization = null;
+    runningSynchronization = runSynchronization().finally(() => {
+      runningSynchronization = null;
+    });
+    return runningSynchronization;
+  }
+
   return {
-    // A synchronization asked for while another one runs waits for that one.
+    // The running synchronization read the settings and the links when it started: what changed
+    // since is only read by another one, which every request made in the meantime shares.
     synchronize(): Promise<void> {
-      runningSynchronization ??= runSynchronization().finally(() => {
-        runningSynchronization = null;
-      });
-      return runningSynchronization;
+      if (nextSynchronization !== null) {
+        return nextSynchronization;
+      }
+      if (runningSynchronization === null) {
+        return startSynchronization();
+      }
+      // The failure of the running synchronization is told to those who asked for that one.
+      nextSynchronization = runningSynchronization.then(startSynchronization, startSynchronization);
+      return nextSynchronization;
     },
     getLastSynchronization(): Synchronization | null {
       return lastSynchronization;
