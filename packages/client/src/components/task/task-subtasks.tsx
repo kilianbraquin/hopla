@@ -17,9 +17,11 @@ function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
     <TaskPickerPopover>
       <PopoverTrigger
+        // Each added subtask pushes the row down with its popover, which blocks the scroll of the
+        // dialog: sticky keeps both in sight.
         className={cn(
           ROW_BUTTON_CLASS_NAME,
-          "data-[state=open]:bg-muted data-[state=open]:text-foreground",
+          "data-[state=open]:sticky data-[state=open]:bottom-0 data-[state=open]:z-10 data-[state=open]:bg-muted data-[state=open]:text-foreground",
         )}
       >
         <IconPlus className="size-4" aria-hidden />
