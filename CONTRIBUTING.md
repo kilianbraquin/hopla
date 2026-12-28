@@ -4,7 +4,7 @@ Issues are welcome: a bug, a question or an idea. Pull requests are not expected
 
 ## Development
 
-Development needs [mise](https://mise.jdx.dev), which installs Node and pnpm, not the service.
+Development needs [mise](https://mise.jdx.dev), which installs Node and pnpm.
 
 Clone the repository:
 
@@ -40,7 +40,7 @@ Start the development backend on `http://127.0.0.1:2283`, with its own database 
 pnpm dev
 ```
 
-In a shell of the repository, mise sets `HOPLA_PORT` to the port of the development backend: `hopla open` opens that one there, not the service.
+In a shell of the repository, mise sets `HOPLA_PORT` to the port of the development backend: `hopla open` opens that one there, not the Hopla that Homebrew installed.
 
 Start a second instance next to it, from another worktree, on other ports:
 
@@ -63,6 +63,8 @@ Generate a migration after a change to `packages/backend/src/database/schema.ts`
 ```sh
 pnpm --filter @hopla/backend db:generate
 ```
+
+## Release
 
 Build the archive that a release ships, `dist/hopla-<version>.tar.gz`:
 

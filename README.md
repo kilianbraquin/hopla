@@ -41,7 +41,7 @@ Install Hopla with the full name of its formula, which is what makes Homebrew tr
 brew install kilianbraquin/tap/hopla
 ```
 
-Homebrew also installs the Node that Hopla runs on, with the dependencies of Node: about twenty formulas and a few hundred megabytes, less if you already have some of them.
+Homebrew also installs Node, which Hopla runs on, and its dependencies: about twenty formulas and a few hundred megabytes, less if you already have some of them.
 
 ### 2. Open it
 
@@ -61,7 +61,7 @@ You can install it as an application from the browser, so that it opens in its o
 
 ### 3. Connect your coding agent
 
-A new Hopla holds a few tasks to get started. The first one, "Connect your coding agent and choose its workflow", gives the two messages to send to your agent, which are also in the Coding agent tab of the settings. Any agent that supports HTTP MCP servers works.
+Any agent that supports HTTP MCP servers works. Send it the two messages below, which you also find in the first task of a new Hopla and in the Coding agent tab of the settings.
 
 Connect the agent with this message:
 
@@ -87,7 +87,7 @@ The workflow applies from the next session. To change it, send the message again
 
 ## Integrations
 
-Hopla works without any integration. They are all disabled at first, and you enable the ones you want in the Integrations tab of the settings.
+The integrations are optional and disabled at first: enable the ones you want in the Integrations tab of the settings.
 
 | Integration | What it adds                                                                                                                             | What it needs                                                          |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Hopla works without any integration. They are all disabled at first, and you ena
 
 ## Update
 
-The General tab of the settings tells when a newer release of Hopla is published. The backend asks GitHub for the latest release, and keeps what it found for an hour.
+The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it. You can also run its three steps yourself:
 
 ```sh
 brew update
@@ -129,13 +129,13 @@ brew uninstall hopla
 Your data stays on the machine, so that you find your tasks again if you reinstall Hopla. To remove everything:
 
 - Delete the folder `~/Library/Application Support/Hopla`, which holds the database and its backups: your tasks are lost for good.
-- Delete `hopla.log` and `hopla.err.log` in the folder that `echo "$(brew --prefix)/var/log"` prints.
+- Delete the logs: `rm "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err.log"`.
 - Delete the item `hopla:jira:<site>` in the Keychain Access application, if you connected Jira.
 - Remove the MCP server from your agent (`claude mcp remove --scope user hopla` for Claude Code), and the workflow from its instructions (`~/.claude/rules/hopla.md` for Claude Code).
 
 ## Service
 
-The service is a macOS LaunchAgent that the formula of Homebrew declares. It runs the backend of the installed release on `http://127.0.0.1:2282`, starts at login and restarts after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
+The service is a macOS LaunchAgent that the formula of Homebrew declares. It runs the backend of the installed release and restarts it after a crash. Its database is `~/Library/Application Support/Hopla/hopla.db`.
 
 The backend copies the database to `~/Library/Application Support/Hopla/backups` when it starts and every 24 hours after that, one file per day, and keeps the 30 most recent files. Before it applies a migration, it also copies the database to `hopla-before-<migration>.db` in that folder, a file it never removes.
 
@@ -161,12 +161,11 @@ tail -f "$(brew --prefix)/var/log/hopla.log" "$(brew --prefix)/var/log/hopla.err
 
 ## Known limits
 
-- The Claude Code integration finds the repositories of the machine in `~/.claude.json`, a state that Claude Code keeps for itself and does not document: a version of Claude Code that changes its shape breaks the list of the repositories until Hopla follows.
-- The Claude Code integration reads the title of a session in its files of `~/.claude/projects`, which Claude Code does not document either: a version of Claude Code that changes its shape shows the sessions without their title until Hopla follows.
+The Claude Code integration reads files that Claude Code does not document: `~/.claude.json` for the list of the repositories, and `~/.claude/projects` for the titles of the sessions. When a version of Claude Code changes their shape, the list breaks or the sessions have no title until Hopla follows.
 
 ## Contributing
 
-Issues are welcome: a bug, a question or an idea. [CONTRIBUTING.md](CONTRIBUTING.md) tells what to expect of a pull request and how to run Hopla from its sources.
+Issues are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) tells what to expect of a pull request and how to run Hopla from its sources.
 
 ## Security
 
