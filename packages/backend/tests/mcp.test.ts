@@ -194,7 +194,7 @@ test("setupWorkflow answers the text that sets up the workflow with its line bre
   const { text } = await call("setupWorkflow", {});
 
   expect(text).toContain("~/.claude/rules/hopla.md");
-  expect(text).toContain("\n\n## The questions\n\n");
+  expect(text).toContain("\n\n## Recommended workflow\n\n");
 });
 
 test("a session creates and updates a task, and a later session resumes it from its description", async () => {
