@@ -1,9 +1,14 @@
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
+import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
+import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { isDialogOpen } from "@/lib/dialog-focus";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
+
+const BACKLOG_HOTKEY: HotkeyChord = "B";
 
 export function TaskBacklogToggle({
   isBacklogListed,
@@ -12,6 +17,16 @@ export function TaskBacklogToggle({
   isBacklogListed: boolean;
   onToggle: () => void;
 }) {
+  useHotkey(
+    BACKLOG_HOTKEY,
+    () => {
+      if (!isDialogOpen()) {
+        onToggle();
+      }
+    },
+    { requireReset: true },
+  );
+
   const Icon = isBacklogListed ? IconEye : IconEyeOff;
   const actionLabel = isBacklogListed ? m.backlog_hide() : m.backlog_show();
   return (
@@ -28,7 +43,10 @@ export function TaskBacklogToggle({
           <span className="@max-xl:sr-only">{STATUS_LABELS.BACKLOG}</span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{actionLabel}</TooltipContent>
+      <TooltipContent>
+        {actionLabel}
+        <HotkeyKeys hotkey={BACKLOG_HOTKEY} />
+      </TooltipContent>
     </Tooltip>
   );
 }
