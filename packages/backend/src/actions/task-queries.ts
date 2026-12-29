@@ -163,6 +163,12 @@ export const listTasksInput = z.strictObject({
   projectId: idSchema.optional(),
   tagId: idSchema.optional(),
   updatedSince: dateTimeSchema.optional(),
+  anyOfTaskIds: z
+    .array(idSchema)
+    .optional()
+    .describe(
+      "Ids of tasks: keeps these tasks, for example [22, 23] for Hopla#22 and Hopla#23, and fails when one of them does not exist",
+    ),
   anyOfStatuses: z
     .array(statusSchema)
     .optional()
@@ -216,6 +222,7 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     projectId,
     tagId,
     updatedSince,
+    anyOfTaskIds = [],
     anyOfStatuses = [],
     anyOfProjectIds = [],
     anyOfTagIds = [],
@@ -245,6 +252,12 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     }
     if (updatedSince !== undefined) {
       conditions.push(gte(tasks.updatedAt, new Date(updatedSince)));
+    }
+    if (anyOfTaskIds.length > 0) {
+      for (const taskId of anyOfTaskIds) {
+        requireTask(transaction, taskId);
+      }
+      conditions.push(inJsonArray(tasks.id, anyOfTaskIds));
     }
     if (anyOfStatuses.length > 0) {
       conditions.push(inArray(tasks.status, anyOfStatuses));
