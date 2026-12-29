@@ -167,7 +167,7 @@ export const listTasksInput = z.strictObject({
     .array(idSchema)
     .optional()
     .describe(
-      "Ids of tasks: keeps these tasks, for example [22, 23] for Hopla#22 and Hopla#23, and fails when one of them does not exist",
+      "Ids of tasks: keeps these tasks, for example [22, 23], and fails when one of them does not exist",
     ),
   anyOfStatuses: z
     .array(statusSchema)

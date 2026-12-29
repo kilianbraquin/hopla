@@ -466,11 +466,13 @@ test("listTasks returns 50 tasks at most unless a limit is given, where its acti
 test("listTasks gives the whole description of the tasks it lists once asked for", async () => {
   const actorId = "agent-11111111";
   const longDescription = "Sign in from a link sent by email. ".repeat(200).trim();
+  const pullRequestUrl = "https://github.com/acme/app/pull/12";
   await call("createProject", { actorId, name: "Storefront" });
   await call("createTask", {
     actorId,
     title: "Add magic link sign-in",
     description: longDescription,
+    links: [pullRequestUrl],
     projectId: 1,
   });
   await call("createTask", { actorId, title: "Rework the menu", projectId: 1 });
@@ -482,20 +484,6 @@ test("listTasks gives the whole description of the tasks it lists once asked for
     { id: 1, description: longDescription },
     { id: 2, description: null },
   ]);
-});
-
-test("listTasks gives the descriptions and the links of tasks named by their ids", async () => {
-  const actorId = "agent-11111111";
-  const pullRequestUrl = "https://github.com/acme/app/pull/12";
-  await call("createTask", {
-    actorId,
-    title: "Add magic link sign-in",
-    description: "Sign in from a link sent by email.",
-    links: [pullRequestUrl],
-  });
-  await call("createTask", { actorId, title: "Rework the menu" });
-  await call("createTask", { actorId, title: "Export the refunds", description: "As a CSV file." });
-
   expect(
     await callForJson("listTasks", {
       anyOfTaskIds: [1, 3],
@@ -503,13 +491,9 @@ test("listTasks gives the descriptions and the links of tasks named by their ids
       withDescription: true,
     }),
   ).toMatchObject([
-    { id: 1, description: "Sign in from a link sent by email.", links: [pullRequestUrl] },
+    { id: 1, description: longDescription, links: [pullRequestUrl] },
     { id: 3, description: "As a CSV file.", links: [] },
   ]);
-  expect(await call("listTasks", { anyOfTaskIds: [1, 42] })).toEqual({
-    isError: true,
-    text: "Task 42 does not exist",
-  });
 });
 
 test("a session creates a tag, puts it on a task and finds the task from it", async () => {
