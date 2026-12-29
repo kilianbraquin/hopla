@@ -1,4 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DismissableLayer } from "radix-ui/internal";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageMessage } from "@/components/layout/page";
@@ -86,7 +87,13 @@ export function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-      <Toaster theme="dark" />
+      {/* A branch is a part of the open dialog, which stays open when a toast is clicked. The click leaves the focus in the dialog, as it would go with the toast. */}
+      <DismissableLayer.Branch
+        className="pointer-events-auto"
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <Toaster theme="dark" />
+      </DismissableLayer.Branch>
     </QueryClientProvider>
   );
 }
