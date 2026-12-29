@@ -12,10 +12,8 @@ import { m } from "@/paraglide/messages.js";
 // settings fixes it.
 export function InboxSynchronizationFailures({
   synchronization,
-  failureClassName,
 }: {
   synchronization: Synchronization | null;
-  failureClassName?: string;
 }) {
   const failures = listSynchronizationFailures(
     synchronization,
@@ -35,7 +33,7 @@ export function InboxSynchronizationFailures({
             key={integrationId}
             className={cn(
               "flex items-start gap-3",
-              isUnreachable ? "text-muted-foreground" : ["text-destructive", failureClassName],
+              isUnreachable ? "text-muted-foreground" : "text-destructive",
             )}
           >
             <span className="flex h-5 shrink-0 items-center [&>svg]:size-4">

@@ -63,10 +63,7 @@ function OpenTaskSuggestionsDialog() {
           )}
           {inbox !== undefined && (
             <>
-              <InboxSynchronizationFailures
-                synchronization={synchronization}
-                failureClassName="-mx-2 rounded-md bg-destructive/10 px-2 py-1.5"
-              />
+              <InboxSynchronizationFailures synchronization={synchronization} />
               {sections.length === 0 ? (
                 <EmptyList icon={<IconInbox aria-hidden />} title={m.inbox_empty()} />
               ) : (
