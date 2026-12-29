@@ -97,8 +97,9 @@ function ViewTaskRows({
   if (tasks === undefined) {
     return error === null ? null : <p className="text-destructive">{m.tasks_load_failed()}</p>;
   }
-  // Shown before the inbox is read, the rows would move as their signals and the banner arrive.
-  if (isInboxFirstReadPending) {
+  // Shown before the inbox is read, the rows would move as their signals and the banner arrive. An
+  // archived task has neither.
+  if (view !== "archive" && isInboxFirstReadPending) {
     return null;
   }
   // The tasks tell an empty view, not their groups: a task has none until its project is read.
