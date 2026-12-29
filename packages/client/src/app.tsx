@@ -12,11 +12,9 @@ import { ProjectSettings, ProjectSettingsList } from "@/components/settings/sett
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError, UnreachableError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
-import { INBOX_PAGE } from "@/lib/inbox-page";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
-import { InboxPage } from "@/pages/inbox-page";
 import { ProjectPage } from "@/pages/project-page";
 import { GeneralSettings, SettingsPage } from "@/pages/settings-page";
 import { TagPage } from "@/pages/tag-page";
@@ -57,8 +55,9 @@ export function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
-            <Route path={INBOX_PAGE.section} element={<InboxPage />} />
             <Route path={TASKS_PAGE.section} element={<TasksPage />} />
+            {/* The suggested tasks had a page of their own, which a bookmark can still lead to. */}
+            <Route path="inbox" element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
             <Route path="tasks/:taskId" element={<TaskRedirect />} />
             <Route path={ARCHIVE_PAGE.section} element={<ArchivePage />} />
             <Route path="projects/:projectId" element={<ProjectPage />} />

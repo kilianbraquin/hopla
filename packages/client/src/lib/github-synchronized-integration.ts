@@ -27,7 +27,6 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
   labelStatusSignalInSentence: ({ status }) => STATUS_SIGNAL_LABELS_IN_SENTENCE[status],
   commentsSignalLabelInSentence: m.signal_pull_request_comment_in_sentence(),
   taskSuggestionsTitle: m.inbox_pull_requests_to_review(),
-  taskSuggestionsDescription: m.inbox_pull_requests_to_review_in_sentence(),
   getCreatedTaskTitle: ({ url, title }) => {
     const reference = findGithubPullRequest(url);
     return reference === null

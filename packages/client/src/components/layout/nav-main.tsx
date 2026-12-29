@@ -1,4 +1,3 @@
-import { NavInbox } from "@/components/layout/nav-inbox";
 import { NavPageEntry } from "@/components/layout/nav-page-entry";
 import { SidebarGroup, SidebarGroupContent, SidebarMenu } from "@/components/ui/sidebar";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
@@ -10,7 +9,6 @@ export function NavMain() {
     <SidebarGroup>
       <SidebarGroupContent>
         <SidebarMenu>
-          <NavInbox />
           <NavPageEntry page={TASKS_PAGE} />
           <NavPageEntry page={ARCHIVE_PAGE} />
           <NavPageEntry page={SETTINGS_PAGE} activePathPattern={`/${SETTINGS_PAGE.section}/*`} />

@@ -3,10 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
-import {
-  HIGHLIGHTED_FAILURE_CLASS_NAME,
-  InboxSynchronizationFailures,
-} from "@/components/inbox/inbox-synchronization";
+import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -91,7 +88,7 @@ function OpenTaskSuggestionsDialog({
               <InboxSynchronizationFailures
                 synchronization={synchronization}
                 className="pt-4"
-                failureClassName={HIGHLIGHTED_FAILURE_CLASS_NAME}
+                failureClassName="-mx-2 rounded-md bg-destructive/10 px-2 py-1.5"
               />
               {inbox.taskSuggestions.length === 0 ? (
                 <Empty>

@@ -7,8 +7,6 @@ import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
-export const HIGHLIGHTED_FAILURE_CLASS_NAME = "-mx-2 rounded-md bg-destructive/10 px-2 py-1.5";
-
 // An integration that could not be read is told, so that an empty inbox is never taken for
 // nothing to handle. A service that could not be reached is told quietly, as nothing in the
 // settings fixes it.

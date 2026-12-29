@@ -1,6 +1,5 @@
 import { IconRefresh } from "@tabler/icons-react";
 import { cn } from "cn";
-import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Synchronization } from "@/lib/api";
@@ -12,58 +11,6 @@ import {
 } from "@/lib/synchronization";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
-
-function SynchronizationTooltipButton({
-  tooltip,
-  size,
-  className,
-  children,
-}: { tooltip: ReactNode } & Pick<
-  ComponentProps<typeof Button>,
-  "size" | "className" | "children"
->) {
-  const synchronize = useSynchronizationMutation();
-  // A synchronization asked for elsewhere, such as the one of a reopened task, turns the button as
-  // well.
-  const isSynchronizing = useIsSynchronizing();
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size={size}
-          className={cn("text-muted-foreground", className)}
-          disabled={isSynchronizing}
-          onClick={() => synchronize.mutate()}
-        >
-          <IconRefresh aria-hidden className={cn(isSynchronizing && "animate-spin")} />
-          <span className="sr-only">{m.action_synchronize()}</span>
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-export function SynchronizationButton({
-  synchronization,
-  className,
-}: {
-  synchronization: Synchronization | null;
-  className?: string;
-}) {
-  return (
-    <SynchronizationTooltipButton
-      tooltip={m.action_synchronize()}
-      size={synchronization === null ? "icon-sm" : "sm"}
-      className={cn("tabular-nums", className)}
-    >
-      {synchronization !== null && formatElapsedTimeAgo(synchronization.finishedAt)}
-    </SynchronizationTooltipButton>
-  );
-}
 
 function SynchronizationTooltip({
   synchronization,
@@ -98,12 +45,28 @@ export function SynchronizationIconButton({
   synchronization: Synchronization | null;
   integrationIds: SynchronizedIntegrationId[];
 }) {
+  const synchronize = useSynchronizationMutation();
+  // A synchronization asked for elsewhere, such as the one of a reopened task, turns the button as
+  // well.
+  const isSynchronizing = useIsSynchronizing();
+
   return (
-    <SynchronizationTooltipButton
-      tooltip={
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-muted-foreground"
+          disabled={isSynchronizing}
+          onClick={() => synchronize.mutate()}
+        >
+          <IconRefresh aria-hidden className={cn(isSynchronizing && "animate-spin")} />
+          <span className="sr-only">{m.action_synchronize()}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
         <SynchronizationTooltip synchronization={synchronization} integrationIds={integrationIds} />
-      }
-      size="icon-sm"
-    />
+      </TooltipContent>
+    </Tooltip>
   );
 }

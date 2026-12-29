@@ -10,16 +10,14 @@ import { NewTagDialog } from "@/components/new-tag-dialog";
 import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar";
 import HoplaLogo from "@/icons/hopla-logo.svg?react";
 import { projectsQueryOptions } from "@/lib/projects";
-import { useSettings } from "@/lib/settings";
 import { tagsQueryOptions } from "@/lib/tags";
 
-// The settings tell whether the inbox has an entry, above the others, and the projects are listed
-// above the tags: shown before the three are loaded, the entries would move as each one arrives.
+// The projects are listed above the tags: shown before both are loaded, the tags would move as the
+// projects arrive.
 function useIsNavigationLoaded(): boolean {
-  const settings = useSettings();
   const { isPending: areProjectsPending } = useQuery(projectsQueryOptions);
   const { isPending: areTagsPending } = useQuery(tagsQueryOptions);
-  return settings !== undefined && !areProjectsPending && !areTagsPending;
+  return !areProjectsPending && !areTagsPending;
 }
 
 export function AppSidebar({

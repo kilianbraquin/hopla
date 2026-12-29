@@ -281,7 +281,6 @@
   "integration_signal_status": "Status changes",
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
-  "page_inbox": "Inbox",
   "inbox_assigned_issues": "Assigned tickets",
   "inbox_pull_requests_to_review": "Pull requests to review",
   "inbox_review_task_title": "Review {pullRequest}",
@@ -326,10 +325,5 @@
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_integration_check": "Check the connection",
   "inbox_empty": "No suggested tasks",
-  "inbox_empty_description": "{suggestions} will show up here",
-  "inbox_assigned_issues_in_sentence": "tickets assigned to you",
-  "inbox_pull_requests_to_review_in_sentence": "pull requests you are asked to review",
-  "inbox_unavailable": "Turn your Jira tickets and GitHub pull requests into tasks here",
-  "inbox_enable_integrations": "Enable Jira or GitHub",
   "inbox_load_failed": "Couldn't load the suggested tasks"
 }

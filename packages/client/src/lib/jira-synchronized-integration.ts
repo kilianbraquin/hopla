@@ -10,6 +10,5 @@ export const JIRA_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"jira"> = {
   labelStatusSignalInSentence: ({ name }) => m.signal_jira_status_in_sentence({ status: name }),
   commentsSignalLabelInSentence: m.signal_jira_comment_in_sentence(),
   taskSuggestionsTitle: m.inbox_assigned_issues(),
-  taskSuggestionsDescription: m.inbox_assigned_issues_in_sentence(),
   getCreatedTaskTitle: ({ title }) => title,
 };

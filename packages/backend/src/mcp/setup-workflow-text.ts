@@ -118,11 +118,11 @@ From their answer, show in a single list:
 - the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started, otherwise the status the workflow gives to a task for later;
 - the active tasks that Hopla already has without a project and that belong to one of these projects, to assign to it.
 
-In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its inbox suggests the Jira tickets assigned to the user and the reviews asked of them, but not their own pull requests.
+In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its Tasks page suggests the Jira tickets assigned to the user and the reviews asked of them, but not their own pull requests.
 
-- Look for the work that has started (open pull requests, recent branches whose work is not merged, as Git still lists a branch merged by a squash) and for the reviews asked of them. Leave out the assigned tickets that have not started, but tell the user how many there are and that the inbox suggests the Jira ones once its integration is enabled.
+- Look for the work that has started (open pull requests, recent branches whose work is not merged, as Git still lists a branch merged by a squash) and for the reviews asked of them. Leave out the assigned tickets that have not started, but tell the user how many there are and that Hopla suggests the Jira ones once its integration is enabled.
 - Make one task of the ticket, the branch and the pull requests of one piece of work.
-- When you find more than the user can check at a glance, tell how many you found in each source and ask which ones to keep, instead of listing them all. Tell them which of the others the inbox suggests.
+- When you find more than the user can check at a glance, tell how many you found in each source and ask which ones to keep, instead of listing them all. Tell them which of the others Hopla suggests.
 - Show only what this adds to the list or changes in it, with the working directories of the projects that have a repository.
 
-Once they agree to the list, create the projects, add their working directories, assign the existing tasks to them, and create the new tasks with their links, so that the inbox does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
+Once they agree to the list, create the projects, add their working directories, assign the existing tasks to them, and create the new tasks with their links, so that Hopla does not suggest the same pages. Then tell the user what you created, and which integrations to enable in the settings of Hopla for the tools they use.`;
