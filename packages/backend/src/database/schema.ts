@@ -180,4 +180,5 @@ export const taskSuggestions = sqliteTable("task_suggestions", {
   integrationId: text("integration_id").notNull(),
   title: text("title").notNull(),
   ignored: integer("ignored", { mode: "boolean" }).notNull(),
+  seen: integer("seen", { mode: "boolean" }).notNull().default(false),
 });

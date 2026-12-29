@@ -30,10 +30,10 @@ export function replaceTaskSuggestions(
       .run();
 
     for (const { url, title } of suggestions) {
-      // A suggestion that is still made stays ignored.
+      // A suggestion that is still made stays ignored and seen.
       transaction
         .insert(taskSuggestions)
-        .values({ url, integrationId, title, ignored: false })
+        .values({ url, integrationId, title, ignored: false, seen: false })
         .onConflictDoUpdate({ target: taskSuggestions.url, set: { integrationId, title } })
         .run();
     }
@@ -69,6 +69,7 @@ export function listTaskSuggestions(database: Database) {
         url: taskSuggestions.url,
         integrationId: taskSuggestions.integrationId,
         title: taskSuggestions.title,
+        seen: taskSuggestions.seen,
       })
       .from(taskSuggestions)
       .where(
@@ -100,13 +101,17 @@ export function listTaskSuggestions(database: Database) {
 
 const taskSuggestionUrlsInput = z.strictObject({ urls: z.array(urlSchema) });
 
-function setIgnored(database: Database, urls: string[], ignored: boolean): void {
+function changeTaskSuggestions(
+  database: Database,
+  urls: string[],
+  change: { ignored: boolean } | { seen: boolean },
+): void {
   if (urls.length === 0) {
     return;
   }
   database
     .update(taskSuggestions)
-    .set({ ignored })
+    .set(change)
     .where(sql`${taskSuggestions.url} in (select value from json_each(${JSON.stringify(urls)}))`)
     .run();
 }
@@ -118,7 +123,7 @@ export function ignoreTaskSuggestions(
   input: z.input<typeof ignoreTaskSuggestionsInput>,
 ): void {
   const { urls } = ignoreTaskSuggestionsInput.parse(input);
-  setIgnored(database, urls, true);
+  changeTaskSuggestions(database, urls, { ignored: true });
 }
 
 export const restoreTaskSuggestionsInput = taskSuggestionUrlsInput;
@@ -128,5 +133,15 @@ export function restoreTaskSuggestions(
   input: z.input<typeof restoreTaskSuggestionsInput>,
 ): void {
   const { urls } = restoreTaskSuggestionsInput.parse(input);
-  setIgnored(database, urls, false);
+  changeTaskSuggestions(database, urls, { ignored: false });
+}
+
+export const markTaskSuggestionsSeenInput = taskSuggestionUrlsInput;
+
+export function markTaskSuggestionsSeen(
+  database: Database,
+  input: z.input<typeof markTaskSuggestionsSeenInput>,
+): void {
+  const { urls } = markTaskSuggestionsSeenInput.parse(input);
+  changeTaskSuggestions(database, urls, { seen: true });
 }

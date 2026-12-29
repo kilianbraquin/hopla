@@ -196,7 +196,20 @@ test("PATCH /inbox/task-suggestions ignores suggestions and restores them", asyn
   expect((await getInbox()).taskSuggestions).toMatchObject([{ url: ISSUE_URL }]);
 });
 
-test("PATCH /inbox/task-suggestions answers 400 without telling whether to ignore", async () => {
+test("PATCH /inbox/task-suggestions marks suggestions as seen, which GET /inbox tells", async () => {
+  replaceTaskSuggestions(database, {
+    integrationId: "jira",
+    suggestions: [{ url: ISSUE_URL, title: "Export the invoices" }],
+  });
+  expect((await getInbox()).taskSuggestions).toMatchObject([{ url: ISSUE_URL, seen: false }]);
+
+  const response = await patch("/inbox/task-suggestions", { urls: [ISSUE_URL], seen: true });
+
+  expect(response.status).toBe(204);
+  expect((await getInbox()).taskSuggestions).toMatchObject([{ url: ISSUE_URL, seen: true }]);
+});
+
+test("PATCH /inbox/task-suggestions answers 400 without telling what to change", async () => {
   const response = await patch("/inbox/task-suggestions", { urls: [ISSUE_URL] });
 
   expect(response.status).toBe(400);

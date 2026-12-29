@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import {
   ignoreTaskSuggestions,
   listTaskSuggestions,
+  markTaskSuggestionsSeen,
   replaceTaskSuggestions,
   restoreTaskSuggestions,
 } from "../../src/actions/task-suggestions.ts";
@@ -24,6 +25,12 @@ function suggestedUrls(): string[] {
   return listTaskSuggestions(database).map((suggestion) => suggestion.url);
 }
 
+function seenUrls(): string[] {
+  return listTaskSuggestions(database)
+    .filter((suggestion) => suggestion.seen)
+    .map((suggestion) => suggestion.url);
+}
+
 beforeEach(() => {
   database = openTestDatabase();
   updateSettings(database, { enabledIntegrations: ["jira", "github"] });
@@ -38,8 +45,8 @@ test("the suggestions of an integration are listed, the most recently made first
   });
 
   expect(listTaskSuggestions(database)).toEqual([
-    { ...LOGIN_SUGGESTION, integrationId: "jira" },
-    { ...EXPORT_SUGGESTION, integrationId: "jira" },
+    { ...LOGIN_SUGGESTION, integrationId: "jira", seen: false },
+    { ...EXPORT_SUGGESTION, integrationId: "jira", seen: false },
   ]);
 });
 
@@ -191,6 +198,40 @@ test("an ignored suggestion that stops being made is listed once it is made agai
   replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
 
   expect(suggestedUrls()).toEqual([EXPORT_ISSUE_URL]);
+});
+
+test("a suggestion marked as seen stays seen once it is made again, unlike a new one", () => {
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
+
+  markTaskSuggestionsSeen(database, { urls: [EXPORT_ISSUE_URL] });
+  replaceTaskSuggestions(database, {
+    integrationId: "jira",
+    suggestions: [EXPORT_SUGGESTION, LOGIN_SUGGESTION],
+  });
+
+  expect(suggestedUrls()).toEqual([LOGIN_ISSUE_URL, EXPORT_ISSUE_URL]);
+  expect(seenUrls()).toEqual([EXPORT_ISSUE_URL]);
+});
+
+test("a seen suggestion that stops being made is not seen once it is made again", () => {
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
+  markTaskSuggestionsSeen(database, { urls: [EXPORT_ISSUE_URL] });
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [] });
+
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
+
+  expect(suggestedUrls()).toEqual([EXPORT_ISSUE_URL]);
+  expect(seenUrls()).toEqual([]);
+});
+
+test("a seen suggestion stays seen once it is ignored then restored", () => {
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
+  markTaskSuggestionsSeen(database, { urls: [EXPORT_ISSUE_URL] });
+
+  ignoreTaskSuggestions(database, { urls: [EXPORT_ISSUE_URL] });
+  restoreTaskSuggestions(database, { urls: [EXPORT_ISSUE_URL] });
+
+  expect(seenUrls()).toEqual([EXPORT_ISSUE_URL]);
 });
 
 test("a disabled integration suggests nothing of what it suggested", () => {
