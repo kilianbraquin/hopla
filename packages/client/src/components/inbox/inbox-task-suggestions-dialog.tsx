@@ -1,6 +1,6 @@
 import { IconInbox } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
@@ -16,41 +16,6 @@ import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
-const TOP_MARGIN_IN_PIXELS = 16;
-const BOTTOM_MARGIN_IN_PIXELS = 32;
-// A toast is as wide as a narrow window: the dialog leaves it its place.
-const NARROW_WINDOW_QUERY = "(width < 40rem)";
-const NARROW_BOTTOM_MARGIN_IN_PIXELS = 88;
-
-function centerThenHoldTop(dialog: HTMLElement) {
-  dialog.style.top = "";
-  dialog.style.translate = "";
-  dialog.style.maxHeight = "";
-  const bottomMargin = window.matchMedia(NARROW_WINDOW_QUERY).matches
-    ? NARROW_BOTTOM_MARGIN_IN_PIXELS
-    : BOTTOM_MARGIN_IN_PIXELS;
-  const centeredTop = (window.innerHeight - dialog.offsetHeight) / 2;
-  const lowestTop = window.innerHeight - bottomMargin - dialog.offsetHeight;
-  const top = Math.max(TOP_MARGIN_IN_PIXELS, Math.min(centeredTop, lowestTop));
-  dialog.style.top = `${top}px`;
-  dialog.style.translate = "-50% 0";
-  dialog.style.maxHeight = `${window.innerHeight - top - bottomMargin}px`;
-}
-
-// Centered again each time a suggestion is handled, the dialog would move the next one away from the
-// pointer: its top stays where it was centered first, until the window is resized.
-function useHeldTop(dialog: HTMLElement | null, isLoaded: boolean) {
-  useLayoutEffect(() => {
-    if (dialog === null || !isLoaded) {
-      return;
-    }
-    const center = () => centerThenHoldTop(dialog);
-    center();
-    window.addEventListener("resize", center);
-    return () => window.removeEventListener("resize", center);
-  }, [dialog, isLoaded]);
-}
-
 function OpenTaskSuggestionsDialog({
   onClose,
   onNothingLeft,
@@ -58,9 +23,8 @@ function OpenTaskSuggestionsDialog({
   onClose: () => void;
   onNothingLeft: () => void;
 }) {
-  const [dialog, setDialog] = useState<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { data: inbox, isError } = useQuery(inboxQueryOptions(true));
-  useHeldTop(dialog, inbox !== undefined);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
   const isNothingLeft =
@@ -84,15 +48,16 @@ function OpenTaskSuggestionsDialog({
       }}
     >
       <DialogContent
-        ref={setDialog}
+        ref={dialogRef}
         showCloseButton={false}
         aria-describedby={undefined}
-        // The duration shadcn gives a dialog would animate its place.
-        className="@container flex max-h-[calc(100svh-(--spacing(26)))] flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 transition-none sm:max-h-[76svh] sm:max-w-180"
+        // Held by its top: a centered dialog would move the next suggestion away from the pointer each
+        // time one is handled. In a narrow window, it leaves its place to a toast, which is as wide.
+        className="@container top-4 flex max-h-[calc(100svh-(--spacing(26)))] translate-y-0 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 sm:top-1/4 sm:max-h-[calc(75svh-(--spacing(8)))] sm:max-w-180"
         onOpenAutoFocus={(event) => {
           // Focusing the first button of the dialog would open its tooltip.
           event.preventDefault();
-          dialog?.focus();
+          dialogRef.current?.focus();
         }}
         onCloseAutoFocus={restoreFocus}
       >

@@ -297,7 +297,7 @@
   "inbox_mark_seen_failed": "Impossible de marquer la tâche comme lue",
   "inbox_task_suggestions": "Tâches suggérées",
   "inbox_create_in": "Créer dans",
-  "inbox_other_projects": "Autres projets",
+  "inbox_create_in_other_project": "Autres projets",
   "inbox_task_created": "Tâche créée",
   "inbox_task_open": "Ouvrir",
   "inbox_ignore": "Ignorer",

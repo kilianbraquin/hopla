@@ -297,7 +297,7 @@
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
   "inbox_task_suggestions": "Suggested tasks",
   "inbox_create_in": "Create in",
-  "inbox_other_projects": "Other projects",
+  "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",
   "inbox_task_open": "Open",
   "inbox_ignore": "Ignore",

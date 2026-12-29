@@ -67,7 +67,7 @@ function OtherProjectsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="xs" className={PROJECT_BUTTON_CLASS_NAME}>
-          {m.inbox_other_projects()}
+          {m.inbox_create_in_other_project()}
           <IconChevronDown aria-hidden className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
