@@ -102,16 +102,16 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
 export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
   const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
   const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
-  const sectionsRef = useRef<HTMLDivElement>(null);
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
   // A row that leaves takes the focus with it, and Radix gives it to the dialog, where no key of the
-  // rows works.
+  // rows works. Their count does not tell it, as another suggestion can come at the same time.
+  const joinedUrls = urls.join();
   useEffect(() => {
     if (document.activeElement?.matches('body, [role="dialog"]') === true) {
       unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
-  }, [urls.length]);
+  }, [joinedUrls]);
 
   function unfoldNeighborSuggestion(step: 1 | -1) {
     const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
@@ -121,12 +121,12 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   }
 
   // The button of the menu of projects opens it with the down arrow.
-  const arrowOptions = { target: sectionsRef, ignoreDefaultPrevented: true };
+  const arrowOptions = { ignoreDefaultPrevented: true };
   useHotkey("ArrowUp", () => unfoldNeighborSuggestion(-1), arrowOptions);
   useHotkey("ArrowDown", () => unfoldNeighborSuggestion(1), arrowOptions);
 
   return (
-    <div ref={sectionsRef} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {sections.map((section) => (
         <InboxSection
           key={section.integrationId}

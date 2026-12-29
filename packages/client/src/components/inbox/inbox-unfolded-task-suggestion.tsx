@@ -26,6 +26,14 @@ const IGNORE_HOTKEY: HotkeyChord = "Mod+Backspace";
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
 
+// The suggestion before can leave by itself, as once an agent created its task: the focus of a search
+// open over the dialog, or of a button above the rows, stays where the user put it.
+function isFocusInRowsLostOrBehindDialog(): boolean {
+  return (
+    document.activeElement?.matches('[role="listitem"] *, body, [role="dialog"], #root *') === true
+  );
+}
+
 function useProjectChoices() {
   const projects = useProjects();
   const hasMenu = projects.length > MAXIMUM_PROJECT_BUTTON_COUNT;
@@ -84,7 +92,9 @@ export function UnfoldedTaskSuggestion({
 
   // The whole row comes in sight, as its projects are what it is unfolded for.
   useEffect(() => {
-    linkRef.current?.focus({ preventScroll: true });
+    if (isFocusInRowsLostOrBehindDialog()) {
+      linkRef.current?.focus({ preventScroll: true });
+    }
     rowRef.current?.scrollIntoView({ block: "nearest" });
   }, [linkRef]);
 
