@@ -309,7 +309,7 @@
   "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",
   "inbox_task_open": "Open",
-  "inbox_mark_suggestions_seen_failed": "Couldn't mark the suggestions as seen",
+  "inbox_mark_suggestions_seen_failed": "Couldn't mark the suggestions as read",
   "inbox_ignore": "Ignore",
   "inbox_ignore_all": "Ignore all",
   "inbox_ignore_failed": "Couldn't ignore the suggestion",
