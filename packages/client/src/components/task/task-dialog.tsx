@@ -1,7 +1,6 @@
-import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
 import { useSearchParams } from "react-router";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskBody } from "@/components/task/task-content";
 import { TaskDialogMenu } from "@/components/task/task-dialog-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
@@ -9,11 +8,9 @@ import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task"
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
-import { restoreFocus } from "@/lib/dialog-focus";
+import { focusOpenedDialog, isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { formatTaskReference, TASK_REFERENCE_PREFIX } from "@/lib/task-reference";
@@ -28,26 +25,6 @@ function findRowLink(taskId: string): HTMLAnchorElement | undefined {
   const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[role="listitem"] a');
   return [...rowLinks].find(
     (rowLink) => findSelectedTaskId(new URL(rowLink.href).searchParams) === taskId,
-  );
-}
-
-function TaskDialogCloseButton() {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <DialogClose asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={m.task_dialog_close()}
-            className="text-muted-foreground"
-          >
-            <IconX aria-hidden />
-          </Button>
-        </DialogClose>
-      </TooltipTrigger>
-      <TooltipContent>{m.task_dialog_close()}</TooltipContent>
-    </Tooltip>
   );
 }
 
@@ -75,7 +52,6 @@ function TaskDialog({
   taskId: string;
   onClose: () => void;
 } & ListedTasksProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
   const { data: task, error } = useQuery(taskQueryOptions(taskId));
   const parentTask = task?.parentTask ?? null;
 
@@ -89,25 +65,21 @@ function TaskDialog({
       }}
     >
       <DialogContent
-        ref={dialogRef}
         showCloseButton={false}
         aria-describedby={undefined}
         // One height, whatever the task holds, so that the dialog does not move while its task loads
         // or grows. The duration shadcn gives a dialog would animate that height each time the window
         // is resized.
         className="@container flex h-[calc(100svh-(--spacing(8)))] max-h-200 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 transition-none sm:max-w-180 lg:max-w-250"
-        onOpenAutoFocus={(event) => {
-          // Focusing the first button of the dialog would open its tooltip.
-          event.preventDefault();
-          dialogRef.current?.focus();
-        }}
+        onOpenAutoFocus={focusOpenedDialog}
         onCloseAutoFocus={() => {
           // The row of the task comes first, as it is no longer the one that opened the dialog once
           // another task was selected. The row of its parent task stands for a subtask without one.
           const rowLink =
             findRowLink(taskId) ??
             (parentTask === null ? undefined : findRowLink(String(parentTask.id)));
-          if (rowLink === undefined) {
+          // The dialog of the task suggestions comes back over the rows.
+          if (rowLink === undefined || isDialogOpen()) {
             restoreFocus();
           } else {
             rowLink.focus();
@@ -152,7 +124,7 @@ function TaskDialog({
                 <TaskDialogMenu task={task} />
               </>
             )}
-            <TaskDialogCloseButton />
+            <DialogCloseButton />
           </div>
         </header>
         {/* A key per task shows each task from its top: the same element would keep how far the task

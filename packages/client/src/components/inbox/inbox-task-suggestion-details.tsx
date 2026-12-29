@@ -11,20 +11,22 @@ export function TaskSuggestionDetails({
   children: ReactNode;
 }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-1.5 text-xs leading-4 text-muted-foreground">
-      <span className="whitespace-nowrap">{label}</span>
-      {isPending && <LinkSkeleton className="h-3 w-32" />}
-      {children}
+    <span className="block overflow-hidden text-xs leading-4 text-muted-foreground">
+      <span className="-ml-3 flex flex-wrap items-center">
+        <span className="pl-3 whitespace-nowrap text-foreground">{label}</span>
+        {isPending && <LinkSkeleton className="ml-3 h-3 w-32" />}
+        {children}
+      </span>
     </span>
   );
 }
 
-// The separator stays with the detail it comes before, so that a line that wraps starts with a
-// detail and never ends with a separator alone.
+// Each detail holds the separator before it, which the left edge of the details cuts when the detail
+// starts a line.
 export function TaskSuggestionDetail({ children }: { children: ReactNode }) {
   return (
-    <span className="whitespace-nowrap">
-      · <span className="inline-flex items-center gap-1">{children}</span>
+    <span className="relative inline-flex items-center gap-1 pl-3 whitespace-nowrap before:absolute before:left-1 before:content-['·']">
+      {children}
     </span>
   );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `task_suggestions` ADD `seen` integer DEFAULT false NOT NULL;

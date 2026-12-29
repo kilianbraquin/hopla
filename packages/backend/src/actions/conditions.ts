@@ -24,6 +24,6 @@ export function containsUrlPart(urlColumn: Column, urlPart: string): SQL {
   return sql`instr(sort_key(decode_url(${urlColumn})), sort_key(decode_url(${urlPart}))) > 0`;
 }
 
-export function inJsonArray(column: Column, values: number[]): SQL {
+export function inJsonArray(column: Column, values: (number | string)[]): SQL {
   return sql`${column} in (select value from json_each(${JSON.stringify(values)}))`;
 }

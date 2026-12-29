@@ -1,8 +1,6 @@
 ---
 paths:
   - "packages/client/src/components/inbox/**"
-  - "packages/client/src/components/layout/nav-inbox.tsx"
-  - "packages/client/src/pages/inbox-page.tsx"
   - "packages/client/src/lib/inbox*"
 ---
 

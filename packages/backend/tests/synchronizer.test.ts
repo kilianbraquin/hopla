@@ -227,6 +227,7 @@ test("the issues assigned to the account become the suggestions of Jira", async 
     {
       url: "https://acme.atlassian.net/browse/APP-9",
       integrationId: "jira",
+      seen: false,
       title: "Export the invoices",
     },
   ]);
@@ -241,7 +242,7 @@ test("the pull requests whose review is asked of the account become the suggesti
   await createTestSynchronizer().synchronize();
 
   expect(listTaskSuggestions(database)).toEqual([
-    { ...EXPORT_ROUTE_PULL_REQUEST, integrationId: "github" },
+    { ...EXPORT_ROUTE_PULL_REQUEST, integrationId: "github", seen: false },
   ]);
 });
 

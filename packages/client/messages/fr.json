@@ -18,6 +18,7 @@
   "label_in_a_terminal": "Dans un terminal",
   "action_add": "Ajouter",
   "action_cancel": "Annuler",
+  "action_close": "Fermer",
   "action_copy": "Copier",
   "action_create": "Créer",
   "action_delete": "Supprimer",
@@ -68,7 +69,6 @@
   "task_create_with_title": "Créer « {title} »",
   "task_not_found": "Cette tâche n'existe pas",
   "task_load_failed": "Impossible de charger la tâche",
-  "task_dialog_close": "Fermer",
   "task_dialog_previous_task": "Tâche précédente",
   "task_dialog_next_task": "Tâche suivante",
   "task_more_actions": "Autres actions",
@@ -281,7 +281,6 @@
   "integration_signal_status": "Changements de statut",
   "integration_signal_comments": "Commentaires sans réponse",
   "integration_signal_checks": "CI qui réussit ou échoue",
-  "page_inbox": "À traiter",
   "inbox_assigned_issues": "Tickets assignés",
   "inbox_pull_requests_to_review": "Pull requests à relire",
   "inbox_review_task_title": "Review {pullRequest}",
@@ -295,6 +294,22 @@
   "signal_jira_status_in_sentence": "passé en {status}",
   "signal_jira_comment_in_sentence": "commenté",
   "inbox_mark_seen_failed": "Impossible de marquer la tâche comme lue",
+  "inbox_task_suggestions": "Tâches suggérées",
+  "inbox_task_suggestion_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} tâche suggérée",
+        "countPlural=*": "{count} tâches suggérées"
+      }
+    }
+  ],
+  "inbox_create_in": "Créer dans",
+  "inbox_create_in_other_project": "Autres projets",
+  "inbox_task_created": "Tâche créée",
+  "inbox_task_open": "Ouvrir",
+  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme lues",
   "inbox_ignore": "Ignorer",
   "inbox_ignore_all": "Tout ignorer",
   "inbox_ignore_failed": "Impossible d'ignorer la suggestion",
@@ -309,11 +324,6 @@
   "synchronization_unreachable": "Impossible de joindre {name}",
   "integrations_synchronize_failed": "Impossible d'actualiser",
   "inbox_integration_check": "Vérifier la connexion",
-  "inbox_empty": "Rien à traiter",
-  "inbox_empty_description": "{suggestions} s'afficheront ici",
-  "inbox_assigned_issues_in_sentence": "les tickets qui vous sont assignés",
-  "inbox_pull_requests_to_review_in_sentence": "les pull requests à relire",
-  "inbox_unavailable": "Créez ici des tâches depuis vos tickets Jira et vos pull requests GitHub",
-  "inbox_enable_integrations": "Activer Jira ou GitHub",
-  "inbox_load_failed": "Impossible de charger la page À traiter"
+  "inbox_empty": "Aucune tâche suggérée",
+  "inbox_load_failed": "Impossible de charger les tâches suggérées"
 }

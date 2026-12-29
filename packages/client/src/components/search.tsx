@@ -27,8 +27,6 @@ import { useProjects } from "@/lib/projects";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
 import { useCommandQuery } from "@/lib/command-query";
 import { restoreFocus } from "@/lib/dialog-focus";
-import { useIsInboxAvailable } from "@/lib/inbox";
-import { INBOX_PAGE } from "@/lib/inbox-page";
 import type { MainPage } from "@/lib/main-page";
 import { SETTINGS_PAGE } from "@/lib/settings-page";
 import { withSelectedTask } from "@/lib/selected-task";
@@ -52,18 +50,16 @@ function toSearchablePage(page: MainPage): SearchablePage {
   };
 }
 
-const INBOX_SEARCHABLE_PAGE = toSearchablePage(INBOX_PAGE);
 const MAIN_PAGES = [TASKS_PAGE, ARCHIVE_PAGE, SETTINGS_PAGE].map(toSearchablePage);
 
 function useSearchablePageGroups(): SearchablePageGroup[] {
   const projects = useProjects();
   const tags = useTags();
-  const isInboxAvailable = useIsInboxAvailable();
 
   return [
     {
       heading: m.search_pages(),
-      pages: isInboxAvailable ? [INBOX_SEARCHABLE_PAGE, ...MAIN_PAGES] : MAIN_PAGES,
+      pages: MAIN_PAGES,
     },
     {
       heading: m.label_projects(),

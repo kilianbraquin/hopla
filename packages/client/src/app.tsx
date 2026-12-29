@@ -1,4 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DismissableLayer } from "radix-ui/internal";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageMessage } from "@/components/layout/page";
@@ -11,11 +12,9 @@ import { ProjectSettings, ProjectSettingsList } from "@/components/settings/sett
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError, UnreachableError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
-import { INBOX_PAGE } from "@/lib/inbox-page";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
-import { InboxPage } from "@/pages/inbox-page";
 import { ProjectPage } from "@/pages/project-page";
 import { GeneralSettings, SettingsPage } from "@/pages/settings-page";
 import { TagPage } from "@/pages/tag-page";
@@ -56,8 +55,9 @@ export function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
-            <Route path={INBOX_PAGE.section} element={<InboxPage />} />
             <Route path={TASKS_PAGE.section} element={<TasksPage />} />
+            {/* The task suggestions had a page of their own, which a bookmark can still lead to. */}
+            <Route path="inbox" element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
             <Route path="tasks/:taskId" element={<TaskRedirect />} />
             <Route path={ARCHIVE_PAGE.section} element={<ArchivePage />} />
             <Route path="projects/:projectId" element={<ProjectPage />} />
@@ -86,7 +86,13 @@ export function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-      <Toaster theme="dark" />
+      {/* A branch is a part of the open dialog, which stays open when a toast is clicked. The click leaves the focus in the dialog, as it would go with the toast. */}
+      <DismissableLayer.Branch
+        className="pointer-events-auto"
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <Toaster theme="dark" />
+      </DismissableLayer.Branch>
     </QueryClientProvider>
   );
 }

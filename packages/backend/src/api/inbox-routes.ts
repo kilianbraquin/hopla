@@ -10,12 +10,17 @@ import {
   ignoreTaskSuggestions,
   ignoreTaskSuggestionsInput,
   listTaskSuggestions,
+  markTaskSuggestionsSeen,
+  markTaskSuggestionsSeenInput,
   restoreTaskSuggestions,
 } from "../actions/task-suggestions.ts";
 import type { Database } from "../database/client.ts";
 import type { Synchronizer } from "../synchronization/synchronizer.ts";
 
-const taskSuggestionsChangeBody = ignoreTaskSuggestionsInput.extend({ ignored: z.boolean() });
+const taskSuggestionsChangeBody = z.union([
+  ignoreTaskSuggestionsInput.extend({ ignored: z.boolean() }),
+  markTaskSuggestionsSeenInput.extend({ seen: z.literal(true) }),
+]);
 
 export function createInboxRoutes(database: Database, synchronizer: Synchronizer) {
   return new Hono()
@@ -42,9 +47,15 @@ export function createInboxRoutes(database: Database, synchronizer: Synchronizer
       },
     )
     .patch("/inbox/task-suggestions", zValidator("json", taskSuggestionsChangeBody), (context) => {
-      const { urls, ignored } = context.req.valid("json");
-      const setTaskSuggestionsIgnored = ignored ? ignoreTaskSuggestions : restoreTaskSuggestions;
-      setTaskSuggestionsIgnored(database, { urls });
+      const change = context.req.valid("json");
+      const { urls } = change;
+      if ("seen" in change) {
+        markTaskSuggestionsSeen(database, { urls });
+      } else if (change.ignored) {
+        ignoreTaskSuggestions(database, { urls });
+      } else {
+        restoreTaskSuggestions(database, { urls });
+      }
       return context.body(null, 204);
     });
 }

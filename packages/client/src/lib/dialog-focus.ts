@@ -28,6 +28,11 @@ document.addEventListener("focusout", ({ target, relatedTarget }) => {
   }
 });
 
+// An element that leaves takes the focus with it, and Radix gives it to its dialog.
+export function isFocusLost(): boolean {
+  return document.activeElement?.matches(`body, ${DIALOG_SELECTOR}`) === true;
+}
+
 export function isDialogOpen(): boolean {
   return document.querySelector(DIALOG_SELECTOR) !== null;
 }
@@ -53,6 +58,14 @@ function focusWithoutOpeningTooltip(element: HTMLElement) {
   element.addEventListener("focusin", stopPropagation);
   element.focus({ preventScroll: true });
   element.removeEventListener("focusin", stopPropagation);
+}
+
+// Radix focuses the first button of a dialog that opens, which would open its tooltip.
+export function focusOpenedDialog(event: Event) {
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.focus();
+  }
 }
 
 // Radix gives the focus back to the trigger of a dialog alone, and ours have none: a shortcut, a menu

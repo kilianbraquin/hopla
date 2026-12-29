@@ -5,7 +5,7 @@ paths:
   - "packages/client/src/components/task/{task-list,new-task-dialog}.tsx"
   - "packages/client/src/components/layout/page.tsx"
   - "packages/client/src/components/{markdown,search}.tsx"
-  - "packages/client/src/pages/{inbox,settings}-page.tsx"
+  - "packages/client/src/pages/settings-page.tsx"
   - "packages/client/src/lib/{selected-task,task-reference}.ts"
   - "packages/client/src/lib/inbox.ts"
   - "packages/client/src/pages/task-redirect.tsx"

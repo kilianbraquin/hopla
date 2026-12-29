@@ -18,6 +18,7 @@
   "label_in_a_terminal": "In a terminal",
   "action_add": "Add",
   "action_cancel": "Cancel",
+  "action_close": "Close",
   "action_copy": "Copy",
   "action_create": "Create",
   "action_delete": "Delete",
@@ -68,7 +69,6 @@
   "task_create_with_title": "Create “{title}”",
   "task_not_found": "This task doesn't exist",
   "task_load_failed": "Couldn't load the task",
-  "task_dialog_close": "Close",
   "task_dialog_previous_task": "Previous task",
   "task_dialog_next_task": "Next task",
   "task_more_actions": "More actions",
@@ -281,7 +281,6 @@
   "integration_signal_status": "Status changes",
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
-  "page_inbox": "Inbox",
   "inbox_assigned_issues": "Assigned tickets",
   "inbox_pull_requests_to_review": "Pull requests to review",
   "inbox_review_task_title": "Review {pullRequest}",
@@ -295,6 +294,22 @@
   "signal_jira_status_in_sentence": "moved to {status}",
   "signal_jira_comment_in_sentence": "commented",
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
+  "inbox_task_suggestions": "Suggested tasks",
+  "inbox_task_suggestion_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} suggested task",
+        "countPlural=*": "{count} suggested tasks"
+      }
+    }
+  ],
+  "inbox_create_in": "Create in",
+  "inbox_create_in_other_project": "Other projects",
+  "inbox_task_created": "Task created",
+  "inbox_task_open": "Open",
+  "inbox_mark_suggestions_seen_failed": "Couldn't mark the suggestions as read",
   "inbox_ignore": "Ignore",
   "inbox_ignore_all": "Ignore all",
   "inbox_ignore_failed": "Couldn't ignore the suggestion",
@@ -309,11 +324,6 @@
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_integration_check": "Check the connection",
-  "inbox_empty": "You're all caught up",
-  "inbox_empty_description": "{suggestions} will show up here",
-  "inbox_assigned_issues_in_sentence": "tickets assigned to you",
-  "inbox_pull_requests_to_review_in_sentence": "pull requests you are asked to review",
-  "inbox_unavailable": "Turn your Jira tickets and GitHub pull requests into tasks here",
-  "inbox_enable_integrations": "Enable Jira or GitHub",
-  "inbox_load_failed": "Couldn't load the inbox"
+  "inbox_empty": "No suggested tasks",
+  "inbox_load_failed": "Couldn't load the suggested tasks"
 }
