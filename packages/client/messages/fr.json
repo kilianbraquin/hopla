@@ -296,10 +296,21 @@
   "signal_jira_comment_in_sentence": "commenté",
   "inbox_mark_seen_failed": "Impossible de marquer la tâche comme lue",
   "inbox_task_suggestions": "Tâches suggérées",
+  "inbox_task_suggestion_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} tâche suggérée",
+        "countPlural=*": "{count} tâches suggérées"
+      }
+    }
+  ],
   "inbox_create_in": "Créer dans",
   "inbox_create_in_other_project": "Autres projets",
   "inbox_task_created": "Tâche créée",
   "inbox_task_open": "Ouvrir",
+  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme vues",
   "inbox_ignore": "Ignorer",
   "inbox_ignore_all": "Tout ignorer",
   "inbox_ignore_failed": "Impossible d'ignorer la suggestion",

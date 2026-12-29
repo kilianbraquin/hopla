@@ -3,14 +3,21 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
-import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
+import {
+  HIGHLIGHTED_FAILURE_CLASS_NAME,
+  InboxSynchronizationFailures,
+} from "@/components/inbox/inbox-synchronization";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { SynchronizationIconButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
-import { areTaskSuggestionsOpen, withoutOpenTaskSuggestions } from "@/lib/inbox-task-suggestions";
+import {
+  areTaskSuggestionsOpen,
+  useTaskSuggestionsMarkedSeen,
+  withoutOpenTaskSuggestions,
+} from "@/lib/inbox-task-suggestions";
 import { findSelectedTaskId } from "@/lib/selected-task";
 import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
@@ -25,6 +32,7 @@ function OpenTaskSuggestionsDialog({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const { data: inbox, isError } = useQuery(inboxQueryOptions(true));
+  useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
   const isNothingLeft =
@@ -80,7 +88,11 @@ function OpenTaskSuggestionsDialog({
           )}
           {inbox !== undefined && (
             <>
-              <InboxSynchronizationFailures synchronization={synchronization} className="pt-4" />
+              <InboxSynchronizationFailures
+                synchronization={synchronization}
+                className="pt-4"
+                failureClassName={HIGHLIGHTED_FAILURE_CLASS_NAME}
+              />
               {inbox.taskSuggestions.length === 0 ? (
                 <Empty>
                   <EmptyHeader>

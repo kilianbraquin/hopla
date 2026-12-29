@@ -16,6 +16,7 @@ import {
   updateSeenLinkObservations,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useSettings } from "@/lib/settings";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -36,6 +37,14 @@ export function useInbox(): Inbox | undefined {
   const { data: inbox } = useQuery(inboxQueryOptions(isInboxAvailable));
   // The query keeps what it read before the integrations were disabled.
   return isInboxAvailable ? inbox : undefined;
+}
+
+// A first read that fails is no longer waited for: a page shows what it can without the inbox.
+export function useIsInboxFirstReadPending(): boolean {
+  const settings = useSettings();
+  const isInboxAvailable = useIsInboxAvailable();
+  const { isFetched, failureCount } = useQuery(inboxQueryOptions(isInboxAvailable));
+  return settings === undefined || (isInboxAvailable && !isFetched && failureCount === 0);
 }
 
 function markSignalsSeen(signals: Signal[]): Promise<void> {

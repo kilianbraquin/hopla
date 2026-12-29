@@ -1,7 +1,13 @@
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
+import {
+  createTask,
+  markTaskSuggestionsSeen,
+  setTaskSuggestionsIgnored,
+  type TaskSuggestion,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { withSelectedTask } from "@/lib/selected-task";
 import {
@@ -18,10 +24,33 @@ export function areTaskSuggestionsOpen(searchParams: URLSearchParams): boolean {
   return searchParams.get(TASK_SUGGESTIONS_SEARCH_PARAM) === OPEN_TASK_SUGGESTIONS;
 }
 
+export function withOpenTaskSuggestions(searchParams: URLSearchParams): URLSearchParams {
+  const openSearchParams = new URLSearchParams(searchParams);
+  openSearchParams.set(TASK_SUGGESTIONS_SEARCH_PARAM, OPEN_TASK_SUGGESTIONS);
+  return openSearchParams;
+}
+
 export function withoutOpenTaskSuggestions(searchParams: URLSearchParams): URLSearchParams {
   const otherSearchParams = new URLSearchParams(searchParams);
   otherSearchParams.delete(TASK_SUGGESTIONS_SEARCH_PARAM);
   return otherSearchParams;
+}
+
+// Listing suggestions is showing them to the user, the ones that come in the meantime included.
+export function useTaskSuggestionsMarkedSeen(taskSuggestions: TaskSuggestion[] | undefined): void {
+  const queryClient = useQueryClient();
+  const { mutate: markSeen } = useMutation({
+    mutationFn: markTaskSuggestionsSeen,
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
+    onError: () => toast.error(m.inbox_mark_suggestions_seen_failed()),
+  });
+
+  useEffect(() => {
+    const unseenUrls = (taskSuggestions ?? []).filter(({ seen }) => !seen).map(({ url }) => url);
+    if (unseenUrls.length > 0) {
+      markSeen(unseenUrls);
+    }
+  }, [taskSuggestions, markSeen]);
 }
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not

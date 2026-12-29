@@ -456,3 +456,8 @@ export async function setTaskSuggestionsIgnored(urls: string[], ignored: boolean
   const response = await client.inbox["task-suggestions"].$patch({ json: { urls, ignored } });
   assertStatus(response, 204, "Changing ignored task suggestions");
 }
+
+export async function markTaskSuggestionsSeen(urls: string[]): Promise<void> {
+  const response = await client.inbox["task-suggestions"].$patch({ json: { urls, seen: true } });
+  assertStatus(response, 204, "Marking task suggestions as seen");
+}

@@ -237,10 +237,12 @@ export function TaskList({
   view,
   filters,
   title,
+  banner,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters & { archived: false };
   title: ReactNode;
+  banner?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const { isBacklogListed, listedStatuses, onBacklogToggle } = useListedStatuses();
@@ -274,6 +276,7 @@ export function TaskList({
           )}
         </PageActions>
       </PageHeader>
+      {banner}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}

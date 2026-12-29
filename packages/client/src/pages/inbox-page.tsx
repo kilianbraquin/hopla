@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
-import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
+import {
+  HIGHLIGHTED_FAILURE_CLASS_NAME,
+  InboxSynchronizationFailures,
+} from "@/components/inbox/inbox-synchronization";
 import { InboxTaskSuggestions } from "@/components/inbox/inbox-task-suggestions";
 import { PageColumn, PageMessage } from "@/components/layout/page";
 import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
@@ -72,7 +75,11 @@ export function InboxPage() {
           />
         </PageActions>
       </PageHeader>
-      <InboxSynchronizationFailures synchronization={synchronization} className="mb-6" />
+      <InboxSynchronizationFailures
+        synchronization={synchronization}
+        className="mb-6"
+        failureClassName={HIGHLIGHTED_FAILURE_CLASS_NAME}
+      />
       {taskSuggestions.length === 0 ? (
         <Empty>
           <EmptyHeader>
