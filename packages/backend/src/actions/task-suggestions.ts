@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { links, taskSuggestions } from "../database/schema.ts";
 import { canonicalAddressOf, sharedAddressPartOf } from "../links/addresses.ts";
+import { inJsonArray } from "./conditions.ts";
 import { urlSchema } from "./schemas.ts";
 import { getSettings, integrationIdSchema } from "./settings.ts";
 
@@ -109,11 +110,7 @@ function changeTaskSuggestions(
   if (urls.length === 0) {
     return;
   }
-  database
-    .update(taskSuggestions)
-    .set(change)
-    .where(sql`${taskSuggestions.url} in (select value from json_each(${JSON.stringify(urls)}))`)
-    .run();
+  database.update(taskSuggestions).set(change).where(inJsonArray(taskSuggestions.url, urls)).run();
 }
 
 export const ignoreTaskSuggestionsInput = taskSuggestionUrlsInput;
