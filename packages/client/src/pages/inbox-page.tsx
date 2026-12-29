@@ -72,7 +72,7 @@ export function InboxPage() {
           />
         </PageActions>
       </PageHeader>
-      <InboxSynchronizationFailures synchronization={synchronization} />
+      <InboxSynchronizationFailures synchronization={synchronization} className="mb-6" />
       {taskSuggestions.length === 0 ? (
         <Empty>
           <EmptyHeader>

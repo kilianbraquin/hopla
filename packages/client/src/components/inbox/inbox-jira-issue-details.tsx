@@ -29,9 +29,9 @@ export function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: str
     <TaskSuggestionDetails label={issueKey} isPending={!isFetched}>
       {issue !== undefined && issue !== null && (
         <>
-          <TaskSuggestionDetail>{issue.type}</TaskSuggestionDetail>
-          <JiraIssueStatus status={issue.status} />
           {issue.priority !== null && <TaskSuggestionDetail>{issue.priority}</TaskSuggestionDetail>}
+          <JiraIssueStatus status={issue.status} />
+          <TaskSuggestionDetail>{issue.type}</TaskSuggestionDetail>
         </>
       )}
     </TaskSuggestionDetails>

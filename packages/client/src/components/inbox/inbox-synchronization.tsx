@@ -1,4 +1,5 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
+import { cn } from "cn";
 import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
 import type { Synchronization } from "@/lib/api";
 import { integrationSettingsUrl } from "@/lib/settings-page";
@@ -11,8 +12,10 @@ import { m } from "@/paraglide/messages.js";
 // settings fixes it.
 export function InboxSynchronizationFailures({
   synchronization,
+  className,
 }: {
   synchronization: Synchronization | null;
+  className?: string;
 }) {
   const failures = listSynchronizationFailures(
     synchronization,
@@ -24,7 +27,7 @@ export function InboxSynchronizationFailures({
   }
 
   return (
-    <ul className="mb-6 flex flex-col gap-1 text-sm">
+    <ul className={cn("flex flex-col gap-1 text-sm", className)}>
       {failures.map(({ integrationId, isUnreachable, isFixableInSettings, label }) =>
         isUnreachable ? (
           <li key={integrationId} className="flex items-start gap-3 text-muted-foreground">

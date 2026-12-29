@@ -1,8 +1,28 @@
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { setTaskSuggestionsIgnored } from "@/lib/api";
+import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { withSelectedTask } from "@/lib/selected-task";
+import {
+  SYNCHRONIZED_INTEGRATIONS,
+  type SynchronizedIntegrationId,
+} from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
+
+// In the address, so that a reload and the Back button of the browser keep it.
+const TASK_SUGGESTIONS_SEARCH_PARAM = "suggestions";
+const OPEN_TASK_SUGGESTIONS = "open";
+
+export function areTaskSuggestionsOpen(searchParams: URLSearchParams): boolean {
+  return searchParams.get(TASK_SUGGESTIONS_SEARCH_PARAM) === OPEN_TASK_SUGGESTIONS;
+}
+
+export function withoutOpenTaskSuggestions(searchParams: URLSearchParams): URLSearchParams {
+  const otherSearchParams = new URLSearchParams(searchParams);
+  otherSearchParams.delete(TASK_SUGGESTIONS_SEARCH_PARAM);
+  return otherSearchParams;
+}
 
 // The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
 // the mutation of a component.
@@ -34,5 +54,34 @@ export function useIgnoreTaskSuggestions() {
       return invalidateDatabaseQueries(queryClient);
     },
     onError: () => toast.error(m.inbox_ignore_failed()),
+  });
+}
+
+export function useCreateSuggestedTask(integrationId: SynchronizedIntegrationId) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  // The toast outlives the row it comes from: it reads the address when it is clicked.
+  function openCreatedTask(createdTaskId: number) {
+    const { pathname, search } = window.location;
+    const searchParams = withoutOpenTaskSuggestions(new URLSearchParams(search));
+    navigate({ pathname, search: withSelectedTask(searchParams, createdTaskId).toString() });
+  }
+
+  return useMutation({
+    mutationFn: ({ suggestion, projectId }: { suggestion: TaskSuggestion; projectId?: number }) =>
+      createTask({
+        title: SYNCHRONIZED_INTEGRATIONS[integrationId].getCreatedTaskTitle(suggestion),
+        status: "NEXT",
+        projectId,
+        links: [suggestion.url],
+      }),
+    onSuccess: (createdTaskId) => {
+      toast(m.inbox_task_created(), {
+        action: { label: m.inbox_task_open(), onClick: () => openCreatedTask(createdTaskId) },
+      });
+      return invalidateDatabaseQueries(queryClient);
+    },
+    onError: () => toast.error(m.task_create_failed()),
   });
 }

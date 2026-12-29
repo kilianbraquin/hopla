@@ -20,7 +20,7 @@ export function InboxSection({
 }) {
   return (
     <section>
-      <div className="mb-1 flex items-center justify-between gap-3 border-b pb-2">
+      <div className="sticky top-0 z-10 mb-1 flex items-center justify-between gap-3 border-b bg-background pt-4 pb-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold [&>svg]:size-4">
           {icon}
           {title}
@@ -47,6 +47,7 @@ export function InboxSectionAction({ label, onClick }: { label: string; onClick:
   );
 }
 
+// The target of a finger is larger than the button, up to the edges of the row.
 export function InboxRowAction({
   label,
   icon,
@@ -63,7 +64,7 @@ export function InboxRowAction({
           variant="ghost"
           size="icon-xs"
           aria-label={label}
-          className={QUIET_ACTION_CLASS_NAME}
+          className={`relative before:absolute before:-inset-2 pointer-fine:before:hidden pointer-coarse:[&_svg]:size-4! ${QUIET_ACTION_CLASS_NAME}`}
           onClick={onClick}
         >
           {icon}
