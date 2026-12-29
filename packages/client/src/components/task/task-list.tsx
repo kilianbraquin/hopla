@@ -71,7 +71,7 @@ function renderProject({ project }: TaskSummary) {
     return null;
   }
   return (
-    <span className="flex h-5 max-w-40 shrink-0 items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0 @max-2xl/page-column:[&>span]:sr-only">
+    <span className="flex h-5 max-w-40 shrink-0 flex-row-reverse items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3 [&>svg]:shrink-0 @max-2xl/page-column:[&>span]:sr-only">
       <TaskProjectLabel project={project} />
     </span>
   );
