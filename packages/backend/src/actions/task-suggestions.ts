@@ -107,9 +107,6 @@ function changeTaskSuggestions(
   urls: string[],
   change: { ignored: boolean } | { seen: boolean },
 ): void {
-  if (urls.length === 0) {
-    return;
-  }
   database.update(taskSuggestions).set(change).where(inJsonArray(taskSuggestions.url, urls)).run();
 }
 

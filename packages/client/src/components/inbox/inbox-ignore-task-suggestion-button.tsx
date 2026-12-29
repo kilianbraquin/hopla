@@ -1,5 +1,6 @@
 import { IconX } from "@tabler/icons-react";
 import type { HotkeyChord } from "@tanstack/react-hotkeys";
+import { cn } from "cn";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -22,7 +23,10 @@ export function IgnoreTaskSuggestionButton({
           variant="ghost"
           size="icon-xs"
           aria-label={m.inbox_ignore()}
-          className={`text-muted-foreground hover:text-foreground pointer-coarse:[&_svg]:size-4! ${ENLARGED_TOUCH_TARGET_CLASS_NAME}`}
+          className={cn(
+            "text-muted-foreground hover:text-foreground pointer-coarse:[&_svg]:size-4!",
+            ENLARGED_TOUCH_TARGET_CLASS_NAME,
+          )}
           onClick={onClick}
         >
           <IconX aria-hidden />

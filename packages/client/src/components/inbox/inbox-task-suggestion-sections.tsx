@@ -7,6 +7,7 @@ import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
+import { isFocusLost } from "@/lib/dialog-focus";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
@@ -104,11 +105,11 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
-  // A row that leaves takes the focus with it, and Radix gives it to the dialog, where no key of the
-  // rows works. Their count does not tell it, as another suggestion can come at the same time.
+  // A row that leaves takes the focus with it, out of reach of the hotkey that ignores the unfolded
+  // suggestion. Their count does not tell it, as another suggestion can come at the same time.
   const joinedUrls = urls.join();
   useEffect(() => {
-    if (document.activeElement?.matches('body, [role="dialog"]') === true) {
+    if (isFocusLost()) {
       unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
   }, [joinedUrls]);

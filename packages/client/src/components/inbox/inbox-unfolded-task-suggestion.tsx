@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
+import { isFocusLost } from "@/lib/dialog-focus";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -28,10 +29,8 @@ const PROJECT_BUTTON_CLASS_NAME =
 
 // The suggestion before can leave by itself, as once an agent created its task: the focus of a search
 // open over the dialog, or of a button above the rows, stays where the user put it.
-function isFocusInRowsLostOrBehindDialog(): boolean {
-  return (
-    document.activeElement?.matches('[role="listitem"] *, body, [role="dialog"], #root *') === true
-  );
+function isFocusInRowsOrBehindDialog(): boolean {
+  return document.activeElement?.matches('[role="listitem"] *, #root *') === true;
 }
 
 function useProjectChoices() {
@@ -92,7 +91,7 @@ export function UnfoldedTaskSuggestion({
 
   // The whole row comes in sight, as its projects are what it is unfolded for.
   useEffect(() => {
-    if (isFocusInRowsLostOrBehindDialog()) {
+    if (isFocusLost() || isFocusInRowsOrBehindDialog()) {
       linkRef.current?.focus({ preventScroll: true });
     }
     rowRef.current?.scrollIntoView({ block: "nearest" });
