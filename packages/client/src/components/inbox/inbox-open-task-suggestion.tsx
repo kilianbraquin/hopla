@@ -1,6 +1,8 @@
 import { IconChevronDown, IconExternalLink } from "@tabler/icons-react";
+import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
-import { type KeyboardEvent, type RefObject, useEffect, useId, useRef } from "react";
+import { Toolbar } from "radix-ui";
+import { type RefObject, useEffect, useId, useRef } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
@@ -16,37 +18,13 @@ import type { Project, TaskSuggestion } from "@/lib/api";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
-import { withoutCaseAndDiacritics } from "@/lib/text";
 import { m } from "@/paraglide/messages.js";
 
 const MAXIMUM_PROJECT_BUTTON_COUNT = 6;
-const TYPING_PAUSE_IN_MILLISECONDS = 800;
+const IGNORE_HOTKEY: HotkeyChord = "Mod+Backspace";
 
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
-
-function startsWith(name: string, typedText: string): boolean {
-  return withoutCaseAndDiacritics(name).startsWith(withoutCaseAndDiacritics(typedText));
-}
-
-function useTypedText() {
-  const typed = useRef({ text: "", at: 0 });
-
-  return (event: KeyboardEvent) => {
-    const isContinued = event.timeStamp - typed.current.at < TYPING_PAUSE_IN_MILLISECONDS;
-    const text = isContinued ? typed.current.text + event.key : event.key;
-    typed.current = { text, at: event.timeStamp };
-    return text;
-  };
-}
-
-function hasModifierKey({ metaKey, ctrlKey, altKey }: KeyboardEvent): boolean {
-  return metaKey || ctrlKey || altKey;
-}
-
-function isTypedCharacter(event: KeyboardEvent): boolean {
-  return event.key.length === 1 && !hasModifierKey(event);
-}
 
 function useProjectChoices() {
   const projects = useProjects();
@@ -68,17 +46,14 @@ function OtherProjectsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="xs" className={PROJECT_BUTTON_CLASS_NAME}>
-          {m.inbox_create_in_other_project()}
-          <IconChevronDown aria-hidden className="text-muted-foreground" />
-        </Button>
+        <Toolbar.Button asChild>
+          <Button variant="outline" size="xs" className={PROJECT_BUTTON_CLASS_NAME}>
+            {m.inbox_create_in_other_project()}
+            <IconChevronDown aria-hidden className="text-muted-foreground" />
+          </Button>
+        </Toolbar.Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className="w-auto max-w-72"
-        // React gives the keys of a menu to the row it opens from too, which has its own.
-        onKeyDown={(event) => event.stopPropagation()}
-      >
+      <DropdownMenuContent align="start" className="w-auto max-w-72">
         {projects.map((project) => (
           <DropdownMenuItem key={project.id} onSelect={() => onProjectChoose(project.id)}>
             <TaskProjectLabel project={project} />
@@ -102,9 +77,7 @@ export function OpenTaskSuggestion({
   const ignore = useIgnoreTaskSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const { buttonProjects, menuProjects } = useProjectChoices();
-  const readTypedText = useTypedText();
   const rowRef = useRef<HTMLDivElement>(null);
-  const projectButtonsRef = useRef<HTMLDivElement>(null);
   const projectsLabelId = useId();
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
@@ -127,44 +100,16 @@ export function OpenTaskSuggestion({
     }
   }
 
-  function focusProjectButton(index: number) {
-    projectButtonsRef.current?.querySelectorAll("button")[index]?.focus();
-  }
-
-  function focusNextProjectButton(step: 1 | -1) {
-    const buttons = [...(projectButtonsRef.current?.querySelectorAll("button") ?? [])];
-    const focusedIndex = buttons.findIndex((button) => button === document.activeElement);
-    focusProjectButton(Math.max(focusedIndex + step, 0));
-  }
-
-  // The button of the menu stands for the projects it holds.
-  function findTypedProjectButtonIndex(typedText: string): number | undefined {
-    const projectIndex = [...buttonProjects, ...menuProjects].findIndex((project) =>
-      startsWith(project?.name ?? m.no_project(), typedText),
-    );
-    return projectIndex === -1 ? undefined : Math.min(projectIndex, buttonProjects.length);
-  }
-
-  function handleKeyDown(event: KeyboardEvent) {
-    // With a modifier key, these arrows go back and forward in the history of the browser.
-    if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && !hasModifierKey(event)) {
-      event.preventDefault();
-      focusNextProjectButton(event.key === "ArrowRight" ? 1 : -1);
-    } else if (event.key === "Backspace" && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
+  useHotkey(
+    IGNORE_HOTKEY,
+    (event) => {
       // Held down, the keys would ignore the suggestions that open one after the other.
       if (!event.repeat) {
         ignoreSuggestion();
       }
-    } else if (isTypedCharacter(event)) {
-      const buttonIndex = findTypedProjectButtonIndex(readTypedText(event));
-      if (buttonIndex !== undefined) {
-        // A space within the name of a project would press the button its first word focused.
-        event.preventDefault();
-        focusProjectButton(buttonIndex);
-      }
-    }
-  }
+    },
+    { target: rowRef },
+  );
 
   return (
     <div
@@ -176,7 +121,6 @@ export function OpenTaskSuggestion({
         "-mx-2 my-1 flex scroll-mt-14 scroll-mb-3 flex-col gap-2.5 rounded-lg bg-muted/50 py-2 pr-1 pl-2 text-sm ring-1 ring-border",
         isPending && PENDING_ROW_CLASS_NAME,
       )}
-      onKeyDown={handleKeyDown}
     >
       <div className="flex items-start gap-2">
         <a
@@ -201,9 +145,7 @@ export function OpenTaskSuggestion({
         </a>
         <IgnoreTaskSuggestionButton onClick={ignoreSuggestion} />
       </div>
-      <div
-        ref={projectButtonsRef}
-        role="group"
+      <Toolbar.Root
         aria-labelledby={projectsLabelId}
         className="grid grid-cols-2 gap-1.5 pr-1 @md:flex @md:flex-wrap @md:items-center"
       >
@@ -211,20 +153,21 @@ export function OpenTaskSuggestion({
           {m.inbox_create_in()}
         </span>
         {buttonProjects.map((project) => (
-          <Button
-            key={project?.id ?? null}
-            variant="outline"
-            size="xs"
-            className={PROJECT_BUTTON_CLASS_NAME}
-            onClick={() => createInProject(project?.id)}
-          >
-            <TaskProjectLabel project={project} />
-          </Button>
+          <Toolbar.Button key={project?.id ?? null} asChild>
+            <Button
+              variant="outline"
+              size="xs"
+              className={PROJECT_BUTTON_CLASS_NAME}
+              onClick={() => createInProject(project?.id)}
+            >
+              <TaskProjectLabel project={project} />
+            </Button>
+          </Toolbar.Button>
         ))}
         {menuProjects.length > 0 && (
           <OtherProjectsMenu projects={menuProjects} onProjectChoose={createInProject} />
         )}
-      </div>
+      </Toolbar.Root>
     </div>
   );
 }

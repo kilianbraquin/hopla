@@ -108,7 +108,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   }, [urls.length]);
 
   function handleKeyDown(event: KeyboardEvent) {
-    // The button of a menu opens it with the down arrow.
+    // The menu of projects and the button that opens it have their own use of the arrows.
     if (event.defaultPrevented) {
       return;
     }
