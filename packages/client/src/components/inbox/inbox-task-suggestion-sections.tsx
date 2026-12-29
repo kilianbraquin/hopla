@@ -13,8 +13,6 @@ import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
-// Once the unfolded suggestion is handled, the one after it unfolds in its place, or else the one
-// before.
 function findUnfoldedUrl(
   previousUnfoldedUrl: string | undefined,
   previousUrls: string[],
@@ -25,11 +23,9 @@ function findUnfoldedUrl(
   }
 
   const previousIndex = previousUrls.findIndex((url) => url === previousUnfoldedUrl);
-  return (
-    previousUrls.slice(previousIndex).find(isStillListed) ??
-    previousUrls.slice(0, previousIndex).findLast(isStillListed) ??
-    urls[0]
-  );
+  const sameOrNextListedUrl = previousUrls.slice(previousIndex).find(isStillListed);
+  const precedingListedUrl = previousUrls.slice(0, previousIndex).findLast(isStillListed);
+  return sameOrNextListedUrl ?? precedingListedUrl ?? urls[0];
 }
 
 function useUnfoldedUrl(urls: string[]) {
