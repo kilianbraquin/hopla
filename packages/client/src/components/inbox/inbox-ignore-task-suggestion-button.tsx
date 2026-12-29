@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-// The target of a finger is larger than the button, up to the edges of the row.
+const ENLARGED_TOUCH_TARGET_CLASS_NAME =
+  "relative before:absolute before:-inset-2 pointer-fine:before:hidden";
+
 export function IgnoreTaskSuggestionButton({
   hotkey,
   onClick,
@@ -20,7 +22,7 @@ export function IgnoreTaskSuggestionButton({
           variant="ghost"
           size="icon-xs"
           aria-label={m.inbox_ignore()}
-          className="relative text-muted-foreground before:absolute before:-inset-2 hover:text-foreground pointer-fine:before:hidden pointer-coarse:[&_svg]:size-4!"
+          className={`text-muted-foreground hover:text-foreground pointer-coarse:[&_svg]:size-4! ${ENLARGED_TOUCH_TARGET_CLASS_NAME}`}
           onClick={onClick}
         >
           <IconX aria-hidden />

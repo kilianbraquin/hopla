@@ -19,7 +19,10 @@ function findUnfoldedUrl(
   previousUrls: string[],
   urls: string[],
 ): string | undefined {
-  const isStillListed = (url: string) => urls.includes(url);
+  function isStillListed(url: string): boolean {
+    return urls.includes(url);
+  }
+
   const previousIndex = previousUrls.findIndex((url) => url === previousUnfoldedUrl);
   return (
     previousUrls.slice(previousIndex).find(isStillListed) ??
