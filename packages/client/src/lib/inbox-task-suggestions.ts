@@ -13,6 +13,7 @@ import { withSelectedTask } from "@/lib/selected-task";
 import {
   SYNCHRONIZED_INTEGRATIONS,
   type SynchronizedIntegrationId,
+  useEnabledSynchronizedIntegrationIds,
 } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -34,6 +35,24 @@ export function withoutOpenTaskSuggestions(searchParams: URLSearchParams): URLSe
   const otherSearchParams = new URLSearchParams(searchParams);
   otherSearchParams.delete(TASK_SUGGESTIONS_SEARCH_PARAM);
   return otherSearchParams;
+}
+
+export type TaskSuggestionSection = {
+  integrationId: SynchronizedIntegrationId;
+  taskSuggestions: TaskSuggestion[];
+};
+
+// An inbox read before an integration was disabled can still list its suggestions, which are in no
+// section.
+export function useTaskSuggestionSections(
+  taskSuggestions: TaskSuggestion[] | undefined = [],
+): TaskSuggestionSection[] {
+  return useEnabledSynchronizedIntegrationIds()
+    .map((id) => ({
+      integrationId: id,
+      taskSuggestions: taskSuggestions.filter(({ integrationId }) => integrationId === id),
+    }))
+    .filter((section) => section.taskSuggestions.length > 0);
 }
 
 // Listing suggestions is showing them to the user, the ones that come in the meantime included.

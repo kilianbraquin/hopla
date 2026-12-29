@@ -1,19 +1,20 @@
 import { IconChevronRight } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useSearchParams } from "react-router";
 import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
-import type { TaskSuggestion } from "@/lib/api";
-import { useInbox } from "@/lib/inbox";
-import { withOpenTaskSuggestions } from "@/lib/inbox-task-suggestions";
-import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
+import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
+import {
+  type TaskSuggestionSection,
+  useTaskSuggestionSections,
+  withOpenTaskSuggestions,
+} from "@/lib/inbox-task-suggestions";
 import { m } from "@/paraglide/messages.js";
 
-function OpenTaskSuggestionsButton({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
+function OpenTaskSuggestionsButton({ sections }: { sections: TaskSuggestionSection[] }) {
   const [, setSearchParams] = useSearchParams();
-  const suggestingIntegrationIds = useEnabledSynchronizedIntegrationIds().filter((id) =>
-    taskSuggestions.some(({ integrationId }) => integrationId === id),
-  );
+  const taskSuggestions = sections.flatMap((section) => section.taskSuggestions);
   const hasUnseenSuggestion = taskSuggestions.some(({ seen }) => !seen);
 
   return (
@@ -37,8 +38,8 @@ function OpenTaskSuggestionsButton({ taskSuggestions }: { taskSuggestions: TaskS
         {m.inbox_task_suggestion_count({ count: taskSuggestions.length })}
       </span>
       <span className="flex shrink-0 items-center gap-2 text-muted-foreground [&>svg]:size-3.5">
-        {suggestingIntegrationIds.map((id) => (
-          <LinkServiceIcon key={id} service={id} />
+        {sections.map(({ integrationId }) => (
+          <LinkServiceIcon key={integrationId} service={integrationId} />
         ))}
         <IconChevronRight aria-hidden className="ml-1" />
       </span>
@@ -47,16 +48,21 @@ function OpenTaskSuggestionsButton({ taskSuggestions }: { taskSuggestions: TaskS
 }
 
 export function TaskSuggestionsBanner() {
-  const inbox = useInbox();
+  const isInboxAvailable = useIsInboxAvailable();
+  const { data: inbox, isError } = useQuery(inboxQueryOptions(isInboxAvailable));
+  const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
 
-  if (inbox === undefined) {
+  if (!isInboxAvailable) {
     return null;
+  }
+  if (inbox === undefined) {
+    return isError ? (
+      <p className="mb-6 text-sm text-destructive">{m.inbox_load_failed()}</p>
+    ) : null;
   }
   return (
     <div className="mb-6 flex flex-col gap-2 empty:hidden">
-      {inbox.taskSuggestions.length > 0 && (
-        <OpenTaskSuggestionsButton taskSuggestions={inbox.taskSuggestions} />
-      )}
+      {sections.length > 0 && <OpenTaskSuggestionsButton sections={sections} />}
       <InboxSynchronizationFailures synchronization={inbox.synchronization} />
     </div>
   );

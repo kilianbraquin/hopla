@@ -11,6 +11,7 @@ import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import {
   areTaskSuggestionsOpen,
+  useTaskSuggestionSections,
   useTaskSuggestionsMarkedSeen,
   withoutOpenTaskSuggestions,
 } from "@/lib/inbox-task-suggestions";
@@ -23,11 +24,12 @@ function OpenTaskSuggestionsDialog() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: inbox, isError } = useQuery(inboxQueryOptions(true));
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
+  const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
   const isNothingLeft =
     inbox !== undefined &&
-    inbox.taskSuggestions.length === 0 &&
+    sections.length === 0 &&
     listSynchronizationFailures(synchronization, enabledIntegrationIds).length === 0;
 
   // The entry of the history is replaced: the Back button would lead to a dialog that closes at once.
@@ -79,7 +81,7 @@ function OpenTaskSuggestionsDialog() {
                 className="pt-4"
                 failureClassName="-mx-2 rounded-md bg-destructive/10 px-2 py-1.5"
               />
-              {inbox.taskSuggestions.length === 0 ? (
+              {sections.length === 0 ? (
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia variant="icon">
@@ -89,7 +91,7 @@ function OpenTaskSuggestionsDialog() {
                   </EmptyHeader>
                 </Empty>
               ) : (
-                <TaskSuggestionSections taskSuggestions={inbox.taskSuggestions} />
+                <TaskSuggestionSections sections={sections} />
               )}
             </>
           )}

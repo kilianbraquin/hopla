@@ -6,12 +6,9 @@ import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
-import { useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
+import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
-import {
-  SYNCHRONIZED_INTEGRATIONS,
-  useEnabledSynchronizedIntegrationIds,
-} from "@/lib/synchronized-integrations";
+import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 // Once the open suggestion is handled, the one after it opens in its place, or else the one before.
@@ -97,13 +94,7 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
   );
 }
 
-export function TaskSuggestionSections({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
-  const sections = useEnabledSynchronizedIntegrationIds()
-    .map((id) => ({
-      integrationId: id,
-      taskSuggestions: taskSuggestions.filter(({ integrationId }) => integrationId === id),
-    }))
-    .filter((section) => section.taskSuggestions.length > 0);
+export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
   const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
   const { openUrl, openSuggestion } = useOpenUrl(urls);
   const openLinkRef = useRef<HTMLAnchorElement>(null);
