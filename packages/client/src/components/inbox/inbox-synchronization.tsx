@@ -1,6 +1,6 @@
 import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
 import { cn } from "cn";
-import { InboxSettingsLink } from "@/components/inbox/inbox-settings-link";
+import { Link } from "react-router";
 import type { Synchronization } from "@/lib/api";
 import { integrationSettingsUrl } from "@/lib/settings-page";
 import { listSynchronizationFailures } from "@/lib/synchronization";
@@ -48,9 +48,12 @@ export function InboxSynchronizationFailures({
               {isFixableInSettings && (
                 <>
                   {" · "}
-                  <InboxSettingsLink to={integrationSettingsUrl(integrationId)}>
+                  <Link
+                    to={integrationSettingsUrl(integrationId)}
+                    className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
                     {m.inbox_integration_check()}
-                  </InboxSettingsLink>
+                  </Link>
                 </>
               )}
             </span>

@@ -1,7 +1,8 @@
-import { IconChevronDown, IconExternalLink, IconX } from "@tabler/icons-react";
+import { IconChevronDown, IconExternalLink } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type KeyboardEvent, type RefObject, useEffect, useId, useRef } from "react";
-import { InboxRowAction, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
+import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
+import { PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -15,8 +16,8 @@ import type { Project, TaskSuggestion } from "@/lib/api";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
+import { withoutCaseAndDiacritics } from "@/lib/text";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 
 const MAXIMUM_PROJECT_BUTTON_COUNT = 6;
 const TYPING_PAUSE_IN_MILLISECONDS = 800;
@@ -25,10 +26,8 @@ const TYPING_PAUSE_IN_MILLISECONDS = 800;
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
 
-const nameCollator = new Intl.Collator(getLocale(), { usage: "search", sensitivity: "base" });
-
 function startsWith(name: string, typedText: string): boolean {
-  return nameCollator.compare(name.slice(0, typedText.length), typedText) === 0;
+  return withoutCaseAndDiacritics(name).startsWith(withoutCaseAndDiacritics(typedText));
 }
 
 function useTypedText() {
@@ -132,7 +131,7 @@ export function OpenTaskSuggestion({
   function focusNextProjectButton(step: 1 | -1) {
     const buttons = [...(projectButtonsRef.current?.querySelectorAll("button") ?? [])];
     const focusedIndex = buttons.findIndex((button) => button === document.activeElement);
-    focusProjectButton(Math.min(Math.max(focusedIndex + step, 0), buttons.length - 1));
+    focusProjectButton(Math.max(focusedIndex + step, 0));
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -185,11 +184,7 @@ export function OpenTaskSuggestion({
           </span>
           {readLink?.renderTaskSuggestionDetails()}
         </a>
-        <InboxRowAction
-          label={m.inbox_ignore()}
-          icon={<IconX aria-hidden />}
-          onClick={ignoreSuggestion}
-        />
+        <IgnoreTaskSuggestionButton onClick={ignoreSuggestion} />
       </div>
       <div
         ref={projectButtonsRef}

@@ -38,7 +38,7 @@ function SynchronizationTooltip({
   );
 }
 
-export function SynchronizationIconButton({
+export function SynchronizationButton({
   synchronization,
   integrationIds,
 }: {

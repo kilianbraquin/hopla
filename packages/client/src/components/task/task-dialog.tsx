@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskBody } from "@/components/task/task-content";
@@ -11,7 +10,7 @@ import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
-import { isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
+import { focusOpenedDialog, isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { formatTaskReference, TASK_REFERENCE_PREFIX } from "@/lib/task-reference";
@@ -53,7 +52,6 @@ function TaskDialog({
   taskId: string;
   onClose: () => void;
 } & ListedTasksProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
   const { data: task, error } = useQuery(taskQueryOptions(taskId));
   const parentTask = task?.parentTask ?? null;
 
@@ -67,18 +65,13 @@ function TaskDialog({
       }}
     >
       <DialogContent
-        ref={dialogRef}
         showCloseButton={false}
         aria-describedby={undefined}
         // One height, whatever the task holds, so that the dialog does not move while its task loads
         // or grows. The duration shadcn gives a dialog would animate that height each time the window
         // is resized.
         className="@container flex h-[calc(100svh-(--spacing(8)))] max-h-200 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 transition-none sm:max-w-180 lg:max-w-250"
-        onOpenAutoFocus={(event) => {
-          // Focusing the first button of the dialog would open its tooltip.
-          event.preventDefault();
-          dialogRef.current?.focus();
-        }}
+        onOpenAutoFocus={focusOpenedDialog}
         onCloseAutoFocus={() => {
           // The row of the task comes first, as it is no longer the one that opened the dialog once
           // another task was selected. The row of its parent task stands for a subtask without one.

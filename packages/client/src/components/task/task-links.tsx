@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { SynchronizationIconButton } from "@/components/synchronization-button";
+import { SynchronizationButton } from "@/components/synchronization-button";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
@@ -214,7 +214,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
         </h2>
         <div className="flex items-center">
           {inbox !== undefined && hasSynchronizedLinks && (
-            <SynchronizationIconButton
+            <SynchronizationButton
               synchronization={inbox.synchronization}
               integrationIds={readIntegrationIds}
             />

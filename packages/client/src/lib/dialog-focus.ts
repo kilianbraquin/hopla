@@ -55,6 +55,14 @@ function focusWithoutOpeningTooltip(element: HTMLElement) {
   element.removeEventListener("focusin", stopPropagation);
 }
 
+// Radix focuses the first button of a dialog that opens, which would open its tooltip.
+export function focusOpenedDialog(event: Event) {
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.focus();
+  }
+}
+
 // Radix gives the focus back to the trigger of a dialog alone, and ours have none: a shortcut, a menu
 // or the address opens them too.
 export function restoreFocus() {

@@ -16,13 +16,15 @@ import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
 import { recognizeLink } from "@/lib/links";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
+import { withoutCaseAndDiacritics } from "@/lib/text";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
 
 function splitWords(text: string): string[] {
-  const textWithoutCaseAndDiacritics = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  return textWithoutCaseAndDiacritics.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
+  return withoutCaseAndDiacritics(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
 }
 
 // A link counts for its label, such as the key of a ticket: every address holds words like "https"

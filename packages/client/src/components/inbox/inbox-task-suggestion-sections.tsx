@@ -1,20 +1,15 @@
-import { IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { OpenTaskSuggestion } from "@/components/inbox/inbox-open-task-suggestion";
-import {
-  InboxRowAction,
-  InboxSection,
-  InboxSectionAction,
-  PENDING_ROW_CLASS_NAME,
-} from "@/components/inbox/inbox-section";
-import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
+import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
+import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
 import { useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
+import { recognizeLink } from "@/lib/links";
 import {
   SYNCHRONIZED_INTEGRATIONS,
-  type SynchronizedIntegrationId,
   useEnabledSynchronizedIntegrationIds,
 } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -25,19 +20,20 @@ function findOpenUrl(
   previousUrls: string[],
   urls: string[],
 ): string | undefined {
+  const isStillListed = (url: string) => urls.includes(url);
   const previousIndex = previousUrls.findIndex((url) => url === previousOpenUrl);
-  const previousUrlsByDistance = [
-    ...previousUrls.slice(Math.max(previousIndex, 0)),
-    ...previousUrls.slice(0, Math.max(previousIndex, 0)).reverse(),
-  ];
-  return previousUrlsByDistance.find((url) => urls.includes(url)) ?? urls[0];
+  return (
+    previousUrls.slice(previousIndex).find(isStillListed) ??
+    previousUrls.slice(0, previousIndex).findLast(isStillListed) ??
+    urls[0]
+  );
 }
 
 function useOpenUrl(urls: string[]) {
   const [previous, setPrevious] = useState({ openUrl: urls[0], urls });
   const openUrl = findOpenUrl(previous.openUrl, previous.urls, urls);
 
-  if (openUrl !== previous.openUrl || urls.join() !== previous.urls.join()) {
+  if (urls.join() !== previous.urls.join()) {
     setPrevious({ openUrl, urls });
   }
 
@@ -55,7 +51,6 @@ function ClosedTaskSuggestion({
   onOpen: () => void;
 }) {
   const ignore = useIgnoreTaskSuggestions();
-  const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
 
   return (
     <div
@@ -76,37 +71,34 @@ function ClosedTaskSuggestion({
           {suggestion.title}
         </span>
         <span className="hidden shrink-0 text-xs text-muted-foreground @md:block">
-          {readLink?.reference}
+          {recognizeLink(suggestion.url)?.label}
         </span>
       </button>
       <span className="py-1 pl-2 pointer-coarse:py-2">
-        <InboxRowAction
-          label={m.inbox_ignore()}
-          icon={<IconX aria-hidden />}
-          onClick={() => ignore.mutate([suggestion.url])}
-        />
+        <IgnoreTaskSuggestionButton onClick={() => ignore.mutate([suggestion.url])} />
       </span>
     </div>
   );
 }
 
+// As tall as a line of the title of its section, so that a section with one is as tall as a
+// section without.
 function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
   const ignoreAll = useIgnoreTaskSuggestions();
   return (
-    <InboxSectionAction
-      label={m.inbox_ignore_all()}
+    <Button
+      variant="ghost"
+      size="xs"
+      className="-my-0.5 -mr-1 text-muted-foreground hover:text-foreground"
       onClick={() => ignoreAll.mutate(taskSuggestions.map((suggestion) => suggestion.url))}
-    />
+    >
+      {m.inbox_ignore_all()}
+    </Button>
   );
 }
 
-type TaskSuggestionSection = {
-  integrationId: SynchronizedIntegrationId;
-  taskSuggestions: TaskSuggestion[];
-};
-
 export function TaskSuggestionSections({ taskSuggestions }: { taskSuggestions: TaskSuggestion[] }) {
-  const sections: TaskSuggestionSection[] = useEnabledSynchronizedIntegrationIds()
+  const sections = useEnabledSynchronizedIntegrationIds()
     .map((id) => ({
       integrationId: id,
       taskSuggestions: taskSuggestions.filter(({ integrationId }) => integrationId === id),

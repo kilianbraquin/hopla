@@ -9,7 +9,6 @@ import {
 
 export type ReadLink = {
   url: string;
-  reference: string;
   renderRow: (props: Omit<ReadLinkProps, "url">) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
 };
