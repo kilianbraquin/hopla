@@ -117,6 +117,10 @@ export function TaskSuggestionSections({ taskSuggestions }: { taskSuggestions: T
   }, [urls.length]);
 
   function handleKeyDown(event: KeyboardEvent) {
+    // The button of a menu opens it with the down arrow.
+    if (event.defaultPrevented) {
+      return;
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const openIndex = urls.findIndex((url) => url === openUrl);

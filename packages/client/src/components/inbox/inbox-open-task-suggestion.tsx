@@ -22,7 +22,6 @@ import { m } from "@/paraglide/messages.js";
 const MAXIMUM_PROJECT_BUTTON_COUNT = 6;
 const TYPING_PAUSE_IN_MILLISECONDS = 800;
 
-// Two columns of targets for a finger in a narrow dialog, a line of small buttons in a wide one.
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
 
@@ -42,7 +41,7 @@ function useTypedText() {
 }
 
 function isTypedCharacter({ key, metaKey, ctrlKey, altKey }: KeyboardEvent): boolean {
-  return key.length === 1 && key !== " " && !metaKey && !ctrlKey && !altKey;
+  return key.length === 1 && !metaKey && !ctrlKey && !altKey;
 }
 
 function useProjectChoices() {
@@ -134,20 +133,31 @@ export function OpenTaskSuggestion({
     focusProjectButton(Math.max(focusedIndex + step, 0));
   }
 
+  // The button of the menu stands for the projects it holds.
+  function findTypedProjectButtonIndex(typedText: string): number | undefined {
+    const projectIndex = [...buttonProjects, ...menuProjects].findIndex((project) =>
+      startsWith(project?.name ?? m.no_project(), typedText),
+    );
+    return projectIndex === -1 ? undefined : Math.min(projectIndex, buttonProjects.length);
+  }
+
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
       focusNextProjectButton(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.key === "Backspace" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
-      ignoreSuggestion();
+      // Held down, the keys would ignore the suggestions that open one after the other.
+      if (!event.repeat) {
+        ignoreSuggestion();
+      }
     } else if (isTypedCharacter(event)) {
-      const typedText = readTypedText(event);
-      focusProjectButton(
-        buttonProjects.findIndex((project) =>
-          startsWith(project?.name ?? m.no_project(), typedText),
-        ),
-      );
+      const buttonIndex = findTypedProjectButtonIndex(readTypedText(event));
+      if (buttonIndex !== undefined) {
+        // A space within the name of a project would press the button its first word focused.
+        event.preventDefault();
+        focusProjectButton(buttonIndex);
+      }
     }
   }
 
