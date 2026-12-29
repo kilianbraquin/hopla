@@ -6,11 +6,7 @@ import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
-import {
-  isRepeatedClick,
-  type TaskSuggestionSection,
-  useIgnoreTaskSuggestions,
-} from "@/lib/inbox-task-suggestions";
+import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -91,11 +87,7 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
       variant="ghost"
       size="xs"
       className="-my-0.5 -mr-1 text-muted-foreground hover:text-foreground"
-      onClick={(event) => {
-        if (!isRepeatedClick(event)) {
-          ignoreAll.mutate(taskSuggestions.map((suggestion) => suggestion.url));
-        }
-      }}
+      onClick={() => ignoreAll.mutate(taskSuggestions.map((suggestion) => suggestion.url))}
     >
       {m.inbox_ignore_all()}
     </Button>

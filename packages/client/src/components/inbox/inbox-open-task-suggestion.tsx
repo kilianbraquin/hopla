@@ -13,11 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
-import {
-  isRepeatedClick,
-  useCreateSuggestedTask,
-  useIgnoreTaskSuggestions,
-} from "@/lib/inbox-task-suggestions";
+import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { withoutCaseAndDiacritics } from "@/lib/text";
@@ -176,7 +172,7 @@ export function OpenTaskSuggestion({
       role="listitem"
       aria-busy={isPending}
       className={cn(
-        // The margins keep the row off the title of its section, which stays over the rows.
+        // The margins bring the title of a section in sight with its first row.
         "-mx-2 my-1 flex scroll-mt-14 scroll-mb-3 flex-col gap-2.5 rounded-lg bg-muted/50 py-2 pr-1 pl-2 text-sm ring-1 ring-border",
         isPending && PENDING_ROW_CLASS_NAME,
       )}
@@ -220,11 +216,7 @@ export function OpenTaskSuggestion({
             variant="outline"
             size="xs"
             className={PROJECT_BUTTON_CLASS_NAME}
-            onClick={(event) => {
-              if (!isRepeatedClick(event)) {
-                createInProject(project?.id);
-              }
-            }}
+            onClick={() => createInProject(project?.id)}
           >
             <TaskProjectLabel project={project} />
           </Button>
