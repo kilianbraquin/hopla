@@ -78,7 +78,7 @@ function TaskDialog({
           const rowLink =
             findRowLink(taskId) ??
             (parentTask === null ? undefined : findRowLink(String(parentTask.id)));
-          // The dialog of the suggested tasks comes back over the rows.
+          // The dialog of the task suggestions comes back over the rows.
           if (rowLink === undefined || isDialogOpen()) {
             restoreFocus();
           } else {

@@ -5,7 +5,7 @@ import type { SvgIcon } from "@/lib/link-services";
 import type { LinkStatus } from "@/lib/link-statuses";
 import { useSettings } from "@/lib/settings";
 
-// In the order the suggested tasks and the links of a task show them.
+// In the order the task suggestions and the links of a task show them.
 export const SYNCHRONIZED_INTEGRATION_IDS = ["jira", "github"] as const;
 
 export type SynchronizedIntegrationId = (typeof SYNCHRONIZED_INTEGRATION_IDS)[number];

@@ -67,7 +67,7 @@ Open the instance in the built-in browser, and go through what the diff touches,
 - the lists of the Tasks, project, tag and Archive pages, with their filters and their sorting;
 - a task opened from a list, from the search and from `/tasks/<id>`, then closed, with the Back button too;
 - a task created, then its title, its description, its status and its links edited;
-- the suggested tasks (their banner on the Tasks page and their dialog), each tab of the settings, and an address that does not exist.
+- the task suggestions (their banner on the Tasks page and their dialog), each tab of the settings, and an address that does not exist.
 
 Do it at a wide width and at 375 px, and in both languages when the messages changed. Read the errors of the console at the end, and explain each of them.
 

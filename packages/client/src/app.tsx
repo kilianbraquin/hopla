@@ -56,7 +56,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
             <Route path={TASKS_PAGE.section} element={<TasksPage />} />
-            {/* The suggested tasks had a page of their own, which a bookmark can still lead to. */}
+            {/* The task suggestions had a page of their own, which a bookmark can still lead to. */}
             <Route path="inbox" element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
             <Route path="tasks/:taskId" element={<TaskRedirect />} />
             <Route path={ARCHIVE_PAGE.section} element={<ArchivePage />} />
