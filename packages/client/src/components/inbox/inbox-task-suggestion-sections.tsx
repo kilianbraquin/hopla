@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
-import { OpenTaskSuggestion } from "@/components/inbox/inbox-open-task-suggestion";
 import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
+import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-suggestion";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
@@ -11,14 +11,15 @@ import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
-// Once the open suggestion is handled, the one after it opens in its place, or else the one before.
-function findOpenUrl(
-  previousOpenUrl: string | undefined,
+// Once the unfolded suggestion is handled, the one after it unfolds in its place, or else the one
+// before.
+function findUnfoldedUrl(
+  previousUnfoldedUrl: string | undefined,
   previousUrls: string[],
   urls: string[],
 ): string | undefined {
   const isStillListed = (url: string) => urls.includes(url);
-  const previousIndex = previousUrls.findIndex((url) => url === previousOpenUrl);
+  const previousIndex = previousUrls.findIndex((url) => url === previousUnfoldedUrl);
   return (
     previousUrls.slice(previousIndex).find(isStillListed) ??
     previousUrls.slice(0, previousIndex).findLast(isStillListed) ??
@@ -26,26 +27,26 @@ function findOpenUrl(
   );
 }
 
-function useOpenUrl(urls: string[]) {
-  const [previous, setPrevious] = useState({ openUrl: urls[0], urls });
-  const openUrl = findOpenUrl(previous.openUrl, previous.urls, urls);
+function useUnfoldedUrl(urls: string[]) {
+  const [previous, setPrevious] = useState({ unfoldedUrl: urls[0], urls });
+  const unfoldedUrl = findUnfoldedUrl(previous.unfoldedUrl, previous.urls, urls);
 
   if (urls.join() !== previous.urls.join()) {
-    setPrevious({ openUrl, urls });
+    setPrevious({ unfoldedUrl, urls });
   }
 
   return {
-    openUrl,
-    openSuggestion: (url: string) => setPrevious({ openUrl: url, urls }),
+    unfoldedUrl,
+    unfoldSuggestion: (url: string) => setPrevious({ unfoldedUrl: url, urls }),
   };
 }
 
-function ClosedTaskSuggestion({
+function FoldedTaskSuggestion({
   suggestion,
-  onOpen,
+  onUnfold,
 }: {
   suggestion: TaskSuggestion;
-  onOpen: () => void;
+  onUnfold: () => void;
 }) {
   const ignore = useIgnoreTaskSuggestions();
 
@@ -62,7 +63,7 @@ function ClosedTaskSuggestion({
         type="button"
         aria-expanded={false}
         className="flex min-w-0 flex-1 items-baseline gap-3 rounded-md py-1.5 pl-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:py-2.5"
-        onClick={onOpen}
+        onClick={onUnfold}
       >
         <span className="line-clamp-2 min-w-0 flex-1 leading-5 wrap-break-word @md:line-clamp-1">
           {suggestion.title}
@@ -96,14 +97,14 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
 
 export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
   const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
-  const { openUrl, openSuggestion } = useOpenUrl(urls);
-  const openLinkRef = useRef<HTMLAnchorElement>(null);
+  const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
+  const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
   // A row that leaves takes the focus with it, and Radix gives it to the dialog, where no key of the
   // rows works.
   useEffect(() => {
     if (document.activeElement?.matches('body, [role="dialog"]') === true) {
-      openLinkRef.current?.focus({ preventScroll: true });
+      unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
   }, [urls.length]);
 
@@ -114,10 +115,10 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      const openIndex = urls.findIndex((url) => url === openUrl);
-      const nextUrl = urls[openIndex + (event.key === "ArrowDown" ? 1 : -1)];
+      const unfoldedIndex = urls.findIndex((url) => url === unfoldedUrl);
+      const nextUrl = urls[unfoldedIndex + (event.key === "ArrowDown" ? 1 : -1)];
       if (nextUrl !== undefined) {
-        openSuggestion(nextUrl);
+        unfoldSuggestion(nextUrl);
       }
     }
   }
@@ -137,18 +138,18 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
         >
           <div role="list">
             {section.taskSuggestions.map((suggestion) =>
-              suggestion.url === openUrl ? (
-                <OpenTaskSuggestion
+              suggestion.url === unfoldedUrl ? (
+                <UnfoldedTaskSuggestion
                   key={suggestion.url}
                   integrationId={section.integrationId}
                   suggestion={suggestion}
-                  linkRef={openLinkRef}
+                  linkRef={unfoldedLinkRef}
                 />
               ) : (
-                <ClosedTaskSuggestion
+                <FoldedTaskSuggestion
                   key={suggestion.url}
                   suggestion={suggestion}
-                  onOpen={() => openSuggestion(suggestion.url)}
+                  onUnfold={() => unfoldSuggestion(suggestion.url)}
                 />
               ),
             )}

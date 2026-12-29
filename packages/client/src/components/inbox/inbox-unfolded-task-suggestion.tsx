@@ -64,7 +64,7 @@ function OtherProjectsMenu({
   );
 }
 
-export function OpenTaskSuggestion({
+export function UnfoldedTaskSuggestion({
   integrationId,
   suggestion,
   linkRef,
@@ -82,7 +82,7 @@ export function OpenTaskSuggestion({
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
 
-  // The whole row comes in sight, as its projects are what it opens for.
+  // The whole row comes in sight, as its projects are what it is unfolded for.
   useEffect(() => {
     linkRef.current?.focus({ preventScroll: true });
     rowRef.current?.scrollIntoView({ block: "nearest" });
@@ -103,7 +103,7 @@ export function OpenTaskSuggestion({
   useHotkey(
     IGNORE_HOTKEY,
     (event) => {
-      // Held down, the keys would ignore the suggestions that open one after the other.
+      // Held down, the keys would ignore the suggestions that unfold one after the other.
       if (!event.repeat) {
         ignoreSuggestion();
       }
