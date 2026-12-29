@@ -322,6 +322,22 @@ test("listing the tasks with a sorting that does not exist fails", () => {
   expect(() => listTasks(database, { sorting: "priority" })).toThrow(ZodError);
 });
 
+test("tasks are filtered by their ids, archived or not", () => {
+  expect(ids(listTasks(database, { anyOfTaskIds: [reportTaskId, cleanupTaskId] }))).toEqual([
+    cleanupTaskId,
+    reportTaskId,
+  ]);
+  expect(
+    ids(listTasks(database, { anyOfTaskIds: [reportTaskId, cleanupTaskId], archived: false })),
+  ).toEqual([reportTaskId]);
+});
+
+test("listing tasks by their ids fails when one of them does not exist", () => {
+  expect(() => listTasks(database, { anyOfTaskIds: [reportTaskId, 42] })).toThrow(
+    new TaskNotFoundError(42),
+  );
+});
+
 test("tasks are filtered by one of several statuses", () => {
   vi.setSystemTime(new Date("2026-11-02T09:00:00Z"));
   updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "BACKLOG" });
@@ -403,7 +419,14 @@ test("a filter by one of several values combines with the other filters", () => 
 
 test("a filter by one of several values keeps every task without a value", () => {
   expect(
-    ids(listTasks(database, { anyOfStatuses: [], anyOfProjectIds: [], anyOfTagIds: [] })),
+    ids(
+      listTasks(database, {
+        anyOfTaskIds: [],
+        anyOfStatuses: [],
+        anyOfProjectIds: [],
+        anyOfTagIds: [],
+      }),
+    ),
   ).toEqual([cleanupTaskId, invoiceTaskId, reportTaskId]);
 });
 
