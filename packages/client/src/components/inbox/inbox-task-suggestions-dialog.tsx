@@ -1,14 +1,13 @@
 import { IconInbox } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { EmptyList } from "@/components/empty-list";
-import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
+import { InboxFailures } from "@/components/inbox/inbox-failures";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
-import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
+import { useInbox, useIsInboxAvailable } from "@/lib/inbox";
 import {
   areTaskSuggestionsOpen,
   useTaskSuggestionSections,
@@ -21,11 +20,10 @@ import { m } from "@/paraglide/messages.js";
 
 function OpenTaskSuggestionsDialog() {
   const [, setSearchParams] = useSearchParams();
-  const { data: inbox, isError } = useQuery(inboxQueryOptions(true));
+  const inbox = useInbox();
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
-  const synchronization = inbox?.synchronization ?? null;
 
   return (
     <Dialog
@@ -51,25 +49,17 @@ function OpenTaskSuggestionsDialog() {
           </DialogTitle>
           <div className="-mr-2 flex items-center gap-2 @md:-mr-3">
             <SynchronizationButton
-              synchronization={synchronization}
+              synchronization={inbox?.synchronization ?? null}
               integrationIds={enabledIntegrationIds}
             />
             <DialogCloseButton />
           </div>
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 @md:px-6">
-          {inbox === undefined && isError && (
-            <p className="text-destructive">{m.inbox_load_failed()}</p>
-          )}
-          {inbox !== undefined && (
-            <>
-              <InboxSynchronizationFailures synchronization={synchronization} />
-              {sections.length === 0 ? (
-                <EmptyList icon={<IconInbox aria-hidden />} title={m.inbox_empty()} />
-              ) : (
-                <TaskSuggestionSections sections={sections} />
-              )}
-            </>
+          <InboxFailures />
+          {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
+          {inbox !== undefined && sections.length === 0 && (
+            <EmptyList icon={<IconInbox aria-hidden />} title={m.inbox_empty()} />
           )}
         </div>
       </DialogContent>

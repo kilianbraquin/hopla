@@ -1,10 +1,9 @@
 import { IconChevronRight } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useSearchParams } from "react-router";
-import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
+import { InboxFailures } from "@/components/inbox/inbox-failures";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
-import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
+import { useInbox } from "@/lib/inbox";
 import {
   type TaskSuggestionSection,
   useTaskSuggestionSections,
@@ -48,22 +47,12 @@ function OpenTaskSuggestionsButton({ sections }: { sections: TaskSuggestionSecti
 }
 
 export function TaskSuggestionsBanner() {
-  const isInboxAvailable = useIsInboxAvailable();
-  const { data: inbox, isError } = useQuery(inboxQueryOptions(isInboxAvailable));
-  const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
+  const sections = useTaskSuggestionSections(useInbox()?.taskSuggestions);
 
-  if (!isInboxAvailable) {
-    return null;
-  }
-  if (inbox === undefined) {
-    return isError ? (
-      <p className="mb-6 text-sm text-destructive">{m.inbox_load_failed()}</p>
-    ) : null;
-  }
   return (
     <div className="mb-6 flex flex-col gap-2 empty:hidden">
       {sections.length > 0 && <OpenTaskSuggestionsButton sections={sections} />}
-      <InboxSynchronizationFailures synchronization={inbox.synchronization} />
+      <InboxFailures />
     </div>
   );
 }

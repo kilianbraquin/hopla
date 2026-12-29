@@ -24,7 +24,7 @@ export function useIsInboxAvailable(): boolean {
   return useEnabledSynchronizedIntegrationIds().length > 0;
 }
 
-export function inboxQueryOptions(isInboxAvailable: boolean) {
+function inboxQueryOptions(isInboxAvailable: boolean) {
   return queryOptions({
     queryKey: ["inbox"],
     queryFn: isInboxAvailable ? fetchInbox : skipToken,
@@ -43,6 +43,13 @@ export function useIsInboxFirstReadPending(): boolean {
   const isInboxAvailable = useIsInboxAvailable();
   const { isFetched, failureCount } = useQuery(inboxQueryOptions(isInboxAvailable));
   return isInboxAvailable && !isFetched && failureCount === 0;
+}
+
+export function useHasInboxLoadFailed(): boolean {
+  const isInboxAvailable = useIsInboxAvailable();
+  // `isError` turns false while the inbox is read again: the message would come and go.
+  const { data: inbox, isFetched } = useQuery(inboxQueryOptions(isInboxAvailable));
+  return isInboxAvailable && isFetched && inbox === undefined;
 }
 
 function markSignalsSeen(signals: Signal[]): Promise<void> {
