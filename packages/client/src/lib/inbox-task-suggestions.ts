@@ -1,5 +1,5 @@
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { type MouseEvent, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import {
@@ -79,6 +79,12 @@ function restoreTaskSuggestions(queryClient: QueryClient, urls: string[]): void 
     () => invalidateDatabaseQueries(queryClient),
     () => toast.error(m.inbox_undo_failed()),
   );
+}
+
+// The second click of a double click would be one on the suggestions that take the place of the ones
+// the first click handled.
+export function isRepeatedClick({ detail }: MouseEvent): boolean {
+  return detail > 1;
 }
 
 // Each row and the title of the section have their own mutation, so that suggestions ignored

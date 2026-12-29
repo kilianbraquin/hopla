@@ -13,7 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
-import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
+import {
+  isRepeatedClick,
+  useCreateSuggestedTask,
+  useIgnoreTaskSuggestions,
+} from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { withoutCaseAndDiacritics } from "@/lib/text";
@@ -40,8 +44,12 @@ function useTypedText() {
   };
 }
 
-function isTypedCharacter({ key, metaKey, ctrlKey, altKey }: KeyboardEvent): boolean {
-  return key.length === 1 && !metaKey && !ctrlKey && !altKey;
+function hasModifierKey({ metaKey, ctrlKey, altKey }: KeyboardEvent): boolean {
+  return metaKey || ctrlKey || altKey;
+}
+
+function isTypedCharacter(event: KeyboardEvent): boolean {
+  return event.key.length === 1 && !hasModifierKey(event);
 }
 
 function useProjectChoices() {
@@ -142,7 +150,8 @@ export function OpenTaskSuggestion({
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    // With a modifier key, these arrows go back and forward in the history of the browser.
+    if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && !hasModifierKey(event)) {
       event.preventDefault();
       focusNextProjectButton(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.key === "Backspace" && (event.metaKey || event.ctrlKey)) {
@@ -212,8 +221,7 @@ export function OpenTaskSuggestion({
             size="xs"
             className={PROJECT_BUTTON_CLASS_NAME}
             onClick={(event) => {
-              // The second click of a double click would be one on the suggestion that opens next.
-              if (event.detail <= 1) {
+              if (!isRepeatedClick(event)) {
                 createInProject(project?.id);
               }
             }}
