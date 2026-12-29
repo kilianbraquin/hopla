@@ -1,5 +1,5 @@
 import { IconChevronDown, IconPlus, IconX } from "@tabler/icons-react";
-import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -20,8 +20,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { createTask, setTaskSuggestionsIgnored, type TaskSuggestion } from "@/lib/api";
+import { createTask, type TaskSuggestion } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import {
@@ -30,34 +31,6 @@ import {
   useEnabledSynchronizedIntegrationIds,
 } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
-
-// The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
-// the mutation of a component.
-function restoreSuggestions(queryClient: QueryClient, urls: string[]): void {
-  setTaskSuggestionsIgnored(urls, false).then(
-    () => invalidateDatabaseQueries(queryClient),
-    () => toast.error(m.inbox_undo_failed()),
-  );
-}
-
-// Each row and the title of the section have their own mutation, so that suggestions ignored
-// one right after the other do not wait for each other.
-function useIgnoreSuggestions() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (urls: string[]) => setTaskSuggestionsIgnored(urls, true),
-    onSuccess: (_nothing, urls) => {
-      toast(
-        urls.length === 1
-          ? m.inbox_suggestion_ignored()
-          : m.inbox_suggestions_ignored({ count: urls.length }),
-        { action: { label: m.inbox_undo(), onClick: () => restoreSuggestions(queryClient, urls) } },
-      );
-      return invalidateDatabaseQueries(queryClient);
-    },
-    onError: () => toast.error(m.inbox_ignore_failed()),
-  });
-}
 
 function TaskSuggestionCreateMenu({ onCreate }: { onCreate: (projectId?: number) => void }) {
   const projects = useProjects();
@@ -99,7 +72,7 @@ function TaskSuggestionRow({
 }) {
   const queryClient = useQueryClient();
   const [, setSearchParams] = useSearchParams();
-  const ignore = useIgnoreSuggestions();
+  const ignore = useIgnoreTaskSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const create = useMutation({
     mutationFn: (projectId?: number) =>
@@ -155,7 +128,7 @@ function TaskSuggestionSection({
   integrationId: SynchronizedIntegrationId;
   taskSuggestions: TaskSuggestion[];
 }) {
-  const ignoreAll = useIgnoreSuggestions();
+  const ignoreAll = useIgnoreTaskSuggestions();
 
   if (taskSuggestions.length === 0) {
     return null;

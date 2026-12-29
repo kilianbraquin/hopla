@@ -1,7 +1,7 @@
-import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useSearchParams } from "react-router";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskBody } from "@/components/task/task-content";
 import { TaskDialogMenu } from "@/components/task/task-dialog-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
@@ -9,9 +9,7 @@ import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task"
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
@@ -28,26 +26,6 @@ function findRowLink(taskId: string): HTMLAnchorElement | undefined {
   const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[role="listitem"] a');
   return [...rowLinks].find(
     (rowLink) => findSelectedTaskId(new URL(rowLink.href).searchParams) === taskId,
-  );
-}
-
-function TaskDialogCloseButton() {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <DialogClose asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={m.task_dialog_close()}
-            className="text-muted-foreground"
-          >
-            <IconX aria-hidden />
-          </Button>
-        </DialogClose>
-      </TooltipTrigger>
-      <TooltipContent>{m.task_dialog_close()}</TooltipContent>
-    </Tooltip>
   );
 }
 
@@ -152,7 +130,7 @@ function TaskDialog({
                 <TaskDialogMenu task={task} />
               </>
             )}
-            <TaskDialogCloseButton />
+            <DialogCloseButton />
           </div>
         </header>
         {/* A key per task shows each task from its top: the same element would keep how far the task
