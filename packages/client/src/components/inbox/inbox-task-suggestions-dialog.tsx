@@ -1,6 +1,6 @@
 import { IconInbox } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
@@ -16,28 +16,16 @@ import {
   withoutOpenTaskSuggestions,
 } from "@/lib/inbox-task-suggestions";
 import { findSelectedTaskId } from "@/lib/selected-task";
-import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 function OpenTaskSuggestionsDialog() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
   const { data: inbox, isError } = useQuery(inboxQueryOptions(true));
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
-  const isNothingLeft =
-    inbox !== undefined &&
-    sections.length === 0 &&
-    listSynchronizationFailures(synchronization, enabledIntegrationIds).length === 0;
-
-  // The entry of the history is replaced: the Back button would lead to a dialog that closes at once.
-  if (isNothingLeft) {
-    return (
-      <Navigate to={{ search: withoutOpenTaskSuggestions(searchParams).toString() }} replace />
-    );
-  }
 
   return (
     <Dialog
@@ -51,9 +39,8 @@ function OpenTaskSuggestionsDialog() {
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        // Held by its top: a centered dialog would move the next suggestion away from the pointer each
-        // time one is handled. In a narrow window, it leaves its place to a toast, which is as wide.
-        className="@container top-4 flex max-h-[calc(100svh-(--spacing(26)))] translate-y-0 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 sm:top-1/4 sm:max-h-[calc(75svh-(--spacing(8)))] sm:max-w-180"
+        // In a narrow window, a toast is as wide as the dialog, which leaves its place below.
+        className="@container flex max-h-3/4 flex-col gap-0 overflow-hidden bg-background p-0 text-base text-foreground shadow-2xl ring-0 sm:max-w-180"
         onOpenAutoFocus={focusOpenedDialog}
         onCloseAutoFocus={restoreFocus}
       >
