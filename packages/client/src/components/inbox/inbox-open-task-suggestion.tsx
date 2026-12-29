@@ -143,7 +143,7 @@ export function OpenTaskSuggestion({
           </span>
           {readLink?.renderTaskSuggestionDetails()}
         </a>
-        <IgnoreTaskSuggestionButton onClick={ignoreSuggestion} />
+        <IgnoreTaskSuggestionButton hotkey={IGNORE_HOTKEY} onClick={ignoreSuggestion} />
       </div>
       <Toolbar.Root
         aria-labelledby={projectsLabelId}
