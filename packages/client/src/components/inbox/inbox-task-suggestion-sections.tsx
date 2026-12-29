@@ -1,5 +1,6 @@
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-suggestion";
@@ -98,6 +99,7 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
 export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
   const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
   const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
   // A row that leaves takes the focus with it, and Radix gives it to the dialog, where no key of the
@@ -108,23 +110,20 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
     }
   }, [urls.length]);
 
-  function handleKeyDown(event: KeyboardEvent) {
-    // The menu of projects and the button that opens it have their own use of the arrows.
-    if (event.defaultPrevented) {
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const unfoldedIndex = urls.findIndex((url) => url === unfoldedUrl);
-      const nextUrl = urls[unfoldedIndex + (event.key === "ArrowDown" ? 1 : -1)];
-      if (nextUrl !== undefined) {
-        unfoldSuggestion(nextUrl);
-      }
+  function unfoldNeighborSuggestion(step: 1 | -1) {
+    const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
+    if (neighborUrl !== undefined) {
+      unfoldSuggestion(neighborUrl);
     }
   }
 
+  // The button of the menu of projects opens it with the down arrow.
+  const arrowOptions = { target: sectionsRef, ignoreDefaultPrevented: true };
+  useHotkey("ArrowUp", () => unfoldNeighborSuggestion(-1), arrowOptions);
+  useHotkey("ArrowDown", () => unfoldNeighborSuggestion(1), arrowOptions);
+
   return (
-    <div className="flex flex-col gap-2" onKeyDown={handleKeyDown}>
+    <div ref={sectionsRef} className="flex flex-col gap-6">
       {sections.map((section) => (
         <InboxSection
           key={section.integrationId}

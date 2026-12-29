@@ -16,7 +16,7 @@ export function InboxSection({
 }) {
   return (
     <section>
-      <div className="mb-1 flex items-center justify-between gap-3 border-b pt-4 pb-2">
+      <div className="mb-1 flex items-center justify-between gap-3 border-b pb-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold [&>svg]:size-4">
           {icon}
           {title}

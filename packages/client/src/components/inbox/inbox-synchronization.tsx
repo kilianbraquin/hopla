@@ -12,11 +12,9 @@ import { m } from "@/paraglide/messages.js";
 // settings fixes it.
 export function InboxSynchronizationFailures({
   synchronization,
-  className,
   failureClassName,
 }: {
   synchronization: Synchronization | null;
-  className?: string;
   failureClassName?: string;
 }) {
   const failures = listSynchronizationFailures(
@@ -29,7 +27,7 @@ export function InboxSynchronizationFailures({
   }
 
   return (
-    <ul className={cn("flex flex-col gap-1 text-sm", className)}>
+    <ul className="flex flex-col gap-1 text-sm">
       {failures.map(({ integrationId, isUnreachable, isFixableInSettings, label }) => {
         const Icon = isUnreachable ? IconCloudOff : IconAlertTriangle;
         return (

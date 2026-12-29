@@ -105,7 +105,10 @@ export function useIgnoreTaskSuggestions() {
   });
 }
 
-export function useCreateSuggestedTask(integrationId: SynchronizedIntegrationId) {
+export function useCreateSuggestedTask(
+  integrationId: SynchronizedIntegrationId,
+  suggestion: TaskSuggestion,
+) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -117,7 +120,7 @@ export function useCreateSuggestedTask(integrationId: SynchronizedIntegrationId)
   }
 
   return useMutation({
-    mutationFn: ({ suggestion, projectId }: { suggestion: TaskSuggestion; projectId?: number }) =>
+    mutationFn: (projectId?: number) =>
       createTask({
         title: SYNCHRONIZED_INTEGRATIONS[integrationId].getCreatedTaskTitle(suggestion),
         status: "NEXT",

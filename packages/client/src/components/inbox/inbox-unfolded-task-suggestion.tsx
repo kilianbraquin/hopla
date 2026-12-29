@@ -73,7 +73,7 @@ export function UnfoldedTaskSuggestion({
   suggestion: TaskSuggestion;
   linkRef: RefObject<HTMLAnchorElement | null>;
 }) {
-  const create = useCreateSuggestedTask(integrationId);
+  const create = useCreateSuggestedTask(integrationId, suggestion);
   const ignore = useIgnoreTaskSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const { buttonProjects, menuProjects } = useProjectChoices();
@@ -90,7 +90,7 @@ export function UnfoldedTaskSuggestion({
 
   function createInProject(projectId?: number) {
     if (!isPending) {
-      create.mutate({ suggestion, projectId });
+      create.mutate(projectId);
     }
   }
 

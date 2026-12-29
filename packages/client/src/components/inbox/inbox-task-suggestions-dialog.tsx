@@ -2,11 +2,11 @@ import { IconInbox } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { EmptyList } from "@/components/empty-list";
 import { InboxSynchronizationFailures } from "@/components/inbox/inbox-synchronization";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
 import { inboxQueryOptions, useIsInboxAvailable } from "@/lib/inbox";
 import {
@@ -57,26 +57,18 @@ function OpenTaskSuggestionsDialog() {
             <DialogCloseButton />
           </div>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 @md:px-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 @md:px-6">
           {inbox === undefined && isError && (
-            <p className="pt-4 text-destructive">{m.inbox_load_failed()}</p>
+            <p className="text-destructive">{m.inbox_load_failed()}</p>
           )}
           {inbox !== undefined && (
             <>
               <InboxSynchronizationFailures
                 synchronization={synchronization}
-                className="pt-4"
                 failureClassName="-mx-2 rounded-md bg-destructive/10 px-2 py-1.5"
               />
               {sections.length === 0 ? (
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <IconInbox aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>{m.inbox_empty()}</EmptyTitle>
-                  </EmptyHeader>
-                </Empty>
+                <EmptyList icon={<IconInbox aria-hidden />} title={m.inbox_empty()} />
               ) : (
                 <TaskSuggestionSections sections={sections} />
               )}
