@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.17.0](https://github.com/kilianbraquin/hopla/compare/v1.16.0...v1.17.0) (2026-12-30)
+
+
+### Features
+
+* create the suggested tasks in the backlog ([#156](https://github.com/kilianbraquin/hopla/issues/156)) ([2430b32](https://github.com/kilianbraquin/hopla/commit/2430b3233ae64c600ea3884faf828f1f56de5cb0))
+* handle the task suggestions from the Tasks page ([#152](https://github.com/kilianbraquin/hopla/issues/152)) ([97a1c87](https://github.com/kilianbraquin/hopla/commit/97a1c87ede6ec0a1296fb51e02230feaaed98bbb))
+* let agents list tasks by their ids ([#150](https://github.com/kilianbraquin/hopla/issues/150)) ([e8151d0](https://github.com/kilianbraquin/hopla/commit/e8151d0cfe3c480538ad2c80a0f11df1757096fc))
+* open the task suggestions from the header of the Tasks page ([#157](https://github.com/kilianbraquin/hopla/issues/157)) ([adac69c](https://github.com/kilianbraquin/hopla/commit/adac69c3fccae54479705979772a6478d759ee76))
+* shorten the details of a task suggestion and separate them with a line ([#158](https://github.com/kilianbraquin/hopla/issues/158)) ([9079bee](https://github.com/kilianbraquin/hopla/commit/9079beedf15f7175b12e8cea5d46c98d9de5b693))
+* show the icon of a project after its name on the Archive page ([#149](https://github.com/kilianbraquin/hopla/issues/149)) ([5de5660](https://github.com/kilianbraquin/hopla/commit/5de5660976e9b2c5266e7bd144520ded55790de9))
+* tell that every suggested task is handled once none is left ([#154](https://github.com/kilianbraquin/hopla/issues/154)) ([76fe832](https://github.com/kilianbraquin/hopla/commit/76fe832353c894841ea87dc6f02464cf7f45b5ba))
+* tell what each setting of Jira and GitHub changes and let their task suggestions be disabled ([#155](https://github.com/kilianbraquin/hopla/issues/155)) ([0d6d80a](https://github.com/kilianbraquin/hopla/commit/0d6d80aec806b872d09b76fb8a4fb096bf8a7f98))
+
+
+### Bug Fixes
+
+* keep the focus in place when a task suggestion leaves by itself ([#159](https://github.com/kilianbraquin/hopla/issues/159)) ([87af8ef](https://github.com/kilianbraquin/hopla/commit/87af8ef3e226a0c88457a5bfacc835ed1015307b))
+* keep the new value of a field shown while it is saved ([#153](https://github.com/kilianbraquin/hopla/issues/153)) ([5152f08](https://github.com/kilianbraquin/hopla/commit/5152f08749b713e7fd124bce56d5c63626cdad5b))
+
 ## [1.16.0](https://github.com/kilianbraquin/hopla/compare/v1.15.0...v1.16.0) (2026-12-28)
 
 
