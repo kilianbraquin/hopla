@@ -16,4 +16,5 @@ paths:
 - Keep whether a suggestion is ignored and whether it is seen when `replaceTaskSuggestions` makes it again, and delete one that is no longer made, so that it is listed again, and as not seen, if it comes back.
 - Leave out of `listTaskSuggestions` the suggestions a task has a link to, archived or not, whatever the address that link names the page by (`canonicalAddressOf` in `links/addresses.ts`).
 - Leave out what a disabled integration stored without deleting it: its signals and its suggestions are listed again once it is enabled.
+- Leave out of `listTaskSuggestions` the suggestions of an integration that `enabledTaskSuggestions` disables, without deleting them, and keep synchronizing them: once they are enabled again, they are listed at once, and the ignored ones stay ignored.
 - Leave out of `listSignaledTasks` the signals of a kind that `enabledSignalKinds` does not list for their integration, without marking them as seen: once the kind is enabled again, they are listed as they were, comments the user has not answered included.

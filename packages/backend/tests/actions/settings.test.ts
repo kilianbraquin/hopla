@@ -20,6 +20,7 @@ import { openTestDatabase } from "../test-database.ts";
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
   enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments", "checks"] },
+  enabledTaskSuggestions: { jira: true, github: true },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -165,6 +166,21 @@ test("the checks are refused as a signal kind of Jira, which tells no state of a
     } as object),
   ).toThrow(ZodError);
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
+});
+
+test("the enabled task suggestions are stored for both integrations at once", () => {
+  updateSettings(database, { enabledTaskSuggestions: { jira: false, github: true } });
+
+  expect(getSettings(database).enabledTaskSuggestions).toEqual({ jira: false, github: true });
+});
+
+test("the task suggestions of an integration missing from the stored setting are enabled", () => {
+  database
+    .insert(settings)
+    .values({ key: "enabledTaskSuggestions", value: { jira: false } })
+    .run();
+
+  expect(getSettings(database).enabledTaskSuggestions).toEqual({ jira: false, github: true });
 });
 
 test("the working directories of a project are stored in the order they are given, and leave the ones of the other projects as they are", () => {

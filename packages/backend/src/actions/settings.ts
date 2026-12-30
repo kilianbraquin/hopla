@@ -35,6 +35,10 @@ const settingsSchema = z.strictObject({
     jira: z.array(jiraSignalKindSchema),
     github: z.array(githubSignalKindSchema),
   }),
+  enabledTaskSuggestions: z.strictObject({
+    jira: z.boolean(),
+    github: z.boolean(),
+  }),
   newSessionPrompt: z
     .string()
     .refine((prompt) => prompt.trim() !== "", "the prompt of a new session cannot be blank"),
@@ -60,6 +64,7 @@ const DEFAULT_SETTINGS: Settings = {
     jira: [...jiraSignalKindSchema.options],
     github: [...githubSignalKindSchema.options],
   },
+  enabledTaskSuggestions: { jira: true, github: true },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -74,6 +79,9 @@ const storedSettingsSchema = settingsSchema.extend({
   enabledSignalKinds: settingsSchema.shape.enabledSignalKinds
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledSignalKinds, ...stored })),
+  enabledTaskSuggestions: settingsSchema.shape.enabledTaskSuggestions
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledTaskSuggestions, ...stored })),
   taskDisplays: settingsSchema.shape.taskDisplays
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.taskDisplays, ...stored })),

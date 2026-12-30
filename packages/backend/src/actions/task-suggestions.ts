@@ -64,7 +64,10 @@ function selectLinkedCanonicalAddresses(transaction: Transaction, urls: string[]
 
 export function listTaskSuggestions(database: Database) {
   return database.transaction((transaction) => {
-    const { enabledIntegrations } = getSettings(transaction);
+    const { enabledIntegrations, enabledTaskSuggestions } = getSettings(transaction);
+    const integrationsWithEnabledSuggestions = Object.entries(enabledTaskSuggestions)
+      .filter(([, areSuggestionsEnabled]) => areSuggestionsEnabled)
+      .map(([integrationId]) => integrationId);
     const suggestions = transaction
       .select({
         url: taskSuggestions.url,
@@ -77,6 +80,7 @@ export function listTaskSuggestions(database: Database) {
         and(
           // A disabled integration suggests nothing, even what it suggested before.
           inArray(taskSuggestions.integrationId, enabledIntegrations),
+          inArray(taskSuggestions.integrationId, integrationsWithEnabledSuggestions),
           eq(taskSuggestions.ignored, false),
         ),
       )
