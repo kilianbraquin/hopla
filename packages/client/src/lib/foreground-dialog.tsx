@@ -94,7 +94,7 @@ export function useForegroundDialog<Subject>() {
     setIsOpen(true);
   }
 
-  // A dialog that leaves with its component would refuse every other one.
+  // A component can unmount while its dialog is open: `openDialogId` would keep its id, and no other dialog could open.
   useEffect(() => () => setOpenDialogId(closeIfOpen(dialogId)), [dialogId, setOpenDialogId]);
 
   return { subject, isOpen: openDialogId === dialogId, setIsOpen, openFor };
