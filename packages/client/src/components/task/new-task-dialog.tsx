@@ -1,7 +1,7 @@
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { createTask, type TaskStatus } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import { ACTIVE_STATUSES, parseTaskStatus, STATUS_LABELS } from "@/lib/task-statuses";
@@ -47,9 +47,11 @@ function useShownProjectId(): number | null {
 }
 
 function NewTaskForm({
+  titleFieldRef,
   save,
   onSaved,
 }: {
+  titleFieldRef: RefObject<HTMLInputElement | null>;
   save: typeof createTask;
   onSaved: (createdTaskId: number) => void;
 }) {
@@ -64,10 +66,7 @@ function NewTaskForm({
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
-    onSuccess: async (createdTaskId) => {
-      await invalidateDatabaseQueries(queryClient);
-      onSaved(createdTaskId);
-    },
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.task_create_failed()),
   });
   const project = projects.find((candidate) => candidate.id === projectId) ?? null;
@@ -81,7 +80,11 @@ function NewTaskForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          creating.mutate({ title: trimmedTitle, status, projectId: projectId ?? undefined });
+          creating.mutate(
+            { title: trimmedTitle, status, projectId: projectId ?? undefined },
+            // Not called once the closed dialog is unmounted, unlike the callbacks of the mutation itself.
+            { onSuccess: onSaved },
+          );
         }
       }}
       onKeyDownCapture={(event) => {
@@ -136,7 +139,7 @@ function NewTaskForm({
           </Select>
         </div>
         <Input
-          autoFocus
+          ref={titleFieldRef}
           autoComplete="off"
           aria-label={m.title_field()}
           placeholder={m.title_field()}
@@ -166,8 +169,9 @@ export function NewTaskDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [, setSearchParams] = useSearchParams();
+  const titleFieldRef = useRef<HTMLInputElement>(null);
 
-  useHotkey(NEW_TASK_HOTKEY, () => onOpenChange(true), { enabled: () => !isDialogOpen() });
+  useHotkey(NEW_TASK_HOTKEY, () => onOpenChange(true));
 
   function closeAndSelectTask(createdTaskId: number) {
     onOpenChange(false);
@@ -179,9 +183,14 @@ export function NewTaskDialog({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
+        // Over the dialog of a task, `autoFocus` comes too early: that dialog still holds the focus and takes it back.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          titleFieldRef.current?.focus();
+        }}
         onCloseAutoFocus={restoreFocus}
       >
-        <NewTaskForm save={createTask} onSaved={closeAndSelectTask} />
+        <NewTaskForm titleFieldRef={titleFieldRef} save={createTask} onSaved={closeAndSelectTask} />
       </DialogContent>
     </Dialog>
   );

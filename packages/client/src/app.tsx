@@ -17,6 +17,7 @@ import { ProjectSettings, ProjectSettingsList } from "@/components/settings/sett
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError, UnreachableError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
+import { ForegroundDialogProvider } from "@/lib/foreground-dialog";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { ArchivePage } from "@/pages/archive-page";
@@ -62,7 +63,13 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
-          <Route element={<AppLayout />}>
+          <Route
+            element={
+              <ForegroundDialogProvider>
+                <AppLayout />
+              </ForegroundDialogProvider>
+            }
+          >
             <Route index element={<Navigate to={`/${TASKS_PAGE.section}`} replace />} />
             <Route path={TASKS_PAGE.section} element={<TasksPage />} />
             {/* The task suggestions had a page of their own, which a bookmark can still lead to. */}

@@ -115,8 +115,8 @@ export function useCreateSuggestedTask(
   // The toast outlives the row it comes from: it reads the address when it is clicked.
   function openCreatedTask(createdTaskId: number) {
     const { pathname, search } = window.location;
-    const searchParams = withoutOpenTaskSuggestions(new URLSearchParams(search));
-    navigate({ pathname, search: withSelectedTask(searchParams, createdTaskId).toString() });
+    const searchParams = withSelectedTask(new URLSearchParams(search), createdTaskId);
+    navigate({ pathname, search: searchParams.toString() });
   }
 
   return useMutation({
