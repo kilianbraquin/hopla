@@ -38,7 +38,7 @@ function useBackgroundDialogKey(): string | null {
 
 // The rest of the address changes without the user going anywhere: the Archive page writes its query
 // in it after a pause, by when the search can be open.
-function useBackgroundKey(): string {
+function useLocationKey(): string {
   const { pathname } = useLocation();
   const backgroundDialogKey = useBackgroundDialogKey();
   return `${pathname} ${backgroundDialogKey}`;
@@ -46,11 +46,11 @@ function useBackgroundKey(): string {
 
 export function ForegroundDialogProvider({ children }: { children: ReactNode }) {
   const [openDialogId, setOpenDialogId] = useState<string | null>(null);
-  const backgroundKey = useBackgroundKey();
-  const [previousBackgroundKey, setPreviousBackgroundKey] = useState(backgroundKey);
+  const locationKey = useLocationKey();
+  const [previousLocationKey, setPreviousLocationKey] = useState(locationKey);
 
-  if (backgroundKey !== previousBackgroundKey) {
-    setPreviousBackgroundKey(backgroundKey);
+  if (locationKey !== previousLocationKey) {
+    setPreviousLocationKey(locationKey);
     setOpenDialogId(null);
   }
 
