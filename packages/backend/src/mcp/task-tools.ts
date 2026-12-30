@@ -19,9 +19,9 @@ import {
 const DEFAULT_LISTED_TASK_COUNT = 50;
 
 // The client lists every task of a view, where an agent that gives no limit would read every
-// archived task: the tool alone has a default limit. The subtasks without a row of their own are a
-// matter of the rows of the client.
-const listTasksToolInput = listTasksInput.omit({ withoutGroupedSubtasks: true }).extend({
+// archived task: the tool alone has a default limit. The subtasks listed under their parent task are
+// a matter of the rows of the client.
+const listTasksToolInput = listTasksInput.omit({ groupedByParentTask: true }).extend({
   limit: listTasksInput.shape.limit.default(DEFAULT_LISTED_TASK_COUNT),
   withDescription: z
     .boolean()

@@ -296,7 +296,7 @@ export function TaskList({
                 ...filters,
                 anyOfStatuses: listedStatuses,
                 // The page of a tag lists every task that carries it.
-                withoutGroupedSubtasks: view !== "tag",
+                groupedByParentTask: view !== "tag",
                 sorting: taskDisplays[view].sorting,
               }
         }

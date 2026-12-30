@@ -686,24 +686,24 @@ test("tasks are filtered by whether they have subtasks", () => {
   );
 });
 
-test("every subtask is listed unless the grouped ones are left out", () => {
-  const subtaskId = createSubtask("Test the export", "NEXT");
+test("a subtask is listed on its own unless the tasks are grouped by parent task", () => {
+  const subtaskId = createSubtask("Test the export", "BACKLOG");
 
   expect(ids(listTasks(database, {}))).toContain(subtaskId);
-  expect(ids(listTasks(database, { withoutGroupedSubtasks: false }))).toContain(subtaskId);
-  expect(ids(listTasks(database, { withoutGroupedSubtasks: true })).toSorted()).toEqual(
+  expect(ids(listTasks(database, { groupedByParentTask: false }))).toContain(subtaskId);
+  expect(ids(listTasks(database, { groupedByParentTask: true })).toSorted()).toEqual(
     [reportTaskId, invoiceTaskId, cleanupTaskId].toSorted(),
   );
 });
 
 test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
-  { parentStatus: "IN_PROGRESS", listedStatuses: [] },
-  { parentStatus: "NEXT", listedStatuses: [] },
+  { parentStatus: "IN_PROGRESS", listedStatuses: ["NEXT", "IN_PROGRESS"] },
+  { parentStatus: "NEXT", listedStatuses: ["NEXT", "IN_PROGRESS"] },
   { parentStatus: "BACKLOG", listedStatuses: ["NEXT", "IN_PROGRESS"] },
   { parentStatus: "DONE", listedStatuses: [...TASK_STATUSES] },
   { parentStatus: "CANCELED", listedStatuses: [...TASK_STATUSES] },
 ])(
-  "without the grouped subtasks, the ones of a parent task in $parentStatus are listed in $listedStatuses",
+  "grouped by parent task, the subtasks of a parent task in $parentStatus are listed in $listedStatuses",
   ({ parentStatus, listedStatuses }) => {
     for (const status of TASK_STATUSES) {
       createSubtask(`Subtask in ${status}`, status);
@@ -714,7 +714,7 @@ test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
       status: parentStatus,
     });
 
-    const listedSubtasks = listTasks(database, { withoutGroupedSubtasks: true }).filter(
+    const listedSubtasks = listTasks(database, { groupedByParentTask: true }).filter(
       (task) => task.parentTask !== null,
     );
 
@@ -722,24 +722,52 @@ test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
   },
 );
 
-test("a subtask to do is listed whether the backlog of its parent task is listed or not", () => {
-  const subtaskId = createSubtask("Test the export", "NEXT");
-  updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, status: "BACKLOG" });
-
-  const withoutBacklog = listTasks(database, {
-    anyOfStatuses: ["NEXT", "IN_PROGRESS"],
-    withoutGroupedSubtasks: true,
-  });
-  const withBacklog = listTasks(database, {
-    anyOfStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"],
-    withoutGroupedSubtasks: true,
+test("grouped by parent task, the subtasks in progress or next come right after their parent task, in the sorting of the list", () => {
+  const nextSubtaskId = createSubtask("Announce the export", "NEXT");
+  const startedSubtaskId = createSubtask("Test the export", "IN_PROGRESS");
+  updateTask(database, {
+    actorId: "agent-00000001",
+    taskId: reportTaskId,
+    status: "IN_PROGRESS",
   });
 
-  expect(ids(withoutBacklog)).toContain(subtaskId);
-  expect(ids(withBacklog)).toEqual(expect.arrayContaining([subtaskId, invoiceTaskId]));
+  expect(
+    ids(listTasks(database, { archived: false, sorting: "status", groupedByParentTask: true })),
+  ).toEqual([reportTaskId, invoiceTaskId, startedSubtaskId, nextSubtaskId]);
+  expect(
+    ids(listTasks(database, { archived: false, sorting: "title", groupedByParentTask: true })),
+  ).toEqual([invoiceTaskId, nextSubtaskId, startedSubtaskId, reportTaskId]);
 });
 
-test("a parent task that stands for its subtasks is sorted by their latest modification, and keeps its own date", () => {
+test("grouped by parent task, a parent task of the backlog is listed without the backlog only with a subtask in progress or next", () => {
+  const subtaskId = createSubtask("Test the export", "NEXT");
+  updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, status: "BACKLOG" });
+  function listedIdsWithoutBacklog(): number[] {
+    return ids(
+      listTasks(database, {
+        anyOfStatuses: ["NEXT", "IN_PROGRESS"],
+        sorting: "status",
+        groupedByParentTask: true,
+      }),
+    );
+  }
+
+  expect(listedIdsWithoutBacklog()).toEqual([reportTaskId, invoiceTaskId, subtaskId]);
+
+  updateTask(database, { actorId: "agent-00000001", taskId: subtaskId, status: "BACKLOG" });
+
+  expect(listedIdsWithoutBacklog()).toEqual([reportTaskId]);
+});
+
+test("grouped by parent task, the limit counts the subtasks", () => {
+  const subtaskId = createSubtask("Test the export", "NEXT");
+
+  expect(
+    ids(listTasks(database, { sorting: "title", groupedByParentTask: true, limit: 3 })),
+  ).toEqual([cleanupTaskId, invoiceTaskId, subtaskId]);
+});
+
+test("grouped by parent task, a parent task is sorted by the latest modification of its subtasks, and keeps its own date", () => {
   const subtaskId = createSubtask("Test the export", "NEXT");
   vi.setSystemTime(new Date("2026-11-02T09:00:00Z"));
   updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "IN_PROGRESS" });
@@ -747,12 +775,12 @@ test("a parent task that stands for its subtasks is sorted by their latest modif
   vi.setSystemTime(new Date("2026-11-03T09:00:00Z"));
   updateTask(database, { actorId: "agent-00000001", taskId: subtaskId, status: "DONE" });
 
-  const groupedTasks = listTasks(database, { archived: false, withoutGroupedSubtasks: true });
+  const groupedTasks = listTasks(database, { archived: false, groupedByParentTask: true });
 
   expect(ids(groupedTasks)).toEqual([invoiceTaskId, reportTaskId]);
   expect(groupedTasks[0]?.updatedAt).toEqual(new Date("2026-11-01T09:00:00Z"));
   expect(
-    ids(listTasks(database, { archived: false, sorting: "status", withoutGroupedSubtasks: true })),
+    ids(listTasks(database, { archived: false, sorting: "status", groupedByParentTask: true })),
   ).toEqual([invoiceTaskId, reportTaskId]);
   expect(ids(listTasks(database, { archived: false }))).toEqual([reportTaskId, invoiceTaskId]);
 });

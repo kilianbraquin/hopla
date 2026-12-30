@@ -7,7 +7,7 @@ import { inJsonArray } from "./conditions.ts";
 import type { taskSortingSchema } from "./schemas.ts";
 import { selectTagsByTaskId } from "./tags.ts";
 
-type TaskSorting = z.infer<typeof taskSortingSchema>;
+export type TaskSorting = z.infer<typeof taskSortingSchema>;
 
 const STATUS_SORTING_RANKS: Record<TaskStatus, number> = {
   IN_PROGRESS: 0,

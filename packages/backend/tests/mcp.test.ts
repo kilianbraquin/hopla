@@ -363,7 +363,7 @@ test("listTasks and findTasks give the parent task of a subtask by its id, title
   );
 });
 
-test("listTasks lists the parent tasks, and does not take the filter on the rows of the client", async () => {
+test("listTasks lists the parent tasks, and does not take the grouping of the rows of the client", async () => {
   const actorId = "agent-11111111";
   await call("createTask", { actorId, title: "Publish the release" });
   await call("createTask", { actorId, title: "Write the changelog", parentTaskId: 1 });
@@ -374,7 +374,7 @@ test("listTasks lists the parent tasks, and does not take the filter on the rows
   expect(await callForJson("listTasks", { hasSubtasks: false })).toMatchObject([
     { id: 2, parentTask: { id: 1 } },
   ]);
-  expect((await call("listTasks", { withoutGroupedSubtasks: true })).isError).toBe(true);
+  expect((await call("listTasks", { groupedByParentTask: true })).isError).toBe(true);
 });
 
 test("listProjects gives the active parent tasks of each project, and nothing for a project without one", async () => {
