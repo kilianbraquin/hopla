@@ -1,6 +1,7 @@
 import { IconInbox } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useSearchParams } from "react-router";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useInbox } from "@/lib/inbox";
 import { useTaskSuggestionSections, withOpenTaskSuggestions } from "@/lib/inbox-task-suggestions";
@@ -26,16 +27,15 @@ export function TaskSuggestionsButton() {
     >
       <IconInbox aria-hidden />
       <span className="@max-xl:sr-only">{m.inbox_suggestions()}</span>
-      <span
+      <Badge
+        variant={hasUnseenSuggestion ? "default" : "secondary"}
         className={cn(
-          "h-5 min-w-5 rounded-full px-1.5 text-center text-xs leading-5 tabular-nums @max-xl:sr-only",
-          hasUnseenSuggestion
-            ? "bg-primary text-primary-foreground"
-            : "bg-foreground/15 text-foreground",
+          "min-w-5 px-1.5 tabular-nums @max-xl:sr-only",
+          !hasUnseenSuggestion && "bg-foreground/15",
         )}
       >
         {taskSuggestions.length}
-      </span>
+      </Badge>
     </Button>
   );
 }

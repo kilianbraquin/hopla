@@ -28,7 +28,11 @@ function AllSuggestionsHandled() {
 }
 
 function NoTaskSuggestion() {
-  return <p className="py-8 text-center text-sm text-muted-foreground">{m.inbox_empty()}</p>;
+  return (
+    <p className="py-8 text-center text-sm text-muted-foreground">
+      {m.inbox_task_suggestions_none()}
+    </p>
+  );
 }
 
 function OpenTaskSuggestionsDialog() {
@@ -38,8 +42,8 @@ function OpenTaskSuggestionsDialog() {
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
-  const isSynchronizedWithoutSuggestion = synchronization !== null && sections.length === 0;
-  const hasSynchronizationFailure = !areAllSynchronized(synchronization, enabledIntegrationIds);
+  // An integration that could not be read can hold suggestions: not all of them are handled.
+  const areAllIntegrationsSynchronized = areAllSynchronized(synchronization, enabledIntegrationIds);
 
   return (
     <Dialog
@@ -71,11 +75,11 @@ function OpenTaskSuggestionsDialog() {
             <DialogCloseButton />
           </div>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 @md:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 @md:px-6">
           {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
-          {/* A service that could not be read can hold suggestions: not all of them are handled. */}
-          {isSynchronizedWithoutSuggestion &&
-            (hasSynchronizationFailure ? <NoTaskSuggestion /> : <AllSuggestionsHandled />)}
+          {sections.length === 0 &&
+            synchronization !== null &&
+            (areAllIntegrationsSynchronized ? <AllSuggestionsHandled /> : <NoTaskSuggestion />)}
         </div>
       </DialogContent>
     </Dialog>

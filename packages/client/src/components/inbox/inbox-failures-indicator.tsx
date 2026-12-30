@@ -3,29 +3,29 @@ import { cn } from "cn";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useHasInboxLoadFailed } from "@/lib/inbox";
+import { useHasInboxLoadFailed, useInbox } from "@/lib/inbox";
 import { integrationSettingsUrl } from "@/lib/settings-page";
-import {
-  labelSynchronizationFailureWithFix,
-  useSynchronizationFailures,
-} from "@/lib/synchronization";
+import { listSynchronizationFailures } from "@/lib/synchronization";
+import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 // What could not be read is told, so that an empty inbox is never taken for nothing to handle. A
 // service that could not be reached is told quietly, as nothing in the settings fixes it.
 export function InboxFailuresIndicator() {
   const hasInboxLoadFailed = useHasInboxLoadFailed();
-  const failures = useSynchronizationFailures();
+  const synchronization = useInbox()?.synchronization ?? null;
+  const failures = listSynchronizationFailures(
+    synchronization,
+    useEnabledSynchronizedIntegrationIds(),
+  );
+  const labels = hasInboxLoadFailed ? [m.inbox_load_failed()] : failures.map(({ label }) => label);
 
-  if (!hasInboxLoadFailed && failures.length === 0) {
+  if (labels.length === 0) {
     return null;
   }
 
-  const labels = hasInboxLoadFailed
-    ? [m.inbox_load_failed()]
-    : failures.map(labelSynchronizationFailureWithFix);
   const areAllUnreachable =
-    !hasInboxLoadFailed && failures.every(({ isUnreachable }) => isUnreachable);
+    failures.length > 0 && failures.every(({ isUnreachable }) => isUnreachable);
   const failureFixableInSettings = failures.find(({ isFixableInSettings }) => isFixableInSettings);
   const accessibleName = labels.join(", ");
   const Icon = areAllUnreachable ? IconCloudOff : IconAlertTriangle;
@@ -62,10 +62,12 @@ export function InboxFailuresIndicator() {
           </Button>
         )}
       </TooltipTrigger>
-      <TooltipContent className="flex-col items-start">
-        {labels.map((label) => (
-          <span key={label}>{label}</span>
-        ))}
+      <TooltipContent>
+        <ul>
+          {labels.map((label) => (
+            <li key={label}>{label}</li>
+          ))}
+        </ul>
       </TooltipContent>
     </Tooltip>
   );

@@ -5,7 +5,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Synchronization } from "@/lib/api";
 import { formatElapsedTimeAgo } from "@/lib/format";
 import {
-  labelSynchronizationFailureWithFix,
   listSynchronizationFailures,
   useIsSynchronizing,
   useSynchronizationMutation,
@@ -29,8 +28,8 @@ function SynchronizationTooltip({
   }
   return (
     <ul>
-      {failures.map((failure) => (
-        <li key={failure.integrationId}>{labelSynchronizationFailureWithFix(failure)}</li>
+      {failures.map(({ integrationId, label }) => (
+        <li key={integrationId}>{label}</li>
       ))}
     </ul>
   );
