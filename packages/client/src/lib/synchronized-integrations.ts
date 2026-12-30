@@ -1,4 +1,4 @@
-import type { TaskSuggestion } from "@/lib/api";
+import type { Settings, TaskSuggestion } from "@/lib/api";
 import { GITHUB_SYNCHRONIZED_INTEGRATION } from "@/lib/github-synchronized-integration";
 import { JIRA_SYNCHRONIZED_INTEGRATION } from "@/lib/jira-synchronized-integration";
 import type { SvgIcon } from "@/lib/link-services";
@@ -23,7 +23,12 @@ export type LinkStatusDescription = {
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   describeStatus: (status: LinkStatusOf<Id>) => LinkStatusDescription;
   labelStatusSignalInSentence: (status: LinkStatusOf<Id>) => string;
+  signalKinds: Settings["enabledSignalKinds"][Id];
   commentsSignalLabelInSentence: string;
+  taskSuggestionKinds: {
+    kind: Settings["enabledTaskSuggestionKinds"][Id][number];
+    label: string;
+  }[];
   taskSuggestionsTitle: string;
   getCreatedTaskTitle: (suggestion: TaskSuggestion) => string;
 };
