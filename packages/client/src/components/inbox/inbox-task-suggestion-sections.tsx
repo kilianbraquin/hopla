@@ -42,10 +42,6 @@ function useUnfoldedUrl(urls: string[]) {
   };
 }
 
-// Tab skips the folded suggestions, which the arrow keys unfold one after the other: the focus is
-// never on a suggestion while another one is unfolded.
-const FOLDED_TAB_INDEX = -1;
-
 function FoldedTaskSuggestion({
   suggestion,
   onUnfold,
@@ -67,7 +63,6 @@ function FoldedTaskSuggestion({
       <button
         type="button"
         aria-expanded={false}
-        tabIndex={FOLDED_TAB_INDEX}
         className="flex min-w-0 flex-1 items-baseline gap-3 rounded-md py-1.5 pl-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:py-2.5"
         onClick={onUnfold}
       >
@@ -79,10 +74,7 @@ function FoldedTaskSuggestion({
         </span>
       </button>
       <span className="py-1 pl-2 pointer-coarse:py-2">
-        <IgnoreTaskSuggestionButton
-          tabIndex={FOLDED_TAB_INDEX}
-          onClick={() => ignore.mutate([suggestion.url])}
-        />
+        <IgnoreTaskSuggestionButton onClick={() => ignore.mutate([suggestion.url])} />
       </span>
     </div>
   );
@@ -110,8 +102,9 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
   // A row that leaves or unfolds takes the focus with it, out of reach of the hotkey that ignores the
-  // unfolded suggestion. A focus that is still somewhere, as in a search open over the dialog, stays
-  // there. The count of the rows does not tell that one left, as another can come at the same time.
+  // unfolded suggestion. A focus that is still somewhere, as on a folded row or in a search open over
+  // the dialog, stays there. The count of the rows does not tell that one left, as another can come at
+  // the same time.
   const joinedUrls = urls.join();
   useEffect(() => {
     if (isFocusLost() || isFocusBehindDialog()) {
@@ -122,6 +115,8 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   function unfoldNeighborSuggestion(step: 1 | -1) {
     const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
     if (neighborUrl !== undefined) {
+      // The row that folds loses the focus, which the effect then gives to the one that unfolds.
+      unfoldedLinkRef.current?.focus({ preventScroll: true });
       unfoldSuggestion(neighborUrl);
     }
   }

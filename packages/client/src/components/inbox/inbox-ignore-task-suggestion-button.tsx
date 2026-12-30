@@ -11,11 +11,9 @@ const ENLARGED_TOUCH_TARGET_CLASS_NAME =
 
 export function IgnoreTaskSuggestionButton({
   hotkey,
-  tabIndex,
   onClick,
 }: {
   hotkey?: HotkeyChord;
-  tabIndex?: number;
   onClick: () => void;
 }) {
   return (
@@ -25,7 +23,6 @@ export function IgnoreTaskSuggestionButton({
           variant="ghost"
           size="icon-xs"
           aria-label={m.inbox_ignore()}
-          tabIndex={tabIndex}
           className={cn(
             "text-muted-foreground hover:text-foreground pointer-coarse:[&_svg]:size-4!",
             ENLARGED_TOUCH_TARGET_CLASS_NAME,
