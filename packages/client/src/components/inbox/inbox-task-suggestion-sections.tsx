@@ -8,6 +8,7 @@ import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
 import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
+import { useIsForegroundDialogOpen } from "@/lib/foreground-dialog";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
@@ -121,8 +122,9 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
     }
   }
 
+  const isForegroundDialogOpen = useIsForegroundDialogOpen();
   // The button of the menu of projects opens it with the down arrow.
-  const arrowOptions = { ignoreDefaultPrevented: true };
+  const arrowOptions = { enabled: !isForegroundDialogOpen, ignoreDefaultPrevented: true };
   useHotkey("ArrowUp", () => unfoldNeighborSuggestion(-1), arrowOptions);
   useHotkey("ArrowDown", () => unfoldNeighborSuggestion(1), arrowOptions);
 

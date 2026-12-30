@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { Outlet, useLocation } from "react-router";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { NewTaskDialog } from "@/components/task/new-task-dialog";
@@ -9,6 +9,7 @@ import { Search } from "@/components/search";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useFailedReadToast } from "@/lib/failed-read";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { useHasSettingsLoadFailed } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
@@ -19,8 +20,8 @@ const SIDEBAR_STYLE = { "--sidebar-width": "calc(var(--spacing) * 72)" } as CSSP
 const TOOLTIP_DELAY_IN_MILLISECONDS = 600;
 
 export function AppLayout() {
-  const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const newTaskDialog = useForegroundDialog();
+  const searchDialog = useForegroundDialog();
   const { pathname } = useLocation();
   const hasSettingsLoadFailed = useHasSettingsLoadFailed();
   useFailedReadToast();
@@ -32,8 +33,8 @@ export function AppLayout() {
       <SidebarProvider open style={SIDEBAR_STYLE} className="h-svh pt-titlebar">
         <TitleBar />
         <AppSidebar
-          onSearchOpen={() => setIsSearchOpen(true)}
-          onNewTaskOpen={() => setIsNewTaskOpen(true)}
+          onSearchOpen={() => searchDialog.setIsOpen(true)}
+          onNewTaskOpen={() => newTaskDialog.setIsOpen(true)}
         />
         <SidebarInset className="min-w-0 overflow-hidden">
           {/* `relative` keeps absolutely positioned descendants (sr-only labels) scrolling with this container instead of stretching the document. */}
@@ -48,8 +49,8 @@ export function AppLayout() {
             </PageErrorBoundary>
           </main>
         </SidebarInset>
-        <NewTaskDialog open={isNewTaskOpen} onOpenChange={setIsNewTaskOpen} />
-        <Search open={isSearchOpen} onOpenChange={setIsSearchOpen} />
+        <NewTaskDialog open={newTaskDialog.isOpen} onOpenChange={newTaskDialog.setIsOpen} />
+        <Search open={searchDialog.isOpen} onOpenChange={searchDialog.setIsOpen} />
       </SidebarProvider>
     </TooltipProvider>
   );

@@ -6,6 +6,7 @@ import { Navigate, useSearchParams } from "react-router";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useIsForegroundDialogOpen } from "@/lib/foreground-dialog";
 import {
   isSelectedAmongSiblings,
   withSelectedTask,
@@ -44,6 +45,8 @@ function useTaskSelectionHotkey(
   taskId: number | undefined,
   onSelect: (taskId: number) => void,
 ) {
+  const isForegroundDialogOpen = useIsForegroundDialogOpen();
+
   useHotkey(
     hotkey,
     () => {
@@ -54,8 +57,8 @@ function useTaskSelectionHotkey(
     {
       // A key without a task to select stays the one of the browser, which scrolls the task, and a
       // key that a select or a menu already took is not a hotkey. Selecting another task would close
-      // the confirmation that is open over this one.
-      enabled: () => taskId !== undefined && !isConfirmationOpen(),
+      // the dialog that is open over this one.
+      enabled: () => taskId !== undefined && !isForegroundDialogOpen && !isConfirmationOpen(),
       ignoreDefaultPrevented: true,
     },
   );
