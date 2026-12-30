@@ -34,6 +34,15 @@ export function listSynchronizationFailures(
   });
 }
 
+export function areAllSynchronized(
+  synchronization: Synchronization | null,
+  integrationIds: SynchronizedIntegrationId[],
+): boolean {
+  return integrationIds.every(
+    (integrationId) => synchronization?.[integrationId] === "synchronized",
+  );
+}
+
 export function useSynchronizationMutation() {
   const queryClient = useQueryClient();
   return useMutation({

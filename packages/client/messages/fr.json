@@ -324,6 +324,6 @@
   "synchronization_unreachable": "Impossible de joindre {name}",
   "integrations_synchronize_failed": "Impossible d'actualiser",
   "inbox_integration_check": "Vérifier la connexion",
-  "inbox_empty": "Aucune tâche suggérée",
+  "inbox_all_handled": "Tout est traité",
   "inbox_load_failed": "Impossible de charger les tâches suggérées"
 }
