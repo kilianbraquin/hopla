@@ -217,7 +217,7 @@ async function requireReadableData(releaseFolder: string, database: OpenedDataba
       return observations.length;
     },
     "Jira connection": () => (getJiraConnection(database) === undefined ? 0 : 1),
-    "task suggestions of the enabled integrations": () => listTaskSuggestions(database).length,
+    "task suggestions of the enabled kinds": () => listTaskSuggestions(database).length,
   };
 
   const unreadableNames: string[] = [];

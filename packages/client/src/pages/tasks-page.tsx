@@ -1,4 +1,5 @@
-import { TaskSuggestionsBanner } from "@/components/inbox/inbox-task-suggestions-banner";
+import { InboxFailuresIndicator } from "@/components/inbox/inbox-failures-indicator";
+import { TaskSuggestionsButton } from "@/components/inbox/inbox-task-suggestions-button";
 import { TaskSuggestionsDialog } from "@/components/inbox/inbox-task-suggestions-dialog";
 import { PageTitle } from "@/components/layout/page-header";
 import { TaskList } from "@/components/task/task-list";
@@ -11,7 +12,12 @@ export function TasksPage() {
         view="tasks"
         filters={{ archived: false }}
         title={<PageTitle title={TASKS_PAGE.title} icon={TASKS_PAGE.icon} />}
-        banner={<TaskSuggestionsBanner />}
+        actions={
+          <>
+            <InboxFailuresIndicator />
+            <TaskSuggestionsButton />
+          </>
+        }
       />
       <TaskSuggestionsDialog />
     </>

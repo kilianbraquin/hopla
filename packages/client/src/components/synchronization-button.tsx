@@ -28,11 +28,8 @@ function SynchronizationTooltip({
   }
   return (
     <ul>
-      {failures.map(({ integrationId, isFixableInSettings, label }) => (
-        <li key={integrationId}>
-          {label}
-          {isFixableInSettings && ` · ${m.synchronization_check_connection()}`}
-        </li>
+      {failures.map(({ integrationId, label }) => (
+        <li key={integrationId}>{label}</li>
       ))}
     </ul>
   );

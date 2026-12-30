@@ -43,7 +43,7 @@ env HOPLA_DATABASE_PATH=<folder>/data/hopla.db HOPLA_BACKUP_FOLDER=<folder>/data
 2. Explain what it prints:
    - A table that is not `unchanged` is explained by one of the migrations it names. The script cannot tell a rename from a loss: compare the counts of what is removed with the ones of what is added. A loss that no migration announces stops the release.
    - For a line `UNREADABLE`, check that the action still takes the input the script gives. If it does, the data cannot be read, which stops the release.
-   - Name in the verdict what was read from neither database. A line `0 read` confirms nothing. The settings that are not stored are counted too, with their default: the rows of the `settings` table tell how many are. The task suggestions leave out the ones that are ignored or that a task already links to.
+   - Name in the verdict what was read from neither database. A line `0 read` confirms nothing. The settings that are not stored are counted too, with their default: the rows of the `settings` table tell how many are. The task suggestions leave out the ones that are ignored, that a task already links to or whose kind `enabledTaskSuggestionKinds` does not list.
    - An error that tells the script is outdated, or that a file of `src`, a table or a column is not found, is no regression: what the script reads was renamed or moved. A dependency that is not found is one that the archive does not hold, which stops the release. Run a corrected copy of the script from `<folder>`, and report it in the verdict.
 3. Create `<folder>/data`, then seed a database with `<run> <folder>/last-release/packages/backend/scripts/seed.ts`: the one of the user can lack the case that a migration changes.
 4. Start the last release on it with `<run> <folder>/last-release/packages/backend/src/index.ts`. Change through it what the release touches, such as the settings, take a screenshot of the main pages, and leave a window open on it.
@@ -67,7 +67,7 @@ Open the instance in the built-in browser, and go through what the diff touches,
 - the lists of the Tasks, project, tag and Archive pages, with their filters and their sorting;
 - a task opened from a list, from the search and from `/tasks/<id>`, then closed, with the Back button too;
 - a task created, then its title, its description, its status and its links edited;
-- the task suggestions (their banner on the Tasks page and their dialog), each tab of the settings, and an address that does not exist.
+- the task suggestions (their button on the Tasks page and their dialog), each tab of the settings, and an address that does not exist.
 
 Do it at a wide width and at 375 px, and in both languages when the messages changed. Read the errors of the console at the end, and explain each of them.
 

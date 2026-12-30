@@ -25,11 +25,14 @@ export function listSynchronizationFailures(
     }
     const { name } = LINK_SERVICES[integrationId];
     const isUnreachable = status === "unreachable";
-    const label = isUnreachable
-      ? m.synchronization_unreachable({ name })
-      : m.synchronization_failed({ name });
     // The backend tells a failure it does not expect as `failed`: its log alone tells what to fix.
     const isFixableInSettings = !isUnreachable && status !== "failed";
+    const failureLabel = isUnreachable
+      ? m.synchronization_unreachable({ name })
+      : m.synchronization_failed({ name });
+    const label = isFixableInSettings
+      ? `${failureLabel} · ${m.synchronization_check_connection()}`
+      : failureLabel;
     return [{ integrationId, isUnreachable, isFixableInSettings, label }];
   });
 }

@@ -25,6 +25,10 @@ const jiraSignalKindSchema = signalKindSchema.exclude(["checks"]);
 
 const githubSignalKindSchema = signalKindSchema;
 
+const jiraTaskSuggestionKindSchema = z.enum(["assignedIssues"]);
+
+const githubTaskSuggestionKindSchema = z.enum(["reviewRequestedPullRequests"]);
+
 function areDistinct(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
@@ -34,6 +38,10 @@ const settingsSchema = z.strictObject({
   enabledSignalKinds: z.strictObject({
     jira: z.array(jiraSignalKindSchema),
     github: z.array(githubSignalKindSchema),
+  }),
+  enabledTaskSuggestionKinds: z.strictObject({
+    jira: z.array(jiraTaskSuggestionKindSchema),
+    github: z.array(githubTaskSuggestionKindSchema),
   }),
   newSessionPrompt: z
     .string()
@@ -60,6 +68,10 @@ const DEFAULT_SETTINGS: Settings = {
     jira: [...jiraSignalKindSchema.options],
     github: [...githubSignalKindSchema.options],
   },
+  enabledTaskSuggestionKinds: {
+    jira: [...jiraTaskSuggestionKindSchema.options],
+    github: [...githubTaskSuggestionKindSchema.options],
+  },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -74,6 +86,9 @@ const storedSettingsSchema = settingsSchema.extend({
   enabledSignalKinds: settingsSchema.shape.enabledSignalKinds
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledSignalKinds, ...stored })),
+  enabledTaskSuggestionKinds: settingsSchema.shape.enabledTaskSuggestionKinds
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledTaskSuggestionKinds, ...stored })),
   taskDisplays: settingsSchema.shape.taskDisplays
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.taskDisplays, ...stored })),

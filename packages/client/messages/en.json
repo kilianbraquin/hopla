@@ -245,11 +245,10 @@
   "integration_enabled": "Enabled",
   "integration_not_connected": "Not connected",
   "integration_unreachable": "Unreachable",
-  "integration_disabled_hint": "Enable the integration to see its options",
   "integration_connection": "Account",
   "integration_claude_code_summary": "Open a session from a task, in the Claude Desktop app",
-  "integration_jira_summary": "Follow your tickets and their comments",
-  "integration_github_summary": "Follow your pull requests, their reviews and their CI",
+  "integration_jira_summary": "Follow your tickets and suggest the ones assigned to you",
+  "integration_github_summary": "Follow your pull requests and suggest the ones to review",
   "integration_claude_code_new_session_prompt": "New session prompt",
   "integration_claude_code_new_session_prompt_description": "Pre-filled when you open a session from a task, with {placeholder} replaced by its reference",
   "integration_jira_connection_refused": "Your token has expired or was revoked, enter a new one",
@@ -276,11 +275,13 @@
   "integration_github_connection_load_failed": "Couldn't load the GitHub connection",
   "integration_github_connection_check": "Check again",
   "integration_github_unreachable": "Couldn't reach GitHub",
-  "integration_signals": "Signals",
-  "integration_signals_description": "What is shown as new on the tasks",
+  "integration_task_suggestions_description": "At the top of the Tasks page",
+  "integration_signals": "What's new on your tasks",
+  "integration_signals_description": "Under the title of the task, until you open it",
   "integration_signal_status": "Status changes",
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
+  "integration_signal_still_shown_on_link": "Still shown on the link of the task",
   "inbox_assigned_issues": "Assigned tickets",
   "inbox_pull_requests_to_review": "Pull requests to review",
   "inbox_review_task_title": "Review {pullRequest}",
@@ -295,16 +296,7 @@
   "signal_jira_comment_in_sentence": "commented",
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
   "inbox_task_suggestions": "Suggested tasks",
-  "inbox_task_suggestion_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} suggested task",
-        "countPlural=*": "{count} suggested tasks"
-      }
-    }
-  ],
+  "inbox_task_suggestions_short": "Suggestions",
   "inbox_create_in": "Create in",
   "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",
@@ -323,7 +315,7 @@
   "synchronization_check_connection": "Check the connection in the settings",
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
-  "inbox_integration_check": "Check the connection",
+  "inbox_task_suggestions_none": "No suggested tasks",
   "inbox_all_handled": "All caught up",
   "inbox_load_failed": "Couldn't load the suggested tasks"
 }

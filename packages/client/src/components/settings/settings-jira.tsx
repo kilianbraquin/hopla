@@ -5,6 +5,7 @@ import {
 } from "@/components/settings/settings-integration";
 import { JiraConnectionOption } from "@/components/settings/settings-jira-connection";
 import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
+import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-suggestion-kinds";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { useJiraConnection } from "@/lib/jira-connection";
@@ -29,6 +30,7 @@ function JiraOptions() {
       <ConnectionSection>
         <JiraConnectionOption />
       </ConnectionSection>
+      <TaskSuggestionKindsSection integrationId="jira" />
       <SignalKindsSection integrationId="jira" />
     </>
   );
