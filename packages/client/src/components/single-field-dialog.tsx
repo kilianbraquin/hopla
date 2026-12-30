@@ -21,7 +21,8 @@ type SingleFieldFormProps = {
   placeholder?: string;
   submitLabel: string;
   isValid: (value: string) => boolean;
-  save: (value: string) => Promise<void>;
+  save: (value: string) => Promise<number>;
+  onSaved: (createdId: number) => void;
   describeFailure: (error: Error) => string;
 };
 
@@ -34,15 +35,12 @@ function SingleFieldForm({
   save,
   describeFailure,
   onSaved,
-}: SingleFieldFormProps & { onSaved: () => void }) {
+}: SingleFieldFormProps) {
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
   const saving = useMutation({
     mutationFn: save,
-    onSuccess: async () => {
-      await invalidateDatabaseQueries(queryClient);
-      onSaved();
-    },
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) => toast.error(describeFailure(error)),
   });
   const trimmedValue = value.trim();
@@ -54,7 +52,8 @@ function SingleFieldForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          saving.mutate(trimmedValue);
+          // Not called once the closed dialog is unmounted, unlike the callbacks of the mutation itself.
+          saving.mutate(trimmedValue, { onSuccess: onSaved });
         }
       }}
     >
@@ -85,8 +84,14 @@ function SingleFieldForm({
 export function SingleFieldDialog({
   open,
   onOpenChange,
+  onSaved,
   ...form
 }: SingleFieldFormProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  function closeAndReport(createdId: number) {
+    onOpenChange(false);
+    onSaved(createdId);
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -94,7 +99,7 @@ export function SingleFieldDialog({
         aria-describedby={undefined}
         onCloseAutoFocus={restoreFocus}
       >
-        <SingleFieldForm {...form} onSaved={() => onOpenChange(false)} />
+        <SingleFieldForm {...form} onSaved={closeAndReport} />
       </DialogContent>
     </Dialog>
   );

@@ -12,11 +12,6 @@ export function NewTagDialog({
 }) {
   const navigate = useNavigate();
 
-  async function createTagAndShowItsPage(name: string) {
-    const createdTagId = await createTag(name);
-    await navigate(`/tags/${createdTagId}`);
-  }
-
   return (
     <SingleFieldDialog
       open={open}
@@ -26,7 +21,8 @@ export function NewTagDialog({
       placeholder={m.tag_name()}
       submitLabel={m.action_create()}
       isValid={(name) => name !== ""}
-      save={createTagAndShowItsPage}
+      save={createTag}
+      onSaved={(createdTagId) => navigate(`/tags/${createdTagId}`)}
       describeFailure={(error) =>
         error instanceof DuplicateTagError ? m.tag_duplicate() : m.tag_create_failed()
       }

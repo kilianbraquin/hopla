@@ -66,10 +66,7 @@ function NewTaskForm({
   const [title, setTitle] = useState("");
   const creating = useMutation({
     mutationFn: save,
-    onSuccess: async (createdTaskId) => {
-      await invalidateDatabaseQueries(queryClient);
-      onSaved(createdTaskId);
-    },
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.task_create_failed()),
   });
   const project = projects.find((candidate) => candidate.id === projectId) ?? null;
@@ -83,7 +80,11 @@ function NewTaskForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (canSave) {
-          creating.mutate({ title: trimmedTitle, status, projectId: projectId ?? undefined });
+          creating.mutate(
+            { title: trimmedTitle, status, projectId: projectId ?? undefined },
+            // Not called once the closed dialog is unmounted, unlike the callbacks of the mutation itself.
+            { onSuccess: onSaved },
+          );
         }
       }}
       onKeyDownCapture={(event) => {

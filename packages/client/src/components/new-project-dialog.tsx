@@ -12,11 +12,6 @@ export function NewProjectDialog({
 }) {
   const navigate = useNavigate();
 
-  async function createProjectAndShowItsPage(name: string) {
-    const createdProjectId = await createProject(name);
-    await navigate(`/projects/${createdProjectId}`);
-  }
-
   return (
     <SingleFieldDialog
       open={open}
@@ -26,7 +21,8 @@ export function NewProjectDialog({
       placeholder={m.project_name()}
       submitLabel={m.action_create()}
       isValid={(name) => name !== ""}
-      save={createProjectAndShowItsPage}
+      save={createProject}
+      onSaved={(createdProjectId) => navigate(`/projects/${createdProjectId}`)}
       describeFailure={() => m.project_create_failed()}
     />
   );
