@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { NavMain } from "@/components/layout/nav-main";
 import { NavNewTask } from "@/components/layout/nav-new-task";
 import { NavProjects } from "@/components/layout/nav-projects";
@@ -9,6 +8,7 @@ import { NewProjectDialog } from "@/components/new-project-dialog";
 import { NewTagDialog } from "@/components/new-tag-dialog";
 import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar";
 import HoplaLogo from "@/icons/hopla-logo.svg?react";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
 
@@ -28,8 +28,8 @@ export function AppSidebar({
   onNewTaskOpen: () => void;
 }) {
   const isNavigationLoaded = useIsNavigationLoaded();
-  const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
-  const [isNewTagOpen, setIsNewTagOpen] = useState(false);
+  const newProjectDialog = useForegroundDialog();
+  const newTagDialog = useForegroundDialog();
 
   return (
     <>
@@ -48,15 +48,15 @@ export function AppSidebar({
           {isNavigationLoaded && (
             <>
               <NavMain />
-              <NavProjects onNewProjectOpen={() => setIsNewProjectOpen(true)} />
-              <NavTags onNewTagOpen={() => setIsNewTagOpen(true)} />
+              <NavProjects onNewProjectOpen={() => newProjectDialog.setIsOpen(true)} />
+              <NavTags onNewTagOpen={() => newTagDialog.setIsOpen(true)} />
             </>
           )}
         </SidebarContent>
       </Sidebar>
       {/* The sidebar unmounts its content when it closes on a small screen: a dialog inside it would close with it. */}
-      <NewProjectDialog open={isNewProjectOpen} onOpenChange={setIsNewProjectOpen} />
-      <NewTagDialog open={isNewTagOpen} onOpenChange={setIsNewTagOpen} />
+      <NewProjectDialog open={newProjectDialog.isOpen} onOpenChange={newProjectDialog.setIsOpen} />
+      <NewTagDialog open={newTagDialog.isOpen} onOpenChange={newTagDialog.setIsOpen} />
     </>
   );
 }

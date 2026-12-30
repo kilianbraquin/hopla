@@ -33,7 +33,7 @@ import {
 import { WorkingDirectoryContextMenuItems } from "@/components/working-directory-actions";
 import type { TaskSummary } from "@/lib/api";
 import { hasClaudeCodeSession, type ClaudeCodeSessionActor } from "@/lib/claude-session";
-import { useDialogSubject } from "@/lib/dialog-subject";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { keepMenuOpenOnSelect } from "@/lib/menu";
 import { useTaskNewSessionPrompt } from "@/lib/new-session-prompt";
 import { useIsIntegrationEnabled } from "@/lib/settings";
@@ -192,9 +192,9 @@ export function TaskContextMenu({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const deletion = useDialogSubject<MenuTask>();
-  const parentTaskChoice = useDialogSubject<MenuTask>();
-  const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
+  const deletion = useForegroundDialog<MenuTask>();
+  const parentTaskChoice = useForegroundDialog<MenuTask>();
+  const subtaskProjectChange = useForegroundDialog<SubtaskProjectChange>();
 
   return (
     <>

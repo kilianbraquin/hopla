@@ -1,5 +1,5 @@
 import { IconDots, IconPlus } from "@tabler/icons-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { TaskParentTaskMenuItems } from "@/components/task/task-parent-task-controls";
 import { TaskParentTaskPicker } from "@/components/task/task-parent-task-picker";
 import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
@@ -14,17 +14,23 @@ import {
 import { PopoverAnchor } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
-import { useDialogSubject } from "@/lib/dialog-subject";
 import { canHaveSubtasks } from "@/lib/parent-tasks";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskDialogMenu({ task }: { task: TaskDetails }) {
-  const picker = useDialogSubject<"subtask" | "parentTask">();
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  // Outlives the opening of the picker, which still shows its content while it closes.
+  const [pickerKind, setPickerKind] = useState<"subtask" | "parentTask">("subtask");
   const buttonRef = useRef<HTMLButtonElement>(null);
 
+  function openPicker(kind: "subtask" | "parentTask") {
+    setPickerKind(kind);
+    setIsPickerOpen(true);
+  }
+
   return (
-    <TaskPickerPopover open={picker.isOpen} onOpenChange={picker.setIsOpen}>
+    <TaskPickerPopover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
       <DropdownMenu>
         <Tooltip>
           <PopoverAnchor asChild>
@@ -49,13 +55,13 @@ export function TaskDialogMenu({ task }: { task: TaskDetails }) {
           className="w-auto"
           onCloseAutoFocus={(event) => {
             // The field of the picker keeps the focus that the closing menu would give back.
-            if (picker.isOpen) {
+            if (isPickerOpen) {
               event.preventDefault();
             }
           }}
         >
           {canHaveSubtasks(task) && (
-            <DropdownMenuItem onSelect={() => picker.openFor("subtask")}>
+            <DropdownMenuItem onSelect={() => openPicker("subtask")}>
               <IconPlus aria-hidden />
               {m.subtask_add()}
             </DropdownMenuItem>
@@ -63,19 +69,19 @@ export function TaskDialogMenu({ task }: { task: TaskDetails }) {
           <TaskParentTaskMenuItems
             task={task}
             MenuItem={DropdownMenuItem}
-            onChoose={() => picker.openFor("parentTask")}
+            onChoose={() => openPicker("parentTask")}
           />
         </DropdownMenuContent>
       </DropdownMenu>
       <TaskPickerPopoverContent
         align="end"
-        aria-label={picker.subject === "subtask" ? m.subtask_add() : m.parent_task_edit()}
+        aria-label={pickerKind === "subtask" ? m.subtask_add() : m.parent_task_edit()}
         onCloseAutoFocus={() => buttonRef.current?.focus()}
       >
-        {picker.subject === "subtask" ? (
+        {pickerKind === "subtask" ? (
           <TaskSubtaskPicker task={task} />
         ) : (
-          <TaskParentTaskPicker task={task} onPicked={() => picker.setIsOpen(false)} />
+          <TaskParentTaskPicker task={task} onPicked={() => setIsPickerOpen(false)} />
         )}
       </TaskPickerPopoverContent>
     </TaskPickerPopover>

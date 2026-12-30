@@ -1,5 +1,5 @@
 import { IconTrash } from "@tabler/icons-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { ProjectDeleteDialog } from "@/components/project-delete-dialog";
 import {
   ContextMenu,
@@ -8,6 +8,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import type { Project } from "@/lib/api";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { m } from "@/paraglide/messages.js";
 
 export function ProjectContextMenu({
@@ -17,13 +18,14 @@ export function ProjectContextMenu({
   project: Project;
   children: ReactNode;
 }) {
-  const [isConfirmingDeletion, setIsConfirmingDeletion] = useState(false);
+  const deletion = useForegroundDialog();
+
   return (
     <>
       <ContextMenu>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem variant="destructive" onSelect={() => setIsConfirmingDeletion(true)}>
+          <ContextMenuItem variant="destructive" onSelect={() => deletion.setIsOpen(true)}>
             <IconTrash aria-hidden />
             {m.action_delete()}
           </ContextMenuItem>
@@ -31,8 +33,8 @@ export function ProjectContextMenu({
       </ContextMenu>
       <ProjectDeleteDialog
         project={project}
-        open={isConfirmingDeletion}
-        onOpenChange={setIsConfirmingDeletion}
+        open={deletion.isOpen}
+        onOpenChange={deletion.setIsOpen}
       />
     </>
   );

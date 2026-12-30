@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Project, TaskDetails } from "@/lib/api";
-import { useDialogSubject } from "@/lib/dialog-subject";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { getProjectValue } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
@@ -85,7 +85,7 @@ export function TaskProjectSelect({
 }: {
   task: Pick<TaskDetails, "id" | "title" | "project" | "parentTask">;
 }) {
-  const subtaskProjectChange = useDialogSubject<SubtaskProjectChange>();
+  const subtaskProjectChange = useForegroundDialog<SubtaskProjectChange>();
   const { project, projects, changeProject } = useTaskProjectControls(
     task,
     subtaskProjectChange.openFor,

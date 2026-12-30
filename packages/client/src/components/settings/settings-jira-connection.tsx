@@ -25,6 +25,7 @@ import {
   updateJiraConnection,
 } from "@/lib/api";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { jiraConnectionQueryOptions, useJiraConnection } from "@/lib/jira-connection";
 import { useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
@@ -214,7 +215,7 @@ function ConnectionSummary({ connection }: { connection: JiraConnection | null }
 
 export function JiraConnectionOption() {
   const { data: connection, error } = useJiraConnection();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const connectionDialog = useForegroundDialog();
 
   const loadFailureMessage = (
     <p className="min-w-0 flex-1 text-destructive">{m.integration_jira_connection_load_failed()}</p>
@@ -229,13 +230,16 @@ export function JiraConnectionOption() {
       <Button
         variant={connection === null ? "default" : "outline"}
         size="sm"
-        onClick={() => setIsDialogOpen(true)}
+        onClick={() => connectionDialog.setIsOpen(true)}
       >
         {connection === null ? m.integration_jira_connection_connect() : m.action_edit()}
       </Button>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={connectionDialog.isOpen} onOpenChange={connectionDialog.setIsOpen}>
         <DialogContent showCloseButton={false} onCloseAutoFocus={restoreFocus}>
-          <ConnectionForm connection={connection} onSaved={() => setIsDialogOpen(false)} />
+          <ConnectionForm
+            connection={connection}
+            onSaved={() => connectionDialog.setIsOpen(false)}
+          />
         </DialogContent>
       </Dialog>
     </>
