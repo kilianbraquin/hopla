@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
-import { isFocusLost } from "@/lib/dialog-focus";
+import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -26,12 +26,6 @@ const IGNORE_HOTKEY: HotkeyChord = "Mod+Backspace";
 
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
-
-// The suggestion before can leave by itself, as once an agent created its task: the focus of a search
-// open over the dialog, or of a button above the rows, stays where the user put it.
-function isFocusInRowsOrBehindDialog(): boolean {
-  return document.activeElement?.matches('[role="listitem"] *, #root *') === true;
-}
 
 function useProjectChoices() {
   const projects = useProjects();
@@ -89,13 +83,14 @@ export function UnfoldedTaskSuggestion({
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
 
-  // The whole row comes in sight, as its projects are what it is unfolded for.
+  // The whole row comes in sight, as its projects are what it is unfolded for. When the focus is
+  // elsewhere in the dialog or over it, the list changed by itself, and scrolling could hide what has
+  // the focus. This effect runs before the one of the list, which then gives the focus to this row.
   useEffect(() => {
-    if (isFocusLost() || isFocusInRowsOrBehindDialog()) {
-      linkRef.current?.focus({ preventScroll: true });
+    if (isFocusLostOrBehindDialog()) {
+      rowRef.current?.scrollIntoView({ block: "nearest" });
     }
-    rowRef.current?.scrollIntoView({ block: "nearest" });
-  }, [linkRef]);
+  }, []);
 
   function createInProject(projectId?: number) {
     if (!isPending) {

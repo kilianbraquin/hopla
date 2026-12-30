@@ -7,7 +7,7 @@ import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
-import { isFocusLost } from "@/lib/dialog-focus";
+import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
@@ -101,18 +101,22 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
-  // A row that leaves takes the focus with it, out of reach of the hotkey that ignores the unfolded
-  // suggestion. Their count does not tell it, as another suggestion can come at the same time.
+  // A row that leaves or unfolds takes the focus with it, out of reach of the hotkey that ignores the
+  // unfolded suggestion. The count of the rows does not tell that one left, as another can come at the
+  // same time.
   const joinedUrls = urls.join();
   useEffect(() => {
-    if (isFocusLost()) {
+    if (isFocusLostOrBehindDialog()) {
       unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
-  }, [joinedUrls]);
+  }, [joinedUrls, unfoldedUrl]);
 
   function unfoldNeighborSuggestion(step: 1 | -1) {
     const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
     if (neighborUrl !== undefined) {
+      // The focus would stay on another row or on a button: on the row that folds, it is lost with it,
+      // and the effect gives it to the one that unfolds.
+      unfoldedLinkRef.current?.focus({ preventScroll: true });
       unfoldSuggestion(neighborUrl);
     }
   }
