@@ -20,7 +20,11 @@ const SIGNAL_KIND_LABELS: Record<SignalKind, string> = {
   checks: m.integration_signal_checks(),
 };
 
-const SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK: SignalKind[] = ["status", "checks"];
+// A comment is only shown on a link by its signal: nothing is left of it once disabled.
+const DISABLED_SIGNAL_KIND_DESCRIPTIONS: Partial<Record<SignalKind, string>> = {
+  status: m.integration_signal_always_shown_on_link(),
+  checks: m.integration_signal_always_shown_on_link(),
+};
 
 export function SignalKindsSection({
   integrationId,
@@ -47,11 +51,7 @@ export function SignalKindsSection({
             <SettingsSwitchRow
               key={kind}
               label={SIGNAL_KIND_LABELS[kind]}
-              description={
-                !isKindEnabled && SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK.includes(kind)
-                  ? m.integration_signal_always_shown_on_link()
-                  : undefined
-              }
+              description={isKindEnabled ? undefined : DISABLED_SIGNAL_KIND_DESCRIPTIONS[kind]}
               checked={isKindEnabled}
               onCheckedChange={() =>
                 updateSettings.mutate({
