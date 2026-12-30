@@ -123,8 +123,8 @@ function ViewTaskRows({
   if (tasks === undefined) {
     return error === null ? null : <p className="text-destructive">{m.tasks_load_failed()}</p>;
   }
-  // Shown before the inbox is read, the rows would move as their signals and the banner arrive. An
-  // archived task has neither.
+  // Shown before the inbox is read, the rows would move as their signals arrive. An archived task
+  // has none.
   if (view !== "archive" && isInboxFirstReadPending) {
     return null;
   }
@@ -245,12 +245,12 @@ export function TaskList({
   view,
   filters,
   title,
-  banner,
+  actions,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters & { archived: false };
   title: ReactNode;
-  banner?: ReactNode;
+  actions?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const { isBacklogListed, listedStatuses, onBacklogToggle } = useListedStatuses();
@@ -278,13 +278,13 @@ export function TaskList({
       <PageHeader className="mb-6">
         {title}
         <PageActions>
+          {actions}
           <TaskBacklogToggle isBacklogListed={isBacklogListed} onToggle={onBacklogToggle} />
           {taskDisplays !== undefined && (
             <ViewSortingMenu view={view} taskDisplays={taskDisplays} />
           )}
         </PageActions>
       </PageHeader>
-      {banner}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}
