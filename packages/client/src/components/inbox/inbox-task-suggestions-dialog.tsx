@@ -1,4 +1,5 @@
 import { IconInbox } from "@tabler/icons-react";
+import { cn } from "cn";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
@@ -6,7 +7,7 @@ import { StatusIcon } from "@/components/status-icon";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
-import { useInbox, useIsInboxAvailable } from "@/lib/inbox";
+import { useHasInboxLoadFailed, useInbox, useIsInboxAvailable } from "@/lib/inbox";
 import {
   areTaskSuggestionsOpen,
   useTaskSuggestionSections,
@@ -27,17 +28,24 @@ function AllSuggestionsHandled() {
   );
 }
 
+const MESSAGE_CLASS_NAME = "py-8 text-center text-sm";
+
 function NoTaskSuggestion() {
   return (
-    <p className="py-8 text-center text-sm text-muted-foreground">
+    <p className={cn(MESSAGE_CLASS_NAME, "text-muted-foreground")}>
       {m.inbox_task_suggestions_none()}
     </p>
   );
 }
 
+function InboxLoadFailed() {
+  return <p className={cn(MESSAGE_CLASS_NAME, "text-destructive")}>{m.inbox_load_failed()}</p>;
+}
+
 function OpenTaskSuggestionsDialog() {
   const [, setSearchParams] = useSearchParams();
   const inbox = useInbox();
+  const hasInboxLoadFailed = useHasInboxLoadFailed();
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
@@ -76,6 +84,7 @@ function OpenTaskSuggestionsDialog() {
           </div>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 @md:px-6">
+          {hasInboxLoadFailed && <InboxLoadFailed />}
           {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
           {sections.length === 0 &&
             synchronization !== null &&
