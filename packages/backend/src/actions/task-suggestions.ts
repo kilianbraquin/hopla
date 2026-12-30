@@ -64,9 +64,10 @@ function selectLinkedCanonicalAddresses(transaction: Transaction, urls: string[]
 
 export function listTaskSuggestions(database: Database) {
   return database.transaction((transaction) => {
-    const { enabledIntegrations, enabledTaskSuggestions } = getSettings(transaction);
-    const integrationsWithEnabledSuggestions = Object.entries(enabledTaskSuggestions)
-      .filter(([, areSuggestionsEnabled]) => areSuggestionsEnabled)
+    const { enabledIntegrations, enabledTaskSuggestionKinds } = getSettings(transaction);
+    // A stored suggestion does not tell its kind, as each integration makes a single one.
+    const integrationsWithEnabledKind = Object.entries(enabledTaskSuggestionKinds)
+      .filter(([, enabledKinds]) => enabledKinds.length > 0)
       .map(([integrationId]) => integrationId);
     const suggestions = transaction
       .select({
@@ -80,7 +81,7 @@ export function listTaskSuggestions(database: Database) {
         and(
           // A disabled integration suggests nothing, even what it suggested before.
           inArray(taskSuggestions.integrationId, enabledIntegrations),
-          inArray(taskSuggestions.integrationId, integrationsWithEnabledSuggestions),
+          inArray(taskSuggestions.integrationId, integrationsWithEnabledKind),
           eq(taskSuggestions.ignored, false),
         ),
       )

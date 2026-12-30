@@ -20,7 +20,7 @@ import { openTestDatabase } from "../test-database.ts";
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
   enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments", "checks"] },
-  enabledTaskSuggestions: { jira: true, github: true },
+  enabledTaskSuggestionKinds: { jira: ["assignedIssues"], github: ["reviewRequestedPullRequests"] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -168,19 +168,36 @@ test("the checks are refused as a signal kind of Jira, which tells no state of a
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 
-test("the enabled task suggestions are stored for both integrations at once", () => {
-  updateSettings(database, { enabledTaskSuggestions: { jira: false, github: true } });
+test("the enabled kinds of task suggestions are stored for both integrations at once", () => {
+  updateSettings(database, {
+    enabledTaskSuggestionKinds: { jira: [], github: ["reviewRequestedPullRequests"] },
+  });
 
-  expect(getSettings(database).enabledTaskSuggestions).toEqual({ jira: false, github: true });
+  expect(getSettings(database).enabledTaskSuggestionKinds).toEqual({
+    jira: [],
+    github: ["reviewRequestedPullRequests"],
+  });
 });
 
-test("the task suggestions of an integration missing from the stored setting are enabled", () => {
+test("an integration missing from the stored kinds of task suggestions has its default ones", () => {
   database
     .insert(settings)
-    .values({ key: "enabledTaskSuggestions", value: { jira: false } })
+    .values({ key: "enabledTaskSuggestionKinds", value: { jira: [] } })
     .run();
 
-  expect(getSettings(database).enabledTaskSuggestions).toEqual({ jira: false, github: true });
+  expect(getSettings(database).enabledTaskSuggestionKinds).toEqual({
+    jira: [],
+    github: ["reviewRequestedPullRequests"],
+  });
+});
+
+test("a kind of task suggestions that the integration does not make is refused", () => {
+  expect(() =>
+    updateSettings(database, {
+      enabledTaskSuggestionKinds: { jira: ["reviewRequestedPullRequests"], github: [] },
+    } as object),
+  ).toThrow(ZodError);
+  expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 
 test("the working directories of a project are stored in the order they are given, and leave the ones of the other projects as they are", () => {
