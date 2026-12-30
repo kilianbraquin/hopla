@@ -9,7 +9,6 @@ import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { useJiraConnection } from "@/lib/jira-connection";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 function JiraState() {
@@ -26,14 +25,11 @@ function JiraState() {
 }
 
 function JiraOptions() {
-  const isEnabled = useIsIntegrationEnabled("jira");
   return (
     <>
-      {isEnabled && (
-        <ConnectionSection>
-          <JiraConnectionOption />
-        </ConnectionSection>
-      )}
+      <ConnectionSection>
+        <JiraConnectionOption />
+      </ConnectionSection>
       <TaskSuggestionKindsSection integrationId="jira" />
       <SignalKindsSection integrationId="jira" />
     </>

@@ -1,6 +1,9 @@
 import type { Settings } from "@/lib/api";
-import { IntegrationSwitchRow } from "@/components/settings/settings-integration";
-import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
+import {
+  SettingsSection,
+  SettingsSurface,
+  SettingsSwitchRow,
+} from "@/components/settings/settings-surface";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import {
   SYNCHRONIZED_INTEGRATIONS,
@@ -41,9 +44,8 @@ export function SignalKindsSection({
         {SYNCHRONIZED_INTEGRATIONS[integrationId].signalKinds.map((kind) => {
           const isKindEnabled = enabledKinds.includes(kind);
           return (
-            <IntegrationSwitchRow
+            <SettingsSwitchRow
               key={kind}
-              integrationId={integrationId}
               label={SIGNAL_KIND_LABELS[kind]}
               description={
                 !isKindEnabled && SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK.includes(kind)

@@ -1,5 +1,8 @@
-import { IntegrationSwitchRow } from "@/components/settings/settings-integration";
-import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
+import {
+  SettingsSection,
+  SettingsSurface,
+  SettingsSwitchRow,
+} from "@/components/settings/settings-surface";
 import type { Settings } from "@/lib/api";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import {
@@ -31,9 +34,8 @@ export function TaskSuggestionKindsSection({
     >
       <SettingsSurface>
         {SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionKinds.map(({ kind, label }) => (
-          <IntegrationSwitchRow
+          <SettingsSwitchRow
             key={kind}
-            integrationId={integrationId}
             label={label}
             checked={enabledKinds.includes(kind)}
             onCheckedChange={() =>

@@ -143,7 +143,7 @@ export function IntegrationSettings() {
           aria-label={m.integration_enable({ name })}
         />
       </SettingsDetailHeader>
-      <Options />
+      {isEnabled && <Options />}
     </div>
   );
 }

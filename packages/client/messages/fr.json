@@ -245,7 +245,6 @@
   "integration_enabled": "Activée",
   "integration_not_connected": "Non connecté",
   "integration_unreachable": "Injoignable",
-  "integration_disabled_hint": "Activez l'intégration pour accéder à ses options",
   "integration_connection": "Compte",
   "integration_claude_code_summary": "Ouvrir une session depuis une tâche, dans l'application Claude Desktop",
   "integration_jira_summary": "Suivre vos tickets et suggérer ceux qui vous sont assignés",

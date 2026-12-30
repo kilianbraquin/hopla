@@ -14,7 +14,6 @@ import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubConnection } from "@/lib/api";
 import { useGithubConnection } from "@/lib/github-connection";
 import { useInbox } from "@/lib/inbox";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { listSynchronizationFailures, useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
@@ -103,14 +102,11 @@ function GithubState() {
 }
 
 function GithubOptions() {
-  const isEnabled = useIsIntegrationEnabled("github");
   return (
     <>
-      {isEnabled && (
-        <ConnectionSection>
-          <GithubConnectionOption />
-        </ConnectionSection>
-      )}
+      <ConnectionSection>
+        <GithubConnectionOption />
+      </ConnectionSection>
       <TaskSuggestionKindsSection integrationId="github" />
       <SignalKindsSection integrationId="github" />
     </>

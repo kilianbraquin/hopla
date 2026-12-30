@@ -2,6 +2,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type ReactNode, useId } from "react";
 import { Link } from "react-router";
+import { Switch } from "@/components/ui/switch";
 
 const SURFACE_CLASS_NAME = "divide-y divide-border/60 rounded-xl bg-card text-sm";
 
@@ -55,6 +56,39 @@ export function SettingsRow({
       <span className="min-w-0 flex-1">{label}</span>
       {children}
     </div>
+  );
+}
+
+export function SettingsSwitchRow({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onCheckedChange: () => void;
+}) {
+  const descriptionId = useId();
+  return (
+    <label className="flex items-start justify-between gap-3 px-4 py-3">
+      <span className="min-w-0 flex-1">
+        <span className="block">{label}</span>
+        {description !== undefined && (
+          <span id={descriptionId} className="mt-1 block text-xs text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </span>
+      <Switch
+        className="mt-px"
+        aria-label={label}
+        aria-describedby={description === undefined ? undefined : descriptionId}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+      />
+    </label>
   );
 }
 
