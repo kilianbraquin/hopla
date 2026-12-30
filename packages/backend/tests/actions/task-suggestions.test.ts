@@ -241,3 +241,39 @@ test("a disabled integration suggests nothing of what it suggested", () => {
 
   expect(suggestedUrls()).toEqual([]);
 });
+
+test("an integration whose suggestions are disabled suggests nothing, and the other one still does", () => {
+  replaceTaskSuggestions(database, { integrationId: "jira", suggestions: [EXPORT_SUGGESTION] });
+  replaceTaskSuggestions(database, {
+    integrationId: "github",
+    suggestions: [EXPORT_PULL_REQUEST_SUGGESTION],
+  });
+
+  updateSettings(database, {
+    enabledTaskSuggestionKinds: { jira: [], github: ["reviewRequestedPullRequests"] },
+  });
+
+  expect(suggestedUrls()).toEqual([EXPORT_PULL_REQUEST_URL]);
+});
+
+test("suggestions enabled again are listed as they were, without the ignored ones", () => {
+  replaceTaskSuggestions(database, {
+    integrationId: "jira",
+    suggestions: [EXPORT_SUGGESTION, LOGIN_SUGGESTION],
+  });
+  markTaskSuggestionsSeen(database, { urls: [EXPORT_ISSUE_URL] });
+  ignoreTaskSuggestions(database, { urls: [LOGIN_ISSUE_URL] });
+
+  updateSettings(database, {
+    enabledTaskSuggestionKinds: { jira: [], github: ["reviewRequestedPullRequests"] },
+  });
+  updateSettings(database, {
+    enabledTaskSuggestionKinds: {
+      jira: ["assignedIssues"],
+      github: ["reviewRequestedPullRequests"],
+    },
+  });
+
+  expect(suggestedUrls()).toEqual([EXPORT_ISSUE_URL]);
+  expect(seenUrls()).toEqual([EXPORT_ISSUE_URL]);
+});

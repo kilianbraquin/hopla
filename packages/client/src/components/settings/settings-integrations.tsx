@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import type { IntegrationId } from "@/lib/api";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { integrationSettingsUrl, SETTINGS_INTEGRATIONS_URL } from "@/lib/settings-page";
+import { toggleValue } from "@/lib/toggle-value";
 import { m } from "@/paraglide/messages.js";
 
 const INTEGRATIONS: SettingsIntegration[] = [
@@ -136,21 +137,13 @@ export function IntegrationSettings() {
       >
         <Switch
           checked={isEnabled}
-          onCheckedChange={(isNowEnabled) =>
-            updateSettings.mutate({
-              enabledIntegrations: isNowEnabled
-                ? [...enabledIntegrations, id]
-                : enabledIntegrations.filter((enabledId) => enabledId !== id),
-            })
+          onCheckedChange={() =>
+            updateSettings.mutate({ enabledIntegrations: toggleValue(enabledIntegrations, id) })
           }
           aria-label={m.integration_enable({ name })}
         />
       </SettingsDetailHeader>
-      {isEnabled ? (
-        <Options />
-      ) : (
-        <p className="px-1 text-sm text-muted-foreground">{m.integration_disabled_hint()}</p>
-      )}
+      {isEnabled && <Options />}
     </div>
   );
 }
