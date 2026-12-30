@@ -2,6 +2,7 @@ import type { Settings } from "@/lib/api";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
+import { toggleValue } from "@/lib/toggle-value";
 import { m } from "@/paraglide/messages.js";
 
 type EnabledSignalKinds = Settings["enabledSignalKinds"];
@@ -30,12 +31,6 @@ function SignalSwitches({
   const updateSettings = useUpdateSettings();
   const enabledKinds: SignalKind[] = enabledSignalKinds[integrationId];
 
-  function saveEnabledKinds(kinds: SignalKind[]) {
-    updateSettings.mutate({
-      enabledSignalKinds: { ...enabledSignalKinds, [integrationId]: kinds },
-    });
-  }
-
   return (
     <SettingsSection
       title={m.integration_signals()}
@@ -47,12 +42,13 @@ function SignalSwitches({
             {SIGNAL_KIND_LABELS[kind]}
             <Switch
               checked={enabledKinds.includes(kind)}
-              onCheckedChange={(isNowEnabled) =>
-                saveEnabledKinds(
-                  isNowEnabled
-                    ? [...enabledKinds, kind]
-                    : enabledKinds.filter((enabledKind) => enabledKind !== kind),
-                )
+              onCheckedChange={() =>
+                updateSettings.mutate({
+                  enabledSignalKinds: {
+                    ...enabledSignalKinds,
+                    [integrationId]: toggleValue(enabledKinds, kind),
+                  },
+                })
               }
             />
           </label>

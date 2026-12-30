@@ -7,6 +7,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { keepMenuOpenOnSelect } from "@/lib/menu";
+import { toggleValue } from "@/lib/toggle-value";
 import {
   listSelectedValues,
   VIEW_FILTER_PROPERTIES,
@@ -59,12 +60,6 @@ function TaskFilterPropertyRow({
   );
 }
 
-function toggleKey(keys: string[], toggledKey: string): string[] {
-  return keys.includes(toggledKey)
-    ? keys.filter((key) => key !== toggledKey)
-    : [...keys, toggledKey];
-}
-
 function TaskFilterPropertyValues({
   property,
   controls,
@@ -94,7 +89,10 @@ function TaskFilterPropertyValues({
           key={value.key}
           checked={selectedKeys.includes(value.key)}
           onCheckedChange={() =>
-            onViewFiltersChange({ ...viewFilters, [property]: toggleKey(selectedKeys, value.key) })
+            onViewFiltersChange({
+              ...viewFilters,
+              [property]: toggleValue(selectedKeys, value.key),
+            })
           }
           onSelect={keepMenuOpenOnSelect}
         >
