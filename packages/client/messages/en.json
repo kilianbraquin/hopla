@@ -281,7 +281,7 @@
   "integration_signal_status": "Status changes",
   "integration_signal_comments": "Unanswered comments",
   "integration_signal_checks": "Checks that pass or fail",
-  "integration_signal_always_shown_on_link": "Always shown on the link of the task",
+  "integration_signal_still_shown_on_link": "Still shown on the link of the task",
   "inbox_assigned_issues": "Assigned tickets",
   "inbox_pull_requests_to_review": "Pull requests to review",
   "inbox_review_task_title": "Review {pullRequest}",

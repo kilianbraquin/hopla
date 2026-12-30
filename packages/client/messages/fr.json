@@ -281,7 +281,7 @@
   "integration_signal_status": "Changements de statut",
   "integration_signal_comments": "Commentaires sans réponse",
   "integration_signal_checks": "CI qui réussit ou échoue",
-  "integration_signal_always_shown_on_link": "Toujours affiché sur le lien de la tâche",
+  "integration_signal_still_shown_on_link": "Toujours affiché sur le lien de la tâche",
   "inbox_assigned_issues": "Tickets assignés",
   "inbox_pull_requests_to_review": "Pull requests à relire",
   "inbox_review_task_title": "Review {pullRequest}",
