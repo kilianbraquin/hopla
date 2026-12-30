@@ -28,8 +28,8 @@ document.addEventListener("focusout", ({ target, relatedTarget }) => {
   }
 });
 
-// An element that leaves takes the focus with it, and Radix gives it to its dialog. A dialog that
-// opens still has the focus on what is behind it when its effects run.
+// An element that leaves takes the focus with it, and Radix gives it to its dialog. When the effects
+// of a dialog that opens run, the focus is still on what is behind it.
 export function isFocusLostOrBehindDialog(): boolean {
   return document.activeElement?.matches(`body, ${DIALOG_SELECTOR}, ${ROOT_SELECTOR} *`) === true;
 }

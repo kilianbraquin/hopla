@@ -83,8 +83,9 @@ export function UnfoldedTaskSuggestion({
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
 
-  // The whole row comes in sight, as its projects are what it is unfolded for, unless the focus is
-  // still somewhere: the list then changed by itself, and scrolling could hide what has the focus.
+  // The whole row comes in sight, as its projects are what it is unfolded for. When the focus is
+  // elsewhere in the dialog or over it, the list changed by itself, and scrolling could hide what has
+  // the focus. This effect runs before the one of the list, which then gives the focus to this row.
   useEffect(() => {
     if (isFocusLostOrBehindDialog()) {
       rowRef.current?.scrollIntoView({ block: "nearest" });

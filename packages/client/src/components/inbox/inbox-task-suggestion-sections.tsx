@@ -102,9 +102,8 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
   // A row that leaves or unfolds takes the focus with it, out of reach of the hotkey that ignores the
-  // unfolded suggestion. A focus that is still somewhere, as on a folded row or in a search open over
-  // the dialog, stays there. The count of the rows does not tell that one left, as another can come at
-  // the same time.
+  // unfolded suggestion. The count of the rows does not tell that one left, as another can come at the
+  // same time.
   const joinedUrls = urls.join();
   useEffect(() => {
     if (isFocusLostOrBehindDialog()) {
@@ -115,7 +114,8 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   function unfoldNeighborSuggestion(step: 1 | -1) {
     const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
     if (neighborUrl !== undefined) {
-      // The row that folds loses the focus, which the effect then gives to the one that unfolds.
+      // The focus would stay on another row or on a button: on the row that folds, it is lost with it,
+      // and the effect gives it to the one that unfolds.
       unfoldedLinkRef.current?.focus({ preventScroll: true });
       unfoldSuggestion(neighborUrl);
     }
