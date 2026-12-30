@@ -25,7 +25,7 @@ export function TaskSuggestionDetails({
 // starts a line.
 export function TaskSuggestionDetail({ children }: { children: ReactNode }) {
   return (
-    <span className="relative inline-flex items-center gap-1 pl-4 whitespace-nowrap before:absolute before:top-1/2 before:left-2 before:h-3 before:w-px before:-translate-y-1/2 before:bg-foreground/20">
+    <span className="relative flex gap-1 pl-4 whitespace-nowrap before:absolute before:inset-y-0.5 before:left-2 before:w-px before:bg-foreground/20">
       {children}
     </span>
   );
