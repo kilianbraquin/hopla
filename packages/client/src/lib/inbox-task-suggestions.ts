@@ -123,7 +123,7 @@ export function useCreateSuggestedTask(
     mutationFn: (projectId?: number) =>
       createTask({
         title: SYNCHRONIZED_INTEGRATIONS[integrationId].getCreatedTaskTitle(suggestion),
-        status: "NEXT",
+        status: "BACKLOG",
         projectId,
         links: [suggestion.url],
       }),
