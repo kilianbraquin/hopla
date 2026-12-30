@@ -10,7 +10,6 @@ const CREDENTIALS: JiraCredentials = {
 
 const ISSUE_FIELDS = {
   summary: "Track the watched episodes of a series",
-  issuetype: { name: "Story" },
   status: { name: "In Review", statusCategory: { key: "indeterminate" } },
   priority: { name: "High" },
 };
@@ -33,7 +32,7 @@ test("readIssue asks the site for the fields of the issue it shows", async () =>
 
   expect(requests).toHaveLength(1);
   expect(requests[0]?.url).toBe(
-    "https://acme.atlassian.net/rest/api/3/issue/ACME-12?fields=summary,issuetype,status,priority",
+    "https://acme.atlassian.net/rest/api/3/issue/ACME-12?fields=summary,status,priority",
   );
   expect(requests[0]?.headers.get("authorization")).toBe(
     `Basic ${btoa("ada@acme.test:secret-token")}`,
@@ -44,7 +43,6 @@ test("readIssue returns the issue in the shape the client shows", async () => {
   expect(await readIssue(CREDENTIALS, "ACME-12", answerWithIssue(ISSUE_FIELDS))).toEqual({
     status: "found",
     issue: {
-      type: "Story",
       summary: "Track the watched episodes of a series",
       status: { name: "In Review", category: "indeterminate" },
       priority: "High",

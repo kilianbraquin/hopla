@@ -32,7 +32,6 @@ let keychainApiTokens: Map<string, string>;
 let keychainFailure: Error | undefined;
 
 const JIRA_ISSUE: JiraIssue = {
-  type: "Story",
   summary: "Track the watched episodes of a series",
   status: { name: "In Review", category: "indeterminate" },
   priority: "High",
