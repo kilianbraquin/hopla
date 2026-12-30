@@ -296,7 +296,7 @@
   "signal_jira_comment_in_sentence": "commented",
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
   "inbox_task_suggestions": "Suggested tasks",
-  "inbox_suggestions": "Suggestions",
+  "inbox_task_suggestions_short": "Suggestions",
   "inbox_create_in": "Create in",
   "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",

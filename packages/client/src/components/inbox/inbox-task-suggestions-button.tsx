@@ -26,11 +26,11 @@ export function TaskSuggestionsButton() {
           variant="outline"
           size="sm"
           aria-haspopup="dialog"
-          className="gap-1.5 border-input @xl:pr-1.5"
+          className="gap-1.5 @xl:pr-1.5"
           onClick={() => setSearchParams(withOpenTaskSuggestions)}
         >
           <IconInbox aria-hidden />
-          <span className="@max-xl:sr-only">{m.inbox_suggestions()}</span>
+          <span className="@max-xl:sr-only">{m.inbox_task_suggestions_short()}</span>
           <Badge
             variant={hasUnseenSuggestion ? "default" : "secondary"}
             className={cn(

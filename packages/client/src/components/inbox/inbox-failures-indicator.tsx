@@ -22,13 +22,7 @@ function FailuresTooltipContent({ labels }: { labels: string[] }) {
   );
 }
 
-function FailuresFixableInSettings({
-  labels,
-  settingsUrl,
-}: {
-  labels: string[];
-  settingsUrl: string;
-}) {
+function FailuresSettingsLink({ labels, settingsUrl }: { labels: string[]; settingsUrl: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -48,7 +42,7 @@ function FailuresFixableInSettings({
   );
 }
 
-function FailuresWithoutFix({
+function FailuresIcon({
   labels,
   areAllUnreachable,
 }: {
@@ -98,21 +92,21 @@ export function InboxFailuresIndicator() {
   const labels = failures.map(({ label }) => label);
 
   if (hasInboxLoadFailed) {
-    return <FailuresWithoutFix labels={[m.inbox_load_failed()]} areAllUnreachable={false} />;
+    return <FailuresIcon labels={[m.inbox_load_failed()]} areAllUnreachable={false} />;
   }
   if (failures.length === 0) {
     return null;
   }
   if (failureFixableInSettings !== undefined) {
     return (
-      <FailuresFixableInSettings
+      <FailuresSettingsLink
         labels={labels}
         settingsUrl={integrationSettingsUrl(failureFixableInSettings.integrationId)}
       />
     );
   }
   return (
-    <FailuresWithoutFix
+    <FailuresIcon
       labels={labels}
       areAllUnreachable={failures.every(({ isUnreachable }) => isUnreachable)}
     />
