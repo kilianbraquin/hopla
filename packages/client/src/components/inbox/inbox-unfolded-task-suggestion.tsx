@@ -2,7 +2,7 @@ import { IconChevronDown, IconExternalLink } from "@tabler/icons-react";
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
 import { Toolbar } from "radix-ui";
-import { type RefObject, useId } from "react";
+import { type RefObject, useEffect, useId, useRef } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
@@ -67,21 +67,25 @@ function OtherProjectsMenu({
 export function UnfoldedTaskSuggestion({
   integrationId,
   suggestion,
-  rowRef,
   linkRef,
 }: {
   integrationId: SynchronizedIntegrationId;
   suggestion: TaskSuggestion;
-  rowRef: RefObject<HTMLDivElement | null>;
   linkRef: RefObject<HTMLAnchorElement | null>;
 }) {
   const create = useCreateSuggestedTask(integrationId, suggestion);
   const ignore = useIgnoreTaskSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const { buttonProjects, menuProjects } = useProjectChoices();
+  const rowRef = useRef<HTMLDivElement>(null);
   const projectsLabelId = useId();
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
+
+  // The whole row comes in sight, as its projects are what it is unfolded for.
+  useEffect(() => {
+    rowRef.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   function createInProject(projectId?: number) {
     if (!isPending) {

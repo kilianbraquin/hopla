@@ -33,6 +33,11 @@ export function isFocusLost(): boolean {
   return document.activeElement?.matches(`body, ${DIALOG_SELECTOR}`) === true;
 }
 
+// A dialog that opens still has the focus on what is behind it when its effects run.
+export function isFocusBehindDialog(): boolean {
+  return document.activeElement?.matches(`${ROOT_SELECTOR} *`) === true;
+}
+
 export function isDialogOpen(): boolean {
   return document.querySelector(DIALOG_SELECTOR) !== null;
 }
