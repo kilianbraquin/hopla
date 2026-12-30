@@ -16,7 +16,6 @@ export type SettingsIntegration = {
   iconClassName?: string;
   State?: ComponentType;
   Options: ComponentType;
-  OptionsWhileDisabled?: ComponentType;
 };
 
 export function ConnectionDot({ isConnected }: { isConnected: boolean }) {
@@ -56,7 +55,6 @@ export function IntegrationSwitchRow({
   onCheckedChange: () => void;
 }) {
   const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
-  const labelId = useId();
   const detailId = useId();
 
   if (!isIntegrationEnabled) {
@@ -65,9 +63,7 @@ export function IntegrationSwitchRow({
   return (
     <label className="flex items-start justify-between gap-3 px-4 py-3">
       <span className="min-w-0 flex-1">
-        <span id={labelId} className="block">
-          {label}
-        </span>
+        <span className="block">{label}</span>
         {detail !== undefined && (
           <span id={detailId} className="mt-1 block text-xs text-muted-foreground">
             {detail}
@@ -76,7 +72,7 @@ export function IntegrationSwitchRow({
       </span>
       <Switch
         className="mt-px"
-        aria-labelledby={labelId}
+        aria-label={label}
         aria-describedby={detail === undefined ? undefined : detailId}
         checked={checked}
         onCheckedChange={onCheckedChange}

@@ -25,7 +25,9 @@ export const GITHUB_SYNCHRONIZED_INTEGRATION: SynchronizedIntegration<"github"> 
     IconReplacingLogo: GITHUB_PULL_REQUEST_STATUS_ICONS[status],
   }),
   labelStatusSignalInSentence: ({ status }) => STATUS_SIGNAL_LABELS_IN_SENTENCE[status],
+  signalKinds: ["status", "comments", "checks"],
   commentsSignalLabelInSentence: m.signal_pull_request_comment_in_sentence(),
+  taskSuggestionKinds: ["reviewRequestedPullRequests"],
   taskSuggestionsTitle: m.inbox_pull_requests_to_review(),
   getCreatedTaskTitle: ({ url, title }) => {
     const reference = findGithubPullRequest(url);

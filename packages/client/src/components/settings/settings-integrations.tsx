@@ -94,10 +94,6 @@ function IntegrationRow({
   );
 }
 
-function DisabledHint() {
-  return <p className="px-1 text-sm text-muted-foreground">{m.integration_disabled_hint()}</p>;
-}
-
 export function IntegrationSettingsList() {
   const enabledIntegrations = useSettings()?.enabledIntegrations;
 
@@ -127,15 +123,7 @@ export function IntegrationSettings() {
   if (enabledIntegrations === undefined) {
     return null;
   }
-  const {
-    id,
-    name,
-    summary,
-    icon: Icon,
-    iconClassName,
-    Options,
-    OptionsWhileDisabled = DisabledHint,
-  } = integration;
+  const { id, name, summary, icon: Icon, iconClassName, Options } = integration;
   const isEnabled = enabledIntegrations.includes(id);
 
   return (
@@ -155,7 +143,7 @@ export function IntegrationSettings() {
           aria-label={m.integration_enable({ name })}
         />
       </SettingsDetailHeader>
-      {isEnabled ? <Options /> : <OptionsWhileDisabled />}
+      <Options />
     </div>
   );
 }

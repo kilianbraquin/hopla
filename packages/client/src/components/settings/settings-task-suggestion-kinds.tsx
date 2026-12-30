@@ -2,21 +2,18 @@ import { IntegrationSwitchRow } from "@/components/settings/settings-integration
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import type { Settings } from "@/lib/api";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
-import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
+import {
+  SYNCHRONIZED_INTEGRATIONS,
+  type SynchronizedIntegrationId,
+} from "@/lib/synchronized-integrations";
 import { toggleValue } from "@/lib/toggle-value";
 import { m } from "@/paraglide/messages.js";
 
-type EnabledTaskSuggestionKinds = Settings["enabledTaskSuggestionKinds"];
-type TaskSuggestionKind = EnabledTaskSuggestionKinds[SynchronizedIntegrationId][number];
+type TaskSuggestionKind = Settings["enabledTaskSuggestionKinds"][SynchronizedIntegrationId][number];
 
 const TASK_SUGGESTION_KIND_LABELS: Record<TaskSuggestionKind, string> = {
   assignedIssues: m.inbox_assigned_issues(),
   reviewRequestedPullRequests: m.inbox_pull_requests_to_review(),
-};
-
-const TASK_SUGGESTION_KINDS_BY_INTEGRATION_ID: EnabledTaskSuggestionKinds = {
-  jira: ["assignedIssues"],
-  github: ["reviewRequestedPullRequests"],
 };
 
 export function TaskSuggestionKindsSection({
@@ -38,7 +35,7 @@ export function TaskSuggestionKindsSection({
       description={m.integration_task_suggestions_description()}
     >
       <SettingsSurface>
-        {TASK_SUGGESTION_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
+        {SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionKinds.map((kind) => (
           <IntegrationSwitchRow
             key={kind}
             integrationId={integrationId}

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { InboxSections } from "@/components/settings/settings-inbox";
 import {
   ConnectionDot,
   ConnectionFailureMessage,
@@ -7,12 +6,15 @@ import {
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
+import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
+import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-suggestion-kinds";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import GithubIcon from "@/icons/brands/github.svg?react";
 import type { GithubConnection } from "@/lib/api";
 import { useGithubConnection } from "@/lib/github-connection";
 import { useInbox } from "@/lib/inbox";
+import { useIsIntegrationEnabled } from "@/lib/settings";
 import { listSynchronizationFailures, useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
@@ -101,18 +103,18 @@ function GithubState() {
 }
 
 function GithubOptions() {
+  const isEnabled = useIsIntegrationEnabled("github");
   return (
     <>
-      <ConnectionSection>
-        <GithubConnectionOption />
-      </ConnectionSection>
-      <InboxSections integrationId="github" />
+      {isEnabled && (
+        <ConnectionSection>
+          <GithubConnectionOption />
+        </ConnectionSection>
+      )}
+      <TaskSuggestionKindsSection integrationId="github" />
+      <SignalKindsSection integrationId="github" />
     </>
   );
-}
-
-function GithubOptionsWhileDisabled() {
-  return <InboxSections integrationId="github" />;
 }
 
 export const GITHUB_INTEGRATION: SettingsIntegration = {
@@ -122,5 +124,4 @@ export const GITHUB_INTEGRATION: SettingsIntegration = {
   icon: GithubIcon,
   State: GithubState,
   Options: GithubOptions,
-  OptionsWhileDisabled: GithubOptionsWhileDisabled,
 };

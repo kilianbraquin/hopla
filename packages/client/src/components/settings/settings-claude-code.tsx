@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
 import { TASK_PLACEHOLDER } from "@/lib/new-session-prompt";
-import { useSettings, useUpdateSettings } from "@/lib/settings";
+import { useIsIntegrationEnabled, useSettings, useUpdateSettings } from "@/lib/settings";
 import { SETTINGS_PROJECTS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -59,6 +59,11 @@ function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string 
 
 function ClaudeCodeOptions() {
   const newSessionPrompt = useSettings()?.newSessionPrompt;
+  const isEnabled = useIsIntegrationEnabled("claude-code");
+
+  if (!isEnabled) {
+    return <p className="px-1 text-sm text-muted-foreground">{m.integration_disabled_hint()}</p>;
+  }
 
   return (
     <>

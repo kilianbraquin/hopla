@@ -1,13 +1,15 @@
-import { InboxSections } from "@/components/settings/settings-inbox";
 import {
   ConnectionSection,
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
 import { JiraConnectionOption } from "@/components/settings/settings-jira-connection";
+import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
+import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-suggestion-kinds";
 import JiraIcon from "@/icons/brands/jira.svg?react";
 import { ATLASSIAN_BLUE } from "@/lib/brand-colors";
 import { useJiraConnection } from "@/lib/jira-connection";
+import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 function JiraState() {
@@ -24,18 +26,18 @@ function JiraState() {
 }
 
 function JiraOptions() {
+  const isEnabled = useIsIntegrationEnabled("jira");
   return (
     <>
-      <ConnectionSection>
-        <JiraConnectionOption />
-      </ConnectionSection>
-      <InboxSections integrationId="jira" />
+      {isEnabled && (
+        <ConnectionSection>
+          <JiraConnectionOption />
+        </ConnectionSection>
+      )}
+      <TaskSuggestionKindsSection integrationId="jira" />
+      <SignalKindsSection integrationId="jira" />
     </>
   );
-}
-
-function JiraOptionsWhileDisabled() {
-  return <InboxSections integrationId="jira" />;
 }
 
 export const JIRA_INTEGRATION: SettingsIntegration = {
@@ -46,5 +48,4 @@ export const JIRA_INTEGRATION: SettingsIntegration = {
   iconClassName: ATLASSIAN_BLUE,
   State: JiraState,
   Options: JiraOptions,
-  OptionsWhileDisabled: JiraOptionsWhileDisabled,
 };
