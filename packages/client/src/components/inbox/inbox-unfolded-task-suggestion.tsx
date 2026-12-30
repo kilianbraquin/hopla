@@ -2,7 +2,7 @@ import { IconChevronDown, IconExternalLink } from "@tabler/icons-react";
 import { type HotkeyChord, useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
 import { Toolbar } from "radix-ui";
-import { type RefObject, useEffect, useId, useRef } from "react";
+import { type RefObject, useId } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
-import { isFocusLost } from "@/lib/dialog-focus";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -26,12 +25,6 @@ const IGNORE_HOTKEY: HotkeyChord = "Mod+Backspace";
 
 const PROJECT_BUTTON_CLASS_NAME =
   "min-w-0 justify-start pointer-coarse:h-10 pointer-coarse:px-3 pointer-coarse:text-sm @md:max-w-44 [&_svg]:size-3.5! pointer-coarse:[&_svg]:size-4!";
-
-// The suggestion before can leave by itself, as once an agent created its task: the focus of a search
-// open over the dialog, or of a button above the rows, stays where the user put it.
-function isFocusInRowsOrBehindDialog(): boolean {
-  return document.activeElement?.matches('[role="listitem"] *, #root *') === true;
-}
 
 function useProjectChoices() {
   const projects = useProjects();
@@ -74,28 +67,21 @@ function OtherProjectsMenu({
 export function UnfoldedTaskSuggestion({
   integrationId,
   suggestion,
+  rowRef,
   linkRef,
 }: {
   integrationId: SynchronizedIntegrationId;
   suggestion: TaskSuggestion;
+  rowRef: RefObject<HTMLDivElement | null>;
   linkRef: RefObject<HTMLAnchorElement | null>;
 }) {
   const create = useCreateSuggestedTask(integrationId, suggestion);
   const ignore = useIgnoreTaskSuggestions();
   const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
   const { buttonProjects, menuProjects } = useProjectChoices();
-  const rowRef = useRef<HTMLDivElement>(null);
   const projectsLabelId = useId();
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
-
-  // The whole row comes in sight, as its projects are what it is unfolded for.
-  useEffect(() => {
-    if (isFocusLost() || isFocusInRowsOrBehindDialog()) {
-      linkRef.current?.focus({ preventScroll: true });
-    }
-    rowRef.current?.scrollIntoView({ block: "nearest" });
-  }, [linkRef]);
 
   function createInProject(projectId?: number) {
     if (!isPending) {

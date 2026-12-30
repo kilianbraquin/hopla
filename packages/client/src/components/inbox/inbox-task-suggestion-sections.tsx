@@ -1,6 +1,7 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
 import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-suggestion";
@@ -40,6 +41,11 @@ function useUnfoldedUrl(urls: string[]) {
     unfoldedUrl,
     unfoldSuggestion: (url: string) => setPrevious({ unfoldedUrl: url, urls }),
   };
+}
+
+// The dialog opens with the focus still on what is behind it.
+function isFocusBehindDialog(): boolean {
+  return document.activeElement?.matches("#root *") === true;
 }
 
 function FoldedTaskSuggestion({
@@ -99,21 +105,30 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
 export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
   const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
   const { unfoldedUrl, unfoldSuggestion } = useUnfoldedUrl(urls);
+  const unfoldedRowRef = useRef<HTMLDivElement>(null);
   const unfoldedLinkRef = useRef<HTMLAnchorElement>(null);
 
-  // A row that leaves takes the focus with it, out of reach of the hotkey that ignores the unfolded
-  // suggestion. Their count does not tell it, as another suggestion can come at the same time.
+  // The whole row comes in sight, as its projects are what it is unfolded for.
+  function focusUnfoldedSuggestion() {
+    unfoldedLinkRef.current?.focus({ preventScroll: true });
+    unfoldedRowRef.current?.scrollIntoView({ block: "nearest" });
+  }
+
+  // A row that leaves or unfolds takes the focus with it, out of reach of the hotkey that ignores the
+  // unfolded suggestion. A focus that is still somewhere stays there: the list can change by itself, as
+  // once an agent created the task of a suggestion.
   const joinedUrls = urls.join();
   useEffect(() => {
-    if (isFocusLost()) {
-      unfoldedLinkRef.current?.focus({ preventScroll: true });
+    if (isFocusLost() || isFocusBehindDialog()) {
+      focusUnfoldedSuggestion();
     }
-  }, [joinedUrls]);
+  }, [joinedUrls, unfoldedUrl]);
 
   function unfoldNeighborSuggestion(step: 1 | -1) {
     const neighborUrl = urls[urls.findIndex((url) => url === unfoldedUrl) + step];
     if (neighborUrl !== undefined) {
-      unfoldSuggestion(neighborUrl);
+      flushSync(() => unfoldSuggestion(neighborUrl));
+      focusUnfoldedSuggestion();
     }
   }
 
@@ -142,6 +157,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
                   key={suggestion.url}
                   integrationId={section.integrationId}
                   suggestion={suggestion}
+                  rowRef={unfoldedRowRef}
                   linkRef={unfoldedLinkRef}
                 />
               ) : (
