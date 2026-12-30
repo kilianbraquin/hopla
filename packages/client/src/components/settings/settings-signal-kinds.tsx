@@ -45,7 +45,7 @@ export function SignalKindsSection({
               key={kind}
               integrationId={integrationId}
               label={SIGNAL_KIND_LABELS[kind]}
-              detail={
+              description={
                 !isKindEnabled && SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK.includes(kind)
                   ? m.integration_signal_always_shown_on_link()
                   : undefined

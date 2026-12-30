@@ -11,11 +11,6 @@ import { m } from "@/paraglide/messages.js";
 
 type TaskSuggestionKind = Settings["enabledTaskSuggestionKinds"][SynchronizedIntegrationId][number];
 
-const TASK_SUGGESTION_KIND_LABELS: Record<TaskSuggestionKind, string> = {
-  assignedIssues: m.inbox_assigned_issues(),
-  reviewRequestedPullRequests: m.inbox_pull_requests_to_review(),
-};
-
 export function TaskSuggestionKindsSection({
   integrationId,
 }: {
@@ -35,11 +30,11 @@ export function TaskSuggestionKindsSection({
       description={m.integration_task_suggestions_description()}
     >
       <SettingsSurface>
-        {SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionKinds.map((kind) => (
+        {SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionKinds.map(({ kind, label }) => (
           <IntegrationSwitchRow
             key={kind}
             integrationId={integrationId}
-            label={TASK_SUGGESTION_KIND_LABELS[kind]}
+            label={label}
             checked={enabledKinds.includes(kind)}
             onCheckedChange={() =>
               updateSettings.mutate({

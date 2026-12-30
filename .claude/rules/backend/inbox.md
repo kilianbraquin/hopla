@@ -1,7 +1,8 @@
 ---
 paths:
-  - "packages/backend/src/actions/{link-observations,task-suggestions}.ts"
+  - "packages/backend/src/actions/{link-observations,settings,task-suggestions}.ts"
   - "packages/backend/src/api/{github,inbox,jira}-routes.ts"
+  - "packages/backend/src/integrations/*/synchronized-integration.ts"
   - "packages/backend/tests/actions/{link-observations,task-suggestions}.test.ts"
   - "packages/backend/tests/api/{github,inbox,jira}.test.ts"
 ---

@@ -44,18 +44,18 @@ export function ConnectionSection({ children }: { children: ReactNode }) {
 export function IntegrationSwitchRow({
   integrationId,
   label,
-  detail,
+  description,
   checked,
   onCheckedChange,
 }: {
   integrationId: IntegrationId;
   label: string;
-  detail?: string;
+  description?: string;
   checked: boolean;
   onCheckedChange: () => void;
 }) {
   const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
-  const detailId = useId();
+  const descriptionId = useId();
 
   if (!isIntegrationEnabled) {
     return <p className="px-4 py-3">{label}</p>;
@@ -64,16 +64,16 @@ export function IntegrationSwitchRow({
     <label className="flex items-start justify-between gap-3 px-4 py-3">
       <span className="min-w-0 flex-1">
         <span className="block">{label}</span>
-        {detail !== undefined && (
-          <span id={detailId} className="mt-1 block text-xs text-muted-foreground">
-            {detail}
+        {description !== undefined && (
+          <span id={descriptionId} className="mt-1 block text-xs text-muted-foreground">
+            {description}
           </span>
         )}
       </span>
       <Switch
         className="mt-px"
         aria-label={label}
-        aria-describedby={detail === undefined ? undefined : detailId}
+        aria-describedby={description === undefined ? undefined : descriptionId}
         checked={checked}
         onCheckedChange={onCheckedChange}
       />

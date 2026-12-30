@@ -25,7 +25,10 @@ export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   labelStatusSignalInSentence: (status: LinkStatusOf<Id>) => string;
   signalKinds: Settings["enabledSignalKinds"][Id];
   commentsSignalLabelInSentence: string;
-  taskSuggestionKinds: Settings["enabledTaskSuggestionKinds"][Id];
+  taskSuggestionKinds: {
+    kind: Settings["enabledTaskSuggestionKinds"][Id][number];
+    label: string;
+  }[];
   taskSuggestionsTitle: string;
   getCreatedTaskTitle: (suggestion: TaskSuggestion) => string;
 };
