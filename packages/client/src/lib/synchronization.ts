@@ -1,8 +1,12 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { type Synchronization, synchronizeInbox } from "@/lib/api";
+import { useInbox } from "@/lib/inbox";
 import { LINK_SERVICES } from "@/lib/link-services";
-import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
+import {
+  type SynchronizedIntegrationId,
+  useEnabledSynchronizedIntegrationIds,
+} from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 const SYNCHRONIZATION_MUTATION_KEY = ["synchronization"];
@@ -32,6 +36,18 @@ export function listSynchronizationFailures(
     const isFixableInSettings = !isUnreachable && status !== "failed";
     return [{ integrationId, isUnreachable, isFixableInSettings, label }];
   });
+}
+
+export function useSynchronizationFailures(): SynchronizationFailure[] {
+  const synchronization = useInbox()?.synchronization ?? null;
+  return listSynchronizationFailures(synchronization, useEnabledSynchronizedIntegrationIds());
+}
+
+export function labelSynchronizationFailureWithFix({
+  label,
+  isFixableInSettings,
+}: SynchronizationFailure): string {
+  return isFixableInSettings ? `${label} · ${m.synchronization_check_connection()}` : label;
 }
 
 export function areAllSynchronized(
