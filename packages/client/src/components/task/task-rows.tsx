@@ -16,14 +16,13 @@ import { Link, useSearchParams } from "react-router";
 
 const NO_LISTED_TASKS: ReadonlySet<number> = new Set();
 
-const TaskListItem = memo(function TaskListItem({
+const TaskRow = memo(function TaskRow({
   task,
   signals,
   signaledSubtasks,
   viewSearch,
   isSubtaskOfSelectedTask,
   hasMenuOpen,
-  onMenuTarget,
   renderRowEnd,
 }: {
   task: TaskSummary;
@@ -32,7 +31,6 @@ const TaskListItem = memo(function TaskListItem({
   viewSearch: string;
   isSubtaskOfSelectedTask: boolean;
   hasMenuOpen: boolean;
-  onMenuTarget: (task: TaskSummary) => void;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
   const viewSearchParams = new URLSearchParams(viewSearch);
@@ -42,18 +40,10 @@ const TaskListItem = memo(function TaskListItem({
 
   const isSignaled = signals.length > 0 || signaledSubtasks.length > 0;
 
-  function targetMenu() {
-    onMenuTarget(task);
-  }
-
   return (
-    // A touch screen opens the menu from a long press, which sends no contextmenu event.
     <div
-      role="listitem"
       data-state={hasMenuOpen ? "open" : undefined}
       className="relative -mx-2 flex items-start gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-100 hover:bg-muted/50 data-[state=open]:bg-muted"
-      onContextMenu={targetMenu}
-      onPointerDown={targetMenu}
     >
       {/* The area of the pill that reacts to a click is as tall as a row of one line, which the pill is not. */}
       <TaskReferencePillCopyButton
@@ -123,21 +113,35 @@ export function TaskRows({
   // Without the selected task, the search of the view stays the same while a task is selected, and so do the rows.
   const viewSearch = withoutSelectedTask(searchParams).toString();
 
+  function renderRow(task: TaskSummary) {
+    return (
+      <TaskRow
+        task={task}
+        signals={findSignalsOfTask(inbox, task.id)}
+        signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
+        viewSearch={viewSearch}
+        isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
+        hasMenuOpen={isMenuOpen && task.id === targetTask?.id}
+        renderRowEnd={renderRowEnd}
+      />
+    );
+  }
+
+  function getMenuTargetingHandlers(task: TaskSummary) {
+    function targetMenu() {
+      setTargetTask(task);
+    }
+    // A touch screen opens the menu from a long press, which sends no contextmenu event.
+    return { onContextMenu: targetMenu, onPointerDown: targetMenu };
+  }
+
   return (
     <TaskContextMenu targetTask={targetTask} open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <div role="list">
         {tasks.map((task) => (
-          <TaskListItem
-            key={task.id}
-            task={task}
-            signals={findSignalsOfTask(inbox, task.id)}
-            signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
-            viewSearch={viewSearch}
-            isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
-            hasMenuOpen={isMenuOpen && task.id === targetTask?.id}
-            onMenuTarget={setTargetTask}
-            renderRowEnd={renderRowEnd}
-          />
+          <div key={task.id} role="listitem" {...getMenuTargetingHandlers(task)}>
+            {renderRow(task)}
+          </div>
         ))}
       </div>
     </TaskContextMenu>
