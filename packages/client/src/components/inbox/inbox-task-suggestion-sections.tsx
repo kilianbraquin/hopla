@@ -7,7 +7,7 @@ import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
-import { isFocusBehindDialog, isFocusLost } from "@/lib/dialog-focus";
+import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
@@ -107,7 +107,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   // the same time.
   const joinedUrls = urls.join();
   useEffect(() => {
-    if (isFocusLost() || isFocusBehindDialog()) {
+    if (isFocusLostOrBehindDialog()) {
       unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
   }, [joinedUrls, unfoldedUrl]);

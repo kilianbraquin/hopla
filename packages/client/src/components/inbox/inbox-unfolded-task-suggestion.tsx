@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
+import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -82,9 +83,12 @@ export function UnfoldedTaskSuggestion({
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
 
-  // The whole row comes in sight, as its projects are what it is unfolded for.
+  // The whole row comes in sight, as its projects are what it is unfolded for, unless the focus is
+  // still somewhere: the list then changed by itself, and scrolling could hide what has the focus.
   useEffect(() => {
-    rowRef.current?.scrollIntoView({ block: "nearest" });
+    if (isFocusLostOrBehindDialog()) {
+      rowRef.current?.scrollIntoView({ block: "nearest" });
+    }
   }, []);
 
   function createInProject(projectId?: number) {
