@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isRefusal, type JiraCredentials, requestJira, sendToJira } from "./requests.ts";
 
 const NOT_FOUND = 404;
-const ISSUE_FIELDS = ["summary", "issuetype", "status", "priority"];
+const ISSUE_FIELDS = ["summary", "status", "priority"];
 
 export const statusAnswerSchema = z.object({
   name: z.string(),
@@ -12,7 +12,6 @@ export const statusAnswerSchema = z.object({
 const issueAnswerSchema = z.object({
   fields: z.object({
     summary: z.string(),
-    issuetype: z.object({ name: z.string() }),
     status: statusAnswerSchema,
     // A project whose priorities are turned off returns no priority.
     priority: z.object({ name: z.string() }).nullish(),
@@ -24,7 +23,6 @@ export type IssueStatus = { name: string; category: IssueStatusCategory };
 
 /** @internal */
 export type JiraIssue = {
-  type: string;
   summary: string;
   status: IssueStatus;
   priority: string | null;
@@ -67,7 +65,6 @@ export async function readIssue(
   return {
     status: "found",
     issue: {
-      type: fields.issuetype.name,
       summary: fields.summary,
       status: { name: fields.status.name, category: fields.status.statusCategory.key },
       priority: fields.priority?.name ?? null,

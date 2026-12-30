@@ -12,9 +12,9 @@ export function TaskSuggestionDetails({
 }) {
   return (
     <span className="block overflow-hidden text-xs leading-4 text-muted-foreground">
-      <span className="-ml-3 flex flex-wrap items-center">
-        <span className="pl-3 whitespace-nowrap text-foreground">{label}</span>
-        {isPending && <LinkSkeleton className="ml-3 h-3 w-32" />}
+      <span className="-ml-4 flex flex-wrap items-center">
+        <span className="pl-4 whitespace-nowrap text-foreground">{label}</span>
+        {isPending && <LinkSkeleton className="ml-4 h-3 w-32" />}
         {children}
       </span>
     </span>
@@ -25,7 +25,7 @@ export function TaskSuggestionDetails({
 // starts a line.
 export function TaskSuggestionDetail({ children }: { children: ReactNode }) {
   return (
-    <span className="relative inline-flex items-center gap-1 pl-3 whitespace-nowrap before:absolute before:left-1 before:content-['·']">
+    <span className="relative flex gap-1 pl-4 whitespace-nowrap before:absolute before:inset-y-0.5 before:left-2 before:w-px before:bg-foreground/20">
       {children}
     </span>
   );

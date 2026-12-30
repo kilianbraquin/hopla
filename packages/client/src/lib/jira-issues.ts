@@ -1,4 +1,3 @@
-import { IconCircle, IconCircleCheck, IconCircleDot, type TablerIcon } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchJiraIssue, type JiraIssue } from "@/lib/api";
 
@@ -9,13 +8,6 @@ export const JIRA_STATUS_CATEGORY_CLASS_NAMES: Record<JiraIssue["status"]["categ
   undefined: "text-muted-foreground",
   indeterminate: "text-jira-in-progress",
   done: "text-status-done",
-};
-
-export const JIRA_STATUS_CATEGORY_ICONS: Record<JiraIssue["status"]["category"], TablerIcon> = {
-  new: IconCircle,
-  undefined: IconCircle,
-  indeterminate: IconCircleDot,
-  done: IconCircleCheck,
 };
 
 export function useJiraIssue(site: string, key: string) {

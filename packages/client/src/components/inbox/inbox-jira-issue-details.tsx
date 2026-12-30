@@ -1,27 +1,8 @@
-import { cn } from "cn";
 import {
   TaskSuggestionDetail,
   TaskSuggestionDetails,
 } from "@/components/inbox/inbox-task-suggestion-details";
-import type { JiraIssue } from "@/lib/api";
-import {
-  JIRA_STATUS_CATEGORY_CLASS_NAMES,
-  JIRA_STATUS_CATEGORY_ICONS,
-  useJiraIssue,
-} from "@/lib/jira-issues";
-
-function JiraIssueStatus({ status }: { status: JiraIssue["status"] }) {
-  const Icon = JIRA_STATUS_CATEGORY_ICONS[status.category];
-  return (
-    <TaskSuggestionDetail>
-      <Icon
-        className={cn("size-3.5", JIRA_STATUS_CATEGORY_CLASS_NAMES[status.category])}
-        aria-hidden
-      />
-      {status.name}
-    </TaskSuggestionDetail>
-  );
-}
+import { useJiraIssue } from "@/lib/jira-issues";
 
 export function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: string }) {
   const { data: issue, isFetched } = useJiraIssue(new URL(url).hostname, issueKey);
@@ -29,9 +10,8 @@ export function JiraIssueDetails({ url, issueKey }: { url: string; issueKey: str
     <TaskSuggestionDetails label={issueKey} isPending={!isFetched}>
       {issue !== undefined && issue !== null && (
         <>
+          <TaskSuggestionDetail>{issue.status.name}</TaskSuggestionDetail>
           {issue.priority !== null && <TaskSuggestionDetail>{issue.priority}</TaskSuggestionDetail>}
-          <JiraIssueStatus status={issue.status} />
-          <TaskSuggestionDetail>{issue.type}</TaskSuggestionDetail>
         </>
       )}
     </TaskSuggestionDetails>
