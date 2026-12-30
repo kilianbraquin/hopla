@@ -1,13 +1,13 @@
 import type { Settings } from "@/lib/api";
+import { IntegrationSwitchRow } from "@/components/settings/settings-integration";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
+import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { toggleValue } from "@/lib/toggle-value";
 import { m } from "@/paraglide/messages.js";
 
 type EnabledSignalKinds = Settings["enabledSignalKinds"];
-type SignalIntegrationId = keyof EnabledSignalKinds;
-type SignalKind = EnabledSignalKinds[SignalIntegrationId][number];
+type SignalKind = EnabledSignalKinds[SynchronizedIntegrationId][number];
 
 const SIGNAL_KIND_LABELS: Record<SignalKind, string> = {
   status: m.integration_signal_status(),
@@ -21,14 +21,19 @@ const SIGNAL_KINDS_BY_INTEGRATION_ID: EnabledSignalKinds = {
   github: ["status", "comments", "checks"],
 };
 
-function SignalSwitches({
+const SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK: SignalKind[] = ["status", "checks"];
+
+export function SignalKindsSection({
   integrationId,
-  enabledSignalKinds,
 }: {
-  integrationId: SignalIntegrationId;
-  enabledSignalKinds: EnabledSignalKinds;
+  integrationId: SynchronizedIntegrationId;
 }) {
+  const enabledSignalKinds = useSettings()?.enabledSignalKinds;
   const updateSettings = useUpdateSettings();
+
+  if (enabledSignalKinds === undefined) {
+    return null;
+  }
   const enabledKinds: SignalKind[] = enabledSignalKinds[integrationId];
 
   return (
@@ -37,11 +42,19 @@ function SignalSwitches({
       description={m.integration_signals_description()}
     >
       <SettingsSurface>
-        {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => (
-          <label key={kind} className="flex items-center justify-between gap-2 px-4 py-3">
-            {SIGNAL_KIND_LABELS[kind]}
-            <Switch
-              checked={enabledKinds.includes(kind)}
+        {SIGNAL_KINDS_BY_INTEGRATION_ID[integrationId].map((kind) => {
+          const isKindEnabled = enabledKinds.includes(kind);
+          return (
+            <IntegrationSwitchRow
+              key={kind}
+              integrationId={integrationId}
+              label={SIGNAL_KIND_LABELS[kind]}
+              detail={
+                !isKindEnabled && SIGNAL_KINDS_ALWAYS_SHOWN_ON_LINK.includes(kind)
+                  ? m.integration_signal_always_shown_on_link()
+                  : undefined
+              }
+              checked={isKindEnabled}
               onCheckedChange={() =>
                 updateSettings.mutate({
                   enabledSignalKinds: {
@@ -51,17 +64,9 @@ function SignalSwitches({
                 })
               }
             />
-          </label>
-        ))}
+          );
+        })}
       </SettingsSurface>
     </SettingsSection>
-  );
-}
-
-export function SignalKindsSection({ integrationId }: { integrationId: SignalIntegrationId }) {
-  const enabledSignalKinds = useSettings()?.enabledSignalKinds;
-
-  return enabledSignalKinds === undefined ? null : (
-    <SignalSwitches integrationId={integrationId} enabledSignalKinds={enabledSignalKinds} />
   );
 }

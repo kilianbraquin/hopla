@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { InboxSections } from "@/components/settings/settings-inbox";
 import {
   ConnectionDot,
   ConnectionFailureMessage,
@@ -6,7 +7,6 @@ import {
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
-import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import GithubIcon from "@/icons/brands/github.svg?react";
@@ -106,9 +106,13 @@ function GithubOptions() {
       <ConnectionSection>
         <GithubConnectionOption />
       </ConnectionSection>
-      <SignalKindsSection integrationId="github" />
+      <InboxSections integrationId="github" />
     </>
   );
+}
+
+function GithubOptionsWhileDisabled() {
+  return <InboxSections integrationId="github" />;
 }
 
 export const GITHUB_INTEGRATION: SettingsIntegration = {
@@ -118,4 +122,5 @@ export const GITHUB_INTEGRATION: SettingsIntegration = {
   icon: GithubIcon,
   State: GithubState,
   Options: GithubOptions,
+  OptionsWhileDisabled: GithubOptionsWhileDisabled,
 };

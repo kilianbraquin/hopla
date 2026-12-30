@@ -1,9 +1,11 @@
 import { IconCloudOff } from "@tabler/icons-react";
 import { cn } from "cn";
-import type { ComponentType, ReactNode, SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps, useId } from "react";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import type { IntegrationId } from "@/lib/api";
+import { useIsIntegrationEnabled } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 
 export type SettingsIntegration = {
@@ -14,6 +16,7 @@ export type SettingsIntegration = {
   iconClassName?: string;
   State?: ComponentType;
   Options: ComponentType;
+  OptionsWhileDisabled?: ComponentType;
 };
 
 export function ConnectionDot({ isConnected }: { isConnected: boolean }) {
@@ -35,6 +38,50 @@ export function ConnectionSection({ children }: { children: ReactNode }) {
         <div className="flex min-h-13 items-center gap-2.5 px-4 py-2.5">{children}</div>
       </SettingsSurface>
     </SettingsSection>
+  );
+}
+
+// Without its switch while the integration is disabled, the row tells what enabling it brings.
+export function IntegrationSwitchRow({
+  integrationId,
+  label,
+  detail,
+  checked,
+  onCheckedChange,
+}: {
+  integrationId: IntegrationId;
+  label: string;
+  detail?: string;
+  checked: boolean;
+  onCheckedChange: () => void;
+}) {
+  const isIntegrationEnabled = useIsIntegrationEnabled(integrationId);
+  const labelId = useId();
+  const detailId = useId();
+
+  if (!isIntegrationEnabled) {
+    return <p className="px-4 py-3">{label}</p>;
+  }
+  return (
+    <label className="flex items-start justify-between gap-3 px-4 py-3">
+      <span className="min-w-0 flex-1">
+        <span id={labelId} className="block">
+          {label}
+        </span>
+        {detail !== undefined && (
+          <span id={detailId} className="mt-1 block text-xs text-muted-foreground">
+            {detail}
+          </span>
+        )}
+      </span>
+      <Switch
+        className="mt-px"
+        aria-labelledby={labelId}
+        aria-describedby={detail === undefined ? undefined : detailId}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+      />
+    </label>
   );
 }
 
