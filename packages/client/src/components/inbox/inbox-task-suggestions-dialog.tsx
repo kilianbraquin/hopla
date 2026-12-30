@@ -1,9 +1,9 @@
 import { IconInbox } from "@tabler/icons-react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
-import { EmptyList } from "@/components/empty-list";
 import { InboxFailures } from "@/components/inbox/inbox-failures";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
+import { StatusIcon } from "@/components/status-icon";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
@@ -15,8 +15,18 @@ import {
   withoutOpenTaskSuggestions,
 } from "@/lib/inbox-task-suggestions";
 import { findSelectedTaskId } from "@/lib/selected-task";
+import { areAllSynchronized } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
+
+function AllSuggestionsHandled() {
+  return (
+    <p className="flex flex-col items-center gap-3 py-8 text-sm font-medium [&>svg]:size-8">
+      <StatusIcon status="DONE" />
+      {m.inbox_all_handled()}
+    </p>
+  );
+}
 
 function OpenTaskSuggestionsDialog() {
   const [, setSearchParams] = useSearchParams();
@@ -24,6 +34,9 @@ function OpenTaskSuggestionsDialog() {
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
+  const synchronization = inbox?.synchronization ?? null;
+  const areAllSuggestionsHandled =
+    sections.length === 0 && areAllSynchronized(synchronization, enabledIntegrationIds);
 
   return (
     <Dialog
@@ -49,7 +62,7 @@ function OpenTaskSuggestionsDialog() {
           </DialogTitle>
           <div className="-mr-2 flex items-center gap-2 @md:-mr-3">
             <SynchronizationButton
-              synchronization={inbox?.synchronization ?? null}
+              synchronization={synchronization}
               integrationIds={enabledIntegrationIds}
             />
             <DialogCloseButton />
@@ -58,9 +71,7 @@ function OpenTaskSuggestionsDialog() {
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 @md:px-6">
           <InboxFailures />
           {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
-          {inbox !== undefined && sections.length === 0 && (
-            <EmptyList icon={<IconInbox aria-hidden />} title={m.inbox_empty()} />
-          )}
+          {areAllSuggestionsHandled && <AllSuggestionsHandled />}
         </div>
       </DialogContent>
     </Dialog>

@@ -324,6 +324,6 @@
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_integration_check": "Check the connection",
-  "inbox_empty": "No suggested tasks",
+  "inbox_all_handled": "All caught up",
   "inbox_load_failed": "Couldn't load the suggested tasks"
 }
