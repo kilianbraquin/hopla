@@ -72,7 +72,7 @@ export function SettingsSwitchRow({
 }) {
   const descriptionId = useId();
   return (
-    <label className="flex items-start justify-between gap-3 px-4 py-3">
+    <label className="flex items-start gap-3 px-4 py-3">
       <span className="min-w-0 flex-1">
         <span className="block">{label}</span>
         {description !== undefined && (
