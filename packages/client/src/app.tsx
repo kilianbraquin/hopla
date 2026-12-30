@@ -37,7 +37,7 @@ const BACKEND_NETWORK_MODE = "always";
 onlineManager.setOnline(navigator.onLine);
 
 // TanStack Query tells its changes in a timeout by default, which lets the browser paint before it: a
-// field that drops its draft once saved would show its old value until then.
+// field that drops its draft when it starts to save it would show its old value until then.
 notifyManager.setScheduler(queueMicrotask);
 
 const queryClient = new QueryClient({
