@@ -1,7 +1,6 @@
 import { IconInbox } from "@tabler/icons-react";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
-import { InboxFailures } from "@/components/inbox/inbox-failures";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { StatusIcon } from "@/components/status-icon";
 import { SynchronizationButton } from "@/components/synchronization-button";
@@ -28,6 +27,14 @@ function AllSuggestionsHandled() {
   );
 }
 
+function NoTaskSuggestion() {
+  return (
+    <p className="py-8 text-center text-sm text-muted-foreground">
+      {m.inbox_task_suggestions_none()}
+    </p>
+  );
+}
+
 function OpenTaskSuggestionsDialog() {
   const [, setSearchParams] = useSearchParams();
   const inbox = useInbox();
@@ -35,8 +42,8 @@ function OpenTaskSuggestionsDialog() {
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
-  const areAllSuggestionsHandled =
-    sections.length === 0 && areAllSynchronized(synchronization, enabledIntegrationIds);
+  // An integration that could not be read can hold suggestions: not all of them are handled.
+  const areAllIntegrationsSynchronized = areAllSynchronized(synchronization, enabledIntegrationIds);
 
   return (
     <Dialog
@@ -68,10 +75,11 @@ function OpenTaskSuggestionsDialog() {
             <DialogCloseButton />
           </div>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 @md:px-6">
-          <InboxFailures />
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 @md:px-6">
           {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
-          {areAllSuggestionsHandled && <AllSuggestionsHandled />}
+          {sections.length === 0 &&
+            synchronization !== null &&
+            (areAllIntegrationsSynchronized ? <AllSuggestionsHandled /> : <NoTaskSuggestion />)}
         </div>
       </DialogContent>
     </Dialog>

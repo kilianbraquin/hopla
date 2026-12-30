@@ -296,16 +296,7 @@
   "signal_jira_comment_in_sentence": "commenté",
   "inbox_mark_seen_failed": "Impossible de marquer la tâche comme lue",
   "inbox_task_suggestions": "Tâches suggérées",
-  "inbox_task_suggestion_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} tâche suggérée",
-        "countPlural=*": "{count} tâches suggérées"
-      }
-    }
-  ],
+  "inbox_task_suggestions_short": "Suggestions",
   "inbox_create_in": "Créer dans",
   "inbox_create_in_other_project": "Autres projets",
   "inbox_task_created": "Tâche créée",
@@ -324,7 +315,7 @@
   "synchronization_check_connection": "Vérifiez la connexion dans les réglages",
   "synchronization_unreachable": "Impossible de joindre {name}",
   "integrations_synchronize_failed": "Impossible d'actualiser",
-  "inbox_integration_check": "Vérifier la connexion",
+  "inbox_task_suggestions_none": "Aucune tâche suggérée",
   "inbox_all_handled": "Tout est traité",
   "inbox_load_failed": "Impossible de charger les tâches suggérées"
 }

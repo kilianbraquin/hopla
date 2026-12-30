@@ -296,16 +296,7 @@
   "signal_jira_comment_in_sentence": "commented",
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
   "inbox_task_suggestions": "Suggested tasks",
-  "inbox_task_suggestion_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} suggested task",
-        "countPlural=*": "{count} suggested tasks"
-      }
-    }
-  ],
+  "inbox_task_suggestions_short": "Suggestions",
   "inbox_create_in": "Create in",
   "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",
@@ -324,7 +315,7 @@
   "synchronization_check_connection": "Check the connection in the settings",
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
-  "inbox_integration_check": "Check the connection",
+  "inbox_task_suggestions_none": "No suggested tasks",
   "inbox_all_handled": "All caught up",
   "inbox_load_failed": "Couldn't load the suggested tasks"
 }
