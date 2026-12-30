@@ -1,4 +1,9 @@
-import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  notifyManager,
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { DismissableLayer } from "radix-ui/internal";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "@/components/layout/app-layout";
@@ -30,6 +35,10 @@ const BACKEND_NETWORK_MODE = "always";
 // TanStack Query takes a page loaded without a network for an online one, and would not read again
 // once the network is back.
 onlineManager.setOnline(navigator.onLine);
+
+// TanStack Query tells its changes in a timeout by default, which lets the browser paint before it: a
+// field that drops its draft when it starts to save it would show its old value until then.
+notifyManager.setScheduler(queueMicrotask);
 
 const queryClient = new QueryClient({
   defaultOptions: {
