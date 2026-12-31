@@ -2,6 +2,7 @@ import { IconAlertTriangle, IconCloudOff } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type MouseEvent, useState } from "react";
 import { Link } from "react-router";
+import { FailureList } from "@/components/failure-list";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useHasInboxLoadFailed, useInbox } from "@/lib/inbox";
@@ -9,18 +10,6 @@ import { integrationSettingsUrl } from "@/lib/settings-page";
 import { listSynchronizationFailures } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
-
-function FailuresTooltipContent({ labels }: { labels: string[] }) {
-  return (
-    <TooltipContent>
-      <ul>
-        {labels.map((label) => (
-          <li key={label}>{label}</li>
-        ))}
-      </ul>
-    </TooltipContent>
-  );
-}
 
 function FailuresSettingsLink({ labels, settingsUrl }: { labels: string[]; settingsUrl: string }) {
   return (
@@ -37,7 +26,9 @@ function FailuresSettingsLink({ labels, settingsUrl }: { labels: string[]; setti
           </Link>
         </Button>
       </TooltipTrigger>
-      <FailuresTooltipContent labels={labels} />
+      <TooltipContent>
+        <FailureList labels={labels} />
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -74,7 +65,9 @@ function FailuresIcon({
           <Icon aria-hidden />
         </span>
       </TooltipTrigger>
-      <FailuresTooltipContent labels={labels} />
+      <TooltipContent>
+        <FailureList labels={labels} />
+      </TooltipContent>
     </Tooltip>
   );
 }

@@ -1,5 +1,6 @@
 import { IconRefresh } from "@tabler/icons-react";
 import { cn } from "cn";
+import { FailureList } from "@/components/failure-list";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Synchronization } from "@/lib/api";
@@ -26,13 +27,7 @@ function SynchronizationTooltip({
   if (failures.length === 0) {
     return m.synchronization_refresh({ elapsed: formatElapsedTimeAgo(synchronization.finishedAt) });
   }
-  return (
-    <ul>
-      {failures.map(({ integrationId, label }) => (
-        <li key={integrationId}>{label}</li>
-      ))}
-    </ul>
-  );
+  return <FailureList labels={failures.map(({ label }) => label)} />;
 }
 
 export function SynchronizationButton({
