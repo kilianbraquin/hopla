@@ -1,6 +1,5 @@
 import { IconPlus } from "@tabler/icons-react";
 import { type ComponentProps, type ReactNode, useRef } from "react";
-import { LabelledProjectIcon } from "@/components/project-icon";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
@@ -120,12 +119,7 @@ export function TaskPicker({
                 optionValue={nameOption(String(candidate.id))}
                 icon={<LabelledStatusIcon status={candidate.status} />}
                 title={candidate.title}
-                end={
-                  <>
-                    <TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />
-                    <LabelledProjectIcon project={candidate.project} />
-                  </>
-                }
+                end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
                 onSelect={() => {
                   onPick(candidate.id);
                   startNextPick();

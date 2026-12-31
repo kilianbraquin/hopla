@@ -1,9 +1,7 @@
 import { cn } from "cn";
-import { LabelledIcon } from "@/components/labelled-icon";
 import NoProjectSvg from "@/icons/project-none.svg?react";
 import ProjectSvg from "@/icons/project.svg?react";
-import type { ProjectColor, TaskSummary } from "@/lib/api";
-import { m } from "@/paraglide/messages.js";
+import type { ProjectColor } from "@/lib/api";
 
 // Every hue of Tailwind but red, which is the color of what is destructive.
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
@@ -35,13 +33,5 @@ export function ProjectIcon({ project }: { project: { color: ProjectColor } | nu
       aria-hidden
       className={cn(PROJECT_COLOR_CLASS_NAMES[project.color], "*:text-inherit!")}
     />
-  );
-}
-
-export function LabelledProjectIcon({ project }: Pick<TaskSummary, "project">) {
-  return (
-    <LabelledIcon label={project?.name ?? m.no_project()}>
-      <ProjectIcon project={project} />
-    </LabelledIcon>
   );
 }
