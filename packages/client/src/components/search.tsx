@@ -42,7 +42,7 @@ import { m } from "@/paraglide/messages.js";
 
 export const SEARCH_HOTKEY: HotkeyChord = "Mod+K";
 const LISTED_TASK_COUNT = 20;
-const FIRST_TASK_OPTION_ID = "first-task";
+const FIRST_PLACE_OPTION_ID = "first-place";
 
 type SearchablePage = { path: string; title: string; icon: ReactNode };
 type SearchablePageGroup = { heading: string; pages: SearchablePage[] };
@@ -225,7 +225,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
               // The key follows the name: cmdk would keep looking for the old name of a selected task that becomes the first, and
               // select nothing. A new key unmounts its option, after which cmdk selects the first one, which is that task.
               const optionId =
-                namedTaskId !== null && index === 0 ? FIRST_TASK_OPTION_ID : String(task.id);
+                namedTaskId !== null && index === 0 ? FIRST_PLACE_OPTION_ID : String(task.id);
               return (
                 <SearchItem
                   key={optionId}
