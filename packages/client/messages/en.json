@@ -224,6 +224,8 @@
   "settings_language_french": "Français",
   "settings_version": "Version",
   "settings_version_available": "{version} available",
+  "settings_changelog": "Changelog",
+  "settings_changelog_load_failed": "Couldn't load the changelog",
   "settings_version_load_failed": "Couldn't load the version",
   "settings_sorting": "Task sorting",
   "settings_sorting_description": "How tasks are sorted on each page",

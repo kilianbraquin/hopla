@@ -20,6 +20,7 @@ type ClaudeCodeSessionInfo = InferResponseType<
 type MachineRepositories = InferResponseType<typeof client.repositories.$get, 200>;
 type Version = InferResponseType<typeof client.version.$get, 200>;
 type LatestVersion = InferResponseType<typeof client.version.latest.$get, 200>;
+type Releases = InferResponseType<typeof client.releases.$get, 200>;
 
 export type JiraConnection = NonNullable<
   InferResponseType<typeof client.integrations.jira.connection.$get, 200>
@@ -333,6 +334,15 @@ export async function fetchLatestVersion(): Promise<LatestVersion> {
     throw new UnreachableError("The latest version is out of reach");
   }
   assertStatus(response, 200, "Reading the latest version");
+  return response.json();
+}
+
+export async function fetchReleases(): Promise<Releases> {
+  const response = await client.releases.$get();
+  if (response.status === BAD_GATEWAY) {
+    throw new UnreachableError("The releases are out of reach");
+  }
+  assertStatus(response, 200, "Reading the releases");
   return response.json();
 }
 
