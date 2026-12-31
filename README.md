@@ -107,7 +107,7 @@ The API token of the Jira integration is kept in the login keychain of macOS (an
 
 ## Update
 
-The General tab of the settings tells when a newer release of Hopla is published, with the command that installs it:
+The General tab of the settings tells when a newer release of Hopla is published, with its changelog and the command that installs it:
 
 ```sh
 brew update && brew upgrade hopla && brew services restart hopla

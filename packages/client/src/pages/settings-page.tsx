@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import { PageColumn } from "@/components/layout/page";
 import { PageHeader, PageTitle } from "@/components/layout/page-header";
@@ -7,6 +8,7 @@ import { TaskSortingSetting } from "@/components/settings/settings-task-sorting"
 import { VersionInformation } from "@/components/settings/settings-version";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { SETTINGS_PAGE, SETTINGS_TABS } from "@/lib/settings-page";
+import { useVersions } from "@/lib/version";
 import { m } from "@/paraglide/messages.js";
 
 export function SettingsPage() {
@@ -36,13 +38,35 @@ export function SettingsPage() {
   );
 }
 
+// GitHub can take up to ten seconds to tell that it is out of reach.
+const LONGEST_WAIT_IN_MILLISECONDS = 1000;
+
+function useIsLongestWaitOver(): boolean {
+  const [isLongestWaitOver, setIsLongestWaitOver] = useState(false);
+
+  useEffect(() => {
+    const wait = setTimeout(() => setIsLongestWaitOver(true), LONGEST_WAIT_IN_MILLISECONDS);
+    return () => clearTimeout(wait);
+  }, []);
+
+  return isLongestWaitOver;
+}
+
 export function GeneralSettings() {
+  const versions = useVersions();
+  const isLongestWaitOver = useIsLongestWaitOver();
+
+  // The version stands first and takes more room for an update: shown before it is known, it would
+  // push the other settings down.
+  if (versions.isFirstReadPending && !isLongestWaitOver) {
+    return null;
+  }
   return (
     <div className="flex flex-col gap-7">
+      <VersionInformation versions={versions} />
       <SettingsSection title={m.settings_application()}>
         <SettingsSurface>
           <LanguageSetting />
-          <VersionInformation />
         </SettingsSurface>
       </SettingsSection>
       <TaskSortingSetting />
