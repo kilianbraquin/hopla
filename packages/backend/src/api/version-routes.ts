@@ -1,10 +1,10 @@
 import { Hono } from "hono";
-import { createLatestVersionReader, type LatestVersionReader } from "../releases/latest-version.ts";
+import { createReleasesReader, type ReleasesReader } from "../releases/releases.ts";
 import { HOPLA_VERSION, IS_INSTALLED_WITH_HOMEBREW, isNewerVersion } from "../version.ts";
 
 export function createVersionRoutes(
   isInstalledWithHomebrew = IS_INSTALLED_WITH_HOMEBREW,
-  readLatestVersion: LatestVersionReader = createLatestVersionReader(),
+  readReleases: ReleasesReader = createReleasesReader(),
 ) {
   return new Hono()
     .get("/version", (context) =>
@@ -17,11 +17,18 @@ export function createVersionRoutes(
           409,
         );
       }
-      const reading = await readLatestVersion();
+      const reading = await readReleases();
       if (reading.status !== "found") {
         return context.json({ status: reading.status }, 502);
       }
-      const { version } = reading;
+      const [{ version }] = reading.releases;
       return context.json({ version, isNewer: isNewerVersion(version, HOPLA_VERSION) }, 200);
+    })
+    .get("/releases", async (context) => {
+      const reading = await readReleases();
+      if (reading.status !== "found") {
+        return context.json({ status: reading.status }, 502);
+      }
+      return context.json(reading.releases, 200);
     });
 }

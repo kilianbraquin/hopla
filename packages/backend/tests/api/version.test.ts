@@ -1,22 +1,26 @@
 import { beforeEach, expect, test } from "vitest";
 import rootPackage from "../../../../package.json" with { type: "json" };
 import { createVersionRoutes } from "../../src/api/version-routes.ts";
-import type { LatestVersionReading } from "../../src/releases/latest-version.ts";
+import type { ReleasesReading } from "../../src/releases/releases.ts";
 import { openApiWithSampleTasks } from "./sample-api.ts";
 
-let latestVersionReading: LatestVersionReading;
+let releasesReading: ReleasesReading;
 let readCount: number;
+
+function foundRelease(version: string): ReleasesReading {
+  return { status: "found", releases: [{ version, description: "" }] };
+}
 
 async function getVersionResponse(path: string, isInstalledWithHomebrew = true) {
   const routes = createVersionRoutes(isInstalledWithHomebrew, async () => {
     readCount += 1;
-    return latestVersionReading;
+    return releasesReading;
   });
   return routes.request(path);
 }
 
 beforeEach(() => {
-  latestVersionReading = { status: "found", version: rootPackage.version };
+  releasesReading = foundRelease(rootPackage.version);
   readCount = 0;
 });
 
@@ -31,7 +35,7 @@ test("GET /version answers the version of the root package and whether Homebrew 
 });
 
 test("GET /version/latest answers a latest release newer than the running version", async () => {
-  latestVersionReading = { status: "found", version: "99.0.0" };
+  releasesReading = foundRelease("99.0.0");
 
   const response = await getVersionResponse("/version/latest");
 
@@ -47,7 +51,7 @@ test("GET /version/latest answers a latest release that is the running version",
 });
 
 test("GET /version/latest answers 502 while GitHub cannot be reached", async () => {
-  latestVersionReading = { status: "unreachable" };
+  releasesReading = { status: "unreachable" };
 
   const response = await getVersionResponse("/version/latest");
 
@@ -63,6 +67,30 @@ test("GET /version/latest answers 409 for an installation not made with Homebrew
     error: "Only an installation of Hopla made with Homebrew asks for its latest release",
   });
   expect(readCount).toBe(0);
+});
+
+test("GET /releases answers the releases with their description, to an installation not made with Homebrew too", async () => {
+  releasesReading = {
+    status: "found",
+    releases: [
+      { version: "1.8.0", description: "### Features" },
+      { version: "1.7.0", description: "### Bug Fixes" },
+    ],
+  };
+
+  const response = await getVersionResponse("/releases", false);
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(releasesReading.releases);
+});
+
+test("GET /releases answers 502 while GitHub cannot be reached", async () => {
+  releasesReading = { status: "unreachable" };
+
+  const response = await getVersionResponse("/releases");
+
+  expect(response.status).toBe(502);
+  expect(await response.json()).toEqual({ status: "unreachable" });
 });
 
 test("the application serves the version and refuses the latest version to a checkout", async () => {
