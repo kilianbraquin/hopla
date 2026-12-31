@@ -62,6 +62,7 @@ function WorkingDirectoryItem({
             WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
           )}
           title={workingDirectory}
+          aria-roledescription={m.sortable_button_role()}
         >
           <IconFolder aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden">
