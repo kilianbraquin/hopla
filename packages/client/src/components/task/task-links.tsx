@@ -1,4 +1,4 @@
-import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +6,7 @@ import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
-import { Button } from "@/components/ui/button";
+import { TaskSectionAddButton } from "@/components/task/task-section-add-button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -19,7 +19,6 @@ import {
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { sortLinks } from "@/lib/links";
-import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 
@@ -118,25 +117,6 @@ function LinkItem({
   );
 }
 
-function AddLinkButton({ hasTooltip, onClick }: { hasTooltip: boolean; onClick: () => void }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={m.link_add()}
-          className="-mr-1.5 ml-auto opacity-0 group-hover/links:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-60"
-          onClick={onClick}
-        >
-          <IconPlus className="size-4" aria-hidden />
-        </Button>
-      </TooltipTrigger>
-      {hasTooltip && <TooltipContent>{m.link_add()}</TooltipContent>}
-    </Tooltip>
-  );
-}
-
 export function TaskLinks({
   task,
   isAdding,
@@ -201,10 +181,17 @@ export function TaskLinks({
     return null;
   }
   return (
-    <section aria-labelledby={headingId} className="group/links border-t pt-2">
+    <section aria-labelledby={headingId} className="group/section border-t pt-2">
       <div className="flex h-8 items-center px-4 text-sm text-muted-foreground">
         <h2 id={headingId}>{m.label_links()}</h2>
-        {!isAdding && <AddLinkButton hasTooltip={hasTooltip} onClick={onStartAdding} />}
+        {!isAdding && (
+          <TaskSectionAddButton
+            label={m.link_add()}
+            hasTooltip={hasTooltip}
+            className="-mr-1.5 ml-auto"
+            onClick={onStartAdding}
+          />
+        )}
       </div>
       <ul className="pb-1">
         {isAdding && (
