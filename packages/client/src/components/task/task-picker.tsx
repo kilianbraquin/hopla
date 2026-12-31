@@ -206,7 +206,13 @@ export function TaskPickerPopover(props: Omit<ComponentProps<typeof Popover>, "m
 export function TaskPickerPopoverContent(
   props: Omit<ComponentProps<typeof PopoverContent>, "className">,
 ) {
-  return <PopoverContent {...props} className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0" />;
+  return (
+    <PopoverContent
+      collisionPadding={16}
+      {...props}
+      className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0"
+    />
+  );
 }
 
 export function TaskPickerDialog({

@@ -23,7 +23,7 @@ export function TaskSectionAddButton({
           size="icon-xs"
           aria-label={label}
           className={cn(
-            "opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-60",
+            "text-muted-foreground opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-60",
             className,
           )}
         >
