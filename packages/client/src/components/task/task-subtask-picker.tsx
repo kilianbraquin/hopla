@@ -6,7 +6,7 @@ import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { canHaveParentTask } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
-type TaskProps = { task: Pick<TaskSummary, "id"> };
+type TaskProps = { task: Pick<TaskSummary, "id" | "project"> };
 
 export function TaskSubtaskPicker({ task }: TaskProps) {
   const queryClient = useQueryClient();
