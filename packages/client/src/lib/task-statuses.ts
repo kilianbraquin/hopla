@@ -13,6 +13,10 @@ export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satis
 
 export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];
 
+export function getTaskTitleClassName(status: TaskStatus): string | undefined {
+  return status === "CANCELED" ? "text-muted-foreground line-through" : undefined;
+}
+
 function isTaskStatus(value: string): value is TaskStatus {
   return value in STATUS_LABELS;
 }
