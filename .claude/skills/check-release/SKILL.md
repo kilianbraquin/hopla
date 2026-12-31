@@ -92,7 +92,7 @@ Answer in the language of the conversation, in this order:
 4. What was checked, in a few lines.
 5. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
 6. What was not tried or not confirmed, and why. A step that was skipped is named here, never left out.
-7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. When the notes have nothing to list, there is none: tell that nothing is to publish, and ask nothing.
+7. What is left to do to publish, as Release in `CONTRIBUTING.md` tells. When nothing stops the release, end by asking whether to merge its pull request. When the notes have nothing to list, there is none: tell that nothing is to publish, and ask nothing.
 
 ## Merging
 

@@ -86,4 +86,4 @@ Check that a downloaded archive was built by the CI of this repository, which at
 gh attestation verify hopla-<version>.tar.gz --repo kilianbraquin/hopla --signer-workflow kilianbraquin/hopla/.github/workflows/ci.yml --source-ref refs/heads/main
 ```
 
-Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it: update its `url` and its `sha256`, the digest that the release gives for the archive.
+Homebrew installs a release once the formula of [kilianbraquin/homebrew-tap](https://github.com/kilianbraquin/homebrew-tap) names it, which nothing does on its own: once the `archive` job of the release has run, update its `url` and its `sha256`, the digest that the release gives for the archive.
