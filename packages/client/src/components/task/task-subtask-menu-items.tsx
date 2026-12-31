@@ -1,4 +1,4 @@
-import { IconCircleMinus, IconPlus, IconSubtask } from "@tabler/icons-react";
+import { IconCircleMinus, IconCornerLeftUp, IconSubtask } from "@tabler/icons-react";
 import type { ComponentType, ReactNode } from "react";
 import {
   getChooseParentTaskLabel,
@@ -24,13 +24,13 @@ export function TaskSubtaskMenuItems({
     <>
       {canHaveSubtasks(task) && (
         <MenuItem onSelect={onSubtaskAdd}>
-          <IconPlus aria-hidden />
+          <IconSubtask aria-hidden />
           {m.subtask_add()}
         </MenuItem>
       )}
       {canHaveParentTask(task) && (
         <MenuItem onSelect={onParentTaskChoose}>
-          <IconSubtask aria-hidden />
+          <IconCornerLeftUp aria-hidden />
           {getChooseParentTaskLabel(task)}
         </MenuItem>
       )}

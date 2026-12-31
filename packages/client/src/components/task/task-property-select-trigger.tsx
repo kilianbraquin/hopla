@@ -1,4 +1,3 @@
-import { IconChevronDown } from "@tabler/icons-react";
 import { cn } from "cn";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
@@ -31,7 +30,7 @@ export function TaskPropertySelectTrigger({
       {...props}
     >
       {children}
-      <TaskPropertyActionIcon Icon={IconChevronDown} />
+      <TaskPropertyActionIcon />
     </SelectPrimitive.Trigger>
   );
 }

@@ -1,4 +1,4 @@
-import { IconTrash } from "@tabler/icons-react";
+import { IconLink, IconTrash } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
@@ -19,13 +19,14 @@ import {
 } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";
 
-export function TaskActionsMenu({ task }: { task: TaskDetails }) {
+export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLinkAdd: () => void }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const deletion = useForegroundDialog();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   // Outlives the opening of the picker, which still shows its content while it closes.
   const [pickerKind, setPickerKind] = useState<"subtask" | "parentTask">("subtask");
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const isLinkFieldAwaitingMenuClose = useRef(false);
 
   function openPicker(kind: "subtask" | "parentTask") {
     setPickerKind(kind);
@@ -53,8 +54,23 @@ export function TaskActionsMenu({ task }: { task: TaskDetails }) {
             if (isPickerOpen) {
               event.preventDefault();
             }
+            // The menu keeps the focus until it is closed: the field of the link would lose it at
+            // once, which cancels the link.
+            if (isLinkFieldAwaitingMenuClose.current) {
+              isLinkFieldAwaitingMenuClose.current = false;
+              event.preventDefault();
+              onLinkAdd();
+            }
           }}
         >
+          <DropdownMenuItem
+            onSelect={() => {
+              isLinkFieldAwaitingMenuClose.current = true;
+            }}
+          >
+            <IconLink aria-hidden />
+            {m.link_add()}
+          </DropdownMenuItem>
           <TaskSubtaskMenuItems
             task={task}
             MenuItem={DropdownMenuItem}

@@ -1,19 +1,12 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { NoLinkIcon } from "@/components/task/task-link-icon";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
-import { TaskPropertyRow } from "@/components/task/task-property-row";
-import {
-  PROPERTY_TEXT_FIELD_CLASS_NAME,
-  PROPERTY_TRIGGER_CLASS_NAME,
-  TaskPropertyActionIcon,
-  TaskPropertyPlaceholder,
-} from "@/components/task/task-property-trigger";
+import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -26,6 +19,7 @@ import {
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { sortLinks } from "@/lib/links";
+import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 
@@ -45,13 +39,7 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
     onSettled: onStopAdding,
   });
   return (
-    <LinkUrlField
-      url=""
-      placeholder={m.link_add()}
-      className={PROPERTY_TEXT_FIELD_CLASS_NAME}
-      onSave={add.mutate}
-      onCancel={onStopAdding}
-    />
+    <LinkUrlField url="" placeholder={m.link_add()} onSave={add.mutate} onCancel={onStopAdding} />
   );
 }
 
@@ -105,7 +93,7 @@ function LinkItem({
       </Tooltip>
       {/* Beside the link, as a link cannot hold a button. It fades the end of a long title that goes
           under it, and lets the clicks around the button through to the link. */}
-      <span className="pointer-events-none absolute top-2 right-2.5 flex bg-linear-to-l from-muted from-70% to-transparent pl-8 opacity-0 *:pointer-events-auto group-hover/link:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-60">
+      <span className="pointer-events-none absolute top-1.5 right-2.5 flex bg-linear-to-l from-muted from-70% to-transparent pl-8 opacity-0 *:pointer-events-auto group-hover/link:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-60">
         <MoreActionsMenu
           buttonSize="icon-xs"
           align="end"
@@ -130,31 +118,37 @@ function LinkItem({
   );
 }
 
-function AddLinkTrigger({ hasLinks, onClick }: { hasLinks: boolean; onClick: () => void }) {
-  if (hasLinks) {
-    return (
-      <button type="button" className={PROPERTY_TRIGGER_CLASS_NAME} onClick={onClick}>
-        <TaskPropertyPlaceholder icon={<IconPlus className="size-4" aria-hidden />}>
-          {m.link_add()}
-        </TaskPropertyPlaceholder>
-      </button>
-    );
-  }
+function AddLinkButton({ hasTooltip, onClick }: { hasTooltip: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      aria-label={m.link_add_current({ links: m.no_link() })}
-      className={PROPERTY_TRIGGER_CLASS_NAME}
-      onClick={onClick}
-    >
-      <TaskPropertyPlaceholder icon={<NoLinkIcon />}>{m.no_link()}</TaskPropertyPlaceholder>
-      <TaskPropertyActionIcon Icon={IconPlus} />
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={m.link_add()}
+          className="-mr-1.5 ml-auto opacity-0 group-hover/links:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-60"
+          onClick={onClick}
+        >
+          <IconPlus className="size-4" aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      {hasTooltip && <TooltipContent>{m.link_add()}</TooltipContent>}
+    </Tooltip>
   );
 }
 
-export function TaskLinks({ task }: { task: TaskDetails }) {
-  const [isAdding, setIsAdding] = useState(false);
+export function TaskLinks({
+  task,
+  isAdding,
+  onStartAdding,
+  onStopAdding,
+}: {
+  task: TaskDetails;
+  isAdding: boolean;
+  onStartAdding: () => void;
+  onStopAdding: () => void;
+}) {
+  const headingId = useId();
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
   const update = useMutation({
@@ -202,32 +196,33 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
   }
 
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
-  const hasLinks = sortedLinks.length > 0;
 
+  if (sortedLinks.length === 0 && !isAdding) {
+    return null;
+  }
   return (
-    <>
-      <TaskPropertyRow label={m.label_links()}>
-        {isAdding ? (
-          <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />
-        ) : (
-          <AddLinkTrigger hasLinks={hasLinks} onClick={() => setIsAdding(true)} />
+    <section aria-labelledby={headingId} className="group/links border-t pt-2">
+      <div className="flex h-8 items-center px-4 text-sm text-muted-foreground">
+        <h2 id={headingId}>{m.label_links()}</h2>
+        {!isAdding && <AddLinkButton hasTooltip={hasTooltip} onClick={onStartAdding} />}
+      </div>
+      <ul className="pb-1">
+        {isAdding && (
+          <li>
+            <NewLink taskId={task.id} onStopAdding={onStopAdding} />
+          </li>
         )}
-      </TaskPropertyRow>
-      {hasLinks && (
-        // The last of the card, whose padding the bottom margin makes up for.
-        <ul aria-label={m.label_links()} className="mt-1 -mb-2 divide-y border-t">
-          {readLinks.map(({ url, renderRow }) => {
-            const observedStatus = task.linkStatuses.find(
-              (linkStatus) => linkStatus.url === url,
-            )?.status;
-            const observedChecks = task.linkChecks.find(
-              (linkChecks) => linkChecks.url === url,
-            )?.checks;
-            return renderLinkFieldOrItem(url, renderRow({ observedStatus, observedChecks }));
-          })}
-          {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
-        </ul>
-      )}
-    </>
+        {readLinks.map(({ url, renderRow }) => {
+          const observedStatus = task.linkStatuses.find(
+            (linkStatus) => linkStatus.url === url,
+          )?.status;
+          const observedChecks = task.linkChecks.find(
+            (linkChecks) => linkChecks.url === url,
+          )?.checks;
+          return renderLinkFieldOrItem(url, renderRow({ observedStatus, observedChecks }));
+        })}
+        {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
+      </ul>
+    </section>
   );
 }
