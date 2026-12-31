@@ -30,7 +30,9 @@ export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked:
             canHaveSubtasks(candidate),
         )
       }
-      rankWithoutQuery={(candidate) => rankCandidate(candidate, task)}
+      sortWithoutQuery={(candidates) =>
+        candidates.toSorted((a, b) => rankCandidate(a, task) - rankCandidate(b, task))
+      }
       onPick={(parentTaskId) => {
         changeParentTask.mutate(parentTaskId);
         onPicked();

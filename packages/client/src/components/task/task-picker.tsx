@@ -24,14 +24,13 @@ const LISTED_CANDIDATE_COUNT = 20;
 export function TaskPicker({
   placeholder,
   keepCandidates,
-  rankWithoutQuery,
+  sortWithoutQuery = (candidates) => candidates,
   onPick,
   onCreate,
 }: {
   placeholder: string;
   keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
-  // The lowest rank comes first.
-  rankWithoutQuery: (candidate: TaskSummary) => number;
+  sortWithoutQuery?: (candidates: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
@@ -55,9 +54,7 @@ export function TaskPicker({
       return namedCandidates;
     }
     if (trimmedQuery === "") {
-      return keepCandidates(activeTasks)
-        .toSorted((a, b) => rankWithoutQuery(a) - rankWithoutQuery(b))
-        .slice(0, LISTED_CANDIDATE_COUNT);
+      return sortWithoutQuery(keepCandidates(activeTasks)).slice(0, LISTED_CANDIDATE_COUNT);
     }
     const matchingCandidates = keepCandidates(
       searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId),
@@ -67,8 +64,8 @@ export function TaskPicker({
   const candidates = listCandidates();
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
-  // Enter picks the first option. A title such as "Write the tests" is found in other groups too, and
-  // picking it there would take a subtask out of its own: only its number tells that a task is wanted.
+  // Enter picks the first option. A typed title also finds the tasks that only share its words: a
+  // number alone tells that an existing task is wanted.
   const isCreationFirst = candidates[0]?.id !== namedTaskId;
   const creationItem = canCreate && (
     <SearchItem

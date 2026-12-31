@@ -8,11 +8,6 @@ import { m } from "@/paraglide/messages.js";
 
 type TaskProps = { task: Pick<TaskSummary, "id"> };
 
-// Picking the subtask of another task takes it out of that one, which is rarely what is wanted.
-function rankCandidate({ parentTask }: TaskSummary): number {
-  return parentTask === null ? 0 : 1;
-}
-
 export function TaskSubtaskPicker({ task }: TaskProps) {
   const queryClient = useQueryClient();
   const additionCallbacks = {
@@ -35,11 +30,10 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
         tasks.filter(
           (candidate) =>
             candidate.id !== task.id &&
-            candidate.parentTask?.id !== task.id &&
+            candidate.parentTask === null &&
             canHaveParentTask(candidate),
         )
       }
-      rankWithoutQuery={rankCandidate}
       onPick={attachSubtask.mutate}
       onCreate={createSubtask.mutate}
     />
