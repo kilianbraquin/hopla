@@ -104,6 +104,7 @@ function ViewTaskRows({
   view,
   tasks,
   taskGroups,
+  areSubtasksGrouped,
   error,
   emptyView,
   onRowsEndReached,
@@ -111,6 +112,7 @@ function ViewTaskRows({
   view: TaskListView;
   tasks: TaskSummary[] | undefined;
   taskGroups: TaskGroup[] | undefined;
+  areSubtasksGrouped: boolean | undefined;
   error: Error | null;
   emptyView: ReactNode;
   onRowsEndReached: (() => void) | undefined;
@@ -143,7 +145,7 @@ function ViewTaskRows({
       </>
     );
   }
-  return <TaskGroups taskGroups={taskGroups} />;
+  return <TaskGroups taskGroups={taskGroups} areSubtasksGrouped={areSubtasksGrouped} />;
 }
 
 function groupViewTasks(
@@ -209,6 +211,7 @@ function ViewTasks({
         view={view}
         tasks={shownTasks}
         taskGroups={taskGroups}
+        areSubtasksGrouped={taskListQuery?.groupedByParentTask}
         error={error}
         // The previous tasks do not tell whether the view that loads is empty.
         emptyView={isPlaceholderData ? null : emptyView}
@@ -296,7 +299,7 @@ export function TaskList({
                 ...filters,
                 anyOfStatuses: listedStatuses,
                 // The page of a tag lists every task that carries it.
-                withoutGroupedSubtasks: view !== "tag",
+                groupedByParentTask: view !== "tag",
                 sorting: taskDisplays[view].sorting,
               }
         }

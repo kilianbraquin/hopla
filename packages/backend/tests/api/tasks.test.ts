@@ -184,11 +184,11 @@ test("GET /api/tasks filters on the words of a query", async () => {
   expect(await response.json()).toMatchObject([{ id: cleanupTaskId }]);
 });
 
-test("GET /api/tasks filters on the tasks with subtasks and leaves out the grouped subtasks", async () => {
+test("GET /api/tasks filters on the tasks with subtasks and groups the subtasks by parent task", async () => {
   const subtaskId = createTask(database, {
     actorId: ACTOR_ID,
     title: "Test the export",
-    status: "NEXT",
+    status: "BACKLOG",
     parentTaskId: invoiceTaskId,
   });
   async function listedIds(query: string): Promise<number[]> {
@@ -198,8 +198,8 @@ test("GET /api/tasks filters on the tasks with subtasks and leaves out the group
 
   expect(await listedIds("hasSubtasks=true")).toEqual([invoiceTaskId]);
   expect(await listedIds("archived=false")).toContain(subtaskId);
-  expect(await listedIds("archived=false&withoutGroupedSubtasks=true")).not.toContain(subtaskId);
-  expect((await get("/api/tasks?withoutGroupedSubtasks=1")).status).toBe(400);
+  expect(await listedIds("archived=false&groupedByParentTask=true")).not.toContain(subtaskId);
+  expect((await get("/api/tasks?groupedByParentTask=1")).status).toBe(400);
 });
 
 test("GET /api/tasks/:id gives a parent task with its subtasks and their progress", async () => {

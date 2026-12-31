@@ -17,6 +17,7 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import {
+  ACTIVE_TASK_STATUSES,
   actors,
   FINAL_TASK_STATUSES,
   links,
@@ -37,7 +38,7 @@ import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
-import { parentTasks, selectTaskSummaries } from "./task-summaries.ts";
+import { parentTasks, selectTaskSummaries, type TaskSorting } from "./task-summaries.ts";
 
 export const getTaskInput = z.strictObject({ taskId: idSchema });
 
@@ -114,14 +115,16 @@ function selectParentTaskIds(transaction: Transaction) {
     .where(isNotNull(tasks.parentTaskId));
 }
 
-// A subtask to do is not left out with a parent task of the backlog, which is not to be started.
-const isNotGroupedSubtask = or(
+const isUngroupedTask = or(
   isNull(parentTasks.id),
   inArray(parentTasks.status, [...FINAL_TASK_STATUSES]),
-  and(eq(parentTasks.status, "BACKLOG"), inArray(tasks.status, ["NEXT", "IN_PROGRESS"])),
 );
 
-// The row of a parent task stands for its grouped subtasks: their activity brings it forward.
+const isGroupedSubtask = inArray(parentTasks.status, [...ACTIVE_TASK_STATUSES]);
+
+const isNextOrInProgress = inArray(tasks.status, ["NEXT", "IN_PROGRESS"]);
+
+// The activity of a subtask brings its whole group forward, even when the subtask is not listed.
 function latestModificationDateWithSubtasks(transaction: Transaction): SQL {
   const subtasks = alias(tasks, "subtasks");
   const latestSubtaskModificationDate = transaction
@@ -129,6 +132,35 @@ function latestModificationDateWithSubtasks(transaction: Transaction): SQL {
     .from(subtasks)
     .where(eq(subtasks.parentTaskId, tasks.id));
   return sql`max(${tasks.updatedAt}, coalesce(${latestSubtaskModificationDate}, ${tasks.updatedAt}))`;
+}
+
+function selectTasksGroupedByParentTask(
+  transaction: Transaction,
+  condition: SQL | undefined,
+  sorting: TaskSorting,
+) {
+  const listedSubtasks = selectTaskSummaries(
+    transaction,
+    and(condition, isGroupedSubtask, isNextOrInProgress),
+    { sorting },
+  );
+  const listedSubtasksByParentTaskId = Map.groupBy(
+    listedSubtasks,
+    (subtask) => subtask.parentTask?.id,
+  );
+  const parentTaskIds = [...listedSubtasksByParentTaskId.keys()].filter((id) => id !== undefined);
+
+  // A subtask is never listed without its parent task, which the condition can leave out, as the
+  // one of the statuses does for a parent task of the backlog.
+  const ungroupedTasks = selectTaskSummaries(
+    transaction,
+    and(isUngroupedTask, or(condition ?? sql`true`, inJsonArray(tasks.id, parentTaskIds))),
+    { sorting, modificationDate: latestModificationDateWithSubtasks(transaction) },
+  );
+  return ungroupedTasks.flatMap((task) => [
+    task,
+    ...(listedSubtasksByParentTaskId.get(task.id) ?? []),
+  ]);
 }
 
 // Parsing the address of every link, archived tasks included, takes longer than reading them: only
@@ -202,11 +234,11 @@ export const listTasksInput = z.strictObject({
     .boolean()
     .optional()
     .describe("true keeps the parent tasks, false the tasks without subtasks"),
-  withoutGroupedSubtasks: z
+  groupedByParentTask: z
     .boolean()
     .optional()
     .describe(
-      "true leaves out the subtasks that their parent task stands for, and sorts a parent task by the latest modification of the task or of its subtasks",
+      "true lists the subtasks in progress or next of an active parent task right after it, even when the parent task does not match the filters, leaves out its other subtasks, and sorts a parent task by the latest modification of the task or of its subtasks",
     ),
   sorting: taskSortingSchema.default("modificationDate"),
   limit: z
@@ -229,7 +261,7 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
     pullRequestNumber,
     query,
     hasSubtasks,
-    withoutGroupedSubtasks = false,
+    groupedByParentTask = false,
     sorting,
     limit,
   } = listTasksInput.parse(input);
@@ -292,16 +324,11 @@ export function listTasks(database: Database, input: z.input<typeof listTasksInp
         hasSubtasks ? inArray(tasks.id, parentTaskIds) : notInArray(tasks.id, parentTaskIds),
       );
     }
-    if (withoutGroupedSubtasks) {
-      conditions.push(isNotGroupedSubtask);
-    }
 
-    return selectTaskSummaries(transaction, and(...conditions), {
-      sorting,
-      modificationDate: withoutGroupedSubtasks
-        ? latestModificationDateWithSubtasks(transaction)
-        : undefined,
-      limit,
-    });
+    const condition = and(...conditions);
+    if (groupedByParentTask) {
+      return selectTasksGroupedByParentTask(transaction, condition, sorting).slice(0, limit);
+    }
+    return selectTaskSummaries(transaction, condition, { sorting, limit });
   });
 }

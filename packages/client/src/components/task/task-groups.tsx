@@ -69,10 +69,12 @@ export function groupTasksByArchivingDay(tasks: TaskSummary[]): TaskGroup[] {
 
 export function TaskGroups({
   taskGroups,
+  areSubtasksGrouped,
   renderRowEnd,
   className,
 }: {
   taskGroups: TaskGroup[];
+  areSubtasksGrouped?: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
   className?: string;
 }) {
@@ -87,7 +89,12 @@ export function TaskGroups({
       {taskGroups.map(({ key, header, tasks }) => (
         <section key={key}>
           {header}
-          <TaskRows tasks={tasks} listedTaskIds={listedTaskIds} renderRowEnd={renderRowEnd} />
+          <TaskRows
+            tasks={tasks}
+            listedTaskIds={listedTaskIds}
+            areSubtasksGrouped={areSubtasksGrouped}
+            renderRowEnd={renderRowEnd}
+          />
         </section>
       ))}
     </div>
