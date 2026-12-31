@@ -5,7 +5,10 @@ import {
   TaskProjectOptions,
   useTaskProjectControls,
 } from "@/components/task/task-project-controls";
-import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
+import {
+  PROPERTY_SELECT_CONTENT_PROPS,
+  TaskPropertySelectTrigger,
+} from "@/components/task/task-property-select-trigger";
 import {
   type SubtaskProjectChange,
   SubtaskProjectChangeDialog,
@@ -35,9 +38,12 @@ function preventEnterKeyPress(event: KeyboardEvent) {
   }
 }
 
-export function TaskProjectSelectContent({ projects }: { projects: Project[] }) {
+export function TaskProjectSelectContent({
+  projects,
+  ...contentProps
+}: { projects: Project[] } & Omit<ComponentProps<typeof SelectContent>, "children" | "onKeyDown">) {
   return (
-    <SelectContent className="max-w-72" onKeyDown={preventEnterKeyPress}>
+    <SelectContent {...contentProps} onKeyDown={preventEnterKeyPress}>
       <SelectGroup>
         <TaskProjectOptions
           projects={projects}
@@ -75,7 +81,7 @@ function ProjectSelect({
           <TaskProjectLabel project={project} />
         </SelectValue>
       </TaskPropertySelectTrigger>
-      <TaskProjectSelectContent projects={projects} />
+      <TaskProjectSelectContent projects={projects} {...PROPERTY_SELECT_CONTENT_PROPS} />
     </Select>
   );
 }

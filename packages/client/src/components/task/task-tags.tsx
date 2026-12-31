@@ -1,96 +1,71 @@
-import { IconCircleMinus, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Link } from "react-router";
-import { TaskPropertyAddButton } from "@/components/task/task-property-add-button";
-import { useTaskTagControls } from "@/components/task/task-tag-controls";
-import { Badge } from "@/components/ui/badge";
+import { useRef, useState } from "react";
+import { TagBadge } from "@/components/tag-badge";
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+  NO_CLOSING_ANIMATION_CLASS_NAME,
+  PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyPlaceholder,
+  TaskPropertyTriggerChevron,
+} from "@/components/task/task-property-trigger";
+import { TaskTagOptions, useTaskTagControls } from "@/components/task/task-tag-controls";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { Tag, TaskDetails } from "@/lib/api";
-import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
+import type { TaskDetails } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
-
-function TaskTagBadge({ tag, onRemove }: { tag: Tag; onRemove: () => void }) {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <Badge asChild variant="outline" className="max-w-full [a]:hover:text-foreground">
-          <Link to={`/tags/${tag.id}`}>
-            <span className="min-w-0 truncate">{tag.name}</span>
-          </Link>
-        </Badge>
-      </ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuItem onSelect={onRemove}>
-          <IconCircleMinus aria-hidden />
-          {m.tag_remove()}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
 
 export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
   const { tags, isTagAssigned, toggleTag } = useTaskTagControls(task);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // The menu is placed by its trigger, which keeps its height while a tag adds or removes a line:
+  // the option under the pointer would move, and the next click would toggle another tag.
+  const [triggerHeightAtOpening, setTriggerHeightAtOpening] = useState<number>();
   const assignedTags = tags.filter((tag) => isTagAssigned(tag.id));
-  const unassignedTags = tags.filter((tag) => !isTagAssigned(tag.id));
   const hasTags = assignedTags.length > 0;
 
   return (
-    <div
-      role="group"
-      aria-label={m.label_tags()}
-      className={cn(
-        "flex min-w-0 flex-wrap items-center gap-1.5",
-        // The padding makes a line of badges as tall as the status and the project above it.
-        hasTags && "py-1",
-      )}
+    <DropdownMenu
+      onOpenChange={(open) =>
+        setTriggerHeightAtOpening(open ? trigger.current?.offsetHeight : undefined)
+      }
     >
-      {assignedTags.map((tag) => (
-        <TaskTagBadge key={tag.id} tag={tag} onRemove={() => toggleTag(tag.id)} />
-      ))}
-      {unassignedTags.length > 0 && (
-        <DropdownMenu>
-          {hasTags ? (
-            <Tooltip>
-              <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
-                <Badge
-                  asChild
-                  variant="outline"
-                  className="w-5 border-dashed bg-transparent px-0 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <DropdownMenuTrigger aria-label={m.tag_add()}>
-                    <IconPlus aria-hidden />
-                  </DropdownMenuTrigger>
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>{m.tag_add()}</TooltipContent>
-            </Tooltip>
-          ) : (
-            <DropdownMenuTrigger asChild>
-              <TaskPropertyAddButton>{m.tag_add()}</TaskPropertyAddButton>
-            </DropdownMenuTrigger>
-          )}
-          <DropdownMenuContent className="w-auto max-w-72 min-w-44">
-            {unassignedTags.map((tag) => (
-              <DropdownMenuItem key={tag.id} onSelect={() => toggleTag(tag.id)}>
-                <span className="min-w-0 truncate">{tag.name}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-    </div>
+      <DropdownMenuTrigger
+        ref={trigger}
+        aria-label={
+          hasTags
+            ? m.tags_edit_current({ tags: assignedTags.map((tag) => tag.name).join(", ") })
+            : undefined
+        }
+        className={cn(
+          PROPERTY_TRIGGER_CLASS_NAME,
+          "flex items-start justify-between gap-2 data-[state=open]:overflow-hidden",
+        )}
+        style={{ height: triggerHeightAtOpening }}
+      >
+        {hasTags ? (
+          <>
+            <span className="flex min-w-0 flex-wrap gap-1.5">
+              {assignedTags.map((tag) => (
+                <TagBadge key={tag.id} tag={tag} />
+              ))}
+            </span>
+            <TaskPropertyTriggerChevron className="mt-0.5" />
+          </>
+        ) : (
+          <TaskPropertyPlaceholder>{m.tag_add()}</TaskPropertyPlaceholder>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className={NO_CLOSING_ANIMATION_CLASS_NAME}>
+        <TaskTagOptions
+          tags={tags}
+          isTagAssigned={isTagAssigned}
+          onTagToggle={toggleTag}
+          CheckboxItem={DropdownMenuCheckboxItem}
+        />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
-import { setTaskTagAssigned, type TaskSummary } from "@/lib/api";
+import { TagBadge } from "@/components/tag-badge";
+import { setTaskTagAssigned, type Tag, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { keepMenuOpenOnSelect } from "@/lib/menu";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
@@ -28,4 +31,32 @@ export function useTaskTagControls(task: Pick<TaskSummary, "id" | "tags">) {
   }
 
   return { tags, isTagAssigned, toggleTag };
+}
+
+export function TaskTagOptions({
+  tags,
+  isTagAssigned,
+  onTagToggle,
+  CheckboxItem,
+}: {
+  tags: Tag[];
+  isTagAssigned: (tagId: number) => boolean;
+  onTagToggle: (tagId: number) => void;
+  CheckboxItem: ComponentType<{
+    checked: boolean;
+    onCheckedChange: () => void;
+    onSelect: (selectEvent: Event) => void;
+    children: ReactNode;
+  }>;
+}) {
+  return tags.map((tag) => (
+    <CheckboxItem
+      key={tag.id}
+      checked={isTagAssigned(tag.id)}
+      onCheckedChange={() => onTagToggle(tag.id)}
+      onSelect={keepMenuOpenOnSelect}
+    >
+      <TagBadge tag={tag} />
+    </CheckboxItem>
+  ));
 }

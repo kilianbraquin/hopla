@@ -136,7 +136,7 @@ function NewTaskForm({
                 <TaskProjectLabel project={project} />
               </SelectValue>
             </SelectTrigger>
-            <TaskProjectSelectContent projects={projects} />
+            <TaskProjectSelectContent projects={projects} className="max-w-72" />
           </Select>
         </div>
         <Input

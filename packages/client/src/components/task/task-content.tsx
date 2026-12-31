@@ -5,9 +5,10 @@ import { NewLink, TaskLinks } from "@/components/task/task-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
 import {
-  PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME,
-  TaskPropertyAddButton,
-} from "@/components/task/task-property-add-button";
+  PROPERTY_TEXT_FIELD_CLASS_NAME,
+  PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyPlaceholder,
+} from "@/components/task/task-property-trigger";
 import { TaskSubtasks } from "@/components/task/task-subtasks";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
@@ -19,9 +20,9 @@ import { m } from "@/paraglide/messages.js";
 
 function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start">
+    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start">
       <div className="flex h-8 items-center text-sm text-muted-foreground">{label}</div>
-      <div className="flex min-h-8 min-w-0 items-center">{children}</div>
+      {children}
     </div>
   );
 }
@@ -38,13 +39,17 @@ function LinksPropertyRow({ task }: { task: TaskDetails }) {
       {isAdding ? (
         <NewLink
           taskId={task.id}
-          className={cn(PROPERTY_ADD_BUTTON_SPACING_CLASS_NAME, "min-w-0 flex-1 py-1")}
+          className={PROPERTY_TEXT_FIELD_CLASS_NAME}
           onStopAdding={() => setIsAdding(false)}
         />
       ) : (
-        <TaskPropertyAddButton onClick={() => setIsAdding(true)}>
-          {m.link_add()}
-        </TaskPropertyAddButton>
+        <button
+          type="button"
+          className={PROPERTY_TRIGGER_CLASS_NAME}
+          onClick={() => setIsAdding(true)}
+        >
+          <TaskPropertyPlaceholder>{m.link_add()}</TaskPropertyPlaceholder>
+        </button>
       )}
     </PropertyRow>
   );
