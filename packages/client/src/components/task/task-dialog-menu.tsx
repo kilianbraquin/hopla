@@ -1,8 +1,9 @@
-import { IconDots, IconPlus } from "@tabler/icons-react";
+import { IconDots } from "@tabler/icons-react";
 import { useRef, useState } from "react";
-import { TaskParentTaskMenuItems } from "@/components/task/task-parent-task-controls";
+import { getChooseParentTaskLabel } from "@/components/task/task-parent-task-controls";
 import { TaskParentTaskPicker } from "@/components/task/task-parent-task-picker";
 import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
+import { TaskSubtaskMenuItems } from "@/components/task/task-subtask-menu-items";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +15,6 @@ import {
 import { PopoverAnchor } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
-import { canHaveSubtasks } from "@/lib/parent-tasks";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
@@ -60,22 +60,17 @@ export function TaskDialogMenu({ task }: { task: TaskDetails }) {
             }
           }}
         >
-          {canHaveSubtasks(task) && (
-            <DropdownMenuItem onSelect={() => openPicker("subtask")}>
-              <IconPlus aria-hidden />
-              {m.subtask_add()}
-            </DropdownMenuItem>
-          )}
-          <TaskParentTaskMenuItems
+          <TaskSubtaskMenuItems
             task={task}
             MenuItem={DropdownMenuItem}
-            onChoose={() => openPicker("parentTask")}
+            onSubtaskAdd={() => openPicker("subtask")}
+            onParentTaskChoose={() => openPicker("parentTask")}
           />
         </DropdownMenuContent>
       </DropdownMenu>
       <TaskPickerPopoverContent
         align="end"
-        aria-label={pickerKind === "subtask" ? m.subtask_add() : m.parent_task_edit()}
+        aria-label={pickerKind === "subtask" ? m.subtask_add() : getChooseParentTaskLabel(task)}
         onCloseAutoFocus={() => buttonRef.current?.focus()}
       >
         {pickerKind === "subtask" ? (

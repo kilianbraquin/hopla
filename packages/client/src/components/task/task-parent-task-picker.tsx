@@ -1,4 +1,7 @@
-import { useParentTaskMutation } from "@/components/task/task-parent-task-controls";
+import {
+  getChooseParentTaskLabel,
+  useParentTaskMutation,
+} from "@/components/task/task-parent-task-controls";
 import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import type { TaskSummary } from "@/lib/api";
 import { canHaveSubtasks } from "@/lib/parent-tasks";
@@ -36,13 +39,17 @@ export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked:
   );
 }
 
-export function TaskParentTaskDialog({
+export function TaskParentTaskPickerDialog({
   task,
   open,
   onOpenChange,
 }: TaskProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <TaskPickerDialog title={m.parent_task_edit()} open={open} onOpenChange={onOpenChange}>
+    <TaskPickerDialog
+      title={getChooseParentTaskLabel(task)}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <TaskParentTaskPicker task={task} onPicked={() => onOpenChange(false)} />
     </TaskPickerDialog>
   );

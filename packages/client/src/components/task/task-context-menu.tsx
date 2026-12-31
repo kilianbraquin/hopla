@@ -7,9 +7,10 @@ import {
   TaskProjectOptions,
   useTaskProjectControls,
 } from "@/components/task/task-project-controls";
-import { TaskParentTaskMenuItems } from "@/components/task/task-parent-task-controls";
-import { TaskParentTaskDialog } from "@/components/task/task-parent-task-picker";
+import { TaskParentTaskPickerDialog } from "@/components/task/task-parent-task-picker";
 import { ClaudeCodeSessionMenuItems } from "@/components/task/task-session-menu-items";
+import { TaskSubtaskMenuItems } from "@/components/task/task-subtask-menu-items";
+import { TaskSubtaskPickerDialog } from "@/components/task/task-subtask-picker";
 import {
   type SubtaskProjectChange,
   SubtaskProjectChangeDialog,
@@ -83,11 +84,13 @@ type MenuTask = Pick<
 function TaskMenuItems({
   task,
   onSubtaskProjectChange,
+  onSubtaskAdd,
   onParentTaskChoose,
   onDelete,
 }: {
   task: MenuTask;
   onSubtaskProjectChange: (projectChange: SubtaskProjectChange) => void;
+  onSubtaskAdd: () => void;
   onParentTaskChoose: () => void;
   onDelete: () => void;
 }) {
@@ -153,10 +156,11 @@ function TaskMenuItems({
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
-      <TaskParentTaskMenuItems
+      <TaskSubtaskMenuItems
         task={task}
         MenuItem={AlignedContextMenuItem}
-        onChoose={onParentTaskChoose}
+        onSubtaskAdd={onSubtaskAdd}
+        onParentTaskChoose={onParentTaskChoose}
       />
       {(canOpenNewSession || claudeCodeSessions.length > 0) && (
         <>
@@ -193,6 +197,7 @@ export function TaskContextMenu({
   children: ReactNode;
 }) {
   const deletion = useForegroundDialog<MenuTask>();
+  const subtaskAddition = useForegroundDialog<MenuTask>();
   const parentTaskChoice = useForegroundDialog<MenuTask>();
   const subtaskProjectChange = useForegroundDialog<SubtaskProjectChange>();
 
@@ -205,14 +210,22 @@ export function TaskContextMenu({
             <TaskMenuItems
               task={targetTask}
               onSubtaskProjectChange={subtaskProjectChange.openFor}
+              onSubtaskAdd={() => subtaskAddition.openFor(targetTask)}
               onParentTaskChoose={() => parentTaskChoice.openFor(targetTask)}
               onDelete={() => deletion.openFor(targetTask)}
             />
           )}
         </ContextMenuContent>
       </ContextMenu>
+      {subtaskAddition.subject !== undefined && (
+        <TaskSubtaskPickerDialog
+          task={subtaskAddition.subject}
+          open={subtaskAddition.isOpen}
+          onOpenChange={subtaskAddition.setIsOpen}
+        />
+      )}
       {parentTaskChoice.subject !== undefined && (
-        <TaskParentTaskDialog
+        <TaskParentTaskPickerDialog
           task={parentTaskChoice.subject}
           open={parentTaskChoice.isOpen}
           onOpenChange={parentTaskChoice.setIsOpen}
