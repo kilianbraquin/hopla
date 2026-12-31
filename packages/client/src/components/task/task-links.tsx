@@ -4,7 +4,6 @@ import { cn } from "cn";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { SynchronizationButton } from "@/components/synchronization-button";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
@@ -18,7 +17,6 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { addLink, DuplicateLinkError, removeLink, type TaskDetails, updateLink } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { useInbox } from "@/lib/inbox";
 import { sortLinks } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
@@ -156,7 +154,6 @@ function AddLinkButton({ onClick }: { onClick: () => void }) {
 }
 
 export function TaskLinks({ task }: { task: TaskDetails }) {
-  const inbox = useInbox();
   const headingId = useId();
   const [isAdding, setIsAdding] = useState(false);
   const queryClient = useQueryClient();
@@ -188,9 +185,6 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
   }
 
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
-  // The synchronization reads the links of the active tasks alone.
-  const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
-  const readIntegrationIds = [...new Set(readLinks.map(({ integrationId }) => integrationId))];
 
   // The field stays open when the last link is removed from elsewhere, so that what is typed in it
   // is not lost.
@@ -201,21 +195,13 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-2">
       {/* The label starts where the content of the rows does, after the border of the list and their
-          padding. The buttons stand inside their ghost box: the header is closer to the edge on
-          their side, which lines their icons up with that content too. */}
+          padding. The button stands inside its ghost box: the header is closer to the edge on
+          its side, which lines its icon up with that content too. */}
       <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
         <h2 id={headingId} className="text-sm text-muted-foreground">
           {m.label_links()}
         </h2>
-        <div className="flex items-center">
-          {inbox !== undefined && hasSynchronizedLinks && (
-            <SynchronizationButton
-              synchronization={inbox.synchronization}
-              integrationIds={readIntegrationIds}
-            />
-          )}
-          <AddLinkButton onClick={() => setIsAdding(true)} />
-        </div>
+        <AddLinkButton onClick={() => setIsAdding(true)} />
       </div>
       {isAdding && (
         <NewLink

@@ -5,37 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Synchronization } from "@/lib/api";
 import { formatElapsedTimeAgo } from "@/lib/format";
-import {
-  listSynchronizationFailures,
-  useIsSynchronizing,
-  useSynchronizationMutation,
-} from "@/lib/synchronization";
-import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
+import { useIsSynchronizing, useSynchronizationMutation } from "@/lib/synchronization";
 import { m } from "@/paraglide/messages.js";
 
 function SynchronizationTooltip({
   synchronization,
-  integrationIds,
+  failureLabels,
 }: {
   synchronization: Synchronization | null;
-  integrationIds: SynchronizedIntegrationId[];
+  failureLabels: string[];
 }) {
   if (synchronization === null) {
     return m.action_synchronize();
   }
-  const failures = listSynchronizationFailures(synchronization, integrationIds);
-  if (failures.length === 0) {
+  if (failureLabels.length === 0) {
     return m.synchronization_refresh({ elapsed: formatElapsedTimeAgo(synchronization.finishedAt) });
   }
-  return <FailureList labels={failures.map(({ label }) => label)} />;
+  return <FailureList labels={failureLabels} />;
 }
 
-export function SynchronizationButton({
+export function InboxSynchronizationButton({
   synchronization,
-  integrationIds,
+  failureLabels,
 }: {
   synchronization: Synchronization | null;
-  integrationIds: SynchronizedIntegrationId[];
+  failureLabels: string[];
 }) {
   const synchronize = useSynchronizationMutation();
   // A synchronization asked for elsewhere, such as the one of a reopened task, turns the button as
@@ -57,7 +51,7 @@ export function SynchronizationButton({
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        <SynchronizationTooltip synchronization={synchronization} integrationIds={integrationIds} />
+        <SynchronizationTooltip synchronization={synchronization} failureLabels={failureLabels} />
       </TooltipContent>
     </Tooltip>
   );
