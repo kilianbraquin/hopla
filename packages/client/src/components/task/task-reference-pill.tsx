@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { CSSProperties } from "react";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import type { TaskStatus, TaskSummary } from "@/lib/api";
+import { STATUS_LABELS } from "@/lib/task-statuses";
 
 const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG:
@@ -31,6 +32,7 @@ export function TaskReferencePill({ task }: { task: Pick<TaskSummary, "id" | "st
   return (
     <span className={cn(PILL_CLASS_NAME, "leading-5", STATUS_CLASS_NAMES[task.status])}>
       #{task.id}
+      <span className="sr-only">{STATUS_LABELS[task.status]}</span>
     </span>
   );
 }
