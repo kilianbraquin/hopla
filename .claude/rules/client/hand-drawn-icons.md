@@ -1,6 +1,7 @@
 ---
 paths:
   - "packages/client/src/components/{tag,project,struck-through}-icon.tsx"
+  - "packages/client/src/components/task/task-link-icon.tsx"
   - "packages/client/src/icons/project*.svg"
 ---
 

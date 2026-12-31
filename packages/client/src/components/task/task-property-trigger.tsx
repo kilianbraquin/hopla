@@ -1,4 +1,4 @@
-import { IconPlus, type TablerIcon } from "@tabler/icons-react";
+import type { TablerIcon } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
@@ -37,10 +37,16 @@ export function TaskPropertyTriggerIcon({
   );
 }
 
-export function TaskPropertyPlaceholder({ children }: { children: ReactNode }) {
+export function TaskPropertyPlaceholder({
+  icon,
+  children,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <span className="flex items-center gap-1.5 text-sm text-muted-foreground/70 transition-colors duration-100 group-hover/property-trigger:text-foreground group-data-[state=open]/property-trigger:text-foreground">
-      <IconPlus className="size-4" aria-hidden />
+    <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      {icon}
       {children}
     </span>
   );

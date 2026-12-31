@@ -1,6 +1,8 @@
+import { IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type ReactNode, useState } from "react";
 import { TaskDescription } from "@/components/task/task-description";
+import { NoLinkIcon } from "@/components/task/task-link-icon";
 import { NewLink, TaskLinks } from "@/components/task/task-links";
 import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
@@ -8,6 +10,7 @@ import {
   PROPERTY_TEXT_FIELD_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
   TaskPropertyPlaceholder,
+  TaskPropertyTriggerIcon,
 } from "@/components/task/task-property-trigger";
 import { TaskSubtasks } from "@/components/task/task-subtasks";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
@@ -45,10 +48,12 @@ function LinksPropertyRow({ task }: { task: TaskDetails }) {
       ) : (
         <button
           type="button"
+          aria-label={m.link_add()}
           className={PROPERTY_TRIGGER_CLASS_NAME}
           onClick={() => setIsAdding(true)}
         >
-          <TaskPropertyPlaceholder>{m.link_add()}</TaskPropertyPlaceholder>
+          <TaskPropertyPlaceholder icon={<NoLinkIcon />}>{m.no_link()}</TaskPropertyPlaceholder>
+          <TaskPropertyTriggerIcon Icon={IconPlus} />
         </button>
       )}
     </PropertyRow>
