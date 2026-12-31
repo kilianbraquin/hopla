@@ -179,7 +179,6 @@
   "link_copy_failed": "Impossible de copier le lien",
   "link_delete_failed": "Impossible de supprimer le lien",
   "link_page_read_failed": "Impossible de lire la page",
-  "label_unread": "À lire",
   "github_pull_request_draft": "Brouillon",
   "github_pull_request_review_needed": "À relire",
   "github_pull_request_changes_requested": "À modifier",

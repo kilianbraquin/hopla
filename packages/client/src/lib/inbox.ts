@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import {
   fetchInbox,
@@ -84,40 +84,18 @@ export function findUnlistedSignaledSubtasks(
   return signaledSubtasks.length === 0 ? NO_SIGNALED_SUBTASKS : signaledSubtasks;
 }
 
-function isSignalOfSameObservation(signal: Signal, otherSignal: Signal): boolean {
-  return signal.linkId === otherSignal.linkId && signal.kind === otherSignal.kind;
-}
-
-function replaceSignalsOfSameObservations(signals: Signal[], newSignals: Signal[]): Signal[] {
-  const signalsOfOtherObservations = signals.filter(
-    (signal) => !newSignals.some((newSignal) => isSignalOfSameObservation(newSignal, signal)),
-  );
-  return [...signalsOfOtherObservations, ...newSignals];
-}
-
-// Selecting a task is reading its signals: they are marked as seen without a toast, and returned
-// for as long as the task is selected, as the inbox stops listing them at once.
-export function useSignalsMarkedSeen(taskId: number): Signal[] {
+export function useSignalsMarkedSeen(taskId: number): void {
   const queryClient = useQueryClient();
   const signals = findSignalsOfTask(useInbox(), taskId);
-  const [signalsSeenWhileSelected, setSignalsSeenWhileSelected] = useState<Signal[]>([]);
   const { mutate: markSeen } = useMutation({
     mutationFn: markSignalsSeen,
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.inbox_mark_seen_failed()),
   });
 
-  if (signals.some((signal) => !signalsSeenWhileSelected.includes(signal))) {
-    setSignalsSeenWhileSelected(
-      replaceSignalsOfSameObservations(signalsSeenWhileSelected, signals),
-    );
-  }
-
   useEffect(() => {
     if (signals.length > 0) {
       markSeen(signals);
     }
   }, [signals, markSeen]);
-
-  return signalsSeenWhileSelected;
 }

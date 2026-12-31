@@ -16,14 +16,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  addLink,
-  DuplicateLinkError,
-  removeLink,
-  type Signal,
-  type TaskDetails,
-  updateLink,
-} from "@/lib/api";
+import { addLink, DuplicateLinkError, removeLink, type TaskDetails, updateLink } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useInbox } from "@/lib/inbox";
 import { sortLinks } from "@/lib/links";
@@ -162,7 +155,7 @@ function AddLinkButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
+export function TaskLinks({ task }: { task: TaskDetails }) {
   const inbox = useInbox();
   const headingId = useId();
   const [isAdding, setIsAdding] = useState(false);
@@ -242,11 +235,7 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
             )?.checks;
             return (
               <LinkItem key={url} {...linkItemProps(url)}>
-                {renderRow({
-                  observedStatus,
-                  observedChecks,
-                  signals: signals.filter((signal) => signal.url === url),
-                })}
+                {renderRow({ observedStatus, observedChecks })}
               </LinkItem>
             );
           })}

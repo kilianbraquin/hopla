@@ -20,7 +20,7 @@ const SIGNAL_KIND_LABELS: Record<SignalKind, string> = {
   checks: m.integration_signal_checks(),
 };
 
-// A comment is only shown on a link by its signal: nothing is left of it once disabled.
+// A link shows its status and its checks whether or not they are new, and never its comments.
 const DISABLED_SIGNAL_KIND_DESCRIPTIONS: Partial<Record<SignalKind, string>> = {
   status: m.integration_signal_still_shown_on_link(),
   checks: m.integration_signal_still_shown_on_link(),

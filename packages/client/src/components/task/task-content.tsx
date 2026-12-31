@@ -81,9 +81,7 @@ function TaskPropertiesCard({ task }: { task: TaskDetails }) {
 }
 
 export function TaskBody({ task }: { task: TaskDetails }) {
-  // Marked by the body, which the dialog always shows, rather than by what shows the signals:
-  // showing a task is reading its signals.
-  const signals = useSignalsMarkedSeen(task.id);
+  useSignalsMarkedSeen(task.id);
   const hasSubtasks = task.subtasks.length > 0;
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
@@ -99,7 +97,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
       </div>
       <div className="flex min-w-0 flex-col gap-3 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
         <TaskPropertiesCard task={task} />
-        <TaskLinks task={task} signals={signals} />
+        <TaskLinks task={task} />
       </div>
     </div>
   );
