@@ -4,7 +4,6 @@ import { cn } from "cn";
 import { Toolbar } from "radix-ui";
 import { type RefObject, useEffect, useId, useRef } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
-import { PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { Button } from "@/components/ui/button";
@@ -20,6 +19,9 @@ import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-ta
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
+
+// A row whose change waits for the backend takes no other one.
+export const PENDING_ROW_CLASS_NAME = "pointer-events-none opacity-50";
 
 const MAXIMUM_PROJECT_BUTTON_COUNT = 6;
 const IGNORE_HOTKEY: HotkeyChord = "Mod+Backspace";
