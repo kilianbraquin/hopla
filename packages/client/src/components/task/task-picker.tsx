@@ -70,7 +70,7 @@ export function TaskPicker({
   const creationItem = canCreate && (
     <SearchItem
       optionValue={nameOption("create")}
-      icon={<IconPlus aria-hidden />}
+      start={<IconPlus aria-hidden />}
       title={m.task_create_with_title({ title: trimmedQuery })}
       onSelect={() => {
         onCreate(trimmedQuery);
@@ -114,7 +114,7 @@ export function TaskPicker({
               <SearchItem
                 key={candidate.id}
                 optionValue={nameOption(String(candidate.id))}
-                icon={<LabelledStatusIcon status={candidate.status} />}
+                start={<LabelledStatusIcon status={candidate.status} />}
                 title={candidate.title}
                 end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
                 onSelect={() => {
