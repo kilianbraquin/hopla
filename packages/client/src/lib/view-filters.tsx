@@ -3,10 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
-import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
-import { TaskStatusLabel } from "@/components/task/task-status-controls";
+import { TaskStatusPill } from "@/components/task/task-reference-pill";
 import type { TaskListQuery } from "@/lib/api";
 import { getProjectValue, parseProjectValue, projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
@@ -79,8 +78,8 @@ function useViewFilterOptions(): ViewFilterOptions | undefined {
     status: ARCHIVED_STATUSES.map((status) => ({
       key: status,
       name: STATUS_LABELS[status],
-      label: <TaskStatusLabel status={status} />,
-      compactLabel: <StatusIcon status={status} />,
+      label: <TaskStatusPill status={status} />,
+      compactLabel: <TaskStatusPill status={status} />,
     })),
     project: (projects.length > 0 ? [null, ...projects] : []).map((project) => ({
       key: getProjectValue(project?.id ?? null),

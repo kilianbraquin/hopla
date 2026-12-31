@@ -2,11 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { StatusIcon } from "@/components/status-icon";
+import { TaskStatusPill } from "@/components/task/task-reference-pill";
 import { type TaskStatus, type TaskSummary, updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useSynchronizationMutation } from "@/lib/synchronization";
-import { ARCHIVED_STATUSES, parseTaskStatus, STATUS_LABELS } from "@/lib/task-statuses";
+import { ARCHIVED_STATUSES, parseTaskStatus } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | "links">) {
@@ -42,15 +42,6 @@ export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | 
   return { status, changeStatus };
 }
 
-export function TaskStatusLabel({ status }: { status: TaskStatus }) {
-  return (
-    <>
-      <StatusIcon status={status} />
-      {STATUS_LABELS[status]}
-    </>
-  );
-}
-
 export function TaskStatusOptions({
   statuses,
   RadioItem,
@@ -60,7 +51,7 @@ export function TaskStatusOptions({
 }) {
   return statuses.map((status) => (
     <RadioItem key={status} value={status}>
-      <TaskStatusLabel status={status} />
+      <TaskStatusPill status={status} />
     </RadioItem>
   ));
 }

@@ -12,15 +12,21 @@ import {
 } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
-const ICON_SIZE_CLASS_NAME = "[&_svg]:size-3.5 [&_svg]:shrink-0";
+const ICON_AND_PILL_SIZE_CLASS_NAME =
+  "[&_svg]:size-3.5 [&_svg]:shrink-0 **:data-[slot=task-status-pill]:h-4.5 **:data-[slot=task-status-pill]:text-[11px] **:data-[slot=task-status-pill]:leading-4.5";
 
 function TaskFilterChipCompactLabels({ values }: { values: ViewFilterValue[] }) {
   const names = values.map((value) => value.name).join(", ");
   return (
-    <span title={names} className="flex min-w-0 items-center gap-0.5 overflow-hidden">
-      {values.map((value) => (
-        <Fragment key={value.key}>{value.compactLabel}</Fragment>
-      ))}
+    <span title={names} className="flex min-w-0">
+      <span
+        aria-hidden
+        className="flex min-w-0 items-center gap-0.5 overflow-hidden has-data-[slot=task-status-pill]:gap-1"
+      >
+        {values.map((value) => (
+          <Fragment key={value.key}>{value.compactLabel}</Fragment>
+        ))}
+      </span>
       <span className="sr-only">{names}</span>
     </span>
   );
@@ -49,7 +55,7 @@ function TaskFilterChip({
 
   return (
     <span className="inline-flex h-7 max-w-full items-center overflow-hidden rounded-md bg-input/30 text-xs ring-1 ring-border ring-inset">
-      <span className={cn("flex min-w-0 items-center gap-1.5 px-2", ICON_SIZE_CLASS_NAME)}>
+      <span className={cn("flex min-w-0 items-center gap-1.5 px-2", ICON_AND_PILL_SIZE_CLASS_NAME)}>
         <span className="shrink-0 text-muted-foreground">{label}</span>
         {otherValues.length > 0 && everySelectedValueHasCompactLabel ? (
           <TaskFilterChipCompactLabels values={selectedValues} />

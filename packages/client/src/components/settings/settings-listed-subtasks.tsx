@@ -1,7 +1,7 @@
 import { IconSubtask } from "@tabler/icons-react";
 import { cn } from "cn";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import { TaskStatusLabel } from "@/components/task/task-status-controls";
+import { TaskStatusPill } from "@/components/task/task-reference-pill";
 import { TreeBranch, TreeTrunk } from "@/components/tree-lines";
 import { Switch } from "@/components/ui/switch";
 import type { Settings } from "@/lib/api";
@@ -28,15 +28,13 @@ function SubtaskStatusRow({
   return (
     <label className={cn(ROW_CLASS_NAME, "pl-8")}>
       <TreeBranch isLast={isLast} />
-      <span
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 transition-opacity",
-          !isListed && "opacity-50",
-        )}
-      >
-        <TaskStatusLabel status={status} />
-      </span>
-      <Switch aria-label={STATUS_LABELS[status]} checked={isListed} onCheckedChange={onToggle} />
+      <TaskStatusPill status={status} />
+      <Switch
+        aria-label={STATUS_LABELS[status]}
+        checked={isListed}
+        onCheckedChange={onToggle}
+        className="ml-auto"
+      />
     </label>
   );
 }

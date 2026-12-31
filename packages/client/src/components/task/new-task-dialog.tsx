@@ -6,7 +6,8 @@ import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { TaskProjectSelectContent } from "@/components/task/task-project-select";
-import { TaskStatusLabel, TaskStatusOptions } from "@/components/task/task-status-controls";
+import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusOptions } from "@/components/task/task-status-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -114,7 +115,7 @@ function NewTaskForm({
               className="shrink-0"
             >
               <SelectValue>
-                <TaskStatusLabel status={status} />
+                <TaskStatusPill status={status} />
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
