@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { NavCountedEntry } from "@/components/layout/nav-counted-entry";
 import { NavGroupHeader } from "@/components/layout/nav-group-header";
 import { SortableSidebarMenu } from "@/components/layout/sortable-sidebar-menu";
-import { TagContextMenu } from "@/components/tag-context-menu";
 import { TagIcon } from "@/components/tag-icon";
 import { SidebarGroup } from "@/components/ui/sidebar";
 import { moveTag, type Tag } from "@/lib/api";
@@ -41,17 +40,13 @@ export function NavTags({ onNewTagOpen }: { onNewTagOpen: () => void }) {
         onMove={(tag, position) => moveTag.mutate({ tag, position })}
       >
         {(tag) => (
-          <TagContextMenu tag={tag}>
-            <div>
-              <NavCountedEntry
-                url={`/tags/${tag.id}`}
-                name={tag.name}
-                icon={<TagIcon className="text-muted-foreground" />}
-                activeTaskCount={tag.activeTaskCount}
-                isActive={String(tag.id) === tagId}
-              />
-            </div>
-          </TagContextMenu>
+          <NavCountedEntry
+            url={`/tags/${tag.id}`}
+            name={tag.name}
+            icon={<TagIcon className="text-muted-foreground" />}
+            activeTaskCount={tag.activeTaskCount}
+            isActive={String(tag.id) === tagId}
+          />
         )}
       </SortableSidebarMenu>
     </SidebarGroup>

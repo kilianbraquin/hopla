@@ -1,6 +1,4 @@
-import { IconChevronDown } from "@tabler/icons-react";
 import { Link, useSearchParams } from "react-router";
-import { TaskDialogSubtaskMenu } from "@/components/task/task-dialog-subtask-menu";
 import { TaskReferencePill } from "@/components/task/task-pill";
 import type { TaskDetails } from "@/lib/api";
 import { withSelectedTask } from "@/lib/selected-task";
@@ -13,7 +11,7 @@ export function TaskDialogParentTask({ task }: { task: TaskDetails }) {
     return null;
   }
   return (
-    <div className="flex min-w-0 shrink-0 items-center text-sm @2xl:shrink @2xl:gap-1">
+    <div className="flex min-w-0 shrink-0 items-center gap-1 text-sm @2xl:shrink">
       <Link
         to={{ search: withSelectedTask(searchParams, parentTask.id).toString() }}
         title={parentTask.title}
@@ -24,13 +22,6 @@ export function TaskDialogParentTask({ task }: { task: TaskDetails }) {
         {/* The actions of a narrow dialog leave no room for the title. */}
         <span className="hidden max-w-72 truncate @2xl:block">{parentTask.title}</span>
       </Link>
-      <TaskDialogSubtaskMenu
-        task={task}
-        label={m.label_parent_task()}
-        icon={<IconChevronDown aria-hidden />}
-        size="icon-xs"
-        align="start"
-      />
       <span className="text-muted-foreground @2xl:mr-1" aria-hidden>
         /
       </span>

@@ -1,29 +1,50 @@
+import { IconTrash } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 import { PageMessage } from "@/components/layout/page";
 import { EditablePageTitle } from "@/components/layout/page-header";
+import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { ProjectColorPopover } from "@/components/project-color-popover";
+import { ProjectDeleteDialog } from "@/components/project-delete-dialog";
 import { TaskList } from "@/components/task/task-list";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { type Project, updateProject } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { projectsQueryOptions } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
-function ProjectPageTitle({ project }: { project: Pick<Project, "id" | "name" | "color"> }) {
+function ProjectPageTitle({ project }: { project: Project }) {
   const queryClient = useQueryClient();
+  const deletion = useForegroundDialog();
   const rename = useMutation({
     mutationFn: (name: string) => updateProject(project.id, { name }),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.project_update_failed()),
   });
   return (
-    <EditablePageTitle
-      title={rename.isPending ? rename.variables : project.name}
-      icon={<ProjectColorPopover project={project} />}
-      label={m.project_name()}
-      onSave={(name) => rename.mutate(name)}
-    />
+    <>
+      <EditablePageTitle
+        title={rename.isPending ? rename.variables : project.name}
+        icon={<ProjectColorPopover project={project} />}
+        label={m.project_name()}
+        menu={
+          <MoreActionsMenu>
+            <DropdownMenuItem variant="destructive" onSelect={() => deletion.setIsOpen(true)}>
+              <IconTrash aria-hidden />
+              {m.project_delete()}
+            </DropdownMenuItem>
+          </MoreActionsMenu>
+        }
+        onSave={(name) => rename.mutate(name)}
+      />
+      <ProjectDeleteDialog
+        project={project}
+        open={deletion.isOpen}
+        onOpenChange={deletion.setIsOpen}
+      />
+    </>
   );
 }
 
