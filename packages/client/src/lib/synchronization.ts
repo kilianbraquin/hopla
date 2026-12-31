@@ -7,7 +7,7 @@ import { m } from "@/paraglide/messages.js";
 
 const SYNCHRONIZATION_MUTATION_KEY = ["synchronization"];
 
-type SynchronizationFailure = {
+export type SynchronizationFailure = {
   integrationId: SynchronizedIntegrationId;
   isUnreachable: boolean;
   isFixableInSettings: boolean;

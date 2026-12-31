@@ -18,7 +18,11 @@ import {
   useTaskSuggestionsMarkedSeen,
   withoutOpenTaskSuggestions,
 } from "@/lib/inbox-task-suggestions";
-import { areAllSynchronized, listSynchronizationFailures } from "@/lib/synchronization";
+import {
+  areAllSynchronized,
+  listSynchronizationFailures,
+  type SynchronizationFailure,
+} from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
@@ -32,14 +36,23 @@ function AllSuggestionsHandled() {
   );
 }
 
-function NoTaskSuggestion({ failureLabels }: { failureLabels: string[] }) {
+function NoTaskSuggestion({ failures }: { failures: SynchronizationFailure[] }) {
   // An integration that was just enabled is neither read nor failed until its first synchronization.
-  const hasFailures = failureLabels.length > 0;
+  const hasFailures = failures.length > 0;
+  // A service out of reach is told quietly, as by the icon of the header: nothing in the settings fixes it.
+  const areAllUnreachable = failures.every(({ isUnreachable }) => isUnreachable);
   return (
     <EmptyList
       icon={<IconInbox aria-hidden />}
       title={m.inbox_task_suggestions_none()}
-      description={hasFailures ? <FailureList labels={failureLabels} /> : undefined}
+      description={
+        hasFailures ? (
+          <FailureList
+            labels={failures.map(({ label }) => label)}
+            className={areAllUnreachable ? undefined : "text-destructive"}
+          />
+        ) : undefined
+      }
     />
   );
 }
@@ -55,9 +68,7 @@ export function TaskSuggestions() {
   const synchronization = inbox?.synchronization ?? null;
   // An integration that could not be read can hold suggestions: not all of them are handled.
   const areAllIntegrationsSynchronized = areAllSynchronized(synchronization, enabledIntegrationIds);
-  const failureLabels = listSynchronizationFailures(synchronization, enabledIntegrationIds).map(
-    ({ label }) => label,
-  );
+  const failures = listSynchronizationFailures(synchronization, enabledIntegrationIds);
 
   function close() {
     setSearchParams(withoutOpenTaskSuggestions);
@@ -85,7 +96,7 @@ export function TaskSuggestions() {
         (areAllIntegrationsSynchronized ? (
           <AllSuggestionsHandled />
         ) : (
-          <NoTaskSuggestion failureLabels={failureLabels} />
+          <NoTaskSuggestion failures={failures} />
         ))}
       <SelectedTaskDialog />
     </PageColumn>
