@@ -1,23 +1,13 @@
 import { IconX } from "@tabler/icons-react";
-import type { HotkeyChord } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
-import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { RowElementProps } from "@/lib/inbox-task-suggestion-focus";
 import { m } from "@/paraglide/messages.js";
 
 export const ENLARGED_TOUCH_TARGET_CLASS_NAME =
   "relative before:absolute before:-inset-2 pointer-fine:before:hidden";
 
-export function IgnoreTaskSuggestionButton({
-  hotkey,
-  onClick,
-  ...rowElementProps
-}: {
-  hotkey?: HotkeyChord;
-  onClick: () => void;
-} & RowElementProps) {
+export function IgnoreTaskSuggestionButton({ onClick }: { onClick: () => void }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -30,15 +20,11 @@ export function IgnoreTaskSuggestionButton({
             ENLARGED_TOUCH_TARGET_CLASS_NAME,
           )}
           onClick={onClick}
-          {...rowElementProps}
         >
           <IconX aria-hidden />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>
-        {m.inbox_ignore()}
-        {hotkey !== undefined && <HotkeyKeys hotkey={hotkey} />}
-      </TooltipContent>
+      <TooltipContent>{m.inbox_ignore()}</TooltipContent>
     </Tooltip>
   );
 }
