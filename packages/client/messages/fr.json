@@ -173,6 +173,7 @@
   "link_add_current": "Ajouter un lien : {links}",
   "link_url_field": "URL du lien",
   "link_copied": "Lien copié",
+  "link_deleted": "Lien supprimé",
   "link_duplicate": "La tâche a déjà ce lien",
   "link_add_failed": "Impossible d'ajouter le lien",
   "link_edit_failed": "Impossible de modifier le lien",

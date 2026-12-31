@@ -173,6 +173,7 @@
   "link_add_current": "Add link: {links}",
   "link_url_field": "Link URL",
   "link_copied": "Link copied",
+  "link_deleted": "Link deleted",
   "link_duplicate": "The task already has this link",
   "link_add_failed": "Couldn't add the link",
   "link_edit_failed": "Couldn't edit the link",

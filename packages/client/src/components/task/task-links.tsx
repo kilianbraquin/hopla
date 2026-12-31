@@ -1,7 +1,8 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
+import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { NoLinkIcon } from "@/components/task/task-link-icon";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
@@ -19,10 +20,19 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { addLink, DuplicateLinkError, removeLink, type TaskDetails, updateLink } from "@/lib/api";
+import {
+  addLink,
+  DuplicateLinkError,
+  NotFoundError,
+  removeLink,
+  type TaskDetails,
+  updateLink,
+} from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { sortLinks } from "@/lib/links";
+import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -53,79 +63,124 @@ function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () =>
 
 type LinkUrlChange = { url: string; newUrl: string };
 
+async function updateOrAddLink(taskId: number, { url, newUrl }: LinkUrlChange): Promise<void> {
+  try {
+    await updateLink(taskId, url, newUrl);
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) {
+      throw error;
+    }
+    // An agent removed the link while its address was edited.
+    await addLink(taskId, newUrl);
+  }
+}
+
+function LinkMenuItems({
+  url,
+  MenuItem,
+  onEdit,
+  onDelete,
+}: {
+  url: string;
+  MenuItem: ComponentType<{
+    variant?: "destructive";
+    onSelect: () => void;
+    children: ReactNode;
+  }>;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <>
+      <MenuItem onSelect={() => copyLink(url)}>
+        <IconCopy aria-hidden />
+        {m.action_copy()}
+      </MenuItem>
+      <MenuItem onSelect={onEdit}>
+        <IconPencil aria-hidden />
+        {m.action_edit()}
+      </MenuItem>
+      <MenuItem variant="destructive" onSelect={onDelete}>
+        <IconTrash aria-hidden />
+        {m.action_delete()}
+      </MenuItem>
+    </>
+  );
+}
+
 function LinkItem({
   taskId,
   url,
-  isEditing,
   hasTooltip,
   onStartEditing,
-  onStopEditing,
-  onUpdate,
   children,
 }: {
   taskId: number;
   url: string;
-  isEditing: boolean;
   hasTooltip: boolean;
   onStartEditing: () => void;
-  onStopEditing: () => void;
-  onUpdate: (change: LinkUrlChange) => void;
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
-  const startsEditingOnMenuClose = useRef(false);
+  const isEditChosen = useRef(false);
   const remove = useMutation({
     mutationFn: () => removeLink(taskId, url),
-    onSuccess: () => invalidateDatabaseQueries(queryClient),
+    onSuccess: () => {
+      showUndoToast(queryClient, {
+        message: m.link_deleted(),
+        undo: () => addLink(taskId, url),
+      });
+      return invalidateDatabaseQueries(queryClient);
+    },
     onError: () => toast.error(m.link_delete_failed()),
   });
-  const link = <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>;
+
+  const menuItemsProps = {
+    url,
+    onEdit: () => {
+      isEditChosen.current = true;
+    },
+    onDelete: () => remove.mutate(),
+  };
+
+  // A closing menu gives the focus back to what had it before, which would take it from the field:
+  // the editing waits for it.
+  function startEditingIfChosen(event: Event) {
+    if (isEditChosen.current) {
+      isEditChosen.current = false;
+      event.preventDefault();
+      onStartEditing();
+    }
+  }
+
   return (
-    <li>
+    <li className="group/link relative hover:bg-muted has-aria-expanded:bg-muted has-[button:focus-visible]:bg-muted">
       <ContextMenu>
-        {isEditing && (
-          <LinkUrlField
-            url={url}
-            onSave={(newUrl) => onUpdate({ url, newUrl })}
-            onCancel={onStopEditing}
-          />
-        )}
-        {!isEditing && hasTooltip && (
-          <Tooltip>
-            <TooltipTrigger asChild>{link}</TooltipTrigger>
-            <TooltipContent className="break-all">{url}</TooltipContent>
-          </Tooltip>
-        )}
-        {!isEditing && !hasTooltip && link}
-        <ContextMenuContent
-          onCloseAutoFocus={(event) => {
-            // A closing menu gives the focus back to what had it before, which would take it from
-            // the field: the editing waits for it.
-            if (startsEditingOnMenuClose.current) {
-              startsEditingOnMenuClose.current = false;
-              event.preventDefault();
-              onStartEditing();
-            }
-          }}
-        >
-          <ContextMenuItem onSelect={() => copyLink(url)}>
-            <IconCopy aria-hidden />
-            {m.action_copy()}
-          </ContextMenuItem>
-          <ContextMenuItem
-            onSelect={() => {
-              startsEditingOnMenuClose.current = true;
-            }}
-          >
-            <IconPencil aria-hidden />
-            {m.action_edit()}
-          </ContextMenuItem>
-          <ContextMenuItem variant="destructive" onSelect={() => remove.mutate()}>
-            <IconTrash aria-hidden />
-            {m.action_delete()}
-          </ContextMenuItem>
+        {/* It would stay open over the link above, or over what adds a link, while the pointer goes
+            there through it. */}
+        <Tooltip disableHoverableContent>
+          <TooltipTrigger asChild>
+            <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+          </TooltipTrigger>
+          {hasTooltip && <TooltipContent className="break-all">{url}</TooltipContent>}
+        </Tooltip>
+        <ContextMenuContent onCloseAutoFocus={startEditingIfChosen}>
+          <LinkMenuItems {...menuItemsProps} MenuItem={ContextMenuItem} />
         </ContextMenuContent>
       </ContextMenu>
+      {/* Beside the link, as a link cannot hold a button. It fades the end of a long title that goes
+          under it, and lets the clicks around the button through to the link. */}
+      <span className="pointer-events-none absolute top-2 right-2.5 flex bg-linear-to-l from-muted from-70% to-transparent pl-8 opacity-0 *:pointer-events-auto group-hover/link:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-60">
+        <MoreActionsMenu
+          buttonSize="icon-xs"
+          align="end"
+          hasTooltip={hasTooltip}
+          buttonClassName="hover:bg-foreground/10! aria-expanded:bg-foreground/10!"
+          onCloseAutoFocus={startEditingIfChosen}
+        >
+          <LinkMenuItems {...menuItemsProps} MenuItem={DropdownMenuItem} />
+        </MoreActionsMenu>
+      </span>
     </li>
   );
 }
@@ -158,7 +213,7 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
   const update = useMutation({
-    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(task.id, url, newUrl),
+    mutationFn: (change: LinkUrlChange) => updateOrAddLink(task.id, change),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
       toast.error(error instanceof DuplicateLinkError ? m.link_duplicate() : m.link_edit_failed()),
@@ -166,21 +221,41 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
     onSettled: (_data, _error, { url }) =>
       setEditedUrl((currentEditedUrl) => (currentEditedUrl === url ? null : currentEditedUrl)),
   });
-  const sortedLinks = sortLinks(task.links);
+  const isEditedLinkSaving = update.isPending && update.variables.url === editedUrl;
+  // The link being edited stays listed when an agent removes it, so that what is typed in its field
+  // is not lost.
+  const isEditedLinkRemovedElsewhere =
+    editedUrl !== null && !task.links.includes(editedUrl) && !isEditedLinkSaving;
+  const sortedLinks = sortLinks(
+    isEditedLinkRemovedElsewhere ? [...task.links, editedUrl] : task.links,
+  );
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
-  function linkItemProps(url: string) {
-    return {
-      taskId: task.id,
-      url,
-      isEditing: url === editedUrl,
-      hasTooltip,
-      onStartEditing: () => setEditedUrl(url),
-      onStopEditing: () => setEditedUrl(null),
-      onUpdate: update.mutate,
-    };
+  function renderLinkFieldOrItem(url: string, row: ReactNode) {
+    if (url === editedUrl) {
+      return (
+        <li key={url}>
+          <LinkUrlField
+            url={url}
+            onSave={(newUrl) => update.mutate({ url, newUrl })}
+            onCancel={() => setEditedUrl(null)}
+          />
+        </li>
+      );
+    }
+    return (
+      <LinkItem
+        key={url}
+        taskId={task.id}
+        url={url}
+        hasTooltip={hasTooltip}
+        onStartEditing={() => setEditedUrl(url)}
+      >
+        {row}
+      </LinkItem>
+    );
   }
 
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
@@ -205,17 +280,9 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
             const observedChecks = task.linkChecks.find(
               (linkChecks) => linkChecks.url === url,
             )?.checks;
-            return (
-              <LinkItem key={url} {...linkItemProps(url)}>
-                {renderRow({ observedStatus, observedChecks })}
-              </LinkItem>
-            );
+            return renderLinkFieldOrItem(url, renderRow({ observedStatus, observedChecks }));
           })}
-          {otherUrls.map((url) => (
-            <LinkItem key={url} {...linkItemProps(url)}>
-              <OtherLinkRow url={url} />
-            </LinkItem>
-          ))}
+          {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
         </ul>
       )}
     </>
