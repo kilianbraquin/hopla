@@ -10,10 +10,9 @@ function findDialogOrRoot(element: Element): Element | null {
   return element.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
 }
 
-// An element that leaves takes the focus with it, to the body or to its dialog. When the effects of a
-// dialog that opens run, the focus is still on what is behind it.
-export function isFocusLostOrBehindDialog(): boolean {
-  return document.activeElement?.matches(`body, ${DIALOG_SELECTOR}, ${ROOT_SELECTOR} *`) === true;
+// An element that leaves takes the focus with it, to the body.
+export function isNothingFocused(): boolean {
+  return document.activeElement === document.body;
 }
 
 export function isDialogOpen(): boolean {
@@ -89,8 +88,7 @@ export function manageDialogFocus() {
   // focus back: Tab would go through the page behind the dialog. An open menu takes the focus of its own
   // item that leaves.
   new MutationObserver(() => {
-    const isFocusOnBody = document.activeElement === document.body;
-    if (isFocusOnBody && !isAnyMenuOpen() && findTopmostOpenDialog() !== undefined) {
+    if (isNothingFocused() && !isAnyMenuOpen() && findTopmostOpenDialog() !== undefined) {
       restoreFocus();
     }
   }).observe(document.body, { childList: true, subtree: true });

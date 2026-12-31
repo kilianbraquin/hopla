@@ -20,7 +20,7 @@ import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integra
 import { m } from "@/paraglide/messages.js";
 
 // The inbox holds what the synchronized integrations tell: it has nothing to show without one.
-export function useIsInboxAvailable(): boolean {
+function useIsInboxAvailable(): boolean {
   return useEnabledSynchronizedIntegrationIds().length > 0;
 }
 

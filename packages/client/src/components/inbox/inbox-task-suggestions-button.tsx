@@ -1,5 +1,6 @@
 import { IconInbox } from "@tabler/icons-react";
 import { cn } from "cn";
+import type { Ref } from "react";
 import { useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { useTaskSuggestionSections, withOpenTaskSuggestions } from "@/lib/inbox-
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-export function TaskSuggestionsButton() {
+export function TaskSuggestionsButton({ ref }: { ref: Ref<HTMLButtonElement> }) {
   const [, setSearchParams] = useSearchParams();
   const sections = useTaskSuggestionSections(useInbox()?.taskSuggestions);
   const taskSuggestions = sections.flatMap((section) => section.taskSuggestions);
@@ -23,9 +24,9 @@ export function TaskSuggestionsButton() {
     <Tooltip>
       <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
         <Button
+          ref={ref}
           variant="outline"
           size="sm"
-          aria-haspopup="dialog"
           className="gap-1.5 @xl:pr-1.5"
           onClick={() => setSearchParams(withOpenTaskSuggestions)}
         >

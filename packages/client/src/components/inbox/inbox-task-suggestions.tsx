@@ -1,24 +1,28 @@
 import { IconInbox } from "@tabler/icons-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSearchParams } from "react-router";
+import { CloseButton } from "@/components/close-button";
+import { InboxFailuresIndicator } from "@/components/inbox/inbox-failures-indicator";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
-import { ScrollableDialog } from "@/components/scrollable-dialog";
+import { PageColumn } from "@/components/layout/page";
+import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
 import { StatusIcon } from "@/components/status-icon";
 import { SynchronizationButton } from "@/components/synchronization-button";
-import { useInbox, useIsInboxAvailable } from "@/lib/inbox";
+import { SelectedTaskDialog } from "@/components/task/task-dialog";
+import { useIsAnyDialogOpen } from "@/lib/foreground-dialog";
+import { useInbox } from "@/lib/inbox";
 import {
-  areTaskSuggestionsOpen,
   useTaskSuggestionSections,
   useTaskSuggestionsMarkedSeen,
   withoutOpenTaskSuggestions,
 } from "@/lib/inbox-task-suggestions";
-import { findSelectedTaskId } from "@/lib/selected-task";
 import { areAllSynchronized } from "@/lib/synchronization";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 
 function AllSuggestionsHandled() {
   return (
-    <p className="flex flex-col items-center gap-3 py-8 text-sm font-medium [&>svg]:size-8">
+    <p className="flex flex-col items-center gap-3 py-16 text-sm font-medium [&>svg]:size-8">
       <StatusIcon status="DONE" />
       {m.inbox_all_handled()}
     </p>
@@ -27,14 +31,15 @@ function AllSuggestionsHandled() {
 
 function NoTaskSuggestion() {
   return (
-    <p className="py-8 text-center text-sm text-muted-foreground">
+    <p className="py-16 text-center text-sm text-muted-foreground">
       {m.inbox_task_suggestions_none()}
     </p>
   );
 }
 
-function OpenTaskSuggestionsDialog() {
+export function TaskSuggestions() {
   const [, setSearchParams] = useSearchParams();
+  const isAnyDialogOpen = useIsAnyDialogOpen();
   const inbox = useInbox();
   useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
@@ -43,42 +48,31 @@ function OpenTaskSuggestionsDialog() {
   // An integration that could not be read can hold suggestions: not all of them are handled.
   const areAllIntegrationsSynchronized = areAllSynchronized(synchronization, enabledIntegrationIds);
 
+  function close() {
+    setSearchParams(withoutOpenTaskSuggestions);
+  }
+
+  // Escape closes an open menu or tooltip first, and cancels the move of a project in the sidebar.
+  useHotkey("Escape", close, { enabled: !isAnyDialogOpen, ignoreDefaultPrevented: true });
+
   return (
-    <ScrollableDialog
-      title={m.inbox_task_suggestions()}
-      icon={<IconInbox aria-hidden />}
-      headerActions={
-        <SynchronizationButton
-          synchronization={synchronization}
-          integrationIds={enabledIntegrationIds}
-        />
-      }
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          setSearchParams(withoutOpenTaskSuggestions);
-        }
-      }}
-    >
+    <PageColumn>
+      <PageHeader className="mb-6">
+        <PageTitle title={m.inbox_task_suggestions_short()} icon={<IconInbox aria-hidden />} />
+        <PageActions className="-mr-2">
+          <InboxFailuresIndicator />
+          <SynchronizationButton
+            synchronization={synchronization}
+            integrationIds={enabledIntegrationIds}
+          />
+          <CloseButton onClick={close} />
+        </PageActions>
+      </PageHeader>
       {sections.length > 0 && <TaskSuggestionSections sections={sections} />}
       {sections.length === 0 &&
         synchronization !== null &&
         (areAllIntegrationsSynchronized ? <AllSuggestionsHandled /> : <NoTaskSuggestion />)}
-    </ScrollableDialog>
+      <SelectedTaskDialog />
+    </PageColumn>
   );
-}
-
-export function TaskSuggestionsDialog() {
-  const [searchParams] = useSearchParams();
-  const isInboxAvailable = useIsInboxAvailable();
-
-  // The dialog of the selected task takes the place of this one rather than opening over it.
-  if (
-    !isInboxAvailable ||
-    !areTaskSuggestionsOpen(searchParams) ||
-    findSelectedTaskId(searchParams) !== null
-  ) {
-    return null;
-  }
-  return <OpenTaskSuggestionsDialog />;
 }
