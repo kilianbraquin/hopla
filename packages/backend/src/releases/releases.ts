@@ -20,8 +20,12 @@ const releaseSchema = z
     description: body ?? "",
   }));
 
-// GitHub lists the latest release first.
-const releasesSchema = z.tuple([releaseSchema], releaseSchema);
+// GitHub lists the latest release first, a prerelease included, which is no version to update to and
+// whose tag (`v2.0.0-rc.1`) is not one that `isNewerVersion` compares.
+const releasesSchema = z
+  .array(z.looseObject({ prerelease: z.boolean() }))
+  .transform((releases): unknown => releases.filter(({ prerelease }) => !prerelease))
+  .pipe(z.tuple([releaseSchema], releaseSchema));
 
 type Releases = z.infer<typeof releasesSchema>;
 

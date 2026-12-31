@@ -21,8 +21,8 @@ function answerWith(response: Response) {
   return { fetchFromGithub, requestedUrls };
 }
 
-function release(tagName: string, body: string | null) {
-  return { tag_name: tagName, name: tagName, body, draft: false, prerelease: false };
+function release(tagName: string, body: string | null, prerelease = false) {
+  return { tag_name: tagName, name: tagName, body, draft: false, prerelease };
 }
 
 test("readReleases reads the version of each release from its tag and its description", async () => {
@@ -44,6 +44,17 @@ test("readReleases reads the version of each release from its tag and its descri
 
 test("readReleases reads a release without a description", async () => {
   const { fetchFromGithub } = answerWith(Response.json([release("v1.8.0", null)]));
+
+  expect(await readReleases(fetchFromGithub)).toEqual({
+    status: "found",
+    releases: [{ version: "1.8.0", description: "" }],
+  });
+});
+
+test("readReleases leaves out a prerelease", async () => {
+  const { fetchFromGithub } = answerWith(
+    Response.json([release("v2.0.0-rc.1", "", true), release("v1.8.0", "")]),
+  );
 
   expect(await readReleases(fetchFromGithub)).toEqual({
     status: "found",
