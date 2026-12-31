@@ -1,37 +1,23 @@
-import { IconChevronRight, IconPlus } from "@tabler/icons-react";
+import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
 import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
 import { taskReferencePillWidthStyle } from "@/components/task/task-pill";
 import { TaskRows } from "@/components/task/task-rows";
+import { TaskSectionAddButton } from "@/components/task/task-section-add-button";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
-import { Button } from "@/components/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
-import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
     <TaskPickerPopover>
-      <Tooltip>
-        <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={m.subtask_add()}
-              className="-mr-2 ml-auto text-muted-foreground"
-            >
-              <IconPlus aria-hidden />
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
-        <TooltipContent>{m.subtask_add()}</TooltipContent>
-      </Tooltip>
-      <TaskPickerPopoverContent align="end" aria-label={m.subtask_add()}>
+      <PopoverTrigger asChild>
+        <TaskSectionAddButton label={m.subtask_add()} className="-ml-1" />
+      </PopoverTrigger>
+      <TaskPickerPopoverContent align="start" aria-label={m.subtask_add()}>
         <TaskSubtaskPicker task={task} />
       </TaskPickerPopoverContent>
     </TaskPickerPopover>
@@ -46,7 +32,11 @@ export function TaskSubtasks({ task }: { task: TaskDetails }) {
   const archivedSubtasks = subtasks.filter((subtask) => subtask.archivedAt !== null);
 
   return (
-    <section aria-labelledby={headingId} style={taskReferencePillWidthStyle(subtasks)}>
+    <section
+      aria-labelledby={headingId}
+      className="group/section"
+      style={taskReferencePillWidthStyle(subtasks)}
+    >
       <div className="mb-1 flex h-8 items-center gap-2">
         <h2 id={headingId} className="text-sm font-semibold">
           {m.label_subtasks()}
