@@ -26,7 +26,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
   // Outlives the opening of the picker, which still shows its content while it closes.
   const [pickerKind, setPickerKind] = useState<"subtask" | "parentTask">("subtask");
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const wasAddLinkChosen = useRef(false);
+  const isLinkFieldAwaitingMenuClose = useRef(false);
 
   function openPicker(kind: "subtask" | "parentTask") {
     setPickerKind(kind);
@@ -56,8 +56,8 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
             }
             // The menu keeps the focus until it is closed: the field of the link would lose it at
             // once, which cancels the link.
-            if (wasAddLinkChosen.current) {
-              wasAddLinkChosen.current = false;
+            if (isLinkFieldAwaitingMenuClose.current) {
+              isLinkFieldAwaitingMenuClose.current = false;
               event.preventDefault();
               onLinkAdd();
             }
@@ -65,7 +65,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
         >
           <DropdownMenuItem
             onSelect={() => {
-              wasAddLinkChosen.current = true;
+              isLinkFieldAwaitingMenuClose.current = true;
             }}
           >
             <IconLink aria-hidden />
