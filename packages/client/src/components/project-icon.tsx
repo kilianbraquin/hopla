@@ -24,14 +24,15 @@ const PROJECT_COLOR_CLASS_NAMES: Record<ProjectColor, string> = {
   pink: "text-pink-400!",
 };
 
-export function ProjectIcon({ project }: { project: { color: ProjectColor } | null }) {
-  if (project === null) {
-    return <NoProjectSvg aria-hidden />;
-  }
+export function ProjectIcon({ project }: { project: { color: ProjectColor } }) {
   return (
     <ProjectSvg
       aria-hidden
       className={cn(PROJECT_COLOR_CLASS_NAMES[project.color], "*:text-inherit!")}
     />
   );
+}
+
+export function NoProjectIcon({ className }: { className?: string }) {
+  return <NoProjectSvg aria-hidden className={className} />;
 }

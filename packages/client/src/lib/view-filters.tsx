@@ -2,7 +2,7 @@ import { IconFolders, IconProgress } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router";
-import { ProjectIcon } from "@/components/project-icon";
+import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import type { TaskListQuery } from "@/lib/api";
@@ -83,7 +83,7 @@ function useViewFilterOptions(): ViewFilterOptions | undefined {
     project: (projects.length > 0 ? [null, ...projects] : []).map((project) => ({
       key: getProjectValue(project?.id ?? null),
       name: project?.name ?? m.no_project(),
-      icon: <ProjectIcon project={project} />,
+      icon: project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />,
     })),
     tag: (tags.length > 0 ? [null, ...tags] : []).map((tag) => ({
       key: tag === null ? NO_TAG_KEY : String(tag.id),

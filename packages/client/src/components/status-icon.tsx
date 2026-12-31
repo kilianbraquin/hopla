@@ -1,4 +1,3 @@
-import { LabelledIcon } from "@/components/labelled-icon";
 import type { TaskStatus } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 
@@ -81,9 +80,11 @@ export function StatusIcon({ status }: { status: TaskStatus }) {
 }
 
 export function LabelledStatusIcon({ status }: { status: TaskStatus }) {
+  const statusLabel = STATUS_LABELS[status];
   return (
-    <LabelledIcon label={STATUS_LABELS[status]}>
+    <span title={statusLabel} className="flex shrink-0 [&>svg]:size-4">
       <StatusIcon status={status} />
-    </LabelledIcon>
+      <span className="sr-only">{statusLabel}</span>
+    </span>
   );
 }
