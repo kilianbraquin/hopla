@@ -4,6 +4,7 @@ import { createActorId } from "../../src/actions/actors.ts";
 import { ProjectNotFoundError, TaskNotFoundError } from "../../src/actions/errors.ts";
 import { createProject } from "../../src/actions/projects.ts";
 import { findTasks } from "../../src/actions/search-queries.ts";
+import { type Settings, updateSettings } from "../../src/actions/settings.ts";
 import { addLink } from "../../src/actions/links.ts";
 import { assignTag, createTag } from "../../src/actions/tags.ts";
 import { getTask, listTaskDescriptions, listTasks } from "../../src/actions/task-queries.ts";
@@ -764,6 +765,44 @@ test("grouped by parent task, a parent task of the backlog is listed without the
   updateTask(database, { actorId: "agent-00000001", taskId: subtaskId, status: "BACKLOG" });
 
   expect(taskIdsListedWithBacklogHidden()).toEqual([reportTaskId]);
+});
+
+test.each<{ listedSubtaskStatuses: Settings["listedSubtaskStatuses"] }>([
+  { listedSubtaskStatuses: [] },
+  { listedSubtaskStatuses: ["IN_PROGRESS"] },
+  { listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"] },
+])(
+  "grouped by parent task, the subtasks are listed in the statuses of the setting: $listedSubtaskStatuses",
+  ({ listedSubtaskStatuses }) => {
+    updateSettings(database, { listedSubtaskStatuses });
+    createSubtaskInEachStatus();
+
+    expect(statusesOfListedSubtasks().toSorted()).toEqual(listedSubtaskStatuses.toSorted());
+  },
+);
+
+test("grouped by parent task, the subtasks of the backlog are left out with the backlog, whatever the setting", () => {
+  updateSettings(database, { listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"] });
+  createSubtask("Translate the export", "BACKLOG");
+
+  expect(taskIdsListedWithBacklogHidden()).toEqual([invoiceTaskId, reportTaskId]);
+});
+
+test("grouped by parent task, a parent task of the backlog is listed without the backlog for a subtask in progress that the setting leaves out", () => {
+  updateSettings(database, { listedSubtaskStatuses: [] });
+  createSubtask("Test the export", "IN_PROGRESS");
+  updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, status: "BACKLOG" });
+
+  expect(taskIdsListedWithBacklogHidden()).toEqual([reportTaskId, invoiceTaskId]);
+});
+
+test("grouped by parent task, a parent task is listed for a subtask that matches the filters, even when the setting leaves it out", () => {
+  updateSettings(database, { listedSubtaskStatuses: [] });
+  createSubtask("Translate the export", "BACKLOG");
+
+  expect(
+    ids(listTasks(database, { anyOfStatuses: ["BACKLOG"], groupedByParentTask: true })),
+  ).toEqual([invoiceTaskId]);
 });
 
 test("grouped by parent task, the limit counts the subtasks", () => {
