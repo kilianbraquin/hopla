@@ -13,21 +13,30 @@ import {
 import { deleteTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskDeleteDialog({
   task,
   open,
   onOpenChange,
+  onDeleted,
 }: {
   task: Pick<TaskSummary, "id" | "title" | "subtaskProgress">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
 }) {
   const queryClient = useQueryClient();
   const deletion = useMutation({
     mutationFn: () => deleteTask(task.id),
-    onSuccess: () => invalidateDatabaseQueries(queryClient),
+    onSuccess: () => {
+      onDeleted?.();
+      // The dialog of the task still shows it until the page renders again: reading it once more
+      // would tell there that it does not exist.
+      queryClient.removeQueries(taskQueryOptions(String(task.id)));
+      return invalidateDatabaseQueries(queryClient);
+    },
     onError: () => toast.error(m.task_delete_failed()),
   });
 
