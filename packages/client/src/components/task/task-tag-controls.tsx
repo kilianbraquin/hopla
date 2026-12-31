@@ -1,4 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type Mutation,
+  useMutation,
+  useMutationState,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { TagBadge } from "@/components/tag-badge";
@@ -13,17 +18,22 @@ type TagToggle = { tagId: number; assigned: boolean };
 export function useTaskTagControls(task: Pick<TaskSummary, "id" | "tags">) {
   const queryClient = useQueryClient();
   const tags = useTags();
+  const mutationKey = ["task-tags", task.id];
   const setTagAssigned = useMutation({
+    mutationKey,
     mutationFn: ({ tagId, assigned }: TagToggle) => setTaskTagAssigned(task.id, tagId, assigned),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.tags_edit_failed()),
   });
-  const pendingToggle = setTagAssigned.isPending ? setTagAssigned.variables : null;
+  // The mutation tells its last toggle alone, while the menu stays open to toggle several tags.
+  const pendingToggles = useMutationState({
+    filters: { mutationKey, status: "pending" },
+    select: (mutation: Mutation<void, Error, TagToggle>) => mutation.state.variables,
+  });
 
   function isTagAssigned(tagId: number): boolean {
-    return pendingToggle?.tagId === tagId
-      ? pendingToggle.assigned
-      : task.tags.some((tag) => tag.id === tagId);
+    const latestPendingToggleOfTag = pendingToggles.findLast((toggle) => toggle?.tagId === tagId);
+    return latestPendingToggleOfTag?.assigned ?? task.tags.some((tag) => tag.id === tagId);
   }
 
   function toggleTag(tagId: number) {
