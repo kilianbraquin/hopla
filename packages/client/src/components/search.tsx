@@ -6,10 +6,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
 import { SearchItem } from "@/components/search-item";
 import { TagIcon } from "@/components/tag-icon";
-import {
-  TaskReferencePill,
-  taskReferencePillWidthStyle,
-} from "@/components/task/task-reference-pill";
+import { TaskReferencePill, taskReferencePillWidthStyle } from "@/components/task/task-pill";
 import {
   Command,
   CommandEmpty,

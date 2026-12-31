@@ -5,7 +5,7 @@ import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
-import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusPill } from "@/components/task/task-pill";
 import type { TaskListQuery } from "@/lib/api";
 import { getProjectValue, parseProjectValue, projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";

@@ -1,7 +1,7 @@
 import { IconChevronDown } from "@tabler/icons-react";
 import { Link, useSearchParams } from "react-router";
 import { TaskDialogSubtaskMenu } from "@/components/task/task-dialog-subtask-menu";
-import { TaskReferencePill } from "@/components/task/task-reference-pill";
+import { TaskReferencePill } from "@/components/task/task-pill";
 import type { TaskDetails } from "@/lib/api";
 import { withSelectedTask } from "@/lib/selected-task";
 import { m } from "@/paraglide/messages.js";

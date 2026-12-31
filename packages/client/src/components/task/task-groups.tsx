@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { SectionHeader } from "@/components/section-header";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
-import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
+import { taskReferencePillWidthStyle } from "@/components/task/task-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import type { Project, TaskSummary } from "@/lib/api";
 import { formatDay } from "@/lib/format";

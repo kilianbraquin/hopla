@@ -1,5 +1,5 @@
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
-import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusPill } from "@/components/task/task-pill";
 import { TaskStatusOptions, useTaskStatusControls } from "@/components/task/task-status-controls";
 import {
   Select,

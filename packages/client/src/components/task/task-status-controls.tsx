@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusPill } from "@/components/task/task-pill";
 import { type TaskStatus, type TaskSummary, updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useSynchronizationMutation } from "@/lib/synchronization";

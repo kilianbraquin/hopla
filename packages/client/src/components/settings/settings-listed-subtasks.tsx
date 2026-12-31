@@ -1,7 +1,7 @@
 import { IconSubtask } from "@tabler/icons-react";
 import { cn } from "cn";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusPill } from "@/components/task/task-pill";
 import { TreeBranch, TreeTrunk } from "@/components/tree-lines";
 import { Switch } from "@/components/ui/switch";
 import type { Settings } from "@/lib/api";

@@ -5,7 +5,7 @@ import {
   NewTaskPill,
   TaskReferencePill,
   taskReferencePillWidthStyle,
-} from "@/components/task/task-reference-pill";
+} from "@/components/task/task-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import {
   Command,

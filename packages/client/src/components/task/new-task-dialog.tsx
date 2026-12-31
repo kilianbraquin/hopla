@@ -6,7 +6,7 @@ import { useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { TaskProjectSelectContent } from "@/components/task/task-project-select";
-import { TaskStatusPill } from "@/components/task/task-reference-pill";
+import { TaskStatusPill } from "@/components/task/task-pill";
 import { TaskStatusOptions } from "@/components/task/task-status-controls";
 import { Button } from "@/components/ui/button";
 import {
