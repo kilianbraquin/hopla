@@ -182,8 +182,9 @@ export function TaskRows({
                       className="relative pl-8"
                       {...getMenuTargetingHandlers(subtask)}
                     >
-                      <TreeBranch isLast={subtask === nestedSubtasks.at(-1)} />
                       {renderRow(subtask)}
+                      {/* After the row, whose highlight would cover the end of the branch. */}
+                      <TreeBranch isLast={subtask === nestedSubtasks.at(-1)} />
                     </div>
                   ))}
                 </div>
