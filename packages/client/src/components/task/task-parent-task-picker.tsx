@@ -1,19 +1,20 @@
-import { TaskPicker } from "@/components/task/task-picker";
-import { useParentTaskMutation } from "@/components/task/task-parent-task-controls";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  getChooseParentTaskLabel,
+  useParentTaskMutation,
+} from "@/components/task/task-parent-task-controls";
+import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import type { TaskSummary } from "@/lib/api";
-import { restoreFocus } from "@/lib/dialog-focus";
 import { canHaveSubtasks } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
-type TaskProps = { task: Pick<TaskSummary, "id" | "parentTask"> };
+type TaskProps = { task: Pick<TaskSummary, "id" | "project" | "parentTask"> };
 
-// The tasks that already have subtasks are the likely ones.
-function putParentTasksFirst(tasks: TaskSummary[]): TaskSummary[] {
-  return [
-    ...tasks.filter((task) => task.subtaskProgress !== null),
-    ...tasks.filter((task) => task.subtaskProgress === null),
-  ];
+// The tasks that already have subtasks are the likely ones, and more so in the project of the task.
+function rankCandidate(candidate: TaskSummary, task: TaskProps["task"]): number {
+  if (candidate.subtaskProgress === null) {
+    return 2;
+  }
+  return candidate.project?.id === task.project?.id ? 0 : 1;
 }
 
 export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked: () => void }) {
@@ -29,7 +30,9 @@ export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked:
             canHaveSubtasks(candidate),
         )
       }
-      sortWithoutQuery={putParentTasksFirst}
+      sortWithoutQuery={(candidates) =>
+        candidates.toSorted((a, b) => rankCandidate(a, task) - rankCandidate(b, task))
+      }
       onPick={(parentTaskId) => {
         changeParentTask.mutate(parentTaskId);
         onPicked();
@@ -38,22 +41,18 @@ export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked:
   );
 }
 
-export function TaskParentTaskDialog({
+export function TaskParentTaskPickerDialog({
   task,
   open,
   onOpenChange,
 }: TaskProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="top-1/3 translate-y-0 overflow-hidden p-0"
-        onCloseAutoFocus={restoreFocus}
-      >
-        <DialogTitle className="sr-only">{m.parent_task_edit()}</DialogTitle>
-        <TaskParentTaskPicker task={task} onPicked={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <TaskPickerDialog
+      title={getChooseParentTaskLabel(task)}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <TaskParentTaskPicker task={task} onPicked={() => onOpenChange(false)} />
+    </TaskPickerDialog>
   );
 }

@@ -28,7 +28,7 @@ export function TaskSessionsMenu({ actors }: Pick<TaskDetails, "actors">) {
             <Button variant="ghost" size="sm" className="text-muted-foreground tabular-nums">
               <IconHistory aria-hidden />
               <span className="sr-only">{m.label_sessions()}</span>
-              {sessions.length}
+              <span className="@max-xl:sr-only">{sessions.length}</span>
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

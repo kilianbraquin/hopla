@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { TaskPicker } from "@/components/task/task-picker";
+import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import { createTask, setParentTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { canHaveParentTask } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
-export function TaskSubtaskPicker({ task }: { task: Pick<TaskSummary, "id"> }) {
+type TaskProps = { task: Pick<TaskSummary, "id"> };
+
+export function TaskSubtaskPicker({ task }: TaskProps) {
   const queryClient = useQueryClient();
   const additionCallbacks = {
     onSuccess: () => invalidateDatabaseQueries(queryClient),
@@ -35,5 +37,17 @@ export function TaskSubtaskPicker({ task }: { task: Pick<TaskSummary, "id"> }) {
       onPick={attachSubtask.mutate}
       onCreate={createSubtask.mutate}
     />
+  );
+}
+
+export function TaskSubtaskPickerDialog({
+  task,
+  open,
+  onOpenChange,
+}: TaskProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <TaskPickerDialog title={m.subtask_add()} open={open} onOpenChange={onOpenChange}>
+      <TaskSubtaskPicker task={task} />
+    </TaskPickerDialog>
   );
 }

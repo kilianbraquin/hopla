@@ -1,10 +1,12 @@
+import { IconDots } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 import { useSearchParams } from "react-router";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskBody } from "@/components/task/task-content";
-import { TaskDialogMenu } from "@/components/task/task-dialog-menu";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task";
+import { TaskDialogSubtaskMenu } from "@/components/task/task-dialog-subtask-menu";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
@@ -104,15 +106,22 @@ function TaskDialog({
             listedTaskIds={listedTaskIds}
             onLastListedTaskReached={onLastListedTaskReached}
           />
-          {parentTask !== null && <TaskDialogParentTask parentTask={parentTask} />}
+          {task !== undefined && <TaskDialogParentTask task={task} />}
           {task !== undefined && (
             <TaskReferenceCopyButton
               taskId={task.id}
               className="-mr-1 -ml-1.5 inline-flex h-6 min-w-0 items-center rounded-md pr-1 pl-1.5 text-sm hover:bg-muted @2xl:shrink-0"
             >
               <span className="truncate font-medium">
-                <span className="font-normal text-muted-foreground">{TASK_REFERENCE_PREFIX}</span>#
-                {task.id}
+                <span
+                  className={cn(
+                    "font-normal text-muted-foreground",
+                    parentTask !== null && "hidden @2xl:inline",
+                  )}
+                >
+                  {TASK_REFERENCE_PREFIX}
+                </span>
+                #{task.id}
               </span>
             </TaskReferenceCopyButton>
           )}
@@ -121,7 +130,15 @@ function TaskDialog({
               <>
                 <TaskSessionsMenu actors={task.actors} />
                 <TaskWorkingDirectoryActions task={task} />
-                <TaskDialogMenu task={task} />
+                {parentTask === null && (
+                  <TaskDialogSubtaskMenu
+                    task={task}
+                    label={m.task_more_actions()}
+                    icon={<IconDots aria-hidden />}
+                    size="icon-sm"
+                    align="end"
+                  />
+                )}
               </>
             )}
             <DialogCloseButton />

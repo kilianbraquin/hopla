@@ -1,5 +1,5 @@
 import { IconPlus } from "@tabler/icons-react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
@@ -10,31 +10,16 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
-import { recognizeLink } from "@/lib/links";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
-
-function splitWords(text: string): string[] {
-  const textWithoutCaseAndDiacritics = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  return textWithoutCaseAndDiacritics.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
-}
-
-// A link counts for its label, such as the key of a ticket: every address holds words like "https"
-// or "github".
-function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string): boolean {
-  if (links.includes(query)) {
-    return true;
-  }
-  const linkLabels = links.map((url) => recognizeLink(url)?.label ?? "");
-  const words = splitWords([title, ...linkLabels].join(" "));
-  return splitWords(query).every((queryWord) => words.some((word) => word.startsWith(queryWord)));
-}
 
 export function TaskPicker({
   placeholder,
@@ -79,13 +64,9 @@ export function TaskPicker({
   const candidates = listCandidates();
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
-  // Enter picks the first option, and the search also finds tasks that are only close to the query:
-  // it creates the task unless the first candidate has the typed words.
-  const [firstCandidate] = candidates;
-  const isCreationFirst =
-    firstCandidate === undefined ||
-    (firstCandidate.id !== namedTaskId &&
-      !hasEveryWordInTitleOrLinks(firstCandidate, trimmedQuery));
+  // Enter picks the first option. A typed title also finds the tasks that only share its words: a
+  // number alone tells that an existing task is wanted.
+  const isCreationFirst = candidates[0]?.id !== namedTaskId;
   const creationItem = canCreate && (
     <SearchItem
       optionValue={nameOption("create")}
@@ -159,4 +140,30 @@ export function TaskPickerPopoverContent(
   props: Omit<ComponentProps<typeof PopoverContent>, "className">,
 ) {
   return <PopoverContent {...props} className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0" />;
+}
+
+export function TaskPickerDialog({
+  title,
+  open,
+  onOpenChange,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="top-1/3 translate-y-0 overflow-hidden p-0"
+        onCloseAutoFocus={restoreFocus}
+      >
+        <DialogTitle className="sr-only">{title}</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
 }
