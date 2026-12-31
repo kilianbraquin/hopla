@@ -1,6 +1,7 @@
 import { IconFilterOff, IconSearchOff } from "@tabler/icons-react";
 import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { EmptyList } from "@/components/empty-list";
 import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader } from "@/components/layout/page-header";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
@@ -17,13 +18,6 @@ import {
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { TaskSearchField } from "@/components/task/task-search-field";
 import { TaskSortingMenu } from "@/components/task/task-sorting-menu";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import {
   fetchTasks,
   NotFoundError,
@@ -46,26 +40,6 @@ import {
   useViewQuery,
 } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
-
-function EmptyTaskList({
-  icon,
-  title,
-  description,
-}: {
-  icon: ReactNode;
-  title: string;
-  description?: string;
-}) {
-  return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
-        {description !== undefined && <EmptyDescription>{description}</EmptyDescription>}
-      </EmptyHeader>
-    </Empty>
-  );
-}
 
 function renderProject({ project }: TaskSummary) {
   if (project === null) {
@@ -261,14 +235,14 @@ export function TaskList({
   function renderEmptyView() {
     if (!isBacklogListed) {
       return (
-        <EmptyTaskList
+        <EmptyList
           icon={<IconFilterOff aria-hidden />}
           title={m.task_list_none_in_progress_or_next()}
         />
       );
     }
     return (
-      <EmptyTaskList
+      <EmptyList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={EMPTY_VIEW_DESCRIPTIONS[view]}
@@ -319,7 +293,7 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
   function renderEmptyView() {
     if (isSearching) {
       return (
-        <EmptyTaskList
+        <EmptyList
           icon={<IconSearchOff aria-hidden />}
           title={m.task_list_no_match_title()}
           description={
@@ -332,7 +306,7 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
     }
     if (isFiltered) {
       return (
-        <EmptyTaskList
+        <EmptyList
           icon={<IconFilterOff aria-hidden />}
           title={m.task_list_no_match_title()}
           description={m.task_list_no_match_description()}
@@ -340,7 +314,7 @@ export function ArchivedTaskList({ title }: { title: ReactNode }) {
       );
     }
     return (
-      <EmptyTaskList
+      <EmptyList
         icon={TASKS_PAGE.icon}
         title={m.task_list_empty_title()}
         description={m.archive_empty_description()}
