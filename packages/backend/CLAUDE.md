@@ -1,6 +1,6 @@
 # Hopla backend
 
-What only one feature of the backend needs is a rule of `.claude/rules/backend`: the MCP server, the projects and the tags, Jira, GitHub, Claude Code, the synchronization, the inbox, the pages of the links and their addresses.
+What only one feature of the backend needs is a rule of `.claude/rules/backend`: the MCP server, the projects and the tags, the settings and the integrations, the migrations, Jira, GitHub, Claude Code, the synchronization, the inbox, the pages of the links and their addresses.
 
 ## Structure
 
@@ -27,8 +27,6 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 ## Database
 
-- After a change to `database/schema.ts`, generate the migration with `db:generate` and commit it. Migrations are applied at startup.
-- A migration that rebuilds `tasks`, `projects` or `tags` deletes the rows that cascade from them: migrations run in a transaction, where the `PRAGMA foreign_keys=OFF` that drizzle-kit writes does nothing, and SQLite empties a table before it drops it. One that rebuilds `tasks` also empties `parent_task_id` in every task, as its foreign key is `set null`. Do not generate one without rewriting it so that it keeps these rows and values, and check it on a copy of a database.
 - A table that holds a part of a task deletes its rows with the task: its foreign key to the task is `onDelete: "cascade"`, and its column leads a key of the table (`links_task_id_url_unique`) or has an index, as SQLite looks these rows up for each task it deletes and reads the whole table without one.
 - A query on the tasks narrows them with `isTaskActive`, which reads the index of the statuses, or with `isTaskArchived`, which keeps SQLite off that index so that the Archive page reads the one of `archivedAt` and `updatedAt` in the order of its sorting. A query that uses neither reads every task, archived ones included.
 - The sorting by title, the `query` of `listTasks` and the titles that `findTasks` searches (`containsText` in `actions/conditions.ts`) go through `sort_key`, a SQL function that `openDatabase` registers on its connection (lower case, without diacritics), as SQLite compares texts byte by byte: a connection opened another way does not have it, nor `decode_url`, which gives the characters that an address encodes (`containsUrlPart`).
@@ -37,15 +35,9 @@ What only one feature of the backend needs is a rule of `.claude/rules/backend`:
 
 ## Settings, integrations and secrets
 
-- A setting of the application is a row of `settings`, written once the setting is changed, with its value as JSON. `settingsSchema` in `actions/settings.ts` gives each setting its type and `DEFAULT_SETTINGS` the value it has until then: a new setting is added to both, without a migration.
-- An integration added to the `enabledSignalKinds` and `enabledTaskSuggestionKinds` settings or a view added to `taskDisplays` needs its value in `DEFAULT_SETTINGS`, without a migration: `storedSettingsSchema` completes a value stored without it.
-- A key added to another setting that is an object, or inside the display of a view, needs the same completion in `storedSettingsSchema`: the stored value replaces the whole default, and the settings could not be read by a user who had changed it.
-- A setting that is removed needs a migration that deletes its stored value: the schema refuses an unknown setting, and no setting could be read by a user who had changed it.
-- An integration or a view that is removed needs a migration that deletes what is stored of it, in the settings (`enabledIntegrations`, `enabledSignalKinds`, `enabledTaskSuggestionKinds`, `taskDisplays`) and, for an integration, in its connection, its task suggestions and its link observations: the schemas refuse an unknown integration or view, and no setting could be read by a user who had changed them.
-- A setting has no foreign key: `updateSettings` refuses what a setting keeps of a project that does not exist, and `deleteProject` removes what it keeps of its project (`removeProjectWorkingDirectories`).
+- A setting of the application is a row of `settings`, written once the setting is changed, with its value as JSON.
 - An integration is a third-party tool the application works with, named by an id of `INTEGRATION_IDS` in `actions/settings.ts` (`claude-code`, `jira`, `github`). The `enabledIntegrations` setting lists the enabled ones.
 - Repository, repository source: a repository is a clone on the machine of the backend that an enabled integration knows, named as that integration names it (`owner/name`, or its folder when the integration knows no remote repository of it) and found by its path. Two clones of one remote repository are two repositories. A repository source is what an integration knows of these clones, Claude Code being the only one for now. A working directory whose path is the one of a repository is named by it.
-- Each integration has its router (`api/claude-code-routes.ts`, `api/jira-routes.ts`, `api/github-routes.ts`), which serves its routes under `/api/integrations/<id>` and refuses them with a 409 while the integration is disabled (`requireEnabledIntegration` in `api/enabled-integration.ts`).
 - What an integration needs to reach its tool is its connection, a row of `integration_connections` with its value as JSON, and not a setting.
 - A connection holds no secret, as the database is copied to every backup. A secret is kept in the login keychain of macOS, through `packages/backend/src/keychain/passwords.ts`, which gives it to `/usr/bin/security` through its standard input, never as an argument, which `ps` shows to every user of the machine.
 
