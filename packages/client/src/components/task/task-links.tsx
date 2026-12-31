@@ -221,11 +221,14 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
     onSettled: (_data, _error, { url }) =>
       setEditedUrl((currentEditedUrl) => (currentEditedUrl === url ? null : currentEditedUrl)),
   });
-  const isEditedLinkSaving = update.isPending && update.variables.url === editedUrl;
+  const isReplacementOfEditedLinkListed =
+    update.isPending &&
+    update.variables.url === editedUrl &&
+    task.links.includes(update.variables.newUrl);
   // The link being edited stays listed when an agent removes it, so that what is typed in its field
-  // is not lost.
+  // is not lost, until the link that replaces it is listed.
   const isEditedLinkRemovedElsewhere =
-    editedUrl !== null && !task.links.includes(editedUrl) && !isEditedLinkSaving;
+    editedUrl !== null && !task.links.includes(editedUrl) && !isReplacementOfEditedLinkListed;
   const sortedLinks = sortLinks(
     isEditedLinkRemovedElsewhere ? [...task.links, editedUrl] : task.links,
   );
