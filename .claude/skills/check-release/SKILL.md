@@ -14,7 +14,7 @@ The outcome is a verdict: fix nothing and commit nothing, and merge the pull req
 
 ## Steps
 
-1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`, once the CI of the last commit of `main` is finished, as its `release` job updates it. Its notes must list each `feat` and `fix` among these commits, and its version follow from them. The other types raise no version and are left out of the notes, but they ship too: check them as well. Without a `feat` or a `fix`, there is nothing to publish: say so. Continue only if the request asks whether `main` is safe or has regressions, as a `refactor` or a `chore` can break what works too.
+1. List what is released: the commits and the files changed since the last tag (`git fetch --tags origin`, then `git log` and `git diff --stat` from the tag to `origin/main`), and the pull request `chore: release <version>`, once the CI of the last commit of `main` is finished, as its `release` job updates it. Its notes must list each `feat`, `fix`, `perf` and `revert` among these commits, and its version follow from them. A `BEGIN_COMMIT_OVERRIDE` block in the description of a merged pull request replaces the message of its commit: the notes must follow the block. The other types raise no version and are left out of the notes, but they ship too: check them as well. When the notes have nothing to list, there is nothing to publish: say so. Continue only if the request asks whether `main` is safe or has regressions, as a `refactor` or a `chore` can break what works too.
 2. Prepare both releases in a new folder of the scratchpad with `sh .claude/skills/check-release/scripts/prepare-releases.sh <folder>`. The code to check is the one of `<folder>/last-release` and `<folder>/next-release`, never the one of the checkout, which can be on another branch. Start the next release from `<folder>/archive/hopla`, its extracted archive, which is what the user installs. The commands below start from the checkout all the same, as mise trusts no new folder.
 3. Run the checks of the project (the ones `CLAUDE.md` lists under Tooling) with `mise exec -- pnpm --dir <folder>/next-release <check>`, then `mise exec -- sh -c 'cd <folder>/next-release && mise-tasks/archive-check'`. Read the result of the CI on the last commit of `main` too: it does not run on the pull request of the release.
 4. Read the whole diff, as below, and write down what each `feat` and `fix` announces, then each behavior the diff can break: these are what the next steps try first.
@@ -92,7 +92,7 @@ Answer in the language of the conversation, in this order:
 4. What was checked, in a few lines.
 5. What the upgrade asks of the user: the windows to reload, the sessions of agents to restart, the backup to restore to go back to the last release.
 6. What was not tried or not confirmed, and why. A step that was skipped is named here, never left out.
-7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. Without a `feat` or a `fix`, there is none: tell that nothing is to publish, and ask nothing.
+7. What is left to do to publish, as Releases in `CLAUDE.md` tells. When nothing stops the release, end by asking whether to merge its pull request. When the notes have nothing to list, there is none: tell that nothing is to publish, and ask nothing.
 
 ## Merging
 
