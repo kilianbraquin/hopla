@@ -41,7 +41,8 @@ export function TaskSuggestions() {
   const [, setSearchParams] = useSearchParams();
   const isAnyDialogOpen = useIsAnyDialogOpen();
   const inbox = useInbox();
-  useTaskSuggestionsMarkedSeen(inbox?.taskSuggestions);
+  // A suggestion that comes behind a dialog is not shown to the user until it closes.
+  useTaskSuggestionsMarkedSeen(isAnyDialogOpen ? undefined : inbox?.taskSuggestions);
   const sections = useTaskSuggestionSections(inbox?.taskSuggestions);
   const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
   const synchronization = inbox?.synchronization ?? null;
