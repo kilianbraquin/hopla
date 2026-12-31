@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { RowElementProps } from "@/lib/inbox-task-suggestion-focus";
 import { useProjects } from "@/lib/projects";
 import { m } from "@/paraglide/messages.js";
 
@@ -29,21 +30,27 @@ function CreateButton(props: ComponentProps<typeof Button>) {
 
 export function CreateSuggestedTaskButton({
   onCreate,
+  ...rowElementProps
 }: {
   onCreate: (projectId?: number) => void;
-}) {
+} & RowElementProps) {
   const projects = useProjects();
 
   if (projects.length === 0) {
-    return <CreateButton onClick={() => onCreate()} />;
+    return <CreateButton {...rowElementProps} onClick={() => onCreate()} />;
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <CreateButton />
+        <CreateButton {...rowElementProps} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto max-w-72">
+      {/* The row can leave while the list closes, before Radix gives the focus back to the button. */}
+      <DropdownMenuContent
+        align="end"
+        className="w-auto max-w-72"
+        onFocus={rowElementProps.onFocus}
+      >
         <DropdownMenuItem onSelect={() => onCreate()}>
           <TaskProjectLabel project={null} />
         </DropdownMenuItem>

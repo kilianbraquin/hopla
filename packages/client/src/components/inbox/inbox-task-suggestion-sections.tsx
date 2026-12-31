@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/section-header";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
+import { useTaskSuggestionFocus } from "@/lib/inbox-task-suggestion-focus";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
@@ -43,9 +44,12 @@ function TaskSuggestionSectionHeader({
 }
 
 export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionSection[] }) {
+  const urls = sections.flatMap((section) => section.taskSuggestions.map(({ url }) => url));
+  const { listRef, currentUrl, getRowElementProps } = useTaskSuggestionFocus(urls);
+
   return (
     // The space below lets the last row scroll above a toast.
-    <div className="flex flex-col gap-10 pb-16">
+    <div ref={listRef} className="flex flex-col gap-10 pb-16">
       {sections.map((section) => (
         <section key={section.integrationId}>
           <TaskSuggestionSectionHeader section={section} />
@@ -55,6 +59,10 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
                 key={suggestion.url}
                 integrationId={section.integrationId}
                 suggestion={suggestion}
+                isCurrent={suggestion.url === currentUrl}
+                getElementProps={(elementName) =>
+                  getRowElementProps({ url: suggestion.url, elementName })
+                }
               />
             ))}
           </div>

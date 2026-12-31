@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { HotkeyKeys } from "@/components/hotkey-keys";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { RowElementProps } from "@/lib/inbox-task-suggestion-focus";
 import { m } from "@/paraglide/messages.js";
 
 export const ENLARGED_TOUCH_TARGET_CLASS_NAME =
@@ -12,10 +13,11 @@ export const ENLARGED_TOUCH_TARGET_CLASS_NAME =
 export function IgnoreTaskSuggestionButton({
   hotkey,
   onClick,
+  ...rowElementProps
 }: {
   hotkey?: HotkeyChord;
   onClick: () => void;
-}) {
+} & RowElementProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -28,6 +30,7 @@ export function IgnoreTaskSuggestionButton({
             ENLARGED_TOUCH_TARGET_CLASS_NAME,
           )}
           onClick={onClick}
+          {...rowElementProps}
         >
           <IconX aria-hidden />
         </Button>
