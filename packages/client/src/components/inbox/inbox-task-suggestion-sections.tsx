@@ -87,9 +87,9 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
   const ignoreAll = useIgnoreTaskSuggestions();
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="xs"
-      className="-my-0.5 -mr-1 text-muted-foreground hover:text-foreground"
+      className="text-muted-foreground"
       onClick={() => ignoreAll.mutate(taskSuggestions.map((suggestion) => suggestion.url))}
     >
       {m.inbox_ignore_all()}
@@ -130,7 +130,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
 
   return (
     // The space below lets the last row scroll above a toast.
-    <div className="flex flex-col gap-6 pb-16">
+    <div className="flex flex-col gap-10 pb-16">
       {sections.map((section) => (
         <InboxSection
           key={section.integrationId}

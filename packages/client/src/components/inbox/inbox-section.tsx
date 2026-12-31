@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SectionHeader } from "@/components/section-header";
 
 // A row whose change waits for the backend takes no other one.
 export const PENDING_ROW_CLASS_NAME = "pointer-events-none opacity-50";
@@ -16,13 +17,12 @@ export function InboxSection({
 }) {
   return (
     <section>
-      <div className="mb-1 flex items-center justify-between gap-3 border-b pb-2">
-        <h2 className="flex items-center gap-2 text-sm font-semibold [&>svg]:size-4">
-          {icon}
-          {title}
-        </h2>
-        {action}
-      </div>
+      <SectionHeader action={action}>
+        {/* A logo fills its box, so it looks bigger than the icon of a project of the same size, and lower
+            than the title, whose capital letters are centered half a pixel above the middle of the line. */}
+        <span className="shrink-0 -translate-y-[0.5px] scale-90">{icon}</span>
+        {title}
+      </SectionHeader>
       {children}
     </section>
   );
