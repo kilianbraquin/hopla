@@ -10,7 +10,7 @@ import { assignTag, createTag } from "../../src/actions/tags.ts";
 import { getTask, listTaskDescriptions, listTasks } from "../../src/actions/task-queries.ts";
 import { createTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
-import { TASK_STATUSES, type TaskStatus } from "../../src/database/schema.ts";
+import { ACTIVE_TASK_STATUSES, TASK_STATUSES, type TaskStatus } from "../../src/database/schema.ts";
 import {
   ids,
   insertTasksBeyondSqliteVariableLimit,
@@ -710,7 +710,7 @@ test("tasks are filtered by whether they have subtasks", () => {
 });
 
 test("a subtask is listed on its own unless the tasks are grouped by parent task", () => {
-  const subtaskId = createSubtask("Test the export", "BACKLOG");
+  const subtaskId = createSubtask("Test the export", "DONE");
 
   expect(ids(listTasks(database, {}))).toContain(subtaskId);
   expect(ids(listTasks(database, { groupedByParentTask: false }))).toContain(subtaskId);
@@ -720,9 +720,9 @@ test("a subtask is listed on its own unless the tasks are grouped by parent task
 });
 
 test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
-  { parentStatus: "IN_PROGRESS", listedStatuses: ["NEXT", "IN_PROGRESS"] },
-  { parentStatus: "NEXT", listedStatuses: ["NEXT", "IN_PROGRESS"] },
-  { parentStatus: "BACKLOG", listedStatuses: ["NEXT", "IN_PROGRESS"] },
+  { parentStatus: "IN_PROGRESS", listedStatuses: [...ACTIVE_TASK_STATUSES] },
+  { parentStatus: "NEXT", listedStatuses: [...ACTIVE_TASK_STATUSES] },
+  { parentStatus: "BACKLOG", listedStatuses: [...ACTIVE_TASK_STATUSES] },
   { parentStatus: "DONE", listedStatuses: [...TASK_STATUSES] },
   { parentStatus: "CANCELED", listedStatuses: [...TASK_STATUSES] },
 ])(

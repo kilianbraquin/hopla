@@ -80,7 +80,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "status" },
     tag: { sorting: "status" },
   },
-  listedSubtaskStatuses: ["NEXT", "IN_PROGRESS"],
+  listedSubtaskStatuses: [...ACTIVE_TASK_STATUSES],
 };
 
 // A setting stored before an integration or a view was added has no key for it.
