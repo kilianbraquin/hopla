@@ -19,8 +19,8 @@ The mode is the one the request names. Without one, use the prototype mode for a
 1. Read the element and the shadcn components it uses in `packages/client/src`. For a new element, read the page that will host it and the components it will sit next to. For a need alone, read every place where the user meets it.
 2. Open the element, or the place where it will go, on your development instance, with the sample data of the request or a seed task that fills it. Use that real content in the variants, not placeholder text.
 3. State the brief in two or three sentences, from the need: what the user wants to do and how often, then what hinders them today, or what the new element must show and let them do.
-4. Design the variants as different answers to that need, not as retouches of what is there unless the request asks for them. In the first round, at least one questions the current form, or the one that comes first to mind: another component, another place, or the element removed.
-5. Judge the variants before showing them, and drop the ones you would not defend. The best one shows what matters first, has the fewest elements and looks part of Hopla: recommend by these three criteria and say why in one sentence. Recommend the current rendering when no variant is better.
+4. Design the variants as different answers to that need, not as retouches of what is there unless the request asks for them. In the first round, one follows the convention that other applications use for this need (a tree for a hierarchy), built from the elements Hopla already has, unless the current rendering does. At least one questions the current form, or the one that comes first to mind: another component, another place, or the element removed.
+5. Judge the variants before showing them, and drop the ones you would not defend. The best one shows what matters first, adds the fewest elements and looks part of Hopla, by reusing its rows and its motifs as they are rather than a new form: recommend by these three criteria and say why in one sentence. Recommend the current rendering when no variant is better.
 6. Show the variants, each with a letter, a short name and one line on its trade-off, in its surroundings (the header, the row or the panel that holds it). The current rendering comes first when there is one, as variant 0, which does not count among the variants asked for.
 7. Wait for the user's answer, then iterate, start again or finish, as below.
 
@@ -36,6 +36,7 @@ The rules of `.claude/rules/client` and `packages/client/CLAUDE.md`, which load 
 ## Iterating
 
 - Start a round from the variant the user names, and show it again next to the new ones, so that they are compared with what the user liked.
+- Keep in each new variant what makes the one the user named, and change what they asked for or its trade-off: a variant that replaces what they liked is another direction, not an iteration.
 - Give the new variants the next letters and tell where they come from (`D, from B`). A letter is never used twice, which keeps every name short and lets the user go back to a variant of any round.
 - Count the variants of a round as those of the first one: there are often fewer of them as the choice narrows.
 - Apply what the user said about a variant to every later round: something they had removed does not come back in another variant.
@@ -73,6 +74,7 @@ After a mockup, render only the variants the user kept.
 
 - A variant must work at 375 px and inside the content panel with the sidebar open. Use container queries rather than viewport breakpoints.
 - Show the states of the element, existing or new, rather than describing them: no content, long content, many items, and its own ones (selected, signaled, loading). A prototype renders each variant in all of them, a mockup in its usual state and in the one most likely to break it.
+- Show every item in every variant. Hiding some of them (a limit, a fold, `7 more`) is a variant of its own, never a rule that all of them share: the user could not compare the interface without it.
 - Keep every variant implementable with the data the API already returns. Flag a variant that needs a backend change instead of proposing it silently.
 
 What the user keeps having removed from variants, to leave out unless the request asks for it or the need cannot be met without it:
