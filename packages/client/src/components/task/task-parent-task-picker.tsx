@@ -1,8 +1,6 @@
-import { TaskPicker } from "@/components/task/task-picker";
 import { useParentTaskMutation } from "@/components/task/task-parent-task-controls";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import type { TaskSummary } from "@/lib/api";
-import { restoreFocus } from "@/lib/dialog-focus";
 import { canHaveSubtasks } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
@@ -44,16 +42,8 @@ export function TaskParentTaskDialog({
   onOpenChange,
 }: TaskProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="top-1/3 translate-y-0 overflow-hidden p-0"
-        onCloseAutoFocus={restoreFocus}
-      >
-        <DialogTitle className="sr-only">{m.parent_task_edit()}</DialogTitle>
-        <TaskParentTaskPicker task={task} onPicked={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <TaskPickerDialog title={m.parent_task_edit()} open={open} onOpenChange={onOpenChange}>
+      <TaskParentTaskPicker task={task} onPicked={() => onOpenChange(false)} />
+    </TaskPickerDialog>
   );
 }

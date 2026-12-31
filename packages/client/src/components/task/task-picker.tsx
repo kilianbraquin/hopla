@@ -1,5 +1,5 @@
 import { IconPlus } from "@tabler/icons-react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
@@ -10,10 +10,12 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
+import { restoreFocus } from "@/lib/dialog-focus";
 import { recognizeLink } from "@/lib/links";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
@@ -159,4 +161,30 @@ export function TaskPickerPopoverContent(
   props: Omit<ComponentProps<typeof PopoverContent>, "className">,
 ) {
   return <PopoverContent {...props} className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0" />;
+}
+
+export function TaskPickerDialog({
+  title,
+  open,
+  onOpenChange,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="top-1/3 translate-y-0 overflow-hidden p-0"
+        onCloseAutoFocus={restoreFocus}
+      >
+        <DialogTitle className="sr-only">{title}</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
 }
