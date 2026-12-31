@@ -14,7 +14,7 @@ export function EmptyList({
 }: {
   icon: ReactNode;
   title: string;
-  description?: string;
+  description?: ReactNode;
 }) {
   return (
     <Empty>

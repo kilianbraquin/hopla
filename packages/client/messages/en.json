@@ -325,6 +325,7 @@
   "synchronization_unreachable": "Couldn't reach {name}",
   "integrations_synchronize_failed": "Couldn't refresh",
   "inbox_task_suggestions_none": "No suggested tasks",
+  "inbox_task_suggestions_empty_description": "Tasks suggested by your integrations will show up here",
   "inbox_all_handled": "All caught up",
   "inbox_load_failed": "Couldn't load the suggested tasks"
 }
