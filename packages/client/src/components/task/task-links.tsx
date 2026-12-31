@@ -1,32 +1,32 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cn } from "cn";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
+import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
-import { SynchronizationButton } from "@/components/synchronization-button";
+import { NoLinkIcon } from "@/components/task/task-link-icon";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
-import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
-import { Button } from "@/components/ui/button";
+import { TaskPropertyRow } from "@/components/task/task-property-row";
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+  PROPERTY_TEXT_FIELD_CLASS_NAME,
+  PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyActionIcon,
+  TaskPropertyPlaceholder,
+} from "@/components/task/task-property-trigger";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   addLink,
   DuplicateLinkError,
+  NotFoundError,
   removeLink,
-  type Signal,
   type TaskDetails,
   updateLink,
 } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { useInbox } from "@/lib/inbox";
 import { sortLinks } from "@/lib/links";
+import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 
 function copyLink(url: string): void {
@@ -36,15 +36,7 @@ function copyLink(url: string): void {
   );
 }
 
-export function NewLink({
-  taskId,
-  className,
-  onStopAdding,
-}: {
-  taskId: number;
-  className: string;
-  onStopAdding: () => void;
-}) {
+function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
   const queryClient = useQueryClient();
   const add = useMutation({
     mutationFn: (url: string) => addLink(taskId, url),
@@ -56,7 +48,7 @@ export function NewLink({
     <LinkUrlField
       url=""
       placeholder={m.link_add()}
-      className={className}
+      className={PROPERTY_TEXT_FIELD_CLASS_NAME}
       onSave={add.mutate}
       onCancel={onStopAdding}
     />
@@ -65,111 +57,108 @@ export function NewLink({
 
 type LinkUrlChange = { url: string; newUrl: string };
 
+async function updateOrAddLink(taskId: number, { url, newUrl }: LinkUrlChange): Promise<void> {
+  try {
+    await updateLink(taskId, url, newUrl);
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) {
+      throw error;
+    }
+    // An agent removed the link while its address was edited.
+    await addLink(taskId, newUrl);
+  }
+}
+
 function LinkItem({
   taskId,
   url,
-  isEditing,
   hasTooltip,
   onStartEditing,
-  onStopEditing,
-  onUpdate,
   children,
 }: {
   taskId: number;
   url: string;
-  isEditing: boolean;
   hasTooltip: boolean;
   onStartEditing: () => void;
-  onStopEditing: () => void;
-  onUpdate: (change: LinkUrlChange) => void;
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
-  const startsEditingOnMenuClose = useRef(false);
   const remove = useMutation({
     mutationFn: () => removeLink(taskId, url),
-    onSuccess: () => invalidateDatabaseQueries(queryClient),
+    onSuccess: () => {
+      showUndoToast(queryClient, {
+        message: m.link_deleted(),
+        undo: () => addLink(taskId, url),
+      });
+      return invalidateDatabaseQueries(queryClient);
+    },
     onError: () => toast.error(m.link_delete_failed()),
   });
-  const link = <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>;
+
   return (
-    <li>
-      <ContextMenu>
-        {isEditing && (
-          <LinkUrlField
-            url={url}
-            className="ring-inset"
-            onSave={(newUrl) => onUpdate({ url, newUrl })}
-            onCancel={onStopEditing}
-          />
-        )}
-        {!isEditing && hasTooltip && (
-          <Tooltip>
-            <TooltipTrigger asChild>{link}</TooltipTrigger>
-            <TooltipContent className="break-all">{url}</TooltipContent>
-          </Tooltip>
-        )}
-        {!isEditing && !hasTooltip && link}
-        <ContextMenuContent
-          onCloseAutoFocus={(event) => {
-            // A closing menu gives the focus back to what had it before, which would take it from
-            // the field: the editing waits for it.
-            if (startsEditingOnMenuClose.current) {
-              startsEditingOnMenuClose.current = false;
-              event.preventDefault();
-              onStartEditing();
-            }
-          }}
+    <li className="group/link relative hover:bg-muted has-aria-expanded:bg-muted has-[button:focus-visible]:bg-muted">
+      {/* It would stay open over the link above, or over what adds a link, while the pointer goes
+          there through it. */}
+      <Tooltip disableHoverableContent>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        {hasTooltip && <TooltipContent className="break-all">{url}</TooltipContent>}
+      </Tooltip>
+      {/* Beside the link, as a link cannot hold a button. It fades the end of a long title that goes
+          under it, and lets the clicks around the button through to the link. */}
+      <span className="pointer-events-none absolute top-2 right-2.5 flex bg-linear-to-l from-muted from-70% to-transparent pl-8 opacity-0 *:pointer-events-auto group-hover/link:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-60">
+        <MoreActionsMenu
+          buttonSize="icon-xs"
+          align="end"
+          hasTooltip={hasTooltip}
+          buttonClassName="hover:bg-foreground/10! aria-expanded:bg-foreground/10!"
         >
-          <ContextMenuItem onSelect={() => copyLink(url)}>
+          <DropdownMenuItem onSelect={() => copyLink(url)}>
             <IconCopy aria-hidden />
             {m.action_copy()}
-          </ContextMenuItem>
-          <ContextMenuItem
-            onSelect={() => {
-              startsEditingOnMenuClose.current = true;
-            }}
-          >
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onStartEditing}>
             <IconPencil aria-hidden />
             {m.action_edit()}
-          </ContextMenuItem>
-          <ContextMenuItem variant="destructive" onSelect={() => remove.mutate()}>
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => remove.mutate()}>
             <IconTrash aria-hidden />
             {m.action_delete()}
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
+          </DropdownMenuItem>
+        </MoreActionsMenu>
+      </span>
     </li>
   );
 }
 
-function AddLinkButton({ onClick }: { onClick: () => void }) {
+function AddLinkTrigger({ hasLinks, onClick }: { hasLinks: boolean; onClick: () => void }) {
+  if (hasLinks) {
+    return (
+      <button type="button" className={PROPERTY_TRIGGER_CLASS_NAME} onClick={onClick}>
+        <TaskPropertyPlaceholder icon={<IconPlus className="size-4" aria-hidden />}>
+          {m.link_add()}
+        </TaskPropertyPlaceholder>
+      </button>
+    );
+  }
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={m.link_add()}
-          className="text-muted-foreground"
-          onClick={onClick}
-        >
-          <IconPlus aria-hidden />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{m.link_add()}</TooltipContent>
-    </Tooltip>
+    <button
+      type="button"
+      aria-label={m.link_add_current({ links: m.no_link() })}
+      className={PROPERTY_TRIGGER_CLASS_NAME}
+      onClick={onClick}
+    >
+      <TaskPropertyPlaceholder icon={<NoLinkIcon />}>{m.no_link()}</TaskPropertyPlaceholder>
+      <TaskPropertyActionIcon Icon={IconPlus} />
+    </button>
   );
 }
 
-export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signal[] }) {
-  const inbox = useInbox();
-  const headingId = useId();
+export function TaskLinks({ task }: { task: TaskDetails }) {
   const [isAdding, setIsAdding] = useState(false);
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
   const update = useMutation({
-    mutationFn: ({ url, newUrl }: LinkUrlChange) => updateLink(task.id, url, newUrl),
+    mutationFn: (change: LinkUrlChange) => updateOrAddLink(task.id, change),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
       toast.error(error instanceof DuplicateLinkError ? m.link_duplicate() : m.link_edit_failed()),
@@ -177,62 +166,56 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
     onSettled: (_data, _error, { url }) =>
       setEditedUrl((currentEditedUrl) => (currentEditedUrl === url ? null : currentEditedUrl)),
   });
-  const sortedLinks = sortLinks(task.links);
+  const isEditedLinkSaving = update.isPending && update.variables.url === editedUrl;
+  const isEditedLinkMissing = editedUrl !== null && !task.links.includes(editedUrl);
+  // An agent can remove the link being edited: its field stays, so that what is typed is not lost.
+  const listedLinks =
+    isEditedLinkMissing && !isEditedLinkSaving ? [...task.links, editedUrl] : task.links;
+  const sortedLinks = sortLinks(listedLinks);
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
-  function linkItemProps(url: string) {
-    return {
-      taskId: task.id,
-      url,
-      isEditing: url === editedUrl,
-      hasTooltip,
-      onStartEditing: () => setEditedUrl(url),
-      onStopEditing: () => setEditedUrl(null),
-      onUpdate: update.mutate,
-    };
+  function renderLinkFieldOrItem(url: string, row: ReactNode) {
+    if (url === editedUrl) {
+      return (
+        <li key={url}>
+          <LinkUrlField
+            url={url}
+            onSave={(newUrl) => update.mutate({ url, newUrl })}
+            onCancel={() => setEditedUrl(null)}
+          />
+        </li>
+      );
+    }
+    return (
+      <LinkItem
+        key={url}
+        taskId={task.id}
+        url={url}
+        hasTooltip={hasTooltip}
+        onStartEditing={() => setEditedUrl(url)}
+      >
+        {row}
+      </LinkItem>
+    );
   }
 
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
-  // The synchronization reads the links of the active tasks alone.
-  const hasSynchronizedLinks = task.archivedAt === null && readLinks.length > 0;
-  const readIntegrationIds = [...new Set(readLinks.map(({ integrationId }) => integrationId))];
-
-  // The field stays open when the last link is removed from elsewhere, so that what is typed in it
-  // is not lost.
-  if (sortedLinks.length === 0 && !isAdding) {
-    return null;
-  }
+  const hasLinks = sortedLinks.length > 0;
 
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-2">
-      {/* The label starts where the content of the rows does, after the border of the list and their
-          padding. The buttons stand inside their ghost box: the header is closer to the edge on
-          their side, which lines their icons up with that content too. */}
-      <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
-        <h2 id={headingId} className="text-sm text-muted-foreground">
-          {m.label_links()}
-        </h2>
-        <div className="flex items-center">
-          {inbox !== undefined && hasSynchronizedLinks && (
-            <SynchronizationButton
-              synchronization={inbox.synchronization}
-              integrationIds={readIntegrationIds}
-            />
-          )}
-          <AddLinkButton onClick={() => setIsAdding(true)} />
-        </div>
-      </div>
-      {isAdding && (
-        <NewLink
-          taskId={task.id}
-          className={PANEL_CARD_CLASS_NAME}
-          onStopAdding={() => setIsAdding(false)}
-        />
-      )}
-      {sortedLinks.length > 0 && (
-        <ul className={cn(PANEL_CARD_CLASS_NAME, "divide-y overflow-hidden")}>
+    <>
+      <TaskPropertyRow label={m.label_links()}>
+        {isAdding ? (
+          <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />
+        ) : (
+          <AddLinkTrigger hasLinks={hasLinks} onClick={() => setIsAdding(true)} />
+        )}
+      </TaskPropertyRow>
+      {hasLinks && (
+        // The last of the card, whose padding the bottom margin makes up for.
+        <ul aria-label={m.label_links()} className="mt-1 -mb-2 divide-y border-t">
           {readLinks.map(({ url, renderRow }) => {
             const observedStatus = task.linkStatuses.find(
               (linkStatus) => linkStatus.url === url,
@@ -240,23 +223,11 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
             const observedChecks = task.linkChecks.find(
               (linkChecks) => linkChecks.url === url,
             )?.checks;
-            return (
-              <LinkItem key={url} {...linkItemProps(url)}>
-                {renderRow({
-                  observedStatus,
-                  observedChecks,
-                  signals: signals.filter((signal) => signal.url === url),
-                })}
-              </LinkItem>
-            );
+            return renderLinkFieldOrItem(url, renderRow({ observedStatus, observedChecks }));
           })}
-          {otherUrls.map((url) => (
-            <LinkItem key={url} {...linkItemProps(url)}>
-              <OtherLinkRow url={url} />
-            </LinkItem>
-          ))}
+          {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
         </ul>
       )}
-    </section>
+    </>
   );
 }

@@ -293,6 +293,9 @@ export async function updateLink(taskId: number, url: string, newUrl: string): P
   if (response.status === 409) {
     throw new DuplicateLinkError((await response.json()).error);
   }
+  if (response.status === NOT_FOUND) {
+    throw new NotFoundError((await response.json()).error);
+  }
   assertStatus(response, 204, `Changing a link of task ${taskId}`);
 }
 

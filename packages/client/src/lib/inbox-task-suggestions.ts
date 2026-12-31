@@ -1,4 +1,4 @@
-import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import {
   type SynchronizedIntegrationId,
   useEnabledSynchronizedIntegrationIds,
 } from "@/lib/synchronized-integrations";
+import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 
 // In the address, so that a reload and the Back button of the browser keep it.
@@ -72,15 +73,6 @@ export function useTaskSuggestionsMarkedSeen(taskSuggestions: TaskSuggestion[] |
   }, [taskSuggestions, markSeen]);
 }
 
-// The toast that undoes outlives the row it comes from, which leaves the list: undoing is not
-// the mutation of a component.
-function restoreTaskSuggestions(queryClient: QueryClient, urls: string[]): void {
-  setTaskSuggestionsIgnored(urls, false).then(
-    () => invalidateDatabaseQueries(queryClient),
-    () => toast.error(m.inbox_undo_failed()),
-  );
-}
-
 // Each row and the title of the section have their own mutation, so that suggestions ignored
 // one right after the other do not wait for each other.
 export function useIgnoreTaskSuggestions() {
@@ -88,17 +80,13 @@ export function useIgnoreTaskSuggestions() {
   return useMutation({
     mutationFn: (urls: string[]) => setTaskSuggestionsIgnored(urls, true),
     onSuccess: (_nothing, urls) => {
-      toast(
-        urls.length === 1
-          ? m.inbox_suggestion_ignored()
-          : m.inbox_suggestions_ignored({ count: urls.length }),
-        {
-          action: {
-            label: m.inbox_undo(),
-            onClick: () => restoreTaskSuggestions(queryClient, urls),
-          },
-        },
-      );
+      showUndoToast(queryClient, {
+        message:
+          urls.length === 1
+            ? m.inbox_suggestion_ignored()
+            : m.inbox_suggestions_ignored({ count: urls.length }),
+        undo: () => setTaskSuggestionsIgnored(urls, false),
+      });
       return invalidateDatabaseQueries(queryClient);
     },
     onError: () => toast.error(m.inbox_ignore_failed()),

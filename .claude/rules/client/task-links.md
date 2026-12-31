@@ -17,8 +17,7 @@ paths:
 - Load a favicon from the site itself (`LinkFavicon`): the backend returns its address without fetching it.
 - Show no tooltip of a link while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it in the dialog of a task, and take the colour of a status of Jira from its category (`JIRA_STATUS_CATEGORY_CLASS_NAMES`), as each project of Jira names its own statuses.
-- Take the signals of the links from their dialog, never from `GET /api/inbox`: it stops listing a signal once it is seen.
-- Show in the dialog of a task the observed status and checks of a link (`linkStatuses`, `linkChecks`), and the ones read with its page only until they are observed: the signals come from the observations, and the page, which is not polled, can be older than them.
-- Show only the status and the checks that have a signal once the page of a link is gone or refused: the observations of such a page stay as they were, and can no longer hold.
+- Show in the dialog of a task the observed status and checks of a link (`linkStatuses`, `linkChecks`), and the ones read with its page only until they are observed: the page, which is not polled, can be older than them.
+- Show neither the status nor the checks of a link once its page is gone or refused: the observations of such a page stay as they were, and can no longer hold.
 - Keep the observed status and checks of a link whose page was not read, as when its service is out of reach: nothing tells against them.
-- Show the checks of a pull request, merged and closed ones included, whether or not they are new and whatever `enabledSignalKinds` lists, as its status: they are a state of the pull request, which the user reads again after their signal is seen.
+- Show the checks of a pull request, merged and closed ones included, whatever `enabledSignalKinds` lists, as its status: they are a state of the pull request, not a signal.

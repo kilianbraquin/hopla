@@ -1,4 +1,5 @@
 import { IconDots } from "@tabler/icons-react";
+import { cn } from "cn";
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,10 +13,18 @@ import { m } from "@/paraglide/messages.js";
 
 export function MoreActionsMenu({
   buttonRef,
+  buttonClassName,
+  buttonSize = "icon-sm",
+  align = "start",
+  hasTooltip = true,
   onCloseAutoFocus,
   children,
 }: {
   buttonRef?: Ref<HTMLButtonElement>;
+  buttonClassName?: string;
+  buttonSize?: "icon-sm" | "icon-xs";
+  align?: ComponentProps<typeof DropdownMenuContent>["align"];
+  hasTooltip?: boolean;
   onCloseAutoFocus?: ComponentProps<typeof DropdownMenuContent>["onCloseAutoFocus"];
   children: ReactNode;
 }) {
@@ -27,17 +36,17 @@ export function MoreActionsMenu({
             <Button
               ref={buttonRef}
               variant="ghost"
-              size="icon-sm"
+              size={buttonSize}
               aria-label={m.label_more_actions()}
-              className="text-muted-foreground"
+              className={cn("text-muted-foreground", buttonClassName)}
             >
-              <IconDots className="size-6" aria-hidden />
+              <IconDots className={buttonSize === "icon-sm" ? "size-6" : "size-5"} aria-hidden />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent>{m.label_more_actions()}</TooltipContent>
+        {hasTooltip && <TooltipContent>{m.label_more_actions()}</TooltipContent>}
       </Tooltip>
-      <DropdownMenuContent align="start" className="w-auto" onCloseAutoFocus={onCloseAutoFocus}>
+      <DropdownMenuContent align={align} className="w-auto" onCloseAutoFocus={onCloseAutoFocus}>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

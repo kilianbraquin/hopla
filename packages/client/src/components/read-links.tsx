@@ -18,13 +18,8 @@ const READ_LINK_FINDERS: Record<SynchronizedIntegrationId, (url: string) => Read
   github: findGithubPullRequestReadLink,
 };
 
-export function useReadLinksOfEnabledIntegrations(
-  urls: string[],
-): (ReadLink & { integrationId: SynchronizedIntegrationId })[] {
+export function useReadLinksOfEnabledIntegrations(urls: string[]): ReadLink[] {
   return useEnabledSynchronizedIntegrationIds().flatMap((id) =>
-    urls
-      .map(READ_LINK_FINDERS[id])
-      .filter((readLink) => readLink !== null)
-      .map((readLink) => ({ ...readLink, integrationId: id })),
+    urls.map(READ_LINK_FINDERS[id]).filter((readLink) => readLink !== null),
   );
 }

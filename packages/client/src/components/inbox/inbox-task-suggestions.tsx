@@ -5,10 +5,10 @@ import { CloseButton } from "@/components/close-button";
 import { EmptyList } from "@/components/empty-list";
 import { FailureList } from "@/components/failure-list";
 import { InboxFailuresIndicator } from "@/components/inbox/inbox-failures-indicator";
+import { InboxSynchronizationButton } from "@/components/inbox/inbox-synchronization-button";
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
-import { SynchronizationButton } from "@/components/synchronization-button";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { useIsAnyDialogOpen } from "@/lib/foreground-dialog";
 import { useInbox } from "@/lib/inbox";
@@ -71,9 +71,9 @@ export function TaskSuggestions() {
         <PageTitle title={m.inbox_task_suggestions_short()} icon={<IconInbox aria-hidden />} />
         <PageActions className="-mr-2">
           <InboxFailuresIndicator />
-          <SynchronizationButton
+          <InboxSynchronizationButton
             synchronization={synchronization}
-            integrationIds={enabledIntegrationIds}
+            failureLabels={failureLabels}
           />
           <CloseButton onClick={close} />
         </PageActions>
