@@ -15,7 +15,7 @@ import {
   type SubtaskProjectChange,
   SubtaskProjectChangeDialog,
 } from "@/components/task/task-subtask-project-change-dialog";
-import { useTaskTagControls } from "@/components/task/task-tag-controls";
+import { TaskTagOptions, useTaskTagControls } from "@/components/task/task-tag-controls";
 import { TaskStatusOptions, useTaskStatusControls } from "@/components/task/task-status-controls";
 import {
   ContextMenu,
@@ -35,7 +35,6 @@ import { WorkingDirectoryContextMenuItems } from "@/components/working-directory
 import type { TaskSummary } from "@/lib/api";
 import { hasClaudeCodeSession, type ClaudeCodeSessionActor } from "@/lib/claude-session";
 import { useForegroundDialog } from "@/lib/foreground-dialog";
-import { keepMenuOpenOnSelect } from "@/lib/menu";
 import { useTaskNewSessionPrompt } from "@/lib/new-session-prompt";
 import { useIsIntegrationEnabled } from "@/lib/settings";
 import { useProjectWorkingDirectories } from "@/lib/working-directories";
@@ -143,16 +142,12 @@ function TaskMenuItems({
             {m.tags_edit()}
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="max-w-72">
-            {tags.map((tag) => (
-              <ContextMenuCheckboxItem
-                key={tag.id}
-                checked={isTagAssigned(tag.id)}
-                onCheckedChange={() => toggleTag(tag.id)}
-                onSelect={keepMenuOpenOnSelect}
-              >
-                <span className="min-w-0 truncate">{tag.name}</span>
-              </ContextMenuCheckboxItem>
-            ))}
+            <TaskTagOptions
+              tags={tags}
+              isTagAssigned={isTagAssigned}
+              onTagToggle={toggleTag}
+              CheckboxItem={ContextMenuCheckboxItem}
+            />
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
