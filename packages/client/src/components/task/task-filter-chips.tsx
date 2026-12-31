@@ -12,26 +12,14 @@ import {
 } from "@/lib/view-filters";
 import { m } from "@/paraglide/messages.js";
 
-const VALUE_ICON_CLASS_NAME = "[&>svg]:size-3.5 [&>svg]:shrink-0";
+const ICON_SIZE_CLASS_NAME = "[&_svg]:size-3.5 [&_svg]:shrink-0";
 
-function TaskFilterChipValue({ value }: { value: ViewFilterValue }) {
-  return (
-    <span className={cn("flex min-w-0 items-center gap-1.5", VALUE_ICON_CLASS_NAME)}>
-      {value.icon}
-      <span className="min-w-0 truncate">{value.name}</span>
-    </span>
-  );
-}
-
-function TaskFilterChipIcons({ values }: { values: ViewFilterValue[] }) {
+function TaskFilterChipCompactLabels({ values }: { values: ViewFilterValue[] }) {
   const names = values.map((value) => value.name).join(", ");
   return (
-    <span
-      title={names}
-      className={cn("flex min-w-0 items-center gap-0.5 overflow-hidden", VALUE_ICON_CLASS_NAME)}
-    >
+    <span title={names} className="flex min-w-0 items-center gap-0.5 overflow-hidden">
       {values.map((value) => (
-        <Fragment key={value.key}>{value.icon}</Fragment>
+        <Fragment key={value.key}>{value.compactLabel}</Fragment>
       ))}
       <span className="sr-only">{names}</span>
     </span>
@@ -50,8 +38,10 @@ function TaskFilterChip({
   if (firstValue === undefined) {
     return null;
   }
-  const { label, hasIconPerValue } = VIEW_FILTER_PROPERTY_DEFINITIONS[property];
-  const areValuesShownAsIcons = otherValues.length > 0 && hasIconPerValue;
+  const { label } = VIEW_FILTER_PROPERTY_DEFINITIONS[property];
+  const everySelectedValueHasCompactLabel = selectedValues.every(
+    (value) => value.compactLabel !== undefined,
+  );
 
   function removeFilter() {
     controls.onViewFiltersChange({ ...controls.viewFilters, [property]: [] });
@@ -59,13 +49,13 @@ function TaskFilterChip({
 
   return (
     <span className="inline-flex h-7 max-w-full items-center overflow-hidden rounded-md bg-input/30 text-xs ring-1 ring-border ring-inset">
-      <span className="flex min-w-0 items-center gap-1.5 px-2">
+      <span className={cn("flex min-w-0 items-center gap-1.5 px-2", ICON_SIZE_CLASS_NAME)}>
         <span className="shrink-0 text-muted-foreground">{label}</span>
-        {areValuesShownAsIcons ? (
-          <TaskFilterChipIcons values={selectedValues} />
+        {otherValues.length > 0 && everySelectedValueHasCompactLabel ? (
+          <TaskFilterChipCompactLabels values={selectedValues} />
         ) : (
           <>
-            <TaskFilterChipValue value={firstValue} />
+            {firstValue.label}
             {otherValues.length > 0 && (
               <span
                 title={otherValues.map((value) => value.name).join(", ")}

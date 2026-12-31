@@ -5,6 +5,8 @@ import { useLocation, useSearchParams } from "react-router";
 import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
 import { StatusIcon } from "@/components/status-icon";
 import { NoTagIcon, TagIcon } from "@/components/tag-icon";
+import { TaskProjectLabel } from "@/components/task/task-project-controls";
+import { TaskStatusLabel } from "@/components/task/task-status-controls";
 import type { TaskListQuery } from "@/lib/api";
 import { getProjectValue, parseProjectValue, projectsQueryOptions } from "@/lib/projects";
 import { tagsQueryOptions } from "@/lib/tags";
@@ -21,7 +23,14 @@ export const VIEW_FILTER_PROPERTIES = ["status", "project", "tag"] as const;
 export type ViewFilterProperty = (typeof VIEW_FILTER_PROPERTIES)[number];
 
 // A value a view offers to one of its view filters. Its key is what the address holds for it.
-export type ViewFilterValue = { key: string; name: string; icon: ReactNode };
+export type ViewFilterValue = {
+  key: string;
+  name: string;
+  // Shows the value with its name.
+  label: ReactNode;
+  // Shows the value among the several ones of a chip, which only counts the values that have none.
+  compactLabel?: ReactNode;
+};
 type ViewFilterOptions = Record<ViewFilterProperty, ViewFilterValue[]>;
 
 // What the user narrows the rows of a view to: the keys of the selected values of each property.
@@ -33,12 +42,7 @@ export type ViewFilterControls = {
   options: ViewFilterOptions;
 };
 
-type ViewFilterPropertyDefinition = {
-  label: string;
-  icon: ReactNode;
-  // Every tag shares one icon, which tells several tags apart no more than their count does.
-  hasIconPerValue: boolean;
-};
+type ViewFilterPropertyDefinition = { label: string; icon: ReactNode };
 
 export const VIEW_FILTER_PROPERTY_DEFINITIONS: Record<
   ViewFilterProperty,
@@ -47,17 +51,14 @@ export const VIEW_FILTER_PROPERTY_DEFINITIONS: Record<
   status: {
     label: m.label_status(),
     icon: <IconProgress aria-hidden />,
-    hasIconPerValue: true,
   },
   project: {
     label: m.label_project(),
     icon: <IconFolders aria-hidden />,
-    hasIconPerValue: true,
   },
   tag: {
     label: m.label_tags(),
     icon: <TagIcon />,
-    hasIconPerValue: false,
   },
 };
 
@@ -78,17 +79,25 @@ function useViewFilterOptions(): ViewFilterOptions | undefined {
     status: ARCHIVED_STATUSES.map((status) => ({
       key: status,
       name: STATUS_LABELS[status],
-      icon: <StatusIcon status={status} />,
+      label: <TaskStatusLabel status={status} />,
+      compactLabel: <StatusIcon status={status} />,
     })),
     project: (projects.length > 0 ? [null, ...projects] : []).map((project) => ({
       key: getProjectValue(project?.id ?? null),
       name: project?.name ?? m.no_project(),
-      icon: project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />,
+      label: <TaskProjectLabel project={project} />,
+      compactLabel: project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />,
     })),
     tag: (tags.length > 0 ? [null, ...tags] : []).map((tag) => ({
       key: tag === null ? NO_TAG_KEY : String(tag.id),
       name: tag?.name ?? m.no_tag(),
-      icon: tag === null ? <NoTagIcon /> : <TagIcon className="text-muted-foreground" />,
+      // Without a compact label: every tag shares one icon, which tells several tags apart no more than their count does.
+      label: (
+        <>
+          {tag === null ? <NoTagIcon /> : <TagIcon className="text-muted-foreground" />}
+          <span className="min-w-0 truncate">{tag?.name ?? m.no_tag()}</span>
+        </>
+      ),
     })),
   };
 }
