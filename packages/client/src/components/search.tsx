@@ -222,11 +222,13 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
               // The tasks a number names are read after the ones that match it are shown, and are listed above them. cmdk
               // keeps the option it selected, by its name: the first task keeps the same name whichever it is, so that
               // Enter opens it.
+              // The key follows the name: cmdk would keep looking for the old name of a selected task that becomes the first, and
+              // select nothing. A new key unmounts its option, after which cmdk selects the first one, which is that task.
               const optionId =
                 namedTaskId !== null && index === 0 ? FIRST_TASK_OPTION_ID : String(task.id);
               return (
                 <SearchItem
-                  key={task.id}
+                  key={optionId}
                   optionValue={nameOption(optionId)}
                   start={<TaskReferencePill task={task} />}
                   title={task.title}
