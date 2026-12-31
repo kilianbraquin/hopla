@@ -39,8 +39,9 @@ export function NavTags({ onNewTagOpen }: { onNewTagOpen: () => void }) {
         items={tags}
         onMove={(tag, position) => moveTag.mutate({ tag, position })}
       >
-        {(tag) => (
+        {(tag, handleRef) => (
           <NavCountedEntry
+            ref={handleRef}
             url={`/tags/${tag.id}`}
             name={tag.name}
             icon={<TagIcon className="text-muted-foreground" />}

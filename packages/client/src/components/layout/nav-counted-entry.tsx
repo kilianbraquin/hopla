@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Link } from "react-router";
 import { SidebarMenuBadge, SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 
 export function NavCountedEntry({
+  ref,
   url,
   name,
   icon,
   activeTaskCount,
   isActive,
 }: {
+  ref: Ref<HTMLAnchorElement>;
   url: string;
   name: string;
   icon: ReactNode;
@@ -24,7 +26,7 @@ export function NavCountedEntry({
         isActive={isActive}
         className="group-has-data-[sidebar=menu-badge]/menu-item:pr-9"
       >
-        <Link to={url} onClick={() => setOpenMobile(false)}>
+        <Link ref={ref} to={url} onClick={() => setOpenMobile(false)}>
           {icon}
           <span>{name}</span>
         </Link>

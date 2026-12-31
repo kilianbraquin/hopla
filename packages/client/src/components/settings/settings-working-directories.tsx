@@ -33,7 +33,7 @@ function WorkingDirectoryItem({
   onChange: (newWorkingDirectory: string) => void;
   onRemove: () => void;
 }) {
-  const { ref, isDragSource } = useSortable({
+  const { ref, handleRef, isDragSource } = useSortable({
     id: workingDirectory,
     index,
     modifiers: [RestrictToVerticalAxis],
@@ -46,7 +46,7 @@ function WorkingDirectoryItem({
       role="listitem"
       data-dragged={isDragSource || undefined}
       // dnd-kit unsets the background of the item it drags, in a layer that wins over ours.
-      className="flex min-w-0 rounded-md outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragged:bg-accent!"
+      className="flex min-w-0 rounded-md data-dragged:bg-accent!"
     >
       <WorkingDirectoryPopover
         selectedWorkingDirectory={workingDirectory}
@@ -55,6 +55,7 @@ function WorkingDirectoryItem({
         onRemove={onRemove}
       >
         <button
+          ref={handleRef}
           type="button"
           className={cn(
             WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,

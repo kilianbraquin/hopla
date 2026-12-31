@@ -5,17 +5,21 @@ import { type ReactNode, useLayoutEffect } from "react";
 
 type SortableItem = { id: number | string };
 
-// The default sensor leaves an interactive element alone, and starts a drag when the mouse is
-// held down without moving, which would swallow a slow click on a link or a button.
+// The default sensor starts a drag as soon as the mouse is pressed on a handle, which would
+// swallow a click on a link or a button.
 const InteractiveItemPointerSensor = PointerSensor.configure({
-  preventActivation: () => false,
   activationConstraints: ({ pointerType }) => [
     pointerType === "touch"
       ? new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })
       : new PointerActivationConstraints.Distance({ value: 5 }),
   ],
 });
-const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, KeyboardSensor];
+
+// The default sensor also starts a drag with Enter, which opens an interactive element.
+const InteractiveItemKeyboardSensor = KeyboardSensor.configure({
+  keyboardCodes: { ...KeyboardSensor.defaults.keyboardCodes, start: ["Space"] },
+});
+const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, InteractiveItemKeyboardSensor];
 
 function keepHeight(element: HTMLElement): () => void {
   const previousMinHeight = element.style.minHeight;
