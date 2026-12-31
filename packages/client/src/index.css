@@ -47,6 +47,7 @@
   --color-status-canceled: var(--color-neutral-500);
   --color-jira-in-progress: var(--color-blue-400);
   --color-github-merged: var(--color-violet-400);
+  --color-tree-line: var(--color-neutral-500);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -127,7 +128,7 @@
   --destructive: var(--color-red-400);
   --border: --alpha(var(--color-white) / 10%);
   --input: --alpha(var(--color-white) / 15%);
-  --ring: var(--color-neutral-500);
+  --ring: var(--color-neutral-300);
   --chart-1: var(--color-orange-300);
   --chart-2: var(--color-orange-500);
   --chart-3: var(--color-orange-600);

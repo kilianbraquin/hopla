@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-const TREE_LINE_CLASS_NAME = "pointer-events-none absolute left-3 border-l border-ring";
+const TREE_LINE_CLASS_NAME = "pointer-events-none absolute left-3 border-l border-tree-line";
 
 // Starts under the pill of the parent task, whose translucent background would let the line show.
 export function TreeTrunk() {
