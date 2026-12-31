@@ -36,6 +36,7 @@ import { withSelectedTask } from "@/lib/selected-task";
 import { useTags } from "@/lib/tags";
 import { taskQueryOptions } from "@/lib/task-query";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
+import { getTaskTitleClassName } from "@/lib/task-statuses";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -224,6 +225,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
                   optionValue={nameOption(selectedTaskSearch)}
                   start={<TaskReferencePill task={task} />}
                   title={task.title}
+                  titleClassName={getTaskTitleClassName(task.status)}
                   onSelect={() => onPageShow(selectedTaskSearch)}
                 />
               );
