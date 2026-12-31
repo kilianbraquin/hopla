@@ -18,27 +18,10 @@ import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
 import { restoreFocus } from "@/lib/dialog-focus";
-import { recognizeLink } from "@/lib/links";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
-
-function splitWords(text: string): string[] {
-  const textWithoutCaseAndDiacritics = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  return textWithoutCaseAndDiacritics.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
-}
-
-// A link counts for its label, such as the key of a ticket: every address holds words like "https"
-// or "github".
-function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string): boolean {
-  if (links.includes(query)) {
-    return true;
-  }
-  const linkLabels = links.map((url) => recognizeLink(url)?.label ?? "");
-  const words = splitWords([title, ...linkLabels].join(" "));
-  return splitWords(query).every((queryWord) => words.some((word) => word.startsWith(queryWord)));
-}
 
 // Picking a task can also change a project or take a subtask out of its parent task: the row tells it.
 function CandidateRowEnd({
@@ -106,13 +89,9 @@ export function TaskPicker({
   const candidates = listCandidates();
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
-  // Enter picks the first option, and the search also finds tasks that are only close to the query:
-  // it creates the task unless the first candidate has the typed words.
-  const [firstCandidate] = candidates;
-  const isCreationFirst =
-    firstCandidate === undefined ||
-    (firstCandidate.id !== namedTaskId &&
-      !hasEveryWordInTitleOrLinks(firstCandidate, trimmedQuery));
+  // Enter picks the first option. A title such as "Write the tests" is found in other groups too, and
+  // picking it there would take a subtask out of its own: only its number tells that a task is wanted.
+  const isCreationFirst = candidates[0]?.id !== namedTaskId;
   const creationItem = canCreate && (
     <SearchItem
       optionValue={nameOption("create")}
