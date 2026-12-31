@@ -369,6 +369,10 @@ export async function fetchMachineRepositories(): Promise<MachineRepositories> {
 const NOT_FOUND = 404;
 const BAD_GATEWAY = 502;
 
+// The browser opens a few connections at a time: the suggestions, which read a page each, would keep
+// the change the user makes waiting until they are all read.
+const LOW_PRIORITY_OPTIONS = { init: { priority: "low" } } as const;
+
 // Claude Code only knows the sessions that ran on the machine of the backend: any other one is
 // shown without its info.
 export async function fetchClaudeCodeSessionInfo(
@@ -386,10 +390,10 @@ export async function fetchClaudeCodeSessionInfo(
 
 // Jira may not hold the issue or refuse the connection: the link is shown without it.
 export async function fetchJiraIssue(site: string, key: string): Promise<JiraIssue | null> {
-  const response = await client.integrations.jira.issues[":key"].$get({
-    param: { key },
-    query: { site },
-  });
+  const response = await client.integrations.jira.issues[":key"].$get(
+    { param: { key }, query: { site } },
+    LOW_PRIORITY_OPTIONS,
+  );
   if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
     throw new UnreachableError(`${site} is out of reach`);
   }
@@ -434,7 +438,7 @@ export async function fetchGithubPullRequest(
 ): Promise<GithubPullRequest | null> {
   const response = await client.integrations.github["pull-requests"][":owner"][":repository"][
     ":number"
-  ].$get({ param: { owner, repository, number: String(number) } });
+  ].$get({ param: { owner, repository, number: String(number) } }, LOW_PRIORITY_OPTIONS);
   if (response.status === BAD_GATEWAY && (await response.json()).status === "unreachable") {
     throw new UnreachableError("GitHub is out of reach");
   }
