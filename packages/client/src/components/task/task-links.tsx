@@ -173,7 +173,9 @@ export function TaskLinks({ task, signals }: { task: TaskDetails; signals: Signa
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: (error) =>
       toast.error(error instanceof DuplicateLinkError ? m.link_duplicate() : m.link_edit_failed()),
-    onSettled: () => setEditedUrl(null),
+    // Another link can be edited while this one is saved: closing its field would lose what is typed.
+    onSettled: (_data, _error, { url }) =>
+      setEditedUrl((currentEditedUrl) => (currentEditedUrl === url ? null : currentEditedUrl)),
   });
   const sortedLinks = sortLinks(task.links);
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
