@@ -12,6 +12,7 @@ import {
   withSelectedTask,
   withTaskSelectedAmongSiblings,
 } from "@/lib/selected-task";
+import { useDeletedTaskIds } from "@/lib/task-deletion";
 import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
 
@@ -155,6 +156,7 @@ export function TaskDialogNavigation({
   const [searchParams, setSearchParams] = useSearchParams();
   const listedTaskIdsInOrder = useListedTaskIdsInFirstOrder(listedTaskIds ?? []);
   const siblingTaskIdsInOrder = useSiblingTaskIdsInFirstOrder(selectedTaskId);
+  const deletedTaskIds = useDeletedTaskIds();
   const isListed = includesTask(listedTaskIdsInOrder, selectedTaskId);
   const isSubtask = includesTask(siblingTaskIdsInOrder, selectedTaskId);
   // A subtask with a row of its own is handled as any other task of the list, which going through
@@ -163,8 +165,9 @@ export function TaskDialogNavigation({
   // Until the rows are loaded, nothing tells whether the selected task has one.
   const areRowsLoaded = listedTaskIdsInOrder.length > 0;
   const isSubtaskWithoutRow = isSubtask && areRowsLoaded && !isListed;
+  const taskIdsInOrder = goesThroughSiblings ? siblingTaskIdsInOrder : listedTaskIdsInOrder;
   const { previousTaskId, nextTaskId } = findNeighborTaskIds(
-    goesThroughSiblings ? siblingTaskIdsInOrder : listedTaskIdsInOrder,
+    taskIdsInOrder.filter((taskId) => !deletedTaskIds.includes(taskId)),
     selectedTaskId,
   );
 

@@ -10,9 +10,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { deleteTask, type TaskSummary } from "@/lib/api";
+import type { TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { taskDeletionMutationOptions } from "@/lib/task-deletion";
 import { taskQueryOptions } from "@/lib/task-query";
 import { m } from "@/paraglide/messages.js";
 
@@ -29,7 +30,7 @@ export function TaskDeleteDialog({
 }) {
   const queryClient = useQueryClient();
   const deletion = useMutation({
-    mutationFn: () => deleteTask(task.id),
+    ...taskDeletionMutationOptions,
     onSuccess: () => {
       onDeleted?.();
       // The dialog of the task still shows it until the page renders again: reading it once more
@@ -53,7 +54,7 @@ export function TaskDeleteDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{m.action_cancel()}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => deletion.mutate()}>
+          <AlertDialogAction variant="destructive" onClick={() => deletion.mutate(task.id)}>
             {m.action_delete()}
           </AlertDialogAction>
         </AlertDialogFooter>
