@@ -22,15 +22,17 @@ import { m } from "@/paraglide/messages.js";
 const LISTED_CANDIDATE_COUNT = 20;
 
 export function TaskPicker({
+  task,
   placeholder,
-  keepCandidates,
-  sortWithoutQuery = (candidates) => candidates,
+  canPick,
+  sortWithoutQuery = (tasks) => tasks,
   onPick,
   onCreate,
 }: {
+  task: Pick<TaskSummary, "id">;
   placeholder: string;
-  keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
-  sortWithoutQuery?: (candidates: TaskSummary[]) => TaskSummary[];
+  canPick: (otherTask: TaskSummary) => boolean;
+  sortWithoutQuery?: (tasks: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
@@ -45,23 +47,23 @@ export function TaskPicker({
     hasJustPickedRef.current = true;
   }
 
-  function listCandidates(): TaskSummary[] {
+  function listTasks(): TaskSummary[] {
     if (activeTasks === undefined) {
       return [];
     }
-    const namedCandidates = keepCandidates(activeTasks.filter(({ id }) => id === namedTaskId));
-    if (referencedTaskId !== null) {
-      return namedCandidates;
-    }
     if (trimmedQuery === "") {
-      return sortWithoutQuery(keepCandidates(activeTasks)).slice(0, LISTED_CANDIDATE_COUNT);
+      return sortWithoutQuery(activeTasks);
     }
-    const matchingCandidates = keepCandidates(
-      searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId),
-    );
-    return [...namedCandidates, ...matchingCandidates].slice(0, LISTED_CANDIDATE_COUNT);
+    const namedTasks = activeTasks.filter(({ id }) => id === namedTaskId);
+    if (referencedTaskId !== null) {
+      return namedTasks;
+    }
+    const matchingTasks = searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId);
+    return [...namedTasks, ...matchingTasks];
   }
-  const candidates = listCandidates();
+  const candidates = listTasks()
+    .filter((otherTask) => otherTask.id !== task.id && canPick(otherTask))
+    .slice(0, LISTED_CANDIDATE_COUNT);
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
   // Enter picks the first option. A typed title also finds the tasks that only share its words: a

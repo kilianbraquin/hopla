@@ -25,15 +25,9 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
 
   return (
     <TaskPicker
+      task={task}
       placeholder={m.subtask_search_placeholder()}
-      keepCandidates={(tasks) =>
-        tasks.filter(
-          (candidate) =>
-            candidate.id !== task.id &&
-            candidate.parentTask === null &&
-            canHaveParentTask(candidate),
-        )
-      }
+      canPick={(otherTask) => otherTask.parentTask === null && canHaveParentTask(otherTask)}
       onPick={attachSubtask.mutate}
       onCreate={createSubtask.mutate}
     />
