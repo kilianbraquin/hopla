@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
@@ -28,10 +27,6 @@ import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT_PER_PROJECT = 20;
 export const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
-
-// The group hides its overflow by default, which its heading would stick to instead of the list.
-const STICKY_HEADING_CLASS_NAME =
-  "overflow-visible **:[[cmdk-group-heading]]:sticky **:[[cmdk-group-heading]]:top-0 **:[[cmdk-group-heading]]:z-10 **:[[cmdk-group-heading]]:bg-popover";
 
 type CandidateGroup = { project: TaskSummary["project"]; candidates: TaskSummary[] };
 
@@ -168,8 +163,6 @@ export function TaskPicker({
       />
       <CommandList
         ref={listRef}
-        // The arrow up stops an option below the heading that sticks to the top of the list.
-        className={cn(groupsWithHeading.length > 0 && "scroll-pt-8")}
         // A click on a task keeps the focus in the field, to type the next one.
         onMouseDown={(event) => event.preventDefault()}
       >
@@ -191,7 +184,6 @@ export function TaskPicker({
                 <TaskProjectLabel project={group.project} />
               </span>
             }
-            className={STICKY_HEADING_CLASS_NAME}
           >
             {group.candidates.map(renderCandidate)}
           </CommandGroup>
