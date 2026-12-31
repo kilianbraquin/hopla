@@ -1,11 +1,13 @@
+import { IconChevronDown } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { TagBadge } from "@/components/tag-badge";
+import { NoTagIcon } from "@/components/tag-icon";
 import {
   NO_CLOSING_ANIMATION_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyActionIcon,
   TaskPropertyPlaceholder,
-  TaskPropertyTriggerChevron,
 } from "@/components/task/task-property-trigger";
 import { TaskTagOptions, useTaskTagControls } from "@/components/task/task-tag-controls";
 import {
@@ -34,29 +36,22 @@ export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
     >
       <DropdownMenuTrigger
         ref={trigger}
-        aria-label={
-          hasTags
-            ? m.tags_edit_current({ tags: assignedTags.map((tag) => tag.name).join(", ") })
-            : undefined
-        }
-        className={cn(
-          PROPERTY_TRIGGER_CLASS_NAME,
-          "flex items-start justify-between gap-2 data-[state=open]:overflow-hidden",
-        )}
+        aria-label={m.tags_edit_current({
+          tags: hasTags ? assignedTags.map((tag) => tag.name).join(", ") : m.no_tag(),
+        })}
+        className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start data-[state=open]:overflow-hidden")}
         style={{ height: triggerHeightAtOpening }}
       >
         {hasTags ? (
-          <>
-            <span className="flex min-w-0 flex-wrap gap-1.5">
-              {assignedTags.map((tag) => (
-                <TagBadge key={tag.id} tag={tag} />
-              ))}
-            </span>
-            <TaskPropertyTriggerChevron className="mt-0.5" />
-          </>
+          <span className="flex min-w-0 flex-wrap gap-1.5">
+            {assignedTags.map((tag) => (
+              <TagBadge key={tag.id} tag={tag} />
+            ))}
+          </span>
         ) : (
-          <TaskPropertyPlaceholder>{m.tag_add()}</TaskPropertyPlaceholder>
+          <TaskPropertyPlaceholder icon={<NoTagIcon />}>{m.no_tag()}</TaskPropertyPlaceholder>
         )}
+        <TaskPropertyActionIcon Icon={IconChevronDown} className="mt-0.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className={NO_CLOSING_ANIMATION_CLASS_NAME}>
         <TaskTagOptions
