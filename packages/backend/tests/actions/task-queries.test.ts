@@ -739,7 +739,8 @@ test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
   },
 );
 
-test("grouped by parent task, the subtasks in progress or next come right after their parent task, in the sorting of the list", () => {
+test("grouped by parent task, the active subtasks come right after their parent task, in the sorting of the list", () => {
+  const backlogSubtaskId = createSubtask("Translate the export", "BACKLOG");
   const nextSubtaskId = createSubtask("Announce the export", "NEXT");
   const startedSubtaskId = createSubtask("Test the export", "IN_PROGRESS");
   updateTask(database, {
@@ -750,10 +751,10 @@ test("grouped by parent task, the subtasks in progress or next come right after 
 
   expect(
     ids(listTasks(database, { archived: false, sorting: "status", groupedByParentTask: true })),
-  ).toEqual([reportTaskId, invoiceTaskId, startedSubtaskId, nextSubtaskId]);
+  ).toEqual([reportTaskId, invoiceTaskId, startedSubtaskId, nextSubtaskId, backlogSubtaskId]);
   expect(
     ids(listTasks(database, { archived: false, sorting: "title", groupedByParentTask: true })),
-  ).toEqual([invoiceTaskId, nextSubtaskId, startedSubtaskId, reportTaskId]);
+  ).toEqual([invoiceTaskId, nextSubtaskId, startedSubtaskId, backlogSubtaskId, reportTaskId]);
 });
 
 test("grouped by parent task, a parent task of the backlog is listed without the backlog only with a subtask in progress or next", () => {
