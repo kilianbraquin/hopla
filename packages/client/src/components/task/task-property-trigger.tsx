@@ -11,10 +11,7 @@ export const PROPERTY_TRIGGER_CLASS_NAME = cn(
 );
 
 // The field that takes the place of `TaskPropertyPlaceholder` keeps its icon and its text where they are.
-export const PROPERTY_TEXT_FIELD_CLASS_NAME = cn(
-  PROPERTY_VALUE_BOX_CLASS_NAME,
-  "gap-1.5 ring-inset",
-);
+export const PROPERTY_TEXT_FIELD_CLASS_NAME = cn(PROPERTY_VALUE_BOX_CLASS_NAME, "gap-1.5");
 
 // A menu that closes stays for its animation, and would still take a click.
 export const NO_CLOSING_ANIMATION_CLASS_NAME = "data-[state=closed]:animate-none";

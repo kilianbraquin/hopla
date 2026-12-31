@@ -29,7 +29,7 @@ export function LinkUrlField({
 }: {
   url: string;
   placeholder?: string;
-  className: string;
+  className?: string;
   onSave: (newUrl: string) => void;
   onCancel: () => void;
 }) {
@@ -44,7 +44,7 @@ export function LinkUrlField({
       className={cn(
         LINK_ROW_CLASS_NAME,
         className,
-        "bg-muted ring-[3px] ring-ring/50 has-aria-invalid:ring-destructive/50",
+        "bg-muted ring-[3px] ring-ring/50 ring-inset has-aria-invalid:ring-destructive/50",
       )}
     >
       <span className={LINK_ROW_ICON_CLASS_NAME}>

@@ -1,13 +1,18 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cn } from "cn";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
+import { NoLinkIcon } from "@/components/task/task-link-icon";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
-import { PANEL_CARD_CLASS_NAME } from "@/components/task/task-panel-card";
-import { Button } from "@/components/ui/button";
+import { TaskPropertyRow } from "@/components/task/task-property-row";
+import {
+  PROPERTY_TEXT_FIELD_CLASS_NAME,
+  PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyActionIcon,
+  TaskPropertyPlaceholder,
+} from "@/components/task/task-property-trigger";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -27,15 +32,7 @@ function copyLink(url: string): void {
   );
 }
 
-export function NewLink({
-  taskId,
-  className,
-  onStopAdding,
-}: {
-  taskId: number;
-  className: string;
-  onStopAdding: () => void;
-}) {
+function NewLink({ taskId, onStopAdding }: { taskId: number; onStopAdding: () => void }) {
   const queryClient = useQueryClient();
   const add = useMutation({
     mutationFn: (url: string) => addLink(taskId, url),
@@ -47,7 +44,7 @@ export function NewLink({
     <LinkUrlField
       url=""
       placeholder={m.link_add()}
-      className={className}
+      className={PROPERTY_TEXT_FIELD_CLASS_NAME}
       onSave={add.mutate}
       onCancel={onStopAdding}
     />
@@ -89,7 +86,6 @@ function LinkItem({
         {isEditing && (
           <LinkUrlField
             url={url}
-            className="ring-inset"
             onSave={(newUrl) => onUpdate({ url, newUrl })}
             onCancel={onStopEditing}
           />
@@ -134,27 +130,30 @@ function LinkItem({
   );
 }
 
-function AddLinkButton({ onClick }: { onClick: () => void }) {
+function AddLinkTrigger({ hasLinks, onClick }: { hasLinks: boolean; onClick: () => void }) {
+  if (hasLinks) {
+    return (
+      <button type="button" className={PROPERTY_TRIGGER_CLASS_NAME} onClick={onClick}>
+        <TaskPropertyPlaceholder icon={<IconPlus className="size-4" aria-hidden />}>
+          {m.link_add()}
+        </TaskPropertyPlaceholder>
+      </button>
+    );
+  }
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={m.link_add()}
-          className="text-muted-foreground"
-          onClick={onClick}
-        >
-          <IconPlus aria-hidden />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{m.link_add()}</TooltipContent>
-    </Tooltip>
+    <button
+      type="button"
+      aria-label={m.link_add_current({ links: m.no_link() })}
+      className={PROPERTY_TRIGGER_CLASS_NAME}
+      onClick={onClick}
+    >
+      <TaskPropertyPlaceholder icon={<NoLinkIcon />}>{m.no_link()}</TaskPropertyPlaceholder>
+      <TaskPropertyActionIcon Icon={IconPlus} />
+    </button>
   );
 }
 
 export function TaskLinks({ task }: { task: TaskDetails }) {
-  const headingId = useId();
   const [isAdding, setIsAdding] = useState(false);
   const queryClient = useQueryClient();
   const [editedUrl, setEditedUrl] = useState<string | null>(null);
@@ -185,33 +184,20 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
   }
 
   const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
-
-  // The field stays open when the last link is removed from elsewhere, so that what is typed in it
-  // is not lost.
-  if (sortedLinks.length === 0 && !isAdding) {
-    return null;
-  }
+  const hasLinks = sortedLinks.length > 0;
 
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-2">
-      {/* The label starts where the content of the rows does, after the border of the list and their
-          padding. The button stands inside its ghost box: the header is closer to the edge on
-          its side, which lines its icon up with that content too. */}
-      <div className="-mb-1 flex h-8 items-center justify-between gap-2 pr-2 pl-4.25">
-        <h2 id={headingId} className="text-sm text-muted-foreground">
-          {m.label_links()}
-        </h2>
-        <AddLinkButton onClick={() => setIsAdding(true)} />
-      </div>
-      {isAdding && (
-        <NewLink
-          taskId={task.id}
-          className={PANEL_CARD_CLASS_NAME}
-          onStopAdding={() => setIsAdding(false)}
-        />
-      )}
-      {sortedLinks.length > 0 && (
-        <ul className={cn(PANEL_CARD_CLASS_NAME, "divide-y overflow-hidden")}>
+    <>
+      <TaskPropertyRow label={m.label_links()}>
+        {isAdding ? (
+          <NewLink taskId={task.id} onStopAdding={() => setIsAdding(false)} />
+        ) : (
+          <AddLinkTrigger hasLinks={hasLinks} onClick={() => setIsAdding(true)} />
+        )}
+      </TaskPropertyRow>
+      {hasLinks && (
+        // The last of the card, whose padding the bottom margin makes up for.
+        <ul aria-label={m.label_links()} className="mt-1 -mb-2 divide-y border-t">
           {readLinks.map(({ url, renderRow }) => {
             const observedStatus = task.linkStatuses.find(
               (linkStatus) => linkStatus.url === url,
@@ -232,6 +218,6 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
           ))}
         </ul>
       )}
-    </section>
+    </>
   );
 }
