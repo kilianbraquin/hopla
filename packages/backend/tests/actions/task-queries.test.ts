@@ -43,6 +43,28 @@ function createSubtask(title: string, status: TaskStatus): number {
   });
 }
 
+function taskIdsListedWithBacklogHidden(): number[] {
+  return ids(
+    listTasks(database, {
+      anyOfStatuses: ["NEXT", "IN_PROGRESS"],
+      sorting: "status",
+      groupedByParentTask: true,
+    }),
+  );
+}
+
+function createSubtaskInEachStatus(): void {
+  for (const status of TASK_STATUSES) {
+    createSubtask(`Subtask in ${status}`, status);
+  }
+}
+
+function statusesOfListedSubtasks(): TaskStatus[] {
+  return listTasks(database, { groupedByParentTask: true })
+    .filter((task) => task.parentTask !== null)
+    .map((task) => task.status);
+}
+
 test("tasks are listed from the most recently modified", () => {
   expect(ids(listTasks(database, {}))).toEqual([cleanupTaskId, invoiceTaskId, reportTaskId]);
 
@@ -705,20 +727,14 @@ test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
 ])(
   "grouped by parent task, the subtasks of a parent task in $parentStatus are listed in $listedStatuses",
   ({ parentStatus, listedStatuses }) => {
-    for (const status of TASK_STATUSES) {
-      createSubtask(`Subtask in ${status}`, status);
-    }
+    createSubtaskInEachStatus();
     updateTask(database, {
       actorId: "agent-00000001",
       taskId: invoiceTaskId,
       status: parentStatus,
     });
 
-    const listedSubtasks = listTasks(database, { groupedByParentTask: true }).filter(
-      (task) => task.parentTask !== null,
-    );
-
-    expect(listedSubtasks.map((task) => task.status).toSorted()).toEqual(listedStatuses.toSorted());
+    expect(statusesOfListedSubtasks().toSorted()).toEqual(listedStatuses.toSorted());
   },
 );
 
@@ -742,21 +758,12 @@ test("grouped by parent task, the subtasks in progress or next come right after 
 test("grouped by parent task, a parent task of the backlog is listed without the backlog only with a subtask in progress or next", () => {
   const subtaskId = createSubtask("Test the export", "NEXT");
   updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, status: "BACKLOG" });
-  function listedIdsWithoutBacklog(): number[] {
-    return ids(
-      listTasks(database, {
-        anyOfStatuses: ["NEXT", "IN_PROGRESS"],
-        sorting: "status",
-        groupedByParentTask: true,
-      }),
-    );
-  }
 
-  expect(listedIdsWithoutBacklog()).toEqual([reportTaskId, invoiceTaskId, subtaskId]);
+  expect(taskIdsListedWithBacklogHidden()).toEqual([reportTaskId, invoiceTaskId, subtaskId]);
 
   updateTask(database, { actorId: "agent-00000001", taskId: subtaskId, status: "BACKLOG" });
 
-  expect(listedIdsWithoutBacklog()).toEqual([reportTaskId]);
+  expect(taskIdsListedWithBacklogHidden()).toEqual([reportTaskId]);
 });
 
 test("grouped by parent task, the limit counts the subtasks", () => {
