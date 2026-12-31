@@ -10,25 +10,6 @@ function findDialogOrRoot(element: Element): Element | null {
   return element.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
 }
 
-document.addEventListener("focusin", ({ target }) => {
-  if (target instanceof HTMLElement) {
-    const dialogOrRoot = findDialogOrRoot(target);
-    if (dialogOrRoot !== null) {
-      lastFocusedElements.set(dialogOrRoot, target);
-    }
-  }
-});
-
-// Giving the focus back to a field the user left would write the next shortcut in it.
-document.addEventListener("focusout", ({ target, relatedTarget }) => {
-  if (target instanceof HTMLElement && relatedTarget === null) {
-    const dialogOrRoot = findDialogOrRoot(target);
-    if (dialogOrRoot !== null) {
-      lastFocusedElements.delete(dialogOrRoot);
-    }
-  }
-});
-
 // An element that leaves takes the focus with it, to the body or to its dialog. When the effects of a
 // dialog that opens run, the focus is still on what is behind it.
 export function isFocusLostOrBehindDialog(): boolean {
@@ -84,12 +65,33 @@ export function restoreFocus() {
   }
 }
 
-// Radix misses an element that leaves its dialog while a menu closes, or after the menu gave it the
-// focus back: Tab would go through the page behind the dialog. An open menu takes the focus of its own
-// item that leaves.
-new MutationObserver(() => {
-  const isFocusOnBody = document.activeElement === document.body;
-  if (isFocusOnBody && !isAnyMenuOpen() && findTopmostOpenDialog() !== undefined) {
-    restoreFocus();
-  }
-}).observe(document.body, { childList: true, subtree: true });
+export function manageDialogFocus() {
+  document.addEventListener("focusin", ({ target }) => {
+    if (target instanceof HTMLElement) {
+      const dialogOrRoot = findDialogOrRoot(target);
+      if (dialogOrRoot !== null) {
+        lastFocusedElements.set(dialogOrRoot, target);
+      }
+    }
+  });
+
+  // Giving the focus back to a field the user left would write the next shortcut in it.
+  document.addEventListener("focusout", ({ target, relatedTarget }) => {
+    if (target instanceof HTMLElement && relatedTarget === null) {
+      const dialogOrRoot = findDialogOrRoot(target);
+      if (dialogOrRoot !== null) {
+        lastFocusedElements.delete(dialogOrRoot);
+      }
+    }
+  });
+
+  // Radix misses an element that leaves its dialog while a menu closes, or after the menu gave it the
+  // focus back: Tab would go through the page behind the dialog. An open menu takes the focus of its own
+  // item that leaves.
+  new MutationObserver(() => {
+    const isFocusOnBody = document.activeElement === document.body;
+    if (isFocusOnBody && !isAnyMenuOpen() && findTopmostOpenDialog() !== undefined) {
+      restoreFocus();
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}
