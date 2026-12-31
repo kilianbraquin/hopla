@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.18.0](https://github.com/kilianbraquin/hopla/compare/v1.17.0...v1.18.0) (2026-12-31)
+
+
+### Features
+
+* add a subtask from a button next to the subtask count, shown on hover ([#190](https://github.com/kilianbraquin/hopla/issues/190)) ([03d33c1](https://github.com/kilianbraquin/hopla/commit/03d33c14b7244b1417cb3f6c5f98d1981b4e7b88))
+* add a subtask from the right-click menu of a task, and change a parent task next to its title ([#167](https://github.com/kilianbraquin/hopla/issues/167)) ([19f8eb8](https://github.com/kilianbraquin/hopla/commit/19f8eb8fb2c47d8e40d17fc7abc623aa32ffa822))
+* choose in the settings which subtasks are shown under their parent task ([#173](https://github.com/kilianbraquin/hopla/issues/173)) ([f11080d](https://github.com/kilianbraquin/hopla/commit/f11080d36740880ff85572ea4547d004e2a899aa))
+* click anywhere on a property of a task to change it, and check its tags in one menu ([#181](https://github.com/kilianbraquin/hopla/issues/181)) ([c914787](https://github.com/kilianbraquin/hopla/commit/c91478712509010e8905db8efce90ca22366d30c))
+* create a task from any suggestion without unfolding it first ([#188](https://github.com/kilianbraquin/hopla/issues/188)) ([787f681](https://github.com/kilianbraquin/hopla/commit/787f68122bd72fe72a4058cff20bc8153e78ad4c))
+* create a task with the keyboard shortcut while another task is open ([#162](https://github.com/kilianbraquin/hopla/issues/162)) ([7748876](https://github.com/kilianbraquin/hopla/commit/7748876a240b1e6d0952d311a0711a6b45ae04b9))
+* delete a task, a project or a tag from the menu next to its name ([#185](https://github.com/kilianbraquin/hopla/issues/185)) ([d4a63bd](https://github.com/kilianbraquin/hopla/commit/d4a63bdc44692063bbcb98911ca1399deb021a0b))
+* keep the links of a task in the card of its properties, and edit or delete each from its own menu ([#187](https://github.com/kilianbraquin/hopla/issues/187)) ([c8ca3e6](https://github.com/kilianbraquin/hopla/commit/c8ca3e6b63451cd530268687fa494bfed14a1a94))
+* show "No tag" on a task that has none ([#183](https://github.com/kilianbraquin/hopla/issues/183)) ([9610e66](https://github.com/kilianbraquin/hopla/commit/9610e665c4b473090f912eb0682797096d22a4d1))
+* show each status in the menus and the filters as the pill it has in the lists ([#179](https://github.com/kilianbraquin/hopla/issues/179)) ([aa21ff5](https://github.com/kilianbraquin/hopla/commit/aa21ff55edd322694ed96864bc6f2e9970ea272b))
+* show the active subtasks under their parent task in the lists ([#164](https://github.com/kilianbraquin/hopla/issues/164)) ([4ce74ba](https://github.com/kilianbraquin/hopla/commit/4ce74ba3fe8a78aae2290bf95b88ddf4134795d3))
+* show the changelog of each version in the settings ([#165](https://github.com/kilianbraquin/hopla/issues/165)) ([b237ca7](https://github.com/kilianbraquin/hopla/commit/b237ca785d18d3e0400d14f9fe83561fb8f3bc86))
+* show the links of a task in a section of their own, and add one from the menu next to its title ([#189](https://github.com/kilianbraquin/hopla/issues/189)) ([a889163](https://github.com/kilianbraquin/hopla/commit/a889163baa19423c516937d2cf8369eecad3eaf6))
+* show the reference of each task in the search ([#175](https://github.com/kilianbraquin/hopla/issues/175)) ([b6d6a55](https://github.com/kilianbraquin/hopla/commit/b6d6a553537bdf86cef7fefd2c44c00e834cead3))
+* show the task suggestions in place of the task list, not in a dialog over it ([#174](https://github.com/kilianbraquin/hopla/issues/174)) ([b03ae2e](https://github.com/kilianbraquin/hopla/commit/b03ae2eb7bcb654d9e9aede1b88c2a36f0d87f38))
+* stop the workflow recommended to agents from deciding which tasks are next ([#160](https://github.com/kilianbraquin/hopla/issues/160)) ([865b938](https://github.com/kilianbraquin/hopla/commit/865b9384141c4bc4f641bd6c06ee99b2d9097138))
+* tell the project of each task when adding a subtask or choosing a parent task ([#172](https://github.com/kilianbraquin/hopla/issues/172)) ([da9210b](https://github.com/kilianbraquin/hopla/commit/da9210b44b6ffce54ce7123f2bc49fd895e22dc8))
+* tell why no task is suggested when Jira or GitHub cannot be read ([#177](https://github.com/kilianbraquin/hopla/issues/177)) ([c1fa220](https://github.com/kilianbraquin/hopla/commit/c1fa220b6bd16370d3b80924824d640c1e24f977))
+
+
+### Bug Fixes
+
+* keep each change when several tags or links of a task are edited in a row ([#182](https://github.com/kilianbraquin/hopla/issues/182)) ([767c307](https://github.com/kilianbraquin/hopla/commit/767c307fe826d7d981dccc5b439f3a1a1c3e6acc))
+* make the focus ring easier to see when navigating with the keyboard ([#184](https://github.com/kilianbraquin/hopla/issues/184)) ([9e5b980](https://github.com/kilianbraquin/hopla/commit/9e5b980d90f60fe78d493f334520ac73c71f2336))
+* open a project, a tag or a working directory with Enter from the keyboard ([#186](https://github.com/kilianbraquin/hopla/issues/186)) ([97a23b6](https://github.com/kilianbraquin/hopla/commit/97a23b6f1c7039b8ac2e7ee358e029a9d7c93919))
+* open the first task of the search when Enter follows a number ([#180](https://github.com/kilianbraquin/hopla/issues/180)) ([e2a0a5c](https://github.com/kilianbraquin/hopla/commit/e2a0a5c97dade3d0ef2247af21355730548001e7))
+* stop the Tab key from moving behind the dialog of a task after a subtask or a link is removed from it ([#171](https://github.com/kilianbraquin/hopla/issues/171)) ([8d8d304](https://github.com/kilianbraquin/hopla/commit/8d8d304c550f30b88385ade2f4b141b0ea5830e6))
+
 ## [1.17.0](https://github.com/kilianbraquin/hopla/compare/v1.16.0...v1.17.0) (2026-12-30)
 
 
