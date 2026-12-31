@@ -53,11 +53,16 @@ export function useUpdateSettings() {
       );
       return previousSettings;
     },
-    onSuccess: (_nothing, { enabledIntegrations }) => {
+    onSuccess: (_nothing, { enabledIntegrations, listedSubtaskStatuses }) => {
       // The inbox would tell what the last synchronization read before the change, such as a
       // failure fixed since, until the next one.
       if (enabledIntegrations !== undefined) {
         synchronize();
+      }
+      // No key of a task list holds this setting: the next page to open would first show the rows of
+      // the previous one.
+      if (listedSubtaskStatuses !== undefined) {
+        queryClient.removeQueries({ queryKey: ["tasks"], type: "inactive" });
       }
     },
     onError: (_error, _changedSettings, previousSettings) => {
