@@ -33,6 +33,6 @@ export function ProjectIcon({ project }: { project: { color: ProjectColor } }) {
   );
 }
 
-export function NoProjectIcon({ className }: { className?: string }) {
-  return <NoProjectSvg aria-hidden className={className} />;
+export function NoProjectIcon() {
+  return <NoProjectSvg aria-hidden />;
 }

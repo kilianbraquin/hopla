@@ -19,7 +19,7 @@ export const PROPERTY_TEXT_FIELD_CLASS_NAME = cn(
 // A menu that closes stays for its animation, and would still take a click.
 export const NO_CLOSING_ANIMATION_CLASS_NAME = "data-[state=closed]:animate-none";
 
-export function TaskPropertyTriggerIcon({
+export function TaskPropertyActionIcon({
   Icon,
   className,
 }: {

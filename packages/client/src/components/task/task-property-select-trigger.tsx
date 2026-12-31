@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import {
   NO_CLOSING_ANIMATION_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
-  TaskPropertyTriggerIcon,
+  TaskPropertyActionIcon,
 } from "@/components/task/task-property-trigger";
 
 // The options start where the value does.
@@ -31,7 +31,7 @@ export function TaskPropertySelectTrigger({
       {...props}
     >
       {children}
-      <TaskPropertyTriggerIcon Icon={IconChevronDown} />
+      <TaskPropertyActionIcon Icon={IconChevronDown} />
     </SelectPrimitive.Trigger>
   );
 }

@@ -166,6 +166,7 @@
   "tag_not_found": "Ce tag n'existe pas",
   "tag_load_failed": "Impossible de charger le tag",
   "link_add": "Ajouter un lien",
+  "link_add_current": "Ajouter un lien : {links}",
   "link_url_field": "URL du lien",
   "link_copied": "Lien copié",
   "link_duplicate": "La tâche a déjà ce lien",

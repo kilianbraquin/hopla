@@ -9,8 +9,8 @@ import { TaskProjectSelect } from "@/components/task/task-project-select";
 import {
   PROPERTY_TEXT_FIELD_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyActionIcon,
   TaskPropertyPlaceholder,
-  TaskPropertyTriggerIcon,
 } from "@/components/task/task-property-trigger";
 import { TaskSubtasks } from "@/components/task/task-subtasks";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
@@ -48,12 +48,12 @@ function LinksPropertyRow({ task }: { task: TaskDetails }) {
       ) : (
         <button
           type="button"
-          aria-label={m.link_add()}
+          aria-label={m.link_add_current({ links: m.no_link() })}
           className={PROPERTY_TRIGGER_CLASS_NAME}
           onClick={() => setIsAdding(true)}
         >
           <TaskPropertyPlaceholder icon={<NoLinkIcon />}>{m.no_link()}</TaskPropertyPlaceholder>
-          <TaskPropertyTriggerIcon Icon={IconPlus} />
+          <TaskPropertyActionIcon Icon={IconPlus} />
         </button>
       )}
     </PropertyRow>

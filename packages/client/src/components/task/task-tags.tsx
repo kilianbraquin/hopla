@@ -6,8 +6,8 @@ import { NoTagIcon } from "@/components/tag-icon";
 import {
   NO_CLOSING_ANIMATION_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyActionIcon,
   TaskPropertyPlaceholder,
-  TaskPropertyTriggerIcon,
 } from "@/components/task/task-property-trigger";
 import { TaskTagOptions, useTaskTagControls } from "@/components/task/task-tag-controls";
 import {
@@ -51,7 +51,7 @@ export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
         ) : (
           <TaskPropertyPlaceholder icon={<NoTagIcon />}>{m.no_tag()}</TaskPropertyPlaceholder>
         )}
-        <TaskPropertyTriggerIcon Icon={IconChevronDown} className="mt-0.5" />
+        <TaskPropertyActionIcon Icon={IconChevronDown} className="mt-0.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className={NO_CLOSING_ANIMATION_CLASS_NAME}>
         <TaskTagOptions
