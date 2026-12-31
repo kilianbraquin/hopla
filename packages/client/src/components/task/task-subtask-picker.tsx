@@ -19,7 +19,8 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
     ...additionCallbacks,
   });
   const createSubtask = useMutation({
-    mutationFn: (title: string) => createTask({ title, status: "BACKLOG", parentTaskId: task.id }),
+    mutationFn: (newTask: Pick<TaskSummary, "title" | "status">) =>
+      createTask({ ...newTask, parentTaskId: task.id }),
     ...additionCallbacks,
   });
 

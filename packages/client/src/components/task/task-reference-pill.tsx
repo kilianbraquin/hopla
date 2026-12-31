@@ -1,3 +1,4 @@
+import { IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { CSSProperties } from "react";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
@@ -22,7 +23,7 @@ const PILL_CLASS_NAME =
 // The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
 // resolves it in its own font, where `ch` is a little wider than its tabular digits.
 export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): CSSProperties {
-  const longestReferenceLength = Math.max(...tasks.map((task) => `#${task.id}`.length));
+  const longestReferenceLength = Math.max(0, ...tasks.map((task) => `#${task.id}`.length));
   return {
     "--task-reference-pill-width": `calc(${longestReferenceLength}ch + var(--spacing) * 3)`,
   } as CSSProperties;
@@ -33,6 +34,20 @@ export function TaskReferencePill({ task }: { task: Pick<TaskSummary, "id" | "st
     <span className={cn(PILL_CLASS_NAME, "leading-5", STATUS_CLASS_NAMES[task.status])}>
       #{task.id}
       <span className="sr-only">{STATUS_LABELS[task.status]}</span>
+    </span>
+  );
+}
+
+export function NewTaskPill({ status }: { status: TaskStatus }) {
+  return (
+    <span
+      className={cn(
+        PILL_CLASS_NAME,
+        "flex items-center justify-center",
+        STATUS_CLASS_NAMES[status],
+      )}
+    >
+      <IconPlus className="size-3.5" aria-hidden />
     </span>
   );
 }

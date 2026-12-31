@@ -1,7 +1,10 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
-import { LabelledStatusIcon } from "@/components/status-icon";
+import {
+  NewTaskPill,
+  TaskReferencePill,
+  taskReferencePillWidthStyle,
+} from "@/components/task/task-reference-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import {
   Command,
@@ -13,13 +16,14 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
-import type { TaskSummary } from "@/lib/api";
+import type { TaskStatus, TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
+const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
 
 export function TaskPicker({
   task,
@@ -34,7 +38,7 @@ export function TaskPicker({
   canPick: (otherTask: TaskSummary) => boolean;
   sortWithoutQuery?: (tasks: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
-  onCreate?: (title: string) => void;
+  onCreate?: (newTask: Pick<TaskSummary, "title" | "status">) => void;
 }) {
   const { query, trimmedQuery, changeQuery, nameOption, listRef } = useCommandQuery();
   const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
@@ -72,10 +76,10 @@ export function TaskPicker({
   const creationItem = canCreate && (
     <SearchItem
       optionValue={nameOption("create")}
-      start={<IconPlus aria-hidden />}
+      start={<NewTaskPill status={NEW_TASK_STATUS} />}
       title={m.task_create_with_title({ title: trimmedQuery })}
       onSelect={() => {
-        onCreate(trimmedQuery);
+        onCreate({ title: trimmedQuery, status: NEW_TASK_STATUS });
         startNextPick();
       }}
     />
@@ -84,6 +88,7 @@ export function TaskPicker({
   return (
     <Command
       shouldFilter={false}
+      style={taskReferencePillWidthStyle(activeTasks ?? [])}
       onKeyDown={(event) => {
         // The query is empty once a task is picked or created: Enter pressed twice or held down
         // would pick a task that the list then shows.
@@ -116,7 +121,7 @@ export function TaskPicker({
               <SearchItem
                 key={candidate.id}
                 optionValue={nameOption(String(candidate.id))}
-                start={<LabelledStatusIcon status={candidate.status} />}
+                start={<TaskReferencePill task={candidate} />}
                 title={candidate.title}
                 end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
                 onSelect={() => {
