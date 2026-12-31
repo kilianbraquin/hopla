@@ -27,21 +27,12 @@ function useForegroundDialogState(): ForegroundDialogState {
   return state;
 }
 
-function useBackgroundDialogKey(): string | null {
-  const [searchParams] = useSearchParams();
-  const selectedTaskId = findSelectedTaskId(searchParams);
-  if (selectedTaskId !== null) {
-    return `task ${selectedTaskId}`;
-  }
-  return areTaskSuggestionsOpen(searchParams) ? "task suggestions" : null;
-}
-
 // The rest of the address changes without the user going anywhere: the Archive page writes its query
 // in it after a pause, by when the search can be open.
 function useLocationKey(): string {
   const { pathname } = useLocation();
-  const backgroundDialogKey = useBackgroundDialogKey();
-  return `${pathname} ${backgroundDialogKey}`;
+  const [searchParams] = useSearchParams();
+  return `${pathname} ${findSelectedTaskId(searchParams)} ${areTaskSuggestionsOpen(searchParams)}`;
 }
 
 export function ForegroundDialogProvider({ children }: { children: ReactNode }) {
@@ -67,8 +58,8 @@ export function useIsForegroundDialogOpen(): boolean {
 
 export function useIsAnyDialogOpen(): boolean {
   const isForegroundDialogOpen = useIsForegroundDialogOpen();
-  const backgroundDialogKey = useBackgroundDialogKey();
-  return isForegroundDialogOpen || backgroundDialogKey !== null;
+  const [searchParams] = useSearchParams();
+  return isForegroundDialogOpen || findSelectedTaskId(searchParams) !== null;
 }
 
 function openUnlessAnotherIs(dialogId: string) {

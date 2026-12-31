@@ -7,8 +7,8 @@ import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-s
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
-import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
-import { useIsForegroundDialogOpen } from "@/lib/foreground-dialog";
+import { isNothingFocused } from "@/lib/dialog-focus";
+import { useIsAnyDialogOpen } from "@/lib/foreground-dialog";
 import { type TaskSuggestionSection, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { recognizeLink } from "@/lib/links";
 import { SYNCHRONIZED_INTEGRATIONS } from "@/lib/synchronized-integrations";
@@ -107,7 +107,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
   // same time.
   const joinedUrls = urls.join();
   useEffect(() => {
-    if (isFocusLostOrBehindDialog()) {
+    if (isNothingFocused()) {
       unfoldedLinkRef.current?.focus({ preventScroll: true });
     }
   }, [joinedUrls, unfoldedUrl]);
@@ -122,14 +122,15 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
     }
   }
 
-  const isForegroundDialogOpen = useIsForegroundDialogOpen();
+  const isAnyDialogOpen = useIsAnyDialogOpen();
   // The button of the menu of projects opens it with the down arrow.
-  const arrowOptions = { enabled: !isForegroundDialogOpen, ignoreDefaultPrevented: true };
+  const arrowOptions = { enabled: !isAnyDialogOpen, ignoreDefaultPrevented: true };
   useHotkey("ArrowUp", () => unfoldNeighborSuggestion(-1), arrowOptions);
   useHotkey("ArrowDown", () => unfoldNeighborSuggestion(1), arrowOptions);
 
   return (
-    <div className="flex flex-col gap-6">
+    // The space below lets the last row scroll above a toast.
+    <div className="flex flex-col gap-6 pb-16">
       {sections.map((section) => (
         <InboxSection
           key={section.integrationId}

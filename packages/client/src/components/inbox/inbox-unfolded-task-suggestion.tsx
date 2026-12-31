@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Project, TaskSuggestion } from "@/lib/api";
-import { isFocusLostOrBehindDialog } from "@/lib/dialog-focus";
+import { isNothingFocused } from "@/lib/dialog-focus";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import { useProjects } from "@/lib/projects";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -83,11 +83,11 @@ export function UnfoldedTaskSuggestion({
   const isPending = create.isPending || ignore.isPending;
   const lastWordIndex = suggestion.title.lastIndexOf(" ") + 1;
 
-  // The whole row comes in sight, as its projects are what it is unfolded for. When the focus is
-  // elsewhere in the dialog or over it, the list changed by itself, and scrolling could hide what has
-  // the focus. This effect runs before the one of the list, which then gives the focus to this row.
+  // The whole row comes in sight, as its projects are what it is unfolded for. When something has the
+  // focus, the list changed by itself, and scrolling could hide it. This effect runs before the one of
+  // the list, which then gives the focus to this row.
   useEffect(() => {
-    if (isFocusLostOrBehindDialog()) {
+    if (isNothingFocused()) {
       rowRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, []);
@@ -121,8 +121,9 @@ export function UnfoldedTaskSuggestion({
       role="listitem"
       aria-busy={isPending}
       className={cn(
-        // The margins bring the title of a section in sight with its first row.
-        "-mx-2 my-1 flex scroll-mt-14 scroll-mb-3 flex-col gap-2.5 rounded-lg bg-muted/50 py-2 pr-1 pl-2 text-sm ring-1 ring-border",
+        // The margins bring the title of a section in sight with its first row, and the projects above
+        // a toast.
+        "-mx-2 my-1 flex scroll-mt-14 scroll-mb-24 flex-col gap-2.5 rounded-lg bg-muted/50 py-2 pr-1 pl-2 text-sm ring-1 ring-border",
         isPending && PENDING_ROW_CLASS_NAME,
       )}
     >

@@ -55,7 +55,7 @@ export function useTaskSuggestionSections(
     .filter((section) => section.taskSuggestions.length > 0);
 }
 
-// Listing suggestions is showing them to the user, the ones that come in the meantime included.
+// Seen as soon as they are shown to the user, the ones that come in the meantime included.
 export function useTaskSuggestionsMarkedSeen(taskSuggestions: TaskSuggestion[] | undefined): void {
   const queryClient = useQueryClient();
   const { mutate: markSeen } = useMutation({
