@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { getChooseParentTaskLabel } from "@/components/task/task-parent-task-controls";
 import { TaskParentTaskPicker } from "@/components/task/task-parent-task-picker";
 import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
@@ -14,7 +14,6 @@ import {
 import { PopoverAnchor } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails } from "@/lib/api";
-import { isFocusLostOrBehindDialog, restoreFocus } from "@/lib/dialog-focus";
 import { canHaveParentTask } from "@/lib/parent-tasks";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
@@ -36,26 +35,15 @@ export function TaskDialogSubtaskMenu({
   // Outlives the opening of the picker, which still shows its content while it closes.
   const [pickerKind, setPickerKind] = useState<"subtask" | "parentTask">("subtask");
   const buttonRef = useRef<HTMLButtonElement>(null);
-  // A parent task has the button of its subtasks instead. The picker that added the first subtask
-  // stays open for the next ones.
-  const canHaveParentTaskOrIsPickerOpen = canHaveParentTask(task) || isPickerOpen;
 
   function openPicker(kind: "subtask" | "parentTask") {
     setPickerKind(kind);
     setIsPickerOpen(true);
   }
 
-  // The button takes the focus with it when it leaves, as it does on the change it was opened for.
-  useEffect(
-    () => () => {
-      if (isFocusLostOrBehindDialog()) {
-        restoreFocus();
-      }
-    },
-    [canHaveParentTaskOrIsPickerOpen],
-  );
-
-  if (!canHaveParentTaskOrIsPickerOpen) {
+  // A parent task has the button of its subtasks instead. The picker that added the first subtask
+  // stays open for the next ones.
+  if (!canHaveParentTask(task) && !isPickerOpen) {
     return null;
   }
 
