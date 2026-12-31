@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
-import { NoProjectIcon, ProjectIcon } from "@/components/project-icon";
+import { ProjectIcon } from "@/components/project-icon";
 import type { SubtaskProjectChange } from "@/components/task/task-subtask-project-change-dialog";
 import { setTaskProject, type Project, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
@@ -49,7 +49,7 @@ export function useTaskProjectControls(
 export function TaskProjectLabel({ project }: { project: Pick<Project, "name" | "color"> | null }) {
   return (
     <>
-      {project === null ? <NoProjectIcon /> : <ProjectIcon project={project} />}
+      <ProjectIcon project={project} />
       <span className="min-w-0 truncate">{project?.name ?? m.no_project()}</span>
     </>
   );
