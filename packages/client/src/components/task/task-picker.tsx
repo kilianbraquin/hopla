@@ -3,7 +3,6 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { LabelledProjectIcon } from "@/components/project-icon";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
-import { TaskReferencePill } from "@/components/task/task-reference-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import {
   Command,
@@ -22,26 +21,6 @@ import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT = 20;
-
-// Picking a task can also change a project or take a subtask out of its parent task: the row tells it.
-function CandidateRowEnd({
-  candidate: { project, parentTask, subtaskProgress },
-}: {
-  candidate: TaskSummary;
-}) {
-  return (
-    <>
-      {parentTask !== null && (
-        <span title={parentTask.title} className="flex">
-          <span className="sr-only">{m.label_parent_task()}</span>
-          <TaskReferencePill task={parentTask} />
-        </span>
-      )}
-      <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
-      <LabelledProjectIcon project={project} />
-    </>
-  );
-}
 
 export function TaskPicker({
   placeholder,
@@ -141,7 +120,12 @@ export function TaskPicker({
                 optionValue={nameOption(String(candidate.id))}
                 icon={<LabelledStatusIcon status={candidate.status} />}
                 title={candidate.title}
-                end={<CandidateRowEnd candidate={candidate} />}
+                end={
+                  <>
+                    <TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />
+                    <LabelledProjectIcon project={candidate.project} />
+                  </>
+                }
                 onSelect={() => {
                   onPick(candidate.id);
                   startNextPick();
