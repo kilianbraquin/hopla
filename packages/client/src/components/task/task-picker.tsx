@@ -32,9 +32,9 @@ type CandidateGroup = { project: TaskSummary["project"]; candidates: TaskSummary
 
 function groupCandidatesByProject(
   candidates: TaskSummary[],
-  leadingProjects: TaskSummary["project"][],
+  projectsToPutFirst: TaskSummary["project"][],
 ): CandidateGroup[] {
-  const projectsInGroupOrder = [...leadingProjects, ...candidates.map(({ project }) => project)];
+  const projectsInGroupOrder = [...projectsToPutFirst, ...candidates.map(({ project }) => project)];
   // A map keeps the place where a key was first set.
   const projectsById = new Map(projectsInGroupOrder.map((project) => [project?.id, project]));
   return [...projectsById.values()]
@@ -100,13 +100,13 @@ export function TaskPicker({
   const isCreationLast = canCreate && hasNamedCandidate;
 
   // Enter keeps a task in its project, unless the number typed names a task of another one.
-  function listLeadingProjects(): TaskSummary["project"][] {
+  function listProjectsToPutFirst(): TaskSummary["project"][] {
     if (hasNamedCandidate) {
       return [];
     }
     return trimmedQuery === "" ? [task.project, null, ...projects] : [task.project];
   }
-  const candidateGroups = groupCandidatesByProject(candidates, listLeadingProjects());
+  const candidateGroups = groupCandidatesByProject(candidates, listProjectsToPutFirst());
   const [firstGroup] = candidateGroups;
   // The project of the task has a heading only below another group, which its tasks would seem to
   // belong to.
