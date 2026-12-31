@@ -182,17 +182,12 @@ export function TaskLinks({ task }: { task: TaskDetails }) {
     onSettled: (_data, _error, { url }) =>
       setEditedUrl((currentEditedUrl) => (currentEditedUrl === url ? null : currentEditedUrl)),
   });
-  const isReplacementOfEditedLinkListed =
-    update.isPending &&
-    update.variables.url === editedUrl &&
-    task.links.includes(update.variables.newUrl);
-  // The link being edited stays listed when an agent removes it, so that what is typed in its field
-  // is not lost, until the link that replaces it is listed.
-  const isEditedLinkRemovedElsewhere =
-    editedUrl !== null && !task.links.includes(editedUrl) && !isReplacementOfEditedLinkListed;
-  const sortedLinks = sortLinks(
-    isEditedLinkRemovedElsewhere ? [...task.links, editedUrl] : task.links,
-  );
+  const isEditedLinkSaving = update.isPending && update.variables.url === editedUrl;
+  const isEditedLinkMissing = editedUrl !== null && !task.links.includes(editedUrl);
+  // An agent can remove the link being edited: its field stays, so that what is typed is not lost.
+  const listedLinks =
+    isEditedLinkMissing && !isEditedLinkSaving ? [...task.links, editedUrl] : task.links;
+  const sortedLinks = sortLinks(listedLinks);
   const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
