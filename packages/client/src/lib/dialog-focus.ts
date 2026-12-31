@@ -15,10 +15,6 @@ export function isNothingFocused(): boolean {
   return document.activeElement === document.body;
 }
 
-export function isDialogOpen(): boolean {
-  return document.querySelector(DIALOG_SELECTOR) !== null;
-}
-
 function isAnyMenuOpen(): boolean {
   return document.querySelector(OPEN_MENU_SELECTOR) !== null;
 }

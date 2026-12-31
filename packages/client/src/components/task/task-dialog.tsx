@@ -12,7 +12,7 @@ import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NotFoundError, type TaskDetails } from "@/lib/api";
-import { focusOpenedDialog, isDialogOpen, restoreFocus } from "@/lib/dialog-focus";
+import { focusOpenedDialog, restoreFocus } from "@/lib/dialog-focus";
 import { findSelectedTaskId, withoutSelectedTask } from "@/lib/selected-task";
 import { taskQueryOptions } from "@/lib/task-query";
 import { formatTaskReference, TASK_REFERENCE_PREFIX } from "@/lib/task-reference";
@@ -80,8 +80,7 @@ function TaskDialog({
           const rowLink =
             findRowLink(taskId) ??
             (parentTask === null ? undefined : findRowLink(String(parentTask.id)));
-          // The dialog of the task suggestions comes back over the rows.
-          if (rowLink === undefined || isDialogOpen()) {
+          if (rowLink === undefined) {
             restoreFocus();
           } else {
             rowLink.focus();
