@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
+import { TagBadge } from "@/components/tag-badge";
 import { setTaskTagAssigned, type Tag, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { keepMenuOpenOnSelect } from "@/lib/menu";
@@ -55,7 +56,7 @@ export function TaskTagOptions({
       onCheckedChange={() => onTagToggle(tag.id)}
       onSelect={keepMenuOpenOnSelect}
     >
-      <span className="min-w-0 truncate">{tag.name}</span>
+      <TagBadge tag={tag} />
     </CheckboxItem>
   ));
 }
