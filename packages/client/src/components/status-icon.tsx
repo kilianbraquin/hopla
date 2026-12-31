@@ -1,5 +1,4 @@
 import type { TaskStatus } from "@/lib/api";
-import { STATUS_LABELS } from "@/lib/task-statuses";
 
 // The colors are important, down to the paths, so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_COLOR_CLASS_NAMES: Record<TaskStatus, string> = {
@@ -76,15 +75,5 @@ export function StatusIcon({ status }: { status: TaskStatus }) {
     <svg {...SVG_PROPS} aria-hidden className={STATUS_COLOR_CLASS_NAMES[status]}>
       <StatusShape status={status} />
     </svg>
-  );
-}
-
-export function LabelledStatusIcon({ status }: { status: TaskStatus }) {
-  const statusLabel = STATUS_LABELS[status];
-  return (
-    <span title={statusLabel} className="flex shrink-0 [&>svg]:size-4">
-      <StatusIcon status={status} />
-      <span className="sr-only">{statusLabel}</span>
-    </span>
   );
 }
