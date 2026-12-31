@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
+import { NEW_TASK_STATUS, TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import { createTask, setParentTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { canHaveParentTask } from "@/lib/parent-tasks";
 import { m } from "@/paraglide/messages.js";
 
-type TaskProps = { task: Pick<TaskSummary, "id"> };
+type TaskProps = { task: Pick<TaskSummary, "id" | "project"> };
 
 export function TaskSubtaskPicker({ task }: TaskProps) {
   const queryClient = useQueryClient();
@@ -19,21 +19,16 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
     ...additionCallbacks,
   });
   const createSubtask = useMutation({
-    mutationFn: (title: string) => createTask({ title, status: "BACKLOG", parentTaskId: task.id }),
+    mutationFn: (title: string) =>
+      createTask({ title, status: NEW_TASK_STATUS, parentTaskId: task.id }),
     ...additionCallbacks,
   });
 
   return (
     <TaskPicker
+      task={task}
       placeholder={m.subtask_search_placeholder()}
-      keepCandidates={(tasks) =>
-        tasks.filter(
-          (candidate) =>
-            candidate.id !== task.id &&
-            candidate.parentTask === null &&
-            canHaveParentTask(candidate),
-        )
-      }
+      canPick={(otherTask) => otherTask.parentTask === null && canHaveParentTask(otherTask)}
       onPick={attachSubtask.mutate}
       onCreate={createSubtask.mutate}
     />

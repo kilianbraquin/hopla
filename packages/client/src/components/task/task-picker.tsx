@@ -1,7 +1,11 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { SearchItem } from "@/components/search-item";
-import { LabelledStatusIcon } from "@/components/status-icon";
+import { TaskProjectLabel } from "@/components/task/task-project-controls";
+import {
+  NewTaskPill,
+  TaskReferencePill,
+  taskReferencePillWidthStyle,
+} from "@/components/task/task-reference-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import {
   Command,
@@ -9,33 +13,58 @@ import {
   CommandGroup,
   CommandInput,
   CommandList,
+  CommandSeparator,
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
-import type { TaskSummary } from "@/lib/api";
+import type { TaskStatus, TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { getProjectValue, useProjects } from "@/lib/projects";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
-const LISTED_CANDIDATE_COUNT = 20;
+const LISTED_CANDIDATE_COUNT_PER_PROJECT = 20;
+export const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
+
+type CandidateGroup = { project: TaskSummary["project"]; candidates: TaskSummary[] };
+
+function groupCandidatesByProject(
+  candidates: TaskSummary[],
+  projectsToPutFirst: TaskSummary["project"][],
+): CandidateGroup[] {
+  const projectsInGroupOrder = [...projectsToPutFirst, ...candidates.map(({ project }) => project)];
+  // A map keeps the place where a key was first set.
+  const projectsById = new Map(projectsInGroupOrder.map((project) => [project?.id, project]));
+  return [...projectsById.values()]
+    .map((project) => ({
+      project,
+      candidates: candidates
+        .filter((candidate) => candidate.project?.id === project?.id)
+        .slice(0, LISTED_CANDIDATE_COUNT_PER_PROJECT),
+    }))
+    .filter((group) => group.candidates.length > 0);
+}
 
 export function TaskPicker({
+  task,
   placeholder,
-  keepCandidates,
-  sortWithoutQuery = (candidates) => candidates,
+  canPick,
+  sortWithoutQuery = (tasks) => tasks,
   onPick,
   onCreate,
 }: {
+  task: Pick<TaskSummary, "id" | "project">;
   placeholder: string;
-  keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
-  sortWithoutQuery?: (candidates: TaskSummary[]) => TaskSummary[];
+  canPick: (otherTask: TaskSummary) => boolean;
+  sortWithoutQuery?: (tasks: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
   const { query, trimmedQuery, changeQuery, nameOption, listRef } = useCommandQuery();
   const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
+  const projects = useProjects();
   const hasJustPickedRef = useRef(false);
   const referencedTaskId = parseTaskReference(trimmedQuery);
   const namedTaskId = referencedTaskId ?? parseNumber(trimmedQuery);
@@ -45,32 +74,65 @@ export function TaskPicker({
     hasJustPickedRef.current = true;
   }
 
-  function listCandidates(): TaskSummary[] {
+  function listTasks(): TaskSummary[] {
     if (activeTasks === undefined) {
       return [];
     }
-    const namedCandidates = keepCandidates(activeTasks.filter(({ id }) => id === namedTaskId));
-    if (referencedTaskId !== null) {
-      return namedCandidates;
-    }
     if (trimmedQuery === "") {
-      return sortWithoutQuery(keepCandidates(activeTasks)).slice(0, LISTED_CANDIDATE_COUNT);
+      return sortWithoutQuery(activeTasks);
     }
-    const matchingCandidates = keepCandidates(
-      searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId),
-    );
-    return [...namedCandidates, ...matchingCandidates].slice(0, LISTED_CANDIDATE_COUNT);
+    const namedTasks = activeTasks.filter(({ id }) => id === namedTaskId);
+    if (referencedTaskId !== null) {
+      return namedTasks;
+    }
+    const matchingTasks = searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId);
+    return [...namedTasks, ...matchingTasks];
   }
-  const candidates = listCandidates();
+  const candidates = listTasks().filter(
+    (otherTask) => otherTask.id !== task.id && canPick(otherTask),
+  );
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
   // Enter picks the first option. A typed title also finds the tasks that only share its words: a
   // number alone tells that an existing task is wanted.
-  const isCreationFirst = candidates[0]?.id !== namedTaskId;
+  const hasNamedCandidate = candidates[0]?.id === namedTaskId;
+  const isCreationFirst = canCreate && !hasNamedCandidate;
+  const isCreationLast = canCreate && hasNamedCandidate;
+
+  // Enter keeps a task in its project, unless the number typed names a task of another one.
+  function listProjectsToPutFirst(): TaskSummary["project"][] {
+    if (hasNamedCandidate) {
+      return [];
+    }
+    return trimmedQuery === "" ? [task.project, null, ...projects] : [task.project];
+  }
+  const candidateGroups = groupCandidatesByProject(candidates, listProjectsToPutFirst());
+  const [firstGroup] = candidateGroups;
+  // The project of the task has a heading only below another group, which its tasks would seem to
+  // belong to.
+  const groupWithoutHeading = firstGroup?.project?.id === task.project?.id ? firstGroup : undefined;
+  const groupsWithHeading = candidateGroups.filter((group) => group !== groupWithoutHeading);
+
+  function renderCandidate(candidate: TaskSummary) {
+    return (
+      <SearchItem
+        key={candidate.id}
+        optionValue={nameOption(String(candidate.id))}
+        start={<TaskReferencePill task={candidate} />}
+        title={candidate.title}
+        end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
+        onSelect={() => {
+          onPick(candidate.id);
+          startNextPick();
+        }}
+      />
+    );
+  }
+
   const creationItem = canCreate && (
     <SearchItem
       optionValue={nameOption("create")}
-      icon={<IconPlus aria-hidden />}
+      start={<NewTaskPill status={NEW_TASK_STATUS} />}
       title={m.task_create_with_title({ title: trimmedQuery })}
       onSelect={() => {
         onCreate(trimmedQuery);
@@ -82,6 +144,7 @@ export function TaskPicker({
   return (
     <Command
       shouldFilter={false}
+      style={taskReferencePillWidthStyle(activeTasks ?? [])}
       onKeyDown={(event) => {
         // The query is empty once a task is picked or created: Enter pressed twice or held down
         // would pick a task that the list then shows.
@@ -107,24 +170,29 @@ export function TaskPicker({
           <p className="py-6 text-center text-sm text-destructive">{m.tasks_load_failed()}</p>
         )}
         {activeTasks !== undefined && <CommandEmpty>{m.search_no_result()}</CommandEmpty>}
-        {(candidates.length > 0 || canCreate) && (
+        {(isCreationFirst || groupWithoutHeading !== undefined) && (
           <CommandGroup>
             {isCreationFirst && creationItem}
-            {candidates.map((candidate) => (
-              <SearchItem
-                key={candidate.id}
-                optionValue={nameOption(String(candidate.id))}
-                icon={<LabelledStatusIcon status={candidate.status} />}
-                title={candidate.title}
-                end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
-                onSelect={() => {
-                  onPick(candidate.id);
-                  startNextPick();
-                }}
-              />
-            ))}
-            {!isCreationFirst && creationItem}
+            {groupWithoutHeading?.candidates.map(renderCandidate)}
           </CommandGroup>
+        )}
+        {groupsWithHeading.map((group) => (
+          <CommandGroup
+            key={getProjectValue(group.project?.id ?? null)}
+            heading={
+              <span className="flex items-center gap-2 [&>svg]:size-4 [&>svg]:shrink-0">
+                <TaskProjectLabel project={group.project} />
+              </span>
+            }
+          >
+            {group.candidates.map(renderCandidate)}
+          </CommandGroup>
+        ))}
+        {isCreationLast && (
+          <>
+            <CommandSeparator alwaysRender />
+            <CommandGroup>{creationItem}</CommandGroup>
+          </>
         )}
       </CommandList>
     </Command>

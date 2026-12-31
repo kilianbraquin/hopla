@@ -200,7 +200,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
               <SearchItem
                 key={page.path}
                 optionValue={nameOption(page.path)}
-                icon={page.icon}
+                start={page.icon}
                 title={page.title}
                 onSelect={() => onPageShow(page.path)}
               />
@@ -215,7 +215,7 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
                 <SearchItem
                   key={task.id}
                   optionValue={nameOption(selectedTaskSearch)}
-                  icon={<LabelledStatusIcon status={task.status} />}
+                  start={<LabelledStatusIcon status={task.status} />}
                   title={task.title}
                   onSelect={() => onPageShow(selectedTaskSearch)}
                 />

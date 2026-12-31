@@ -9,30 +9,21 @@ import { m } from "@/paraglide/messages.js";
 
 type TaskProps = { task: Pick<TaskSummary, "id" | "project" | "parentTask"> };
 
-// The tasks that already have subtasks are the likely ones, and more so in the project of the task.
-function rankCandidate(candidate: TaskSummary, task: TaskProps["task"]): number {
-  if (candidate.subtaskProgress === null) {
-    return 2;
-  }
-  return candidate.project?.id === task.project?.id ? 0 : 1;
+// The tasks that already have subtasks are the likely ones.
+function putParentTasksFirst(tasks: TaskSummary[]): TaskSummary[] {
+  return tasks.toSorted(
+    (a, b) => Number(a.subtaskProgress === null) - Number(b.subtaskProgress === null),
+  );
 }
 
 export function TaskParentTaskPicker({ task, onPicked }: TaskProps & { onPicked: () => void }) {
   const changeParentTask = useParentTaskMutation(task.id);
   return (
     <TaskPicker
+      task={task}
       placeholder={m.parent_task_search_placeholder()}
-      keepCandidates={(tasks) =>
-        tasks.filter(
-          (candidate) =>
-            candidate.id !== task.id &&
-            candidate.id !== task.parentTask?.id &&
-            canHaveSubtasks(candidate),
-        )
-      }
-      sortWithoutQuery={(candidates) =>
-        candidates.toSorted((a, b) => rankCandidate(a, task) - rankCandidate(b, task))
-      }
+      canPick={(otherTask) => otherTask.id !== task.parentTask?.id && canHaveSubtasks(otherTask)}
+      sortWithoutQuery={putParentTasksFirst}
       onPick={(parentTaskId) => {
         changeParentTask.mutate(parentTaskId);
         onPicked();
