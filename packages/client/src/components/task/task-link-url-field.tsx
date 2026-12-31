@@ -23,13 +23,11 @@ function isUrl(value: string): boolean {
 export function LinkUrlField({
   url,
   placeholder,
-  className,
   onSave,
   onCancel,
 }: {
   url: string;
   placeholder?: string;
-  className?: string;
   onSave: (newUrl: string) => void;
   onCancel: () => void;
 }) {
@@ -43,7 +41,6 @@ export function LinkUrlField({
     <div
       className={cn(
         LINK_ROW_CLASS_NAME,
-        className,
         "bg-muted ring-[3px] ring-ring/50 ring-inset has-aria-invalid:ring-destructive/50",
       )}
     >

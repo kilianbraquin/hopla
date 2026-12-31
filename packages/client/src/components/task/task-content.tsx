@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { TaskDescription } from "@/components/task/task-description";
 import { TaskLinks } from "@/components/task/task-links";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
@@ -11,10 +12,10 @@ import { useSignalsMarkedSeen } from "@/lib/inbox";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
-function TaskPropertiesCard({ task }: { task: TaskDetails }) {
+function TaskProperties({ task }: { task: TaskDetails }) {
   const tags = useTags();
   return (
-    <div className="overflow-hidden rounded-xl border bg-card py-2">
+    <div className="py-2">
       <TaskPropertyRow label={m.label_status()}>
         <TaskStatusSelect task={task} />
       </TaskPropertyRow>
@@ -26,13 +27,13 @@ function TaskPropertiesCard({ task }: { task: TaskDetails }) {
           <TaskTags task={task} />
         </TaskPropertyRow>
       )}
-      <TaskLinks task={task} />
     </div>
   );
 }
 
 export function TaskBody({ task }: { task: TaskDetails }) {
   useSignalsMarkedSeen(task.id);
+  const [isAddingLink, setIsAddingLink] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
@@ -40,14 +41,22 @@ export function TaskBody({ task }: { task: TaskDetails }) {
     // from the title to the description as the eye does in two columns: one column shows it last.
     <div className="grid @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
-        <TaskTitle task={task} />
+        <TaskTitle task={task} onLinkAdd={() => setIsAddingLink(true)} />
       </div>
       <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
         <TaskDescription taskId={task.id} description={task.description} isFoldable={hasSubtasks} />
         {hasSubtasks && <TaskSubtasks task={task} />}
       </div>
       <div className="min-w-0 px-4 pt-5 @md:px-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:py-6 @4xl:pl-0">
-        <TaskPropertiesCard task={task} />
+        <div className="overflow-hidden rounded-xl border bg-card">
+          <TaskProperties task={task} />
+          <TaskLinks
+            task={task}
+            isAdding={isAddingLink}
+            onStartAdding={() => setIsAddingLink(true)}
+            onStopAdding={() => setIsAddingLink(false)}
+          />
+        </div>
       </div>
     </div>
   );
