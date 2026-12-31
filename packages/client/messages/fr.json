@@ -234,6 +234,8 @@
   "settings_version_load_failed": "Impossible de charger la version",
   "settings_sorting": "Tri des tâches",
   "settings_sorting_description": "L'ordre des tâches sur chaque page",
+  "settings_listed_subtasks": "Sous-tâches affichées",
+  "settings_listed_subtasks_description": "Sur les pages Tâches et Projets",
   "settings_load_failed": "Impossible de charger les réglages",
   "settings_update_failed": "Impossible d'enregistrer le réglage",
   "settings_projects_description": "La description guide votre agent vers le bon projet",

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
+import { ACTIVE_TASK_STATUSES, LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
 import { WorkingDirectoryNotFoundError } from "./errors.ts";
 import { requireActor, requireProject } from "./lookups.ts";
 import {
@@ -57,6 +57,7 @@ const settingsSchema = z.strictObject({
     project: taskDisplaySchema,
     tag: taskDisplaySchema,
   }),
+  listedSubtaskStatuses: z.array(z.enum(ACTIVE_TASK_STATUSES)),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -79,6 +80,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "status" },
     tag: { sorting: "status" },
   },
+  listedSubtaskStatuses: [...ACTIVE_TASK_STATUSES],
 };
 
 // A setting stored before an integration or a view was added has no key for it.

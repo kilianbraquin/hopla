@@ -59,7 +59,7 @@ A concept has one word, in the backend and in the client. These are the ones a n
 
 - Archived, active: a task is archived once its status is final, `DONE` or `CANCELED` (`FINAL_TASK_STATUSES` and `ACTIVE_TASK_STATUSES` in the backend, `ARCHIVED_STATUSES` in the client), and active otherwise.
 - Selected: the selected task is the one a page shows in a dialog over it, named by `?task=` in its address, whether its rows list the task or not.
-- View, listed: a view is a page that lists tasks (`tasks`, `project`, `tag` and `archive`), and every view but the Archive page keeps its own preferences. A task is listed when it is among the rows of a view.
+- View, listed: a view is a page that lists tasks (`tasks`, `project`, `tag` and `archive`), and every view but the Archive page keeps its own sorting. A task is listed when it is among the rows of a view.
 - Parent task, subtask, grouped: a parent task is a task that has subtasks, which are tasks of its project, on a single level. A subtask is grouped while its parent task is active.
 - Observation: what an integration last read of a link of a task, one per kind (`LINK_OBSERVATION_KINDS` in the backend: its status, its comments and, for a pull request, its checks), kept with the value the user last saw. A comment of someone else is unanswered until the user comments after it on the same page. The checks are those of the last commit: finished (passing or failing), running or none.
 - Signal, seen: a signal is an observation whose value is not the seen one (for checks, once finished). It has its observation's kind, which `enabledSignalKinds` enables per integration. A task is signaled once one of its links has a signal, and marking the task as seen gives its signals their value as the seen one.

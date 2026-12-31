@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { PageColumn } from "@/components/layout/page";
 import { PageHeader, PageTitle } from "@/components/layout/page-header";
 import { LanguageSetting } from "@/components/settings/settings-language";
+import { ListedSubtasksSetting } from "@/components/settings/settings-listed-subtasks";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { TaskSortingSetting } from "@/components/settings/settings-task-sorting";
 import { VersionInformation } from "@/components/settings/settings-version";
@@ -70,6 +71,7 @@ export function GeneralSettings() {
         </SettingsSurface>
       </SettingsSection>
       <TaskSortingSetting />
+      <ListedSubtasksSetting />
     </div>
   );
 }

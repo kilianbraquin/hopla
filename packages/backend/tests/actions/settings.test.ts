@@ -28,6 +28,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "status" },
     tag: { sorting: "status" },
   },
+  listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"],
 };
 
 let database: Database;
@@ -98,6 +99,16 @@ test("the display of a view cannot sort its tasks by archiving date", () => {
       taskDisplays: { ...DEFAULT_SETTINGS.taskDisplays, tasks: { sorting: "archivingDate" } },
     } as object),
   ).toThrow(ZodError);
+});
+
+test("no subtask can be listed, and none by the status of an archived task", () => {
+  updateSettings(database, { listedSubtaskStatuses: [] });
+
+  expect(getSettings(database).listedSubtaskStatuses).toEqual([]);
+  expect(() =>
+    updateSettings(database, { listedSubtaskStatuses: ["IN_PROGRESS", "DONE"] } as object),
+  ).toThrow(ZodError);
+  expect(getSettings(database).listedSubtaskStatuses).toEqual([]);
 });
 
 test("an update without a setting changes nothing", () => {

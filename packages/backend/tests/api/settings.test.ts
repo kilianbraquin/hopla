@@ -40,6 +40,7 @@ test("GET /api/settings returns every setting, changed or not", async () => {
       project: { sorting: "status" },
       tag: { sorting: "status" },
     },
+    listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"],
   });
 });
 

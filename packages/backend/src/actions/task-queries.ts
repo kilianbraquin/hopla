@@ -24,6 +24,7 @@ import {
   taskActors,
   tasks,
   taskTags,
+  type TaskStatus,
 } from "../database/schema.ts";
 import { findGithubPullRequest } from "../links/addresses.ts";
 import {
@@ -38,6 +39,7 @@ import { TaskNotFoundError } from "./errors.ts";
 import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
+import { getSettings } from "./settings.ts";
 import { parentTasks, selectTaskSummaries, type TaskSorting } from "./task-summaries.ts";
 
 export const getTaskInput = z.strictObject({ taskId: idSchema });
@@ -122,8 +124,6 @@ const isUngroupedTask = or(
 
 const isGroupedSubtask = inArray(parentTasks.status, [...ACTIVE_TASK_STATUSES]);
 
-const isNextOrInProgress = inArray(tasks.status, ["NEXT", "IN_PROGRESS"]);
-
 // The activity of a subtask brings its whole group forward, even when the subtask is not listed.
 function latestModificationDateWithSubtasks(transaction: Transaction): SQL {
   const subtasks = alias(tasks, "subtasks");
@@ -139,19 +139,21 @@ function selectTasksGroupedByParentTask(
   condition: SQL | undefined,
   sorting: TaskSorting,
 ) {
-  const listedSubtasks = selectTaskSummaries(
+  const listedSubtaskStatuses = new Set<TaskStatus>(getSettings(transaction).listedSubtaskStatuses);
+  const activeSubtasks = selectTaskSummaries(
     transaction,
-    and(condition, isGroupedSubtask, isNextOrInProgress),
+    and(condition, isGroupedSubtask, isTaskActive),
     { sorting },
   );
-  const listedSubtasksByParentTaskId = Map.groupBy(
-    listedSubtasks,
+  const activeSubtasksByParentTaskId = Map.groupBy(
+    activeSubtasks,
     (subtask) => subtask.parentTask?.id,
   );
-  const parentTaskIds = [...listedSubtasksByParentTaskId.keys()].filter((id) => id !== undefined);
+  const parentTaskIds = [...activeSubtasksByParentTaskId.keys()].filter((id) => id !== undefined);
 
-  // A subtask is never listed without its parent task, which the condition can leave out, as the
-  // one of the statuses does for a parent task of the backlog.
+  // The condition can leave out the parent task of a subtask it keeps, as the one of the statuses
+  // does for a parent task of the backlog. It is listed even when the setting leaves that subtask
+  // out: nothing else in the list would tell the work in progress of its group.
   const ungroupedTasks = selectTaskSummaries(
     transaction,
     and(isUngroupedTask, or(condition ?? sql`true`, inJsonArray(tasks.id, parentTaskIds))),
@@ -159,7 +161,9 @@ function selectTasksGroupedByParentTask(
   );
   return ungroupedTasks.flatMap((task) => [
     task,
-    ...(listedSubtasksByParentTaskId.get(task.id) ?? []),
+    ...(activeSubtasksByParentTaskId.get(task.id) ?? []).filter((subtask) =>
+      listedSubtaskStatuses.has(subtask.status),
+    ),
   ]);
 }
 
@@ -238,7 +242,7 @@ export const listTasksInput = z.strictObject({
     .boolean()
     .optional()
     .describe(
-      "true lists the subtasks in progress or next of an active parent task right after it, even when the parent task does not match the filters, leaves out its other subtasks, and sorts a parent task by the latest modification of the task or of its subtasks",
+      "true lists the active subtasks of an active parent task right after it, but for the ones whose status the listedSubtaskStatuses setting leaves out. The parent task is listed once one of its active subtasks matches the filters, even when it does not match them itself, and is sorted by the latest modification of the task or of its subtasks",
     ),
   sorting: taskSortingSchema.default("modificationDate"),
   limit: z
