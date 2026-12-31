@@ -1,4 +1,4 @@
-import { IconCircleCheckFilled, IconInbox } from "@tabler/icons-react";
+import { IconCircleCheck, IconInbox } from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSearchParams } from "react-router";
 import { CloseButton } from "@/components/close-button";
@@ -24,7 +24,7 @@ import { m } from "@/paraglide/messages.js";
 function AllSuggestionsHandled() {
   return (
     <EmptyList
-      icon={<IconCircleCheckFilled className="text-status-done" aria-hidden />}
+      icon={<IconCircleCheck className="text-status-done" aria-hidden />}
       title={m.inbox_all_handled()}
       description={m.inbox_task_suggestions_empty_description()}
     />
