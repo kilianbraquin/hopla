@@ -6,20 +6,25 @@ import type { TaskStatus, TaskSummary } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 
 // Only the pill that copies its reference, which is a button, lights up: a click on another one acts on what holds it.
+// The text colors are important so that they survive the highlight color a menu gives to the content of its items.
 const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG:
-    "bg-status-backlog/5 text-status-backlog ring-status-backlog/25 [button]:hover:ring-status-backlog",
-  NEXT: "bg-status-next/15 text-status-next ring-status-next/40 [button]:hover:ring-status-next",
+    "bg-status-backlog/5 text-status-backlog! ring-status-backlog/25 [button]:hover:ring-status-backlog",
+  NEXT: "bg-status-next/15 text-status-next! ring-status-next/40 [button]:hover:ring-status-next",
   IN_PROGRESS:
-    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress/70 [button]:hover:ring-status-in-progress",
-  DONE: "bg-status-done/15 text-status-done ring-status-done/40 [button]:hover:ring-status-done",
+    "bg-status-in-progress/20 text-status-in-progress! ring-status-in-progress/70 [button]:hover:ring-status-in-progress",
+  DONE: "bg-status-done/15 text-status-done! ring-status-done/40 [button]:hover:ring-status-done",
   // The color of the status is too dark for a text this small.
   CANCELED:
-    "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 [button]:hover:ring-status-canceled",
+    "bg-status-canceled/10 text-muted-foreground! ring-status-canceled/40 [button]:hover:ring-status-canceled",
 };
 
 const PILL_CLASS_NAME =
-  "h-5 min-w-(--task-reference-pill-width) shrink-0 rounded-full px-1.5 text-center text-xs font-medium tabular-nums ring-1 ring-inset";
+  "h-5 shrink-0 rounded-full px-1.5 text-xs leading-5 font-medium ring-1 ring-inset";
+const REFERENCE_PILL_CLASS_NAME = cn(
+  PILL_CLASS_NAME,
+  "min-w-(--task-reference-pill-width) text-center tabular-nums",
+);
 
 // The pills of a view share the width of the longest one, so that its titles line up from a group to the next. Each pill
 // resolves it in its own font, where `ch` is a little wider than its tabular digits.
@@ -30,9 +35,17 @@ export function taskReferencePillWidthStyle(tasks: Pick<TaskSummary, "id">[]): C
   } as CSSProperties;
 }
 
+export function TaskStatusPill({ status }: { status: TaskStatus }) {
+  return (
+    <span data-slot="task-status-pill" className={cn(PILL_CLASS_NAME, STATUS_CLASS_NAMES[status])}>
+      {STATUS_LABELS[status]}
+    </span>
+  );
+}
+
 export function TaskReferencePill({ task }: { task: Pick<TaskSummary, "id" | "status"> }) {
   return (
-    <span className={cn(PILL_CLASS_NAME, "leading-5", STATUS_CLASS_NAMES[task.status])}>
+    <span className={cn(REFERENCE_PILL_CLASS_NAME, STATUS_CLASS_NAMES[task.status])}>
       #{task.id}
       <span className="sr-only">{STATUS_LABELS[task.status]}</span>
     </span>
@@ -43,7 +56,7 @@ export function NewTaskPill({ status }: { status: TaskStatus }) {
   return (
     <span
       className={cn(
-        PILL_CLASS_NAME,
+        REFERENCE_PILL_CLASS_NAME,
         "flex items-center justify-center",
         STATUS_CLASS_NAMES[status],
       )}
@@ -63,7 +76,12 @@ export function TaskReferencePillCopyButton({
   return (
     <TaskReferenceCopyButton
       taskId={task.id}
-      className={cn(PILL_CLASS_NAME, "cursor-pointer", STATUS_CLASS_NAMES[task.status], className)}
+      className={cn(
+        REFERENCE_PILL_CLASS_NAME,
+        "cursor-pointer",
+        STATUS_CLASS_NAMES[task.status],
+        className,
+      )}
     >
       #{task.id}
     </TaskReferenceCopyButton>

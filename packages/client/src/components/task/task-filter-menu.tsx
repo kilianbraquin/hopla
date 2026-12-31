@@ -96,8 +96,7 @@ function TaskFilterPropertyValues({
           }
           onSelect={keepMenuOpenOnSelect}
         >
-          {value.icon}
-          <span className="min-w-0 truncate">{value.name}</span>
+          {value.label}
         </DropdownMenuCheckboxItem>
       ))}
     </>

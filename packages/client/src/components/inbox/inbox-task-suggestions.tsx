@@ -1,4 +1,4 @@
-import { IconInbox } from "@tabler/icons-react";
+import { IconCircleCheck, IconInbox } from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSearchParams } from "react-router";
 import { CloseButton } from "@/components/close-button";
@@ -8,7 +8,6 @@ import { InboxFailuresIndicator } from "@/components/inbox/inbox-failures-indica
 import { TaskSuggestionSections } from "@/components/inbox/inbox-task-suggestion-sections";
 import { PageColumn } from "@/components/layout/page";
 import { PageActions, PageHeader, PageTitle } from "@/components/layout/page-header";
-import { StatusIcon } from "@/components/status-icon";
 import { SynchronizationButton } from "@/components/synchronization-button";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { useIsAnyDialogOpen } from "@/lib/foreground-dialog";
@@ -25,7 +24,7 @@ import { m } from "@/paraglide/messages.js";
 function AllSuggestionsHandled() {
   return (
     <EmptyList
-      icon={<StatusIcon status="DONE" />}
+      icon={<IconCircleCheck className="text-status-done" aria-hidden />}
       title={m.inbox_all_handled()}
       description={m.inbox_task_suggestions_empty_description()}
     />

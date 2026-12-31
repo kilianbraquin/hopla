@@ -1,9 +1,6 @@
 import { TaskPropertySelectTrigger } from "@/components/task/task-property-select-trigger";
-import {
-  TaskStatusLabel,
-  TaskStatusOptions,
-  useTaskStatusControls,
-} from "@/components/task/task-status-controls";
+import { TaskStatusPill } from "@/components/task/task-pill";
+import { TaskStatusOptions, useTaskStatusControls } from "@/components/task/task-status-controls";
 import {
   Select,
   SelectContent,
@@ -29,7 +26,7 @@ function StatusSelect({
         aria-label={m.status_edit_current({ status: STATUS_LABELS[status] })}
       >
         <SelectValue>
-          <TaskStatusLabel status={status} />
+          <TaskStatusPill status={status} />
         </SelectValue>
       </TaskPropertySelectTrigger>
       <SelectContent>

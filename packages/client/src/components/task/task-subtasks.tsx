@@ -2,7 +2,7 @@ import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
 import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
-import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
+import { taskReferencePillWidthStyle } from "@/components/task/task-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
-import { TaskReferencePillCopyButton } from "@/components/task/task-reference-pill";
+import { TaskReferencePillCopyButton } from "@/components/task/task-pill";
 import { TaskSignals } from "@/components/task/task-signals";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import { TreeBranch, TreeTrunk } from "@/components/tree-lines";
