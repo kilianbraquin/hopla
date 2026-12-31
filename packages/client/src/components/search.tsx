@@ -42,6 +42,7 @@ import { m } from "@/paraglide/messages.js";
 
 export const SEARCH_HOTKEY: HotkeyChord = "Mod+K";
 const LISTED_TASK_COUNT = 20;
+const FIRST_TASK_OPTION_ID = "first-task";
 
 type SearchablePage = { path: string; title: string; icon: ReactNode };
 type SearchablePageGroup = { heading: string; pages: SearchablePage[] };
@@ -217,16 +218,20 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
         ))}
         {listedTasks.length > 0 && (
           <CommandGroup heading={isSearching ? m.search_tasks() : m.search_recently_modified()}>
-            {listedTasks.map((task) => {
-              const selectedTaskSearch = `?${withSelectedTask(searchParams, task.id)}`;
+            {listedTasks.map((task, index) => {
+              // The tasks a number names are read after the ones that match it are shown, and are listed above them. cmdk
+              // keeps the option it selected, by its name: the first task keeps the same name whichever it is, so that
+              // Enter opens it.
+              const optionId =
+                namedTaskId !== null && index === 0 ? FIRST_TASK_OPTION_ID : String(task.id);
               return (
                 <SearchItem
                   key={task.id}
-                  optionValue={nameOption(selectedTaskSearch)}
+                  optionValue={nameOption(optionId)}
                   start={<TaskReferencePill task={task} />}
                   title={task.title}
                   titleClassName={getTaskTitleClassName(task.status)}
-                  onSelect={() => onPageShow(selectedTaskSearch)}
+                  onSelect={() => onPageShow(`?${withSelectedTask(searchParams, task.id)}`)}
                 />
               );
             })}
