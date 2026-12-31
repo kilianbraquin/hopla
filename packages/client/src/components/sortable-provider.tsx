@@ -45,21 +45,17 @@ export function SortableProvider<Item extends SortableItem>({
   items,
   sensors,
   onMove,
-  onMovingChange,
   children,
 }: {
   items: Item[];
   sensors?: ComponentProps<typeof DragDropProvider>["sensors"];
   onMove: (item: Item, position: number) => void;
-  onMovingChange?: (isMoving: boolean) => void;
   children: ReactNode;
 }) {
   return (
     <DragDropProvider
       sensors={sensors}
-      onDragStart={() => onMovingChange?.(true)}
       onDragEnd={({ canceled, operation: { source } }) => {
-        onMovingChange?.(false);
         if (canceled || !isSortable(source) || source.index === source.initialIndex) {
           return;
         }
