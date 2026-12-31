@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-const ENLARGED_TOUCH_TARGET_CLASS_NAME =
+export const ENLARGED_TOUCH_TARGET_CLASS_NAME =
   "relative before:absolute before:-inset-2 pointer-fine:before:hidden";
 
 export function IgnoreTaskSuggestionButton({

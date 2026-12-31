@@ -312,8 +312,6 @@
   "inbox_mark_seen_failed": "Couldn't mark the task as read",
   "inbox_task_suggestions": "Suggested tasks",
   "inbox_task_suggestions_short": "Suggestions",
-  "inbox_create_in": "Create in",
-  "inbox_create_in_other_project": "Other projects",
   "inbox_task_created": "Task created",
   "inbox_task_open": "Open",
   "inbox_mark_suggestions_seen_failed": "Couldn't mark the suggestions as read",

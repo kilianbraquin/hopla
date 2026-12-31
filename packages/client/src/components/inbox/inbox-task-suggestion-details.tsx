@@ -13,7 +13,7 @@ export function TaskSuggestionDetails({
   return (
     <span className="block overflow-hidden text-xs leading-4 text-muted-foreground">
       <span className="-ml-4 flex flex-wrap items-center">
-        <span className="pl-4 whitespace-nowrap text-foreground">{label}</span>
+        <span className="pl-4 whitespace-nowrap">{label}</span>
         {isPending && <LinkSkeleton className="ml-4 h-3 w-32" />}
         {children}
       </span>
