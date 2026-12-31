@@ -47,6 +47,7 @@
   --color-status-canceled: var(--color-neutral-500);
   --color-jira-in-progress: var(--color-blue-400);
   --color-github-merged: var(--color-violet-400);
+  --color-tree-line: var(--color-neutral-500);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
