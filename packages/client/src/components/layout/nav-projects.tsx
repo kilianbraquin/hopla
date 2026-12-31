@@ -44,8 +44,9 @@ export function NavProjects({ onNewProjectOpen }: { onNewProjectOpen: () => void
         items={projects}
         onMove={(project, position) => moveProject.mutate({ project, position })}
       >
-        {(project) => (
+        {(project, handleRef) => (
           <NavCountedEntry
+            ref={handleRef}
             url={`/projects/${project.id}`}
             name={project.name}
             icon={<ProjectIcon project={project} />}

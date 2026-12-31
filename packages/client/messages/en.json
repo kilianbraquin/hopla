@@ -218,6 +218,8 @@
   "search_recently_modified": "Recent activity",
   "search_pages": "Pages",
   "search_tasks": "Tasks",
+  "sortable_link_role": "Movable link",
+  "sortable_button_role": "Movable button",
   "settings_general": "General",
   "settings_application": "Application",
   "settings_language": "Language",

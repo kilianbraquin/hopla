@@ -1,21 +1,25 @@
 import { PointerActivationConstraints } from "@dnd-kit/dom";
 import { DragDropProvider, KeyboardSensor, PointerSensor, useDragOperation } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
-import { type ComponentProps, type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useLayoutEffect } from "react";
 
 type SortableItem = { id: number | string };
 
-// The default sensor leaves an interactive element alone, and starts a drag when the mouse is
-// held down without moving, which would swallow a slow click on a link or a button.
+// The default sensor starts a drag as soon as the mouse is pressed on a handle, which would
+// swallow a click on a link or a button.
 const InteractiveItemPointerSensor = PointerSensor.configure({
-  preventActivation: () => false,
   activationConstraints: ({ pointerType }) => [
     pointerType === "touch"
       ? new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })
       : new PointerActivationConstraints.Distance({ value: 5 }),
   ],
 });
-export const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, KeyboardSensor];
+
+// The default sensor also starts a drag with Enter, which opens an interactive element.
+const InteractiveItemKeyboardSensor = KeyboardSensor.configure({
+  keyboardCodes: { ...KeyboardSensor.defaults.keyboardCodes, start: ["Space"] },
+});
+const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, InteractiveItemKeyboardSensor];
 
 function keepHeight(element: HTMLElement): () => void {
   const previousMinHeight = element.style.minHeight;
@@ -43,23 +47,17 @@ function DraggedItemParentHeightKeeper() {
 
 export function SortableProvider<Item extends SortableItem>({
   items,
-  sensors,
   onMove,
-  onMovingChange,
   children,
 }: {
   items: Item[];
-  sensors?: ComponentProps<typeof DragDropProvider>["sensors"];
   onMove: (item: Item, position: number) => void;
-  onMovingChange?: (isMoving: boolean) => void;
   children: ReactNode;
 }) {
   return (
     <DragDropProvider
-      sensors={sensors}
-      onDragStart={() => onMovingChange?.(true)}
+      sensors={INTERACTIVE_ITEM_SENSORS}
       onDragEnd={({ canceled, operation: { source } }) => {
-        onMovingChange?.(false);
         if (canceled || !isSortable(source) || source.index === source.initialIndex) {
           return;
         }

@@ -4,7 +4,7 @@ import { IconFolder, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { WorkingDirectoryPopover } from "@/components/settings/settings-working-directory-picker";
-import { INTERACTIVE_ITEM_SENSORS, SortableProvider } from "@/components/sortable-provider";
+import { SortableProvider } from "@/components/sortable-provider";
 import type { Project } from "@/lib/api";
 import { useUpdateSettings } from "@/lib/settings";
 import {
@@ -33,7 +33,7 @@ function WorkingDirectoryItem({
   onChange: (newWorkingDirectory: string) => void;
   onRemove: () => void;
 }) {
-  const { ref, isDragSource } = useSortable({
+  const { ref, handleRef, isDragSource } = useSortable({
     id: workingDirectory,
     index,
     modifiers: [RestrictToVerticalAxis],
@@ -46,7 +46,7 @@ function WorkingDirectoryItem({
       role="listitem"
       data-dragged={isDragSource || undefined}
       // dnd-kit unsets the background of the item it drags, in a layer that wins over ours.
-      className="flex min-w-0 rounded-md outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragged:bg-accent!"
+      className="flex min-w-0 rounded-md data-dragged:bg-accent!"
     >
       <WorkingDirectoryPopover
         selectedWorkingDirectory={workingDirectory}
@@ -55,12 +55,14 @@ function WorkingDirectoryItem({
         onRemove={onRemove}
       >
         <button
+          ref={handleRef}
           type="button"
           className={cn(
             WORKING_DIRECTORY_ROW_BOX_CLASS_NAME,
             WORKING_DIRECTORY_ROW_HIGHLIGHT_CLASS_NAME,
           )}
           title={workingDirectory}
+          aria-roledescription={m.sortable_button_role()}
         >
           <IconFolder aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden">
@@ -99,7 +101,6 @@ export function ProjectWorkingDirectories({ projectId }: { projectId: Project["i
           {workingDirectories.length > 0 && (
             <SortableProvider
               items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
-              sensors={INTERACTIVE_ITEM_SENSORS}
               onMove={({ id: movedWorkingDirectory }, position) =>
                 saveWorkingDirectories(
                   withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
