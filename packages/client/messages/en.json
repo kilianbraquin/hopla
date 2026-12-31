@@ -120,6 +120,7 @@
   "project_create": "New project",
   "project_create_failed": "Couldn't create the project",
   "project_update_failed": "Couldn't edit the project",
+  "project_delete": "Delete project",
   "project_delete_title": "Delete this project?",
   "project_delete_description": "“{name}” will be permanently deleted",
   "project_delete_description_with_tasks": [
@@ -157,6 +158,7 @@
   "tag_duplicate": "A tag with this name already exists",
   "tag_name": "Tag name",
   "tag_rename_failed": "Couldn't rename the tag",
+  "tag_delete": "Delete tag",
   "tag_delete_title": "Delete this tag?",
   "tag_delete_description": "“{name}” will be removed from its tasks and permanently deleted",
   "tag_delete_failed": "Couldn't delete the tag",

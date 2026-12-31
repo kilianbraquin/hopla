@@ -120,6 +120,7 @@
   "project_create": "Nouveau projet",
   "project_create_failed": "Impossible de créer le projet",
   "project_update_failed": "Impossible de modifier le projet",
+  "project_delete": "Supprimer le projet",
   "project_delete_title": "Supprimer ce projet ?",
   "project_delete_description": "« {name} » sera supprimé définitivement",
   "project_delete_description_with_tasks": [
@@ -157,6 +158,7 @@
   "tag_duplicate": "Un tag porte déjà ce nom",
   "tag_name": "Nom du tag",
   "tag_rename_failed": "Impossible de renommer le tag",
+  "tag_delete": "Supprimer le tag",
   "tag_delete_title": "Supprimer ce tag ?",
   "tag_delete_description": "« {name} » sera retiré de ses tâches et supprimé définitivement",
   "tag_delete_failed": "Impossible de supprimer le tag",

@@ -40,18 +40,20 @@ export function EditablePageTitle({
   title,
   icon,
   label,
+  menu,
   onSave,
 }: {
   title: string;
   icon: ReactNode;
   label: string;
+  menu: ReactNode;
   onSave: (title: string) => void;
 }) {
   return (
     <h1 className={PAGE_TITLE_CLASS_NAME}>
       <title>{title}</title>
       {icon}
-      <EditableTitle title={title} label={label} onSave={onSave} />
+      <EditableTitle title={title} label={label} menu={menu} onSave={onSave} />
     </h1>
   );
 }

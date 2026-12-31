@@ -14,7 +14,7 @@ export function EditableTitle({
 }: {
   title: string;
   label: string;
-  menu?: ReactNode;
+  menu: ReactNode;
   onSave: (title: string) => void;
 }) {
   const { text, changeDraft, saveDraft, discardDraft } = useDraft(title, (newTitle) => {

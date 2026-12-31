@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -11,7 +11,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useSidebar } from "@/components/ui/sidebar";
 import { deleteProject, fetchTasks, type Project, type TaskFilters } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { restoreFocus } from "@/lib/dialog-focus";
@@ -27,16 +26,11 @@ function describeDeletion(project: Project, taskCount: number): string {
 function ProjectDeleteConfirmation({ project }: { project: Project }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { projectId: shownProjectId } = useParams();
-  const { setOpenMobile } = useSidebar();
   const deletion = useMutation({
     mutationFn: () => deleteProject(project.id),
-    onSuccess: async () => {
-      if (shownProjectId === String(project.id)) {
-        setOpenMobile(false);
-        await navigate(`/${TASKS_PAGE.section}`);
-      }
-      await invalidateDatabaseQueries(queryClient);
+    onSuccess: () => {
+      navigate(`/${TASKS_PAGE.section}`);
+      return invalidateDatabaseQueries(queryClient);
     },
     onError: () => toast.error(m.project_delete_failed()),
   });

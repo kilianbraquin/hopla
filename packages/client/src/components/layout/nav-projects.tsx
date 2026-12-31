@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { NavCountedEntry } from "@/components/layout/nav-counted-entry";
 import { NavGroupHeader } from "@/components/layout/nav-group-header";
 import { SortableSidebarMenu } from "@/components/layout/sortable-sidebar-menu";
-import { ProjectContextMenu } from "@/components/project-context-menu";
 import { ProjectIcon } from "@/components/project-icon";
 import { SidebarGroup } from "@/components/ui/sidebar";
 import { moveProject, type Project } from "@/lib/api";
@@ -46,17 +45,13 @@ export function NavProjects({ onNewProjectOpen }: { onNewProjectOpen: () => void
         onMove={(project, position) => moveProject.mutate({ project, position })}
       >
         {(project) => (
-          <ProjectContextMenu project={project}>
-            <div>
-              <NavCountedEntry
-                url={`/projects/${project.id}`}
-                name={project.name}
-                icon={<ProjectIcon project={project} />}
-                activeTaskCount={project.activeTaskCount}
-                isActive={String(project.id) === projectId}
-              />
-            </div>
-          </ProjectContextMenu>
+          <NavCountedEntry
+            url={`/projects/${project.id}`}
+            name={project.name}
+            icon={<ProjectIcon project={project} />}
+            activeTaskCount={project.activeTaskCount}
+            isActive={String(project.id) === projectId}
+          />
         )}
       </SortableSidebarMenu>
     </SidebarGroup>
