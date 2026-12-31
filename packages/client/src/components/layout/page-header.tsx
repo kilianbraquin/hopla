@@ -48,16 +48,10 @@ export function EditablePageTitle({
   onSave: (title: string) => void;
 }) {
   return (
-    // The padding of the field shows its surface around the title without moving it.
-    <h1 className={cn(PAGE_TITLE_CLASS_NAME, "-my-1")}>
+    <h1 className={PAGE_TITLE_CLASS_NAME}>
       <title>{title}</title>
       {icon}
-      <EditableTitle
-        title={title}
-        label={label}
-        className="-mx-2 w-auto min-w-0 rounded-lg px-2 py-1 hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        onSave={onSave}
-      />
+      <EditableTitle title={title} label={label} onSave={onSave} />
     </h1>
   );
 }

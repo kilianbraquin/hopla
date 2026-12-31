@@ -86,7 +86,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
     // from the title to the description as the eye does in two columns: one column shows it last.
     <div className="grid @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
-        <TaskTitle taskId={task.id} title={task.title} />
+        <TaskTitle task={task} />
       </div>
       <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
         <TaskDescription taskId={task.id} description={task.description} isFoldable={hasSubtasks} />

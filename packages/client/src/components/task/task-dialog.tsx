@@ -1,4 +1,3 @@
-import { IconDots } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useSearchParams } from "react-router";
@@ -6,7 +5,6 @@ import { DialogCloseButton } from "@/components/dialog-close-button";
 import { TaskBody } from "@/components/task/task-content";
 import { TaskDialogNavigation } from "@/components/task/task-dialog-navigation";
 import { TaskDialogParentTask } from "@/components/task/task-dialog-parent-task";
-import { TaskDialogSubtaskMenu } from "@/components/task/task-dialog-subtask-menu";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
 import { TaskSessionsMenu } from "@/components/task/task-sessions-menu";
 import { TaskWorkingDirectoryActions } from "@/components/task/task-working-directory-actions";
@@ -129,15 +127,6 @@ function TaskDialog({
               <>
                 <TaskSessionsMenu actors={task.actors} />
                 <TaskWorkingDirectoryActions task={task} />
-                {parentTask === null && (
-                  <TaskDialogSubtaskMenu
-                    task={task}
-                    label={m.task_more_actions()}
-                    icon={<IconDots aria-hidden />}
-                    size="icon-sm"
-                    align="end"
-                  />
-                )}
               </>
             )}
             <DialogCloseButton />
