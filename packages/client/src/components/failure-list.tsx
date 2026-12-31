@@ -1,8 +1,6 @@
-import { cn } from "cn";
-
-export function FailureList({ labels, className }: { labels: string[]; className?: string }) {
+export function FailureList({ labels }: { labels: string[] }) {
   return (
-    <ul className={cn("flex flex-col gap-2", className)}>
+    <ul className="flex flex-col gap-2">
       {labels.map((label) => (
         <li key={label}>{label}</li>
       ))}
