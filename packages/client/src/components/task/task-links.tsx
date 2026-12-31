@@ -1,6 +1,6 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ComponentType, type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
@@ -14,12 +14,6 @@ import {
   TaskPropertyActionIcon,
   TaskPropertyPlaceholder,
 } from "@/components/task/task-property-trigger";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -75,39 +69,6 @@ async function updateOrAddLink(taskId: number, { url, newUrl }: LinkUrlChange): 
   }
 }
 
-function LinkMenuItems({
-  url,
-  MenuItem,
-  onEdit,
-  onDelete,
-}: {
-  url: string;
-  MenuItem: ComponentType<{
-    variant?: "destructive";
-    onSelect: () => void;
-    children: ReactNode;
-  }>;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  return (
-    <>
-      <MenuItem onSelect={() => copyLink(url)}>
-        <IconCopy aria-hidden />
-        {m.action_copy()}
-      </MenuItem>
-      <MenuItem onSelect={onEdit}>
-        <IconPencil aria-hidden />
-        {m.action_edit()}
-      </MenuItem>
-      <MenuItem variant="destructive" onSelect={onDelete}>
-        <IconTrash aria-hidden />
-        {m.action_delete()}
-      </MenuItem>
-    </>
-  );
-}
-
 function LinkItem({
   taskId,
   url,
@@ -135,14 +96,6 @@ function LinkItem({
     onError: () => toast.error(m.link_delete_failed()),
   });
 
-  const menuItemsProps = {
-    url,
-    onEdit: () => {
-      isEditChosen.current = true;
-    },
-    onDelete: () => remove.mutate(),
-  };
-
   // A closing menu gives the focus back to what had it before, which would take it from the field:
   // the editing waits for it.
   function startEditingIfChosen(event: Event) {
@@ -155,19 +108,12 @@ function LinkItem({
 
   return (
     <li className="group/link relative hover:bg-muted has-aria-expanded:bg-muted has-[button:focus-visible]:bg-muted">
-      <ContextMenu>
-        {/* It would stay open over the link above, or over what adds a link, while the pointer goes
-            there through it. */}
-        <Tooltip disableHoverableContent>
-          <TooltipTrigger asChild>
-            <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-          </TooltipTrigger>
-          {hasTooltip && <TooltipContent className="break-all">{url}</TooltipContent>}
-        </Tooltip>
-        <ContextMenuContent onCloseAutoFocus={startEditingIfChosen}>
-          <LinkMenuItems {...menuItemsProps} MenuItem={ContextMenuItem} />
-        </ContextMenuContent>
-      </ContextMenu>
+      {/* It would stay open over the link above, or over what adds a link, while the pointer goes
+          there through it. */}
+      <Tooltip disableHoverableContent>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        {hasTooltip && <TooltipContent className="break-all">{url}</TooltipContent>}
+      </Tooltip>
       {/* Beside the link, as a link cannot hold a button. It fades the end of a long title that goes
           under it, and lets the clicks around the button through to the link. */}
       <span className="pointer-events-none absolute top-2 right-2.5 flex bg-linear-to-l from-muted from-70% to-transparent pl-8 opacity-0 *:pointer-events-auto group-hover/link:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-60">
@@ -178,7 +124,22 @@ function LinkItem({
           buttonClassName="hover:bg-foreground/10! aria-expanded:bg-foreground/10!"
           onCloseAutoFocus={startEditingIfChosen}
         >
-          <LinkMenuItems {...menuItemsProps} MenuItem={DropdownMenuItem} />
+          <DropdownMenuItem onSelect={() => copyLink(url)}>
+            <IconCopy aria-hidden />
+            {m.action_copy()}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              isEditChosen.current = true;
+            }}
+          >
+            <IconPencil aria-hidden />
+            {m.action_edit()}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => remove.mutate()}>
+            <IconTrash aria-hidden />
+            {m.action_delete()}
+          </DropdownMenuItem>
         </MoreActionsMenu>
       </span>
     </li>

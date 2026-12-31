@@ -8,7 +8,6 @@ export const LINK_ROW_ICON_CLASS_NAME = "flex h-5 shrink-0 items-center [&>svg]:
 export function LinkRow({
   url,
   icon,
-  className,
   children,
   ...anchorProps
 }: { url: string; icon: ReactNode } & ComponentProps<"a">) {
@@ -22,7 +21,6 @@ export function LinkRow({
         LINK_ROW_CLASS_NAME,
         // The list cuts what leaves its rounded corners, which would hide a ring around the row.
         "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
-        className,
       )}
     >
       <span className={LINK_ROW_ICON_CLASS_NAME}>{icon}</span>
