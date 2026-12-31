@@ -1,3 +1,4 @@
+import { IconChevronDown } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { TagBadge } from "@/components/tag-badge";
@@ -5,7 +6,7 @@ import {
   NO_CLOSING_ANIMATION_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
   TaskPropertyPlaceholder,
-  TaskPropertyTriggerChevron,
+  TaskPropertyTriggerIcon,
 } from "@/components/task/task-property-trigger";
 import { TaskTagOptions, useTaskTagControls } from "@/components/task/task-tag-controls";
 import {
@@ -39,10 +40,7 @@ export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
             ? m.tags_edit_current({ tags: assignedTags.map((tag) => tag.name).join(", ") })
             : undefined
         }
-        className={cn(
-          PROPERTY_TRIGGER_CLASS_NAME,
-          "flex items-start justify-between gap-2 data-[state=open]:overflow-hidden",
-        )}
+        className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start data-[state=open]:overflow-hidden")}
         style={{ height: triggerHeightAtOpening }}
       >
         {hasTags ? (
@@ -52,7 +50,7 @@ export function TaskTags({ task }: { task: Pick<TaskDetails, "id" | "tags"> }) {
                 <TagBadge key={tag.id} tag={tag} />
               ))}
             </span>
-            <TaskPropertyTriggerChevron className="mt-0.5" />
+            <TaskPropertyTriggerIcon Icon={IconChevronDown} className="mt-0.5" />
           </>
         ) : (
           <TaskPropertyPlaceholder>{m.tag_add()}</TaskPropertyPlaceholder>

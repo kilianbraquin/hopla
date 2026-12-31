@@ -1,10 +1,11 @@
+import { IconChevronDown } from "@tabler/icons-react";
 import { cn } from "cn";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import {
   NO_CLOSING_ANIMATION_CLASS_NAME,
   PROPERTY_TRIGGER_CLASS_NAME,
-  TaskPropertyTriggerChevron,
+  TaskPropertyTriggerIcon,
 } from "@/components/task/task-property-trigger";
 
 // The options start where the value does.
@@ -24,13 +25,13 @@ export function TaskPropertySelectTrigger({
     <SelectPrimitive.Trigger
       className={cn(
         PROPERTY_TRIGGER_CLASS_NAME,
-        "flex items-center justify-between gap-2 text-sm *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:shrink-0",
+        "text-sm *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:shrink-0",
         className,
       )}
       {...props}
     >
       {children}
-      <TaskPropertyTriggerChevron />
+      <TaskPropertyTriggerIcon Icon={IconChevronDown} />
     </SelectPrimitive.Trigger>
   );
 }
