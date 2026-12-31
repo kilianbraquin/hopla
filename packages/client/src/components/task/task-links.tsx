@@ -1,6 +1,6 @@
 import { IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
@@ -83,7 +83,6 @@ function LinkItem({
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
-  const isEditChosen = useRef(false);
   const remove = useMutation({
     mutationFn: () => removeLink(taskId, url),
     onSuccess: () => {
@@ -95,16 +94,6 @@ function LinkItem({
     },
     onError: () => toast.error(m.link_delete_failed()),
   });
-
-  // A closing menu gives the focus back to what had it before, which would take it from the field:
-  // the editing waits for it.
-  function startEditingIfChosen(event: Event) {
-    if (isEditChosen.current) {
-      isEditChosen.current = false;
-      event.preventDefault();
-      onStartEditing();
-    }
-  }
 
   return (
     <li className="group/link relative hover:bg-muted has-aria-expanded:bg-muted has-[button:focus-visible]:bg-muted">
@@ -122,17 +111,12 @@ function LinkItem({
           align="end"
           hasTooltip={hasTooltip}
           buttonClassName="hover:bg-foreground/10! aria-expanded:bg-foreground/10!"
-          onCloseAutoFocus={startEditingIfChosen}
         >
           <DropdownMenuItem onSelect={() => copyLink(url)}>
             <IconCopy aria-hidden />
             {m.action_copy()}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              isEditChosen.current = true;
-            }}
-          >
+          <DropdownMenuItem onSelect={onStartEditing}>
             <IconPencil aria-hidden />
             {m.action_edit()}
           </DropdownMenuItem>
