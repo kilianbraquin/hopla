@@ -2,8 +2,11 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
-import { InboxSection, PENDING_ROW_CLASS_NAME } from "@/components/inbox/inbox-section";
-import { UnfoldedTaskSuggestion } from "@/components/inbox/inbox-unfolded-task-suggestion";
+import {
+  PENDING_ROW_CLASS_NAME,
+  UnfoldedTaskSuggestion,
+} from "@/components/inbox/inbox-unfolded-task-suggestion";
+import { SectionHeader } from "@/components/section-header";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { Button } from "@/components/ui/button";
 import type { TaskSuggestion } from "@/lib/api";
@@ -87,13 +90,32 @@ function IgnoreAllAction({ taskSuggestions }: { taskSuggestions: TaskSuggestion[
   const ignoreAll = useIgnoreTaskSuggestions();
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="xs"
-      className="-my-0.5 -mr-1 text-muted-foreground hover:text-foreground"
+      className="text-muted-foreground"
       onClick={() => ignoreAll.mutate(taskSuggestions.map((suggestion) => suggestion.url))}
     >
       {m.inbox_ignore_all()}
     </Button>
+  );
+}
+
+function TaskSuggestionSectionHeader({
+  section: { integrationId, taskSuggestions },
+}: {
+  section: TaskSuggestionSection;
+}) {
+  return (
+    <SectionHeader
+      action={taskSuggestions.length > 1 && <IgnoreAllAction taskSuggestions={taskSuggestions} />}
+    >
+      {/* A logo fills its box, so it looks bigger than the icon of a project of the same size, and lower
+          than the title, whose capital letters are centered half a pixel above the middle of the line. */}
+      <span className="shrink-0 -translate-y-[0.5px] scale-90">
+        <LinkServiceIcon service={integrationId} />
+      </span>
+      {SYNCHRONIZED_INTEGRATIONS[integrationId].taskSuggestionsTitle}
+    </SectionHeader>
   );
 }
 
@@ -130,18 +152,10 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
 
   return (
     // The space below lets the last row scroll above a toast.
-    <div className="flex flex-col gap-6 pb-16">
+    <div className="flex flex-col gap-10 pb-16">
       {sections.map((section) => (
-        <InboxSection
-          key={section.integrationId}
-          icon={<LinkServiceIcon service={section.integrationId} />}
-          title={SYNCHRONIZED_INTEGRATIONS[section.integrationId].taskSuggestionsTitle}
-          action={
-            section.taskSuggestions.length > 1 && (
-              <IgnoreAllAction taskSuggestions={section.taskSuggestions} />
-            )
-          }
-        >
+        <section key={section.integrationId}>
+          <TaskSuggestionSectionHeader section={section} />
           <div role="list">
             {section.taskSuggestions.map((suggestion) =>
               suggestion.url === unfoldedUrl ? (
@@ -160,7 +174,7 @@ export function TaskSuggestionSections({ sections }: { sections: TaskSuggestionS
               ),
             )}
           </div>
-        </InboxSection>
+        </section>
       ))}
     </div>
   );

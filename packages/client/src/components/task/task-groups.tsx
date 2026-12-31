@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { SectionHeader } from "@/components/section-header";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import { taskReferencePillWidthStyle } from "@/components/task/task-reference-pill";
 import { TaskRows } from "@/components/task/task-rows";
@@ -15,28 +15,11 @@ export function groupWithoutHeader(tasks: TaskSummary[]): TaskGroup {
   return { key: "without-header", header: null, tasks };
 }
 
-const PROJECT_HEADER_LABEL_CLASS_NAME =
-  "flex items-center gap-2 text-lg leading-6 font-semibold [&>svg]:size-5 [&>svg]:shrink-0";
-
 function ProjectHeader({ project }: { project: Project | null }) {
   return (
-    <h2 className="mb-2 border-b pb-2.5">
-      {project === null ? (
-        <span className={PROJECT_HEADER_LABEL_CLASS_NAME}>
-          <TaskProjectLabel project={null} />
-        </span>
-      ) : (
-        <Link
-          to={`/projects/${project.id}`}
-          className={cn(
-            PROJECT_HEADER_LABEL_CLASS_NAME,
-            "rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50",
-          )}
-        >
-          <TaskProjectLabel project={project} />
-        </Link>
-      )}
-    </h2>
+    <SectionHeader to={project === null ? undefined : `/projects/${project.id}`}>
+      <TaskProjectLabel project={project} />
+    </SectionHeader>
   );
 }
 
