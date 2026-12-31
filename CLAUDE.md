@@ -33,8 +33,9 @@ Hopla is the to-do list of all the work of a developer who codes with agents: th
 ## Git
 
 - Never force-push `main`: give the command to run instead.
-- A commit message follows Conventional Commits, without a scope or a body: `<type>: <description>`, the description in the imperative, in lower case and without a final period (`fix: show the sidebar navigation once its data are loaded`). The type is the one the diff tells, not the one of the request, and the most significant one when a commit has several.
-- Give a commit the type and the description that its release shows: release-please reads the commits of `main`, raises the patch for a `fix` and the minor for a `feat`, and lists the description of both in `CHANGELOG.md` and in the notes of the release.
+- A commit message, and the title of a pull request, which its squash commit takes, follow Conventional Commits without a scope or a body: `<type>: <description>`, in the imperative, in lower case and without a final period. The type is the one the diff tells, not the one of the request, and the most significant one when there are several.
+- Write the description of a `feat`, `fix`, `perf` or `revert` for the user who reads the changelog in the settings: what they can now do or see, or the problem that a `fix` solves, in the words of the interface (`fix: stop a field from flashing its old value after an edit`, not `fix: keep the new value of a field shown while it is saved`).
+- A fix of what no release holds yet is a `chore`: no user met its problem.
 - Never write a `!` or a `BREAKING CHANGE` footer without being asked: release-please raises the major for either, and a breaking change is the user's to declare.
 
 ## Releases
