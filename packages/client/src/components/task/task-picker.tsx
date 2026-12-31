@@ -37,14 +37,12 @@ function groupCandidatesByProject(
   const projectsInGroupOrder = [...projectsToPutFirst, ...candidates.map(({ project }) => project)];
   // A map keeps the place where a key was first set.
   const projectsById = new Map(projectsInGroupOrder.map((project) => [project?.id, project]));
-  return [...projectsById.values()]
-    .map((project) => ({
-      project,
-      candidates: candidates
-        .filter((candidate) => candidate.project?.id === project?.id)
-        .slice(0, LISTED_CANDIDATE_COUNT_PER_PROJECT),
-    }))
-    .filter((group) => group.candidates.length > 0);
+  return [...projectsById.values()].map((project) => ({
+    project,
+    candidates: candidates
+      .filter((candidate) => candidate.project?.id === project?.id)
+      .slice(0, LISTED_CANDIDATE_COUNT_PER_PROJECT),
+  }));
 }
 
 export function TaskPicker({
@@ -106,12 +104,15 @@ export function TaskPicker({
     }
     return trimmedQuery === "" ? [task.project, null, ...projects] : [task.project];
   }
-  const candidateGroups = groupCandidatesByProject(candidates, listProjectsToPutFirst());
-  const [firstGroup] = candidateGroups;
-  // The project of the task has a heading only below another group, which its tasks would seem to
-  // belong to.
-  const groupWithoutHeading = firstGroup?.project?.id === task.project?.id ? firstGroup : undefined;
-  const groupsWithHeading = candidateGroups.filter((group) => group !== groupWithoutHeading);
+  // A subtask is created in the project of its parent task.
+  function hasCreationItem({ project }: CandidateGroup): boolean {
+    return isCreationFirst && project?.id === task.project?.id;
+  }
+  const listedGroups = groupCandidatesByProject(candidates, listProjectsToPutFirst()).filter(
+    (group) => group.candidates.length > 0 || hasCreationItem(group),
+  );
+  // The tasks without a project have a heading once there is a project to tell them from.
+  const hasProjects = projects.length > 0;
 
   function renderCandidate(candidate: TaskSummary) {
     return (
@@ -163,6 +164,7 @@ export function TaskPicker({
       />
       <CommandList
         ref={listRef}
+        className="sticky-group-headings"
         // A click on a task keeps the focus in the field, to type the next one.
         onMouseDown={(event) => event.preventDefault()}
       >
@@ -170,21 +172,18 @@ export function TaskPicker({
           <p className="py-6 text-center text-sm text-destructive">{m.tasks_load_failed()}</p>
         )}
         {activeTasks !== undefined && <CommandEmpty>{m.search_no_result()}</CommandEmpty>}
-        {(isCreationFirst || groupWithoutHeading !== undefined) && (
-          <CommandGroup>
-            {isCreationFirst && creationItem}
-            {groupWithoutHeading?.candidates.map(renderCandidate)}
-          </CommandGroup>
-        )}
-        {groupsWithHeading.map((group) => (
+        {listedGroups.map((group) => (
           <CommandGroup
             key={getProjectValue(group.project?.id ?? null)}
             heading={
-              <span className="flex items-center gap-2 [&>svg]:size-4 [&>svg]:shrink-0">
-                <TaskProjectLabel project={group.project} />
-              </span>
+              hasProjects && (
+                <span className="flex items-center gap-2 [&>svg]:size-4 [&>svg]:shrink-0">
+                  <TaskProjectLabel project={group.project} />
+                </span>
+              )
             }
           >
+            {hasCreationItem(group) && creationItem}
             {group.candidates.map(renderCandidate)}
           </CommandGroup>
         ))}
