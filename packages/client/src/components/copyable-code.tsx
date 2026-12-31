@@ -1,6 +1,6 @@
 import { IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
-import { type ReactNode, useRef } from "react";
+import { Fragment, type ReactNode, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -20,7 +20,7 @@ function CopyCodeButton({ onCopy, className }: { onCopy: () => void; className?:
         <Button
           variant="ghost"
           size="icon-xs"
-          className={className}
+          className={cn("text-muted-foreground", className)}
           aria-label={m.action_copy()}
           onClick={onCopy}
         >
@@ -46,38 +46,42 @@ export function CopyableCodeBlock({ children }: { children?: ReactNode }) {
       <pre ref={codeRef} className="my-0! pr-10 whitespace-pre-wrap">
         {children}
       </pre>
-      <CopyCodeButton
-        className="absolute top-1.5 right-1.5 text-muted-foreground"
-        onCopy={copyBlock}
-      />
+      <CopyCodeButton className="absolute top-1.5 right-1.5" onCopy={copyBlock} />
+    </div>
+  );
+}
+
+function CopyableCode({
+  code,
+  className,
+  children = code,
+}: {
+  code: string;
+  className: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={cn("flex items-start gap-3", className)}>
+      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">{children}</code>
+      <CopyCodeButton onCopy={() => copyText(code)} />
     </div>
   );
 }
 
 export function CodingAgentMessage({ message }: { message: string }) {
-  return (
-    <div className="flex items-start gap-3 px-4 py-3.5">
-      <code className="min-w-0 flex-1 font-mono text-xs leading-6 wrap-anywhere">{message}</code>
-      <CopyCodeButton className="text-muted-foreground" onCopy={() => copyText(message)} />
-    </div>
-  );
+  return <CopyableCode code={message} className="px-4 py-3.5" />;
 }
+
+const SPACE_AFTER_AND_OPERATOR = /(?<=&&) /;
 
 export function TerminalCommand({ command, className }: { command: string; className?: string }) {
   return (
-    <div
-      className={cn(
-        "rounded-md bg-input/30 pt-1 pb-2 pl-3 ring-1 ring-border ring-inset",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-1 pr-1">
-        <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-          {m.label_in_a_terminal()}
-        </span>
-        <CopyCodeButton onCopy={() => copyText(command)} />
-      </div>
-      <code className="block pr-3 font-mono text-xs wrap-anywhere">{command}</code>
-    </div>
+    <CopyableCode code={command} className={cn("rounded-lg bg-background px-3 py-2", className)}>
+      {command.split(SPACE_AFTER_AND_OPERATOR).map((step) => (
+        <Fragment key={step}>
+          <span className="whitespace-nowrap">{step}</span>{" "}
+        </Fragment>
+      ))}
+    </CopyableCode>
   );
 }

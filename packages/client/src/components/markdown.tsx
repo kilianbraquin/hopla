@@ -53,7 +53,7 @@ const INLINE_CODE_STYLE =
 const CODE_BLOCK_STYLE = "prose-pre:rounded-xl prose-pre:border prose-pre:bg-muted/50";
 const HEADING_STYLE = "prose-headings:font-semibold";
 
-export function Markdown({ children, className }: { children: string; className?: string }) {
+export function Markdown({ children }: { children: string }) {
   return (
     <div
       className={cn(
@@ -61,7 +61,6 @@ export function Markdown({ children, className }: { children: string; className?
         INLINE_CODE_STYLE,
         CODE_BLOCK_STYLE,
         HEADING_STYLE,
-        className,
       )}
     >
       <ReactMarkdown
