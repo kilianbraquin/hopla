@@ -164,6 +164,7 @@ export function TaskPicker({
       />
       <CommandList
         ref={listRef}
+        className="sticky-group-headings"
         // A click on a task keeps the focus in the field, to type the next one.
         onMouseDown={(event) => event.preventDefault()}
       >

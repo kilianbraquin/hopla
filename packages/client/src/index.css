@@ -160,6 +160,45 @@
   }
 }
 
+/* A browser that cannot tell when a heading is stuck scrolls it with its group: stuck without the fade, it cuts the items. The selectors are more specific than the classes of the generated list, which they win over. */
+@utility sticky-group-headings {
+  @supports (container-type: scroll-state) {
+    & [cmdk-group]:has(> [cmdk-group-heading]) {
+      overflow: visible;
+      padding-top: 0;
+
+      /* The item selected with the keyboard stops below the heading, which is 32px high. */
+      & [cmdk-item] {
+        scroll-margin-top: 40px;
+      }
+    }
+
+    & [cmdk-group] > [cmdk-group-heading] {
+      container-type: scroll-state;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding-top: 10px;
+      background: var(--popover);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 20px;
+        background: linear-gradient(to bottom, var(--popover), transparent);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 120ms;
+
+        @container scroll-state(stuck: top) {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
 @custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
 
 @custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
