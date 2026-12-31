@@ -5,16 +5,17 @@ import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-b
 import type { TaskStatus, TaskSummary } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/task-statuses";
 
+// Only the pill that copies its reference, which is a button, lights up: a click on another one acts on what holds it.
 const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG:
-    "bg-status-backlog/5 text-status-backlog ring-status-backlog/25 hover:ring-status-backlog",
-  NEXT: "bg-status-next/15 text-status-next ring-status-next/40 hover:ring-status-next",
+    "bg-status-backlog/5 text-status-backlog ring-status-backlog/25 [button]:hover:ring-status-backlog",
+  NEXT: "bg-status-next/15 text-status-next ring-status-next/40 [button]:hover:ring-status-next",
   IN_PROGRESS:
-    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress/70 hover:ring-status-in-progress",
-  DONE: "bg-status-done/15 text-status-done ring-status-done/40 hover:ring-status-done",
+    "bg-status-in-progress/20 text-status-in-progress ring-status-in-progress/70 [button]:hover:ring-status-in-progress",
+  DONE: "bg-status-done/15 text-status-done ring-status-done/40 [button]:hover:ring-status-done",
   // The color of the status is too dark for a text this small.
   CANCELED:
-    "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 hover:ring-status-canceled",
+    "bg-status-canceled/10 text-muted-foreground ring-status-canceled/40 [button]:hover:ring-status-canceled",
 };
 
 const PILL_CLASS_NAME =

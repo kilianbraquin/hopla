@@ -27,7 +27,7 @@ import { parseNumber, parseTaskReference } from "@/lib/task-reference";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT_PER_PROJECT = 20;
-const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
+export const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
 
 // The group hides its overflow by default, which its heading would stick to instead of the list.
 const STICKY_HEADING_CLASS_NAME =
@@ -65,7 +65,7 @@ export function TaskPicker({
   canPick: (otherTask: TaskSummary) => boolean;
   sortWithoutQuery?: (tasks: TaskSummary[]) => TaskSummary[];
   onPick: (pickedTaskId: number) => void;
-  onCreate?: (newTask: Pick<TaskSummary, "title" | "status">) => void;
+  onCreate?: (title: string) => void;
 }) {
   const { query, trimmedQuery, changeQuery, nameOption, listRef } = useCommandQuery();
   const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
@@ -140,7 +140,7 @@ export function TaskPicker({
       start={<NewTaskPill status={NEW_TASK_STATUS} />}
       title={m.task_create_with_title({ title: trimmedQuery })}
       onSelect={() => {
-        onCreate({ title: trimmedQuery, status: NEW_TASK_STATUS });
+        onCreate(trimmedQuery);
         startNextPick();
       }}
     />

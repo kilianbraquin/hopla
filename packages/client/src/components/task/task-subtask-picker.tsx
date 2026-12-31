@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
+import { NEW_TASK_STATUS, TaskPicker, TaskPickerDialog } from "@/components/task/task-picker";
 import { createTask, setParentTask, type TaskSummary } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { canHaveParentTask } from "@/lib/parent-tasks";
@@ -19,8 +19,8 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
     ...additionCallbacks,
   });
   const createSubtask = useMutation({
-    mutationFn: (newTask: Pick<TaskSummary, "title" | "status">) =>
-      createTask({ ...newTask, parentTaskId: task.id }),
+    mutationFn: (title: string) =>
+      createTask({ title, status: NEW_TASK_STATUS, parentTaskId: task.id }),
     ...additionCallbacks,
   });
 
