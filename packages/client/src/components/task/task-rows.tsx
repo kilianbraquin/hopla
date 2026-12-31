@@ -11,7 +11,7 @@ import {
   withSelectedTask,
   withTaskSelectedAmongSiblings,
 } from "@/lib/selected-task";
-import { STATUS_LABELS } from "@/lib/task-statuses";
+import { getTaskTitleClassName, STATUS_LABELS } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -61,11 +61,7 @@ const TaskRow = memo(function TaskRow({
         <span className="block leading-5 wrap-break-word">
           {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
           <span
-            className={cn(
-              "mr-2",
-              isSignaled && "font-medium",
-              task.status === "CANCELED" && "text-muted-foreground line-through",
-            )}
+            className={cn("mr-2", isSignaled && "font-medium", getTaskTitleClassName(task.status))}
           >
             {task.title}
           </span>

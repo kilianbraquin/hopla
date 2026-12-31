@@ -5,8 +5,11 @@ import type { ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ProjectIcon } from "@/components/project-icon";
 import { SearchItem } from "@/components/search-item";
-import { LabelledStatusIcon } from "@/components/status-icon";
 import { TagIcon } from "@/components/tag-icon";
+import {
+  TaskReferencePill,
+  taskReferencePillWidthStyle,
+} from "@/components/task/task-reference-pill";
 import {
   Command,
   CommandEmpty,
@@ -33,6 +36,7 @@ import { withSelectedTask } from "@/lib/selected-task";
 import { useTags } from "@/lib/tags";
 import { taskQueryOptions } from "@/lib/task-query";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
+import { getTaskTitleClassName } from "@/lib/task-statuses";
 import { TASKS_PAGE } from "@/lib/tasks-page";
 import { m } from "@/paraglide/messages.js";
 
@@ -182,7 +186,11 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
     : [];
 
   return (
-    <Command shouldFilter={false}>
+    <Command
+      shouldFilter={false}
+      // The active tasks keep the width while a query is typed. An archived task can be listed too.
+      style={taskReferencePillWidthStyle([...(activeTasks ?? []), ...listedTasks])}
+    >
       <CommandInput
         value={query}
         onValueChange={changeQuery}
@@ -215,8 +223,9 @@ function SearchPalette({ onPageShow }: { onPageShow: (path: string) => void }) {
                 <SearchItem
                   key={task.id}
                   optionValue={nameOption(selectedTaskSearch)}
-                  start={<LabelledStatusIcon status={task.status} />}
+                  start={<TaskReferencePill task={task} />}
                   title={task.title}
+                  titleClassName={getTaskTitleClassName(task.status)}
                   onSelect={() => onPageShow(selectedTaskSearch)}
                 />
               );
