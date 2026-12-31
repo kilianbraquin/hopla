@@ -1,7 +1,7 @@
 import { PointerActivationConstraints } from "@dnd-kit/dom";
 import { DragDropProvider, KeyboardSensor, PointerSensor, useDragOperation } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
-import { type ComponentProps, type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useLayoutEffect } from "react";
 
 type SortableItem = { id: number | string };
 
@@ -15,7 +15,7 @@ const InteractiveItemPointerSensor = PointerSensor.configure({
       : new PointerActivationConstraints.Distance({ value: 5 }),
   ],
 });
-export const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, KeyboardSensor];
+const INTERACTIVE_ITEM_SENSORS = [InteractiveItemPointerSensor, KeyboardSensor];
 
 function keepHeight(element: HTMLElement): () => void {
   const previousMinHeight = element.style.minHeight;
@@ -43,18 +43,16 @@ function DraggedItemParentHeightKeeper() {
 
 export function SortableProvider<Item extends SortableItem>({
   items,
-  sensors,
   onMove,
   children,
 }: {
   items: Item[];
-  sensors?: ComponentProps<typeof DragDropProvider>["sensors"];
   onMove: (item: Item, position: number) => void;
   children: ReactNode;
 }) {
   return (
     <DragDropProvider
-      sensors={sensors}
+      sensors={INTERACTIVE_ITEM_SENSORS}
       onDragEnd={({ canceled, operation: { source } }) => {
         if (canceled || !isSortable(source) || source.index === source.initialIndex) {
           return;

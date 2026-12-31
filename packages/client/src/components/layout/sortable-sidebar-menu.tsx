@@ -1,7 +1,7 @@
 import { RestrictToVerticalAxis } from "@dnd-kit/abstract/modifiers";
 import { useSortable } from "@dnd-kit/react/sortable";
 import type { ReactNode } from "react";
-import { INTERACTIVE_ITEM_SENSORS, SortableProvider } from "@/components/sortable-provider";
+import { SortableProvider } from "@/components/sortable-provider";
 import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
 
 type SortableItem = { id: number };
@@ -42,7 +42,7 @@ export function SortableSidebarMenu<Item extends SortableItem>({
   children: (item: Item) => ReactNode;
 }) {
   return (
-    <SortableProvider items={items} sensors={INTERACTIVE_ITEM_SENSORS} onMove={onMove}>
+    <SortableProvider items={items} onMove={onMove}>
       <SidebarMenu>
         {items.map((item, index) => (
           <SortableSidebarMenuItem key={item.id} id={item.id} index={index}>

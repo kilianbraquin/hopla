@@ -4,7 +4,7 @@ import { IconFolder, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
 import { WorkingDirectoryPopover } from "@/components/settings/settings-working-directory-picker";
-import { INTERACTIVE_ITEM_SENSORS, SortableProvider } from "@/components/sortable-provider";
+import { SortableProvider } from "@/components/sortable-provider";
 import type { Project } from "@/lib/api";
 import { useUpdateSettings } from "@/lib/settings";
 import {
@@ -99,7 +99,6 @@ export function ProjectWorkingDirectories({ projectId }: { projectId: Project["i
           {workingDirectories.length > 0 && (
             <SortableProvider
               items={workingDirectories.map((workingDirectory) => ({ id: workingDirectory }))}
-              sensors={INTERACTIVE_ITEM_SENSORS}
               onMove={({ id: movedWorkingDirectory }, position) =>
                 saveWorkingDirectories(
                   withoutWorkingDirectory(movedWorkingDirectory).toSpliced(
