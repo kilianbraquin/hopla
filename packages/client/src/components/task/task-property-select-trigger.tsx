@@ -1,21 +1,36 @@
 import { cn } from "cn";
+import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
-import { SelectTrigger } from "@/components/ui/select";
+import {
+  NO_CLOSING_ANIMATION_CLASS_NAME,
+  PROPERTY_TRIGGER_CLASS_NAME,
+  TaskPropertyTriggerChevron,
+} from "@/components/task/task-property-trigger";
 
-// The highlight bleeds out of the cell of the property, so that its value stays aligned with
-// its label.
+// The options start where the value does.
+export const PROPERTY_SELECT_CONTENT_PROPS = {
+  position: "popper",
+  align: "start",
+  className: cn(NO_CLOSING_ANIMATION_CLASS_NAME, "w-(--radix-select-trigger-width)"),
+} as const;
+
+// The trigger of shadcn imposes its own icon.
 export function TaskPropertySelectTrigger({
   className,
+  children,
   ...props
-}: Omit<ComponentProps<typeof SelectTrigger>, "size">) {
+}: ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
-    <SelectTrigger
-      size="sm"
+    <SelectPrimitive.Trigger
       className={cn(
-        "-mx-1.5 max-w-[calc(100%+(--spacing(3)))] border-transparent px-1.5 shadow-none hover:bg-muted data-[size=sm]:h-7 data-[state=open]:bg-muted dark:bg-transparent dark:hover:bg-muted [&>svg:last-child]:opacity-0 hover:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-[state=open]:[&>svg:last-child]:opacity-100",
+        PROPERTY_TRIGGER_CLASS_NAME,
+        "flex items-center justify-between gap-2 text-sm *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:shrink-0",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <TaskPropertyTriggerChevron />
+    </SelectPrimitive.Trigger>
   );
 }
