@@ -1,7 +1,9 @@
 import { IconPlus } from "@tabler/icons-react";
 import { type ComponentProps, type ReactNode, useRef } from "react";
+import { LabelledProjectIcon } from "@/components/project-icon";
 import { SearchItem } from "@/components/search-item";
 import { LabelledStatusIcon } from "@/components/status-icon";
+import { TaskReferencePill } from "@/components/task/task-reference-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import {
   Command,
@@ -38,16 +40,37 @@ function hasEveryWordInTitleOrLinks({ title, links }: TaskSummary, query: string
   return splitWords(query).every((queryWord) => words.some((word) => word.startsWith(queryWord)));
 }
 
+// Picking a task can also change a project or take a subtask out of its parent task: the row tells it.
+function CandidateRowEnd({
+  candidate: { project, parentTask, subtaskProgress },
+}: {
+  candidate: TaskSummary;
+}) {
+  return (
+    <>
+      {parentTask !== null && (
+        <span title={parentTask.title} className="flex">
+          <span className="sr-only">{m.label_parent_task()}</span>
+          <TaskReferencePill task={parentTask} />
+        </span>
+      )}
+      <TaskSubtaskProgress subtaskProgress={subtaskProgress} />
+      <LabelledProjectIcon project={project} />
+    </>
+  );
+}
+
 export function TaskPicker({
   placeholder,
   keepCandidates,
-  sortWithoutQuery = (candidates) => candidates,
+  rankWithoutQuery,
   onPick,
   onCreate,
 }: {
   placeholder: string;
   keepCandidates: (tasks: TaskSummary[]) => TaskSummary[];
-  sortWithoutQuery?: (candidates: TaskSummary[]) => TaskSummary[];
+  // The lowest rank comes first.
+  rankWithoutQuery: (candidate: TaskSummary) => number;
   onPick: (pickedTaskId: number) => void;
   onCreate?: (title: string) => void;
 }) {
@@ -71,7 +94,9 @@ export function TaskPicker({
       return namedCandidates;
     }
     if (trimmedQuery === "") {
-      return sortWithoutQuery(keepCandidates(activeTasks)).slice(0, LISTED_CANDIDATE_COUNT);
+      return keepCandidates(activeTasks)
+        .toSorted((a, b) => rankWithoutQuery(a) - rankWithoutQuery(b))
+        .slice(0, LISTED_CANDIDATE_COUNT);
     }
     const matchingCandidates = keepCandidates(
       searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId),
@@ -137,7 +162,7 @@ export function TaskPicker({
                 optionValue={nameOption(String(candidate.id))}
                 icon={<LabelledStatusIcon status={candidate.status} />}
                 title={candidate.title}
-                end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
+                end={<CandidateRowEnd candidate={candidate} />}
                 onSelect={() => {
                   onPick(candidate.id);
                   startNextPick();
