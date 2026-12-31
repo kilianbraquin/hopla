@@ -46,7 +46,7 @@ function WorkingDirectoryItem({
       role="listitem"
       data-dragged={isDragSource || undefined}
       // dnd-kit unsets the background of the item it drags, in a layer that wins over ours.
-      className="flex min-w-0 rounded-md ring-ring outline-hidden focus-visible:ring-2 data-dragged:bg-accent!"
+      className="flex min-w-0 rounded-md outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragged:bg-accent!"
     >
       <WorkingDirectoryPopover
         selectedWorkingDirectory={workingDirectory}
