@@ -5,6 +5,7 @@ import { mock } from "node:test";
 import { createActorId } from "../src/actions/actors.ts";
 import { addLink } from "../src/actions/links.ts";
 import { createProject } from "../src/actions/projects.ts";
+import type { WaitingFor } from "../src/actions/schemas.ts";
 import { findTasks } from "../src/actions/search-queries.ts";
 import { updateSettings } from "../src/actions/settings.ts";
 import { createTag } from "../src/actions/tags.ts";
@@ -68,10 +69,20 @@ function resolveTaskReferences(description: string): string {
   });
 }
 
-function toWaitingFor(daysFromSeed: number) {
+function toWaitingFor(
+  database: Database,
+  { waitingForDateInDays, waitingForTaskTitles }: SeedTask,
+): WaitingFor | undefined {
+  if (waitingForTaskTitles !== undefined) {
+    const taskIds = waitingForTaskTitles.map((title) => findSeededTask(database, title).id);
+    return { kind: "tasks", taskIds };
+  }
+  if (waitingForDateInDays === undefined) {
+    return undefined;
+  }
   const date = new Date(seedTime);
-  date.setDate(date.getDate() + daysFromSeed);
-  return { kind: "date", date: toLocalIsoDay(date) } as const;
+  date.setDate(date.getDate() + waitingForDateInDays);
+  return { kind: "date", date: toLocalIsoDay(date) };
 }
 
 function seedTask(
@@ -120,10 +131,7 @@ function seedTask(
         actorId: followerId,
         taskId,
         status: task.status,
-        waitingFor:
-          task.waitingForDateInDays === undefined
-            ? undefined
-            : toWaitingFor(task.waitingForDateInDays),
+        waitingFor: toWaitingFor(database, task),
       }),
     );
   }

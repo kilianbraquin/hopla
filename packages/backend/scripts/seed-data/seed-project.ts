@@ -6,6 +6,7 @@ export type SeedTask = {
   jiraKey?: string;
   status: TaskStatus;
   waitingForDateInDays?: number;
+  waitingForTaskTitles?: string[];
   links?: string[];
   tags?: string[];
   parentTaskTitle?: string;
