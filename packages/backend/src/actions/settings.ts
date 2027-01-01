@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { ACTIVE_TASK_STATUSES, LINK_OBSERVATION_KINDS, settings } from "../database/schema.ts";
+import { ACTIVE_TASK_STATUSES, settings } from "../database/schema.ts";
 import { WorkingDirectoryNotFoundError } from "./errors.ts";
 import { requireActor, requireProject } from "./lookups.ts";
 import {
@@ -18,13 +18,6 @@ const taskDisplaySchema = z.strictObject({
   sorting: taskSortingSchema.exclude(["archivingDate"]),
 });
 
-const signalKindSchema = z.enum(LINK_OBSERVATION_KINDS);
-
-// Jira tells no state of a continuous integration.
-const jiraSignalKindSchema = signalKindSchema.exclude(["checks"]);
-
-const githubSignalKindSchema = signalKindSchema;
-
 const jiraTaskSuggestionKindSchema = z.enum(["assignedIssues"]);
 
 const githubTaskSuggestionKindSchema = z.enum(["reviewRequestedPullRequests"]);
@@ -35,10 +28,6 @@ function areDistinct(values: string[]): boolean {
 
 const settingsSchema = z.strictObject({
   enabledIntegrations: z.array(integrationIdSchema),
-  enabledSignalKinds: z.strictObject({
-    jira: z.array(jiraSignalKindSchema),
-    github: z.array(githubSignalKindSchema),
-  }),
   enabledTaskSuggestionKinds: z.strictObject({
     jira: z.array(jiraTaskSuggestionKindSchema),
     github: z.array(githubTaskSuggestionKindSchema),
@@ -65,10 +54,6 @@ export type IntegrationId = (typeof INTEGRATION_IDS)[number];
 
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
-  enabledSignalKinds: {
-    jira: [...jiraSignalKindSchema.options],
-    github: [...githubSignalKindSchema.options],
-  },
   enabledTaskSuggestionKinds: {
     jira: [...jiraTaskSuggestionKindSchema.options],
     github: [...githubTaskSuggestionKindSchema.options],
@@ -85,9 +70,6 @@ const DEFAULT_SETTINGS: Settings = {
 
 // A setting stored before an integration or a view was added has no key for it.
 const storedSettingsSchema = settingsSchema.extend({
-  enabledSignalKinds: settingsSchema.shape.enabledSignalKinds
-    .partial()
-    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledSignalKinds, ...stored })),
   enabledTaskSuggestionKinds: settingsSchema.shape.enabledTaskSuggestionKinds
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledTaskSuggestionKinds, ...stored })),

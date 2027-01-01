@@ -28,7 +28,18 @@ const STATUS_REPLACEMENTS = [
   },
 ];
 
-const GUIDE_SETTING_REMOVAL_NAME = "20261223194024_remove_getting_started_guide_setting";
+const SETTING_REMOVALS = [
+  {
+    migrationName: "20261223194024_remove_getting_started_guide_setting",
+    removedKey: "isGettingStartedGuideHidden",
+    storedValue: "true",
+  },
+  {
+    migrationName: "20270101011243_remove_signals_and_link_observations",
+    removedKey: "enabledSignalKinds",
+    storedValue: '{"jira":["status"],"github":[]}',
+  },
+];
 
 const ARCHIVED_TASK = `
   insert into tasks (id, title, status, created_at, updated_at, archived_at) values (2, 'Clean up old invoices', 'DONE', 3, 4, 4);
@@ -164,18 +175,21 @@ test.each(STATUS_REPLACEMENTS)(
   },
 );
 
-test("removing the setting of the getting started guide deletes its stored value and no other setting", () => {
-  applyMigrationsBefore(GUIDE_SETTING_REMOVAL_NAME);
-  database.exec(`
-    insert into settings (key, value) values ('isGettingStartedGuideHidden', 'true'), ('newSessionPrompt', '"Resume {task}"');
-  `);
+test.each(SETTING_REMOVALS)(
+  "removing the setting $removedKey deletes its stored value and no other setting",
+  ({ migrationName, removedKey, storedValue }) => {
+    applyMigrationsBefore(migrationName);
+    const insertSetting = database.prepare("insert into settings (key, value) values (?, ?)");
+    insertSetting.run(removedKey, storedValue);
+    insertSetting.run("newSessionPrompt", '"Resume {task}"');
 
-  applyMigration(GUIDE_SETTING_REMOVAL_NAME);
+    applyMigration(migrationName);
 
-  expect(database.prepare("select key, value from settings").all()).toEqual([
-    { key: "newSessionPrompt", value: '"Resume {task}"' },
-  ]);
-});
+    expect(database.prepare("select key, value from settings").all()).toEqual([
+      { key: "newSessionPrompt", value: '"Resume {task}"' },
+    ]);
+  },
+);
 
 test("the migrations create the database that the schema describes", () => {
   const databaseFolder = mkdtempSync(join(tmpdir(), "hopla-migrations-"));
