@@ -7,6 +7,7 @@ const client = hc<ApiRoutes>("/api");
 export type TaskSummary = InferResponseType<typeof client.tasks.$get, 200>[number];
 export type TaskDetails = InferResponseType<(typeof client.tasks)[":id"]["$get"], 200>;
 export type TaskStatus = TaskSummary["status"];
+export type WaitingFor = NonNullable<TaskSummary["waitingFor"]>;
 export type TaskActor = TaskDetails["actors"][number];
 export type Project = InferResponseType<typeof client.projects.$get, 200>[number];
 export type ProjectColor = Project["color"];
@@ -233,7 +234,7 @@ export async function deleteTag(tagId: number): Promise<void> {
 
 export async function updateTask(
   taskId: number,
-  changes: Partial<Pick<TaskDetails, "title" | "description" | "status">>,
+  changes: InferRequestType<(typeof client.tasks)[":id"]["$patch"]>["json"],
 ): Promise<void> {
   const response = await client.tasks[":id"].$patch({
     param: { id: String(taskId) },

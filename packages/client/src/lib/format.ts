@@ -18,6 +18,33 @@ export function formatDay(isoDateTime: string): string {
   return (isInCurrentYear(date) ? dayFormat : dayWithYearFormat).format(date);
 }
 
+const longDayFormat = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "long" });
+const longDayWithYearFormat = new Intl.DateTimeFormat(getLocale(), {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+// A day without a time would be read as midnight in UTC, which is the day before in America.
+export function parseLocalIsoDay(isoDay: string): Date {
+  return new Date(`${isoDay}T00:00`);
+}
+
+export function formatLongDay(isoDay: string): string {
+  const date = parseLocalIsoDay(isoDay);
+  const day = (isInCurrentYear(date) ? longDayFormat : longDayWithYearFormat).format(date);
+  // French writes the first day of a month as an ordinal, which Intl does not.
+  return day.replace(/^1(?=\s)/, "1er");
+}
+
+export function formatSinceDay(isoDay: string, today: string): string {
+  return isoDay === today ? m.since_today() : m.since_day({ day: formatLongDay(isoDay) });
+}
+
+export function formatReadyToResume(isoDay: string, today: string): string {
+  return `${m.ready_to_resume()} ${formatSinceDay(isoDay, today)}`;
+}
+
 const relativeTimeFormat = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto" });
 const timeFormat = new Intl.DateTimeFormat(getLocale(), { hour: "numeric", minute: "2-digit" });
 
