@@ -48,9 +48,15 @@ const DELETED_TASK = `
   insert into tasks (id, title, status, created_at, updated_at) values (3, 'Rename the export', 'TODO', 5, 5);
   delete from tasks where id = 3;
 `;
+const PARENT_TASK = `
+  insert into tasks (id, title, status, created_at, updated_at) values (3, 'Ship the export', 'NEXT', 5, 6);
+  update tasks set parent_task_id = 3 where id = 1;
+`;
 const LINK_OBSERVATION = `
   insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
 `;
+
+const WAITING_STATUS_MIGRATION_NAME = "20270101191413_add_waiting_status";
 
 let database: DatabaseSync;
 
@@ -180,6 +186,40 @@ test.each(STATUS_REPLACEMENTS)(
       )
       .get();
     expect(newTask).toEqual({ id: 4 });
+  },
+);
+
+test("adding the status WAITING keeps the tasks, with their parent task, their links, their tags and their actors", () => {
+  const tables = ["tasks", "links", "task_tags", "task_actors"];
+  applyMigrationsBefore(WAITING_STATUS_MIGRATION_NAME);
+  insertTaskWithLinkTagAndActor("IN_PROGRESS");
+  database.exec(`${ARCHIVED_TASK}${PARENT_TASK}`);
+  const rowsBeforeMigration = readTables(tables);
+
+  applyMigration(WAITING_STATUS_MIGRATION_NAME);
+
+  expect(readTables(tables)).toEqual(rowsBeforeMigration);
+});
+
+test.each([
+  {
+    storedValue: '["BACKLOG","NEXT","IN_PROGRESS"]',
+    newValue: '["BACKLOG","NEXT","IN_PROGRESS","WAITING"]',
+  },
+  { storedValue: '["BACKLOG","NEXT"]', newValue: '["BACKLOG","NEXT"]' },
+])(
+  "adding the status WAITING lists the subtasks that wait only where the ones in progress are listed: $storedValue",
+  ({ storedValue, newValue }) => {
+    applyMigrationsBefore(WAITING_STATUS_MIGRATION_NAME);
+    insertSetting("listedSubtaskStatuses", storedValue);
+    insertSetting("newSessionPrompt", '"IN_PROGRESS"');
+
+    applyMigration(WAITING_STATUS_MIGRATION_NAME);
+
+    expect(database.prepare("select key, value from settings order by key").all()).toEqual([
+      { key: "listedSubtaskStatuses", value: newValue },
+      { key: "newSessionPrompt", value: '"IN_PROGRESS"' },
+    ]);
   },
 );
 

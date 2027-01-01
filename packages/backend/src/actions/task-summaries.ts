@@ -11,10 +11,11 @@ export type TaskSorting = z.infer<typeof taskSortingSchema>;
 
 const STATUS_SORTING_RANKS: Record<TaskStatus, number> = {
   IN_PROGRESS: 0,
-  NEXT: 1,
-  BACKLOG: 2,
-  DONE: 3,
-  CANCELED: 4,
+  WAITING: 1,
+  NEXT: 2,
+  BACKLOG: 3,
+  DONE: 4,
+  CANCELED: 5,
 };
 
 const statusSortingRank = sql`case ${tasks.status} ${sql.join(

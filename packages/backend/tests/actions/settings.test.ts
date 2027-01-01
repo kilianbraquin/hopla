@@ -27,7 +27,7 @@ const DEFAULT_SETTINGS: Settings = {
     project: { sorting: "status" },
     tag: { sorting: "status" },
   },
-  listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"],
+  listedSubtaskStatuses: ["BACKLOG", "NEXT", "WAITING", "IN_PROGRESS"],
 };
 
 let database: Database;
