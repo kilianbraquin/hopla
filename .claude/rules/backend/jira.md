@@ -16,4 +16,3 @@ paths:
 - Send every read of Jira made with the credentials of the connection through `requestJira`, and through `sendToJira` and `isRefusal` only a read that gives a 404 a meaning of its own: a read that handles its own failures misses the next failure case added to `requestJira`.
 - Change the `integration_jira_api_token_scopes` message of the client with a read that needs another scope than `read:jira-user` and `read:jira-work`: the connection dialog names the scopes a token needs.
 - Answer 404 for an issue of a site other than the one of the connection: the same key names another issue there.
-- Read the comments of the issues with their status, in the same request, and keep nothing between two synchronizations: Jira limits the requests of an API token, not the fields they ask for.

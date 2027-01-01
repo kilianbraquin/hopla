@@ -64,7 +64,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 - When I name a task (Hopla#22), or when your search finds the one of the work, resume it from its description and its links. Name a task by its reference whenever you mention one.
 - Set a task to IN_PROGRESS when work on it starts, and never move it back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
-- Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: Hopla can signal what is new on a link.
+- Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: the links are there to follow the progress of the task.
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
 
 ### Finish

@@ -70,8 +70,9 @@ export function useUpdateSettings() {
       toast.error(m.settings_update_failed());
     },
     onSettled: () => {
-      // The tasks and the inbox depend on the enabled integrations. The reads are not awaited: they
-      // are retried when they fail, and the component would learn of a failed change only then.
+      // The inbox depends on the enabled integrations, and the tasks on the listed statuses of the
+      // subtasks. The reads are not awaited: they are retried when they fail, and the component would
+      // learn of a failed change only then.
       void invalidateDatabaseQueries(queryClient);
     },
   });

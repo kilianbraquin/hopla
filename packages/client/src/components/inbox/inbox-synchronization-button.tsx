@@ -32,8 +32,8 @@ export function InboxSynchronizationButton({
   failureLabels: string[];
 }) {
   const synchronize = useSynchronizationMutation();
-  // A synchronization asked for elsewhere, such as the one of a reopened task, turns the button as
-  // well.
+  // A synchronization asked for elsewhere, such as the one of an integration just enabled, turns the
+  // button as well.
   const isSynchronizing = useIsSynchronizing();
 
   return (

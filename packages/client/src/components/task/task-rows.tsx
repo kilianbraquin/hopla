@@ -1,11 +1,9 @@
 import { cn } from "cn";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
 import { TaskReferencePillCopyButton } from "@/components/task/task-pill";
-import { TaskSignals } from "@/components/task/task-signals";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
 import { TreeBranch, TreeTrunk } from "@/components/tree-lines";
-import type { Signal, SignaledTask, TaskSummary } from "@/lib/api";
-import { findSignalsOfTask, findUnlistedSignaledSubtasks, useInbox } from "@/lib/inbox";
+import type { TaskSummary } from "@/lib/api";
 import {
   withoutSelectedTask,
   withSelectedTask,
@@ -16,20 +14,14 @@ import { m } from "@/paraglide/messages.js";
 import { memo, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-const NO_LISTED_TASKS: ReadonlySet<number> = new Set();
-
 const TaskRow = memo(function TaskRow({
   task,
-  signals,
-  signaledSubtasks,
   viewSearch,
   isSubtaskOfSelectedTask,
   hasMenuOpen,
   renderRowEnd,
 }: {
   task: TaskSummary;
-  signals: Signal[];
-  signaledSubtasks: SignaledTask[];
   viewSearch: string;
   isSubtaskOfSelectedTask: boolean;
   hasMenuOpen: boolean;
@@ -39,8 +31,6 @@ const TaskRow = memo(function TaskRow({
   const selectedTaskSearchParams = isSubtaskOfSelectedTask
     ? withTaskSelectedAmongSiblings(viewSearchParams, task.id)
     : withSelectedTask(viewSearchParams, task.id);
-
-  const isSignaled = signals.length > 0 || signaledSubtasks.length > 0;
 
   return (
     <div
@@ -59,12 +49,7 @@ const TaskRow = memo(function TaskRow({
       >
         <span className="sr-only">{STATUS_LABELS[task.status]}</span>
         <span className="block leading-5 wrap-break-word">
-          {/* Medium rather than semibold, which is wider and wraps sooner on a narrow screen. */}
-          <span
-            className={cn("mr-2", isSignaled && "font-medium", getTaskTitleClassName(task.status))}
-          >
-            {task.title}
-          </span>
+          <span className={cn("mr-2", getTaskTitleClassName(task.status))}>{task.title}</span>
           <TaskSubtaskProgress subtaskProgress={task.subtaskProgress} className="mr-2" />
           {task.tags.map((tag) => (
             <span
@@ -75,7 +60,6 @@ const TaskRow = memo(function TaskRow({
             </span>
           ))}
         </span>
-        {isSignaled && <TaskSignals signals={signals} signaledSubtasks={signaledSubtasks} />}
       </Link>
       {renderRowEnd?.(task)}
     </div>
@@ -101,14 +85,11 @@ function nestSubtasks(tasks: TaskSummary[]): TopLevelRow[] {
 
 export function TaskRows({
   tasks,
-  listedTaskIds = NO_LISTED_TASKS,
   areSubtasksGrouped = false,
   areSubtasksOfSelectedTask = false,
   renderRowEnd,
 }: {
   tasks: TaskSummary[];
-  // Tells the subtasks with a row of their own: rows without a parent task have none to tell.
-  listedTaskIds?: ReadonlySet<number>;
   areSubtasksGrouped?: boolean;
   areSubtasksOfSelectedTask?: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
@@ -124,8 +105,6 @@ export function TaskRows({
   if (isMenuOpen && listedTargetTask === undefined) {
     setIsMenuOpen(false);
   }
-  // Without Jira and GitHub, or until the inbox loads, no task is signaled.
-  const inbox = useInbox();
   const [searchParams] = useSearchParams();
   // Without the selected task, the search of the view stays the same while a task is selected, and so do the rows.
   const viewSearch = withoutSelectedTask(searchParams).toString();
@@ -138,8 +117,6 @@ export function TaskRows({
     return (
       <TaskRow
         task={task}
-        signals={findSignalsOfTask(inbox, task.id)}
-        signaledSubtasks={findUnlistedSignaledSubtasks(inbox, task, listedTaskIds)}
         viewSearch={viewSearch}
         isSubtaskOfSelectedTask={areSubtasksOfSelectedTask}
         hasMenuOpen={isMenuOpen && task.id === targetTask?.id}

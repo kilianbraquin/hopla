@@ -62,7 +62,6 @@ export function TaskGroups({
   className?: string;
 }) {
   const listedTasks = taskGroups.flatMap((taskGroup) => taskGroup.tasks);
-  const listedTaskIds = new Set(listedTasks.map((task) => task.id));
 
   return (
     <div
@@ -74,7 +73,6 @@ export function TaskGroups({
           {header}
           <TaskRows
             tasks={tasks}
-            listedTaskIds={listedTaskIds}
             areSubtasksGrouped={areSubtasksGrouped}
             renderRowEnd={renderRowEnd}
           />

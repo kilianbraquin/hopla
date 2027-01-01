@@ -19,7 +19,6 @@ import { openTestDatabase } from "../test-database.ts";
 
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
-  enabledSignalKinds: { jira: ["status", "comments"], github: ["status", "comments", "checks"] },
   enabledTaskSuggestionKinds: { jira: ["assignedIssues"], github: ["reviewRequestedPullRequests"] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
@@ -142,40 +141,6 @@ test("an unknown integration is refused", () => {
   expect(() => updateSettings(database, { enabledIntegrations: ["linear"] } as object)).toThrow(
     ZodError,
   );
-  expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
-});
-
-test("the enabled signal kinds are stored for both integrations at once", () => {
-  updateSettings(database, { enabledSignalKinds: { jira: ["status"], github: [] } });
-
-  expect(getSettings(database).enabledSignalKinds).toEqual({ jira: ["status"], github: [] });
-});
-
-test("an integration missing from the stored signal kinds has its default ones", () => {
-  database
-    .insert(settings)
-    .values({ key: "enabledSignalKinds", value: { jira: ["status"] } })
-    .run();
-
-  expect(getSettings(database).enabledSignalKinds).toEqual({
-    jira: ["status"],
-    github: DEFAULT_SETTINGS.enabledSignalKinds.github,
-  });
-});
-
-test("an unknown signal kind is refused", () => {
-  expect(() =>
-    updateSettings(database, { enabledSignalKinds: { jira: ["labels"], github: [] } } as object),
-  ).toThrow(ZodError);
-  expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
-});
-
-test("the checks are refused as a signal kind of Jira, which tells no state of a continuous integration", () => {
-  expect(() =>
-    updateSettings(database, {
-      enabledSignalKinds: { jira: ["checks"], github: [] },
-    } as object),
-  ).toThrow(ZodError);
   expect(getSettings(database)).toEqual(DEFAULT_SETTINGS);
 });
 

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { linkObservations, links } from "../database/schema.ts";
+import { links } from "../database/schema.ts";
 import { LinkAlreadyExistsError, LinkNotFoundError } from "./errors.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { actorIdSchema, idSchema, linkUrlSchema, urlSchema } from "./schemas.ts";
@@ -65,8 +65,6 @@ export function updateLink(database: Database, input: z.input<typeof updateLinkI
     }
 
     transaction.update(links).set({ url: newUrl }).where(eq(links.id, link.id)).run();
-    // What was observed of the previous URL says nothing of the new one.
-    transaction.delete(linkObservations).where(eq(linkObservations.linkId, link.id)).run();
     recordTaskChange(transaction, taskId, actorId);
   });
 }

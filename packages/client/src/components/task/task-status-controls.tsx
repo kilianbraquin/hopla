@@ -1,36 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { toast } from "sonner";
-import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
 import { TaskStatusPill } from "@/components/task/task-pill";
 import { type TaskStatus, type TaskSummary, updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { useSynchronizationMutation } from "@/lib/synchronization";
-import { ARCHIVED_STATUSES, parseTaskStatus } from "@/lib/task-statuses";
+import { parseTaskStatus } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
-export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status" | "links">) {
+export function useTaskStatusControls(task: Pick<TaskSummary, "id" | "status">) {
   const queryClient = useQueryClient();
-  const { mutate: synchronize } = useSynchronizationMutation();
-  const hasReadLinks = useReadLinksOfEnabledIntegrations(task.links).length > 0;
   const setStatus = useMutation({
     mutationFn: (status: TaskStatus) => updateTask(task.id, { status }),
-    // Read when the change is asked for: the task can be read again with its new status before
-    // the backend answers.
-    onMutate: (newStatus) => ({
-      isReopeningWithReadLinks:
-        hasReadLinks &&
-        ARCHIVED_STATUSES.includes(task.status) &&
-        !ARCHIVED_STATUSES.includes(newStatus),
-    }),
-    onSuccess: (_nothing, _newStatus, { isReopeningWithReadLinks }) => {
-      // The synchronization leaves out the links of an archived task: the signals of a reopened one
-      // can be outdated until the next synchronization.
-      if (isReopeningWithReadLinks) {
-        synchronize();
-      }
-      return invalidateDatabaseQueries(queryClient);
-    },
+    onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.status_edit_failed()),
   });
   const status = setStatus.isPending ? setStatus.variables : task.status;

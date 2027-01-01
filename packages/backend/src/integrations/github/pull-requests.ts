@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { githubLinkChecksSchema, githubLinkStatusSchema } from "./link-observation-schemas.ts";
 import { requestGithub } from "./requests.ts";
 import { readGhToken } from "./token.ts";
 
@@ -37,23 +36,22 @@ const PULL_REQUEST_QUERY = `
   }
 `;
 
-export const pullRequestStatusAndChecksAnswerSchema = z.object({
+const pullRequestAnswerSchema = z.object({
+  title: z.string(),
   state: z.enum(["OPEN", "CLOSED", "MERGED"]),
   isDraft: z.boolean(),
   reviewDecision: z.enum(["APPROVED", "CHANGES_REQUESTED", "REVIEW_REQUIRED"]).nullable(),
+  // GitHub gives no author to a pull request whose account was deleted.
+  author: z.object({ login: z.string() }).nullable(),
+  additions: z.number().int(),
+  deletions: z.number().int(),
   // The checks of the head of a pull request, null without any check.
   statusCheckRollup: z
     .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
     .nullable(),
 });
 
-const pullRequestAnswerSchema = pullRequestStatusAndChecksAnswerSchema.extend({
-  title: z.string(),
-  // GitHub gives no author to a pull request whose account was deleted.
-  author: z.object({ login: z.string() }).nullable(),
-  additions: z.number().int(),
-  deletions: z.number().int(),
-});
+type PullRequestAnswer = z.infer<typeof pullRequestAnswerSchema>;
 
 // GitHub answers a repository or a pull request that the token is not allowed to see as one
 // that does not exist: with a null in its place.
@@ -63,10 +61,17 @@ const repositoryAnswerSchema = z.object({
   }),
 });
 
-type GithubPullRequestStatus = z.infer<typeof githubLinkStatusSchema>["status"];
+type GithubPullRequestStatus =
+  | "draft"
+  | "reviewNeeded"
+  | "changesRequested"
+  | "approved"
+  | "merged"
+  | "closed";
 
-type GithubChecksState = z.infer<typeof githubLinkChecksSchema>["state"];
+type GithubChecksState = "passing" | "failing" | "running" | "none";
 
+/** @internal */
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;
@@ -80,11 +85,7 @@ export type GithubPullRequestReading =
   | { status: "found"; pullRequest: GithubPullRequest }
   | { status: "notFound" | "cliMissing" | "signedOut" | "refused" | "unreachable" };
 
-export function statusOf({
-  state,
-  isDraft,
-  reviewDecision,
-}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubPullRequestStatus {
+function statusOf({ state, isDraft, reviewDecision }: PullRequestAnswer): GithubPullRequestStatus {
   if (state === "MERGED") {
     return "merged";
   }
@@ -114,9 +115,7 @@ const CHECKS_STATES = {
   ERROR: "failing",
 } as const satisfies Record<string, GithubChecksState>;
 
-export function checksStateOf({
-  statusCheckRollup,
-}: z.infer<typeof pullRequestStatusAndChecksAnswerSchema>): GithubChecksState {
+function checksStateOf({ statusCheckRollup }: PullRequestAnswer): GithubChecksState {
   return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 

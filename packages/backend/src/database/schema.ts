@@ -56,22 +56,6 @@ export const links = sqliteTable(
   (table) => [unique("links_task_id_url_unique").on(table.taskId, table.url)],
 );
 
-export const LINK_OBSERVATION_KINDS = ["status", "comments", "checks"] as const;
-
-export const linkObservations = sqliteTable(
-  "link_observations",
-  {
-    linkId: integer("link_id")
-      .notNull()
-      .references(() => links.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: LINK_OBSERVATION_KINDS }).notNull(),
-    value: text("value", { mode: "json" }).notNull(),
-    seenValue: text("seen_value", { mode: "json" }).notNull(),
-    changedAt: integer("changed_at", { mode: "timestamp_ms" }).notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.linkId, table.kind] })],
-);
-
 export const PROJECT_COLORS = [
   "teal",
   "sky",

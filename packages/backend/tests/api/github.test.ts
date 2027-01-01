@@ -1,7 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
 import { updateSettings } from "../../src/actions/settings.ts";
-import { getTask } from "../../src/actions/task-queries.ts";
-import { createTask } from "../../src/actions/tasks.ts";
 import { createGithubRoutes } from "../../src/api/github-routes.ts";
 import type { Database } from "../../src/database/client.ts";
 import type { GithubConnection } from "../../src/integrations/github/connection.ts";
@@ -20,8 +18,6 @@ const PULL_REQUEST: GithubPullRequest = {
   additions: 120,
   deletions: 34,
 };
-
-const PULL_REQUEST_URL = "https://github.com/acme/web/pull/2104";
 
 let database: Database;
 let githubConnection: GithubConnection;
@@ -48,14 +44,6 @@ async function getGithubConnectionResponse(): Promise<Response> {
 
 async function getGithubPullRequestResponse(path: string): Promise<Response> {
   return createRoutes().request(`/integrations/github/pull-requests/${path}`);
-}
-
-function createTaskWithPullRequest(): number {
-  return createTask(database, {
-    actorId: "agent-00000001",
-    title: "Ship the magic link",
-    links: [PULL_REQUEST_URL],
-  });
 }
 
 beforeEach(() => {
@@ -93,29 +81,6 @@ test("GET /integrations/github/pull-requests/:owner/:repository/:number returns 
   expect(await response.json()).toEqual(PULL_REQUEST);
   expect(readGithubPullRequests).toEqual([{ owner: "acme", repository: "web", number: 2104 }]);
 });
-
-test("GET /integrations/github/pull-requests/:owner/:repository/:number observes the status and the checks of the pull request for its links", async () => {
-  const taskId = createTaskWithPullRequest();
-
-  await getGithubPullRequestResponse("acme/web/2104");
-
-  expect(getTask(database, { taskId })).toMatchObject({
-    linkStatuses: [{ url: PULL_REQUEST_URL, status: { service: "github", status: "approved" } }],
-    linkChecks: [{ url: PULL_REQUEST_URL, checks: { service: "github", state: "passing" } }],
-  });
-});
-
-test.each(["notFound", "unreachable"] as const)(
-  "GET /integrations/github/pull-requests/:owner/:repository/:number observes nothing when the reading is %s",
-  async (status) => {
-    const taskId = createTaskWithPullRequest();
-    githubPullRequestReading = { status };
-
-    await getGithubPullRequestResponse("acme/web/2104");
-
-    expect(getTask(database, { taskId })).toMatchObject({ linkStatuses: [], linkChecks: [] });
-  },
-);
 
 test("GET /integrations/github/pull-requests/:owner/:repository/:number answers 404 for a pull request GitHub does not show", async () => {
   githubPullRequestReading = { status: "notFound" };

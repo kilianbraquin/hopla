@@ -61,30 +61,19 @@ export function SettingsRow({
 
 export function SettingsSwitchRow({
   label,
-  description,
   checked,
   onCheckedChange,
 }: {
   label: string;
-  description?: string;
   checked: boolean;
   onCheckedChange: () => void;
 }) {
-  const descriptionId = useId();
   return (
     <label className="flex items-start gap-3 px-4 py-3">
-      <span className="min-w-0 flex-1">
-        <span className="block">{label}</span>
-        {description !== undefined && (
-          <span id={descriptionId} className="mt-1 block text-xs text-muted-foreground">
-            {description}
-          </span>
-        )}
-      </span>
+      <span className="min-w-0 flex-1">{label}</span>
       <Switch
         className="mt-px"
         aria-label={label}
-        aria-describedby={description === undefined ? undefined : descriptionId}
         checked={checked}
         onCheckedChange={onCheckedChange}
       />

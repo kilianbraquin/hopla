@@ -77,7 +77,7 @@ function AlignedContextMenuItem(props: ComponentProps<typeof ContextMenuItem>) {
 
 type MenuTask = Pick<
   TaskSummary,
-  "id" | "title" | "status" | "project" | "parentTask" | "subtaskProgress" | "tags" | "links"
+  "id" | "title" | "status" | "project" | "parentTask" | "subtaskProgress" | "tags"
 >;
 
 function TaskMenuItems({

@@ -73,7 +73,7 @@ After a mockup, render only the variants the user kept.
 ## Constraints
 
 - A variant must work at 375 px and inside the content panel with the sidebar open. Use container queries rather than viewport breakpoints.
-- Show the states of the element, existing or new, rather than describing them: no content, long content, many items, and its own ones (selected, signaled, loading). A prototype renders each variant in all of them, a mockup in its usual state and in the one most likely to break it.
+- Show the states of the element, existing or new, rather than describing them: no content, long content, many items, and its own ones (selected, loading). A prototype renders each variant in all of them, a mockup in its usual state and in the one most likely to break it.
 - Show every item in every variant. Hiding some of them (a limit, a fold, `7 more`) is a variant of its own, never a rule that all of them share: the user could not compare the interface without it.
 - Keep every variant implementable with the data the API already returns. Flag a variant that needs a backend change instead of proposing it silently.
 

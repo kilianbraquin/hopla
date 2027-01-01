@@ -1,16 +1,16 @@
 import { findJiraIssueKey } from "@hopla/backend/link-addresses";
 import { JiraIssueDetails } from "@/components/inbox/inbox-jira-issue-details";
-import type { ReadLink } from "@/components/read-links";
+import type { IntegrationLink } from "@/components/integration-links";
 import { JiraIssueLinkRow } from "@/components/task/task-jira-issue-link-row";
 
-export function findJiraIssueReadLink(url: string): ReadLink | null {
+export function findJiraIssueIntegrationLink(url: string): IntegrationLink | null {
   const issueKey = findJiraIssueKey(url);
   if (issueKey === null) {
     return null;
   }
   return {
     url,
-    renderRow: (props) => <JiraIssueLinkRow {...props} url={url} issueKey={issueKey} />,
+    renderRow: () => <JiraIssueLinkRow url={url} issueKey={issueKey} />,
     renderTaskSuggestionDetails: () => <JiraIssueDetails url={url} issueKey={issueKey} />,
   };
 }

@@ -1,6 +1,6 @@
 import { CreateSuggestedTaskButton } from "@/components/inbox/inbox-create-suggested-task-button";
 import { IgnoreTaskSuggestionButton } from "@/components/inbox/inbox-ignore-task-suggestion-button";
-import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
+import { useLinksOfEnabledIntegrations } from "@/components/integration-links";
 import type { TaskSuggestion } from "@/lib/api";
 import { useCreateSuggestedTask, useIgnoreTaskSuggestions } from "@/lib/inbox-task-suggestions";
 import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
@@ -14,7 +14,7 @@ export function TaskSuggestionRow({
 }) {
   const create = useCreateSuggestedTask(integrationId, suggestion);
   const ignore = useIgnoreTaskSuggestions();
-  const [readLink] = useReadLinksOfEnabledIntegrations([suggestion.url]);
+  const [integrationLink] = useLinksOfEnabledIntegrations([suggestion.url]);
   const isPending = create.isPending || ignore.isPending;
 
   function createInProject(projectId?: number) {
@@ -40,7 +40,7 @@ export function TaskSuggestionRow({
         <span className="leading-5 wrap-break-word group-hover/link:underline">
           {suggestion.title}
         </span>
-        {readLink?.renderTaskSuggestionDetails()}
+        {integrationLink?.renderTaskSuggestionDetails()}
       </a>
       <span className="flex shrink-0 items-center gap-1 pointer-coarse:gap-3">
         <CreateSuggestedTaskButton onCreate={createInProject} />
