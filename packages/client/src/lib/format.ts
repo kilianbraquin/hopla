@@ -1,4 +1,5 @@
 import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
+import type { WaitingFor } from "@/lib/api";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -44,12 +45,19 @@ export function formatLongDay(isoDay: string): string {
   );
 }
 
-export function formatSinceDay(isoDay: string, today: string): string {
+function formatSinceDay(isoDay: string, today: string): string {
   return isoDay === today ? m.since_today() : m.since_day({ day: formatLongDay(isoDay) });
 }
 
-export function formatReadyToResume(isoDay: string, today: string): string {
-  return `${m.ready_to_resume()} ${formatSinceDay(isoDay, today)}`;
+export function formatReasonToResume(waitingFor: WaitingFor, today: string): string {
+  return waitingFor.kind === "date"
+    ? formatSinceDay(waitingFor.date, today)
+    : m.no_awaited_task_left();
+}
+
+export function formatReadyToResume(waitingFor: WaitingFor, today: string): string {
+  const separator = waitingFor.kind === "date" ? " " : ", ";
+  return `${m.ready_to_resume()}${separator}${formatReasonToResume(waitingFor, today)}`;
 }
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto" });

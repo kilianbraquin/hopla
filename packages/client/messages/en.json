@@ -36,11 +36,24 @@
   "status_edit_failed": "Couldn't edit the status",
   "label_waiting_for": "Waiting for",
   "waiting_until": "Waiting until {day}",
+  "waiting_for_tasks": "Waiting for",
   "waiting_for_edit_current": "Edit what the task waits for: {waitingFor}",
   "waiting_for_edit_failed": "Couldn't edit what the task waits for",
   "waiting_for_nothing_set": "Not set",
   "waiting_for_kind_date": "Until a date",
   "waiting_for_until_day": "Until {day}",
+  "waiting_for_task_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} task",
+        "countPlural=*": "{count} tasks"
+      }
+    }
+  ],
+  "awaited_tasks": "Awaited tasks",
+  "no_awaited_task_left": "no awaited task left",
   "ready_to_resume": "Ready to resume",
   "since_day": "since {day}",
   "since_today": "since today",

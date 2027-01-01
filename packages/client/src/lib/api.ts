@@ -8,6 +8,7 @@ export type TaskSummary = InferResponseType<typeof client.tasks.$get, 200>[numbe
 export type TaskDetails = InferResponseType<(typeof client.tasks)[":id"]["$get"], 200>;
 export type TaskStatus = TaskSummary["status"];
 export type WaitingFor = NonNullable<TaskSummary["waitingFor"]>;
+export type AwaitedTask = Extract<WaitingFor, { kind: "tasks" }>["tasks"][number];
 export type TaskActor = TaskDetails["actors"][number];
 export type Project = InferResponseType<typeof client.projects.$get, 200>[number];
 export type ProjectColor = Project["color"];
@@ -241,6 +242,17 @@ export async function updateTask(
     json: changes,
   });
   assertStatus(response, 204, `Changing task ${taskId}`);
+}
+
+export async function setWaitingFor(taskId: number, waitingFor: WaitingFor | null): Promise<void> {
+  if (waitingFor === null) {
+    return updateTask(taskId, { waitingFor: null });
+  }
+  if (waitingFor.kind === "tasks") {
+    const taskIds = waitingFor.tasks.map(({ id }) => id);
+    return updateTask(taskId, { waitingFor: { kind: "tasks", taskIds } });
+  }
+  return updateTask(taskId, { waitingFor: { kind: "date", date: waitingFor.date } });
 }
 
 export async function setTaskProject(taskId: number, projectId: number | null): Promise<void> {

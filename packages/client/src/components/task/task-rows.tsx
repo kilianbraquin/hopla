@@ -44,25 +44,28 @@ const TaskRow = memo(function TaskRow({
         className="relative z-10 before:absolute before:inset-x-0 before:-inset-y-1.5"
       />
       {/* The link covers the row, under the pill: a button inside a link would not be valid. */}
-      <Link
-        to={{ search: selectedTaskSearchParams.toString() }}
-        className="min-w-0 flex-1 outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-      >
-        <span className="sr-only">{STATUS_LABELS[task.status]}</span>
-        <span className="block leading-5 wrap-break-word">
-          <span className={cn("mr-2", getTaskTitleClassName(task.status))}>{task.title}</span>
-          <TaskSubtaskProgress subtaskProgress={task.subtaskProgress} className="mr-2" />
-          {task.tags.map((tag) => (
-            <span
-              key={tag.id}
-              className="mr-1 inline-block rounded-full border px-1.5 text-[11px] leading-4 text-muted-foreground"
-            >
-              {tag.name}
-            </span>
-          ))}
-        </span>
+      <div className="min-w-0 flex-1">
+        <Link
+          data-slot="task-row-link"
+          to={{ search: selectedTaskSearchParams.toString() }}
+          className="block outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+        >
+          <span className="sr-only">{STATUS_LABELS[task.status]}</span>
+          <span className="block leading-5 wrap-break-word">
+            <span className={cn("mr-2", getTaskTitleClassName(task.status))}>{task.title}</span>
+            <TaskSubtaskProgress subtaskProgress={task.subtaskProgress} className="mr-2" />
+            {task.tags.map((tag) => (
+              <span
+                key={tag.id}
+                className="mr-1 inline-block rounded-full border px-1.5 text-[11px] leading-4 text-muted-foreground"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </span>
+        </Link>
         {task.waitingFor !== null && <TaskWaitingForSentence waitingFor={task.waitingFor} />}
-      </Link>
+      </div>
       {renderRowEnd?.(task)}
     </div>
   );

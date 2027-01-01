@@ -16,9 +16,15 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { type TaskDetails, updateTask, type WaitingFor } from "@/lib/api";
+import { setWaitingFor, type TaskDetails, type WaitingFor } from "@/lib/api";
+import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { formatLongDay, formatReadyToResume, formatSinceDay, parseLocalIsoDay } from "@/lib/format";
+import {
+  formatLongDay,
+  formatReadyToResume,
+  formatReasonToResume,
+  parseLocalIsoDay,
+} from "@/lib/format";
 import { useToday } from "@/lib/today";
 import { m } from "@/paraglide/messages.js";
 import { getLocale, type Locale } from "@/paraglide/runtime.js";
@@ -38,7 +44,9 @@ function WaitingForDatePicker({
   const today = parseLocalIsoDay(useToday());
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
   const waitingForDay =
-    waitingFor === null || waitingFor.isFulfilled ? undefined : parseLocalIsoDay(waitingFor.date);
+    waitingFor?.kind === "date" && !waitingFor.isFulfilled
+      ? parseLocalIsoDay(waitingFor.date)
+      : undefined;
 
   return (
     <>
@@ -120,9 +128,14 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
   if (waitingFor === null) {
     return m.waiting_for_nothing_set();
   }
-  return waitingFor.isFulfilled
-    ? formatReadyToResume(waitingFor.date, today)
-    : m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) });
+  if (waitingFor.isFulfilled) {
+    return formatReadyToResume(waitingFor, today);
+  }
+  return waitingFor.kind === "date"
+    ? m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) })
+    : m.waiting_for_task_count({
+        count: keepActiveTasks(waitingFor.tasks).length,
+      });
 }
 
 export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "waitingFor"> }) {
@@ -130,16 +143,13 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
   const listRef = useRef<HTMLDivElement>(null);
   const today = useToday();
   const queryClient = useQueryClient();
-  const setWaitingFor = useMutation({
-    mutationFn: (newWaitingFor: Omit<WaitingFor, "isFulfilled"> | null) =>
-      updateTask(task.id, { waitingFor: newWaitingFor }),
+  const changeWaitingFor = useMutation({
+    mutationFn: (newWaitingFor: WaitingFor | null) => setWaitingFor(task.id, newWaitingFor),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
     onError: () => toast.error(m.waiting_for_edit_failed()),
   });
 
-  const waitingFor = setWaitingFor.isPending
-    ? setWaitingFor.variables && { ...setWaitingFor.variables, isFulfilled: false }
-    : task.waitingFor;
+  const waitingFor = changeWaitingFor.isPending ? changeWaitingFor.variables : task.waitingFor;
 
   return (
     <TaskDialogPopover open={isOpen} onOpenChange={setIsOpen}>
@@ -152,7 +162,7 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
         {waitingFor?.isFulfilled === true ? (
           <span className="min-w-0 text-muted-foreground">
             <span className="text-status-waiting">{m.ready_to_resume()}</span>{" "}
-            <span className="inline-block">{formatSinceDay(waitingFor.date, today)}</span>
+            <span className="inline-block">{formatReasonToResume(waitingFor, today)}</span>
           </span>
         ) : (
           <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
@@ -182,7 +192,9 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
           waitingFor={waitingFor}
           listRef={listRef}
           onDateChange={(date) => {
-            setWaitingFor.mutate(date === null ? null : { kind: "date", date });
+            changeWaitingFor.mutate(
+              date === null ? null : { kind: "date", date, isFulfilled: false },
+            );
             setIsOpen(false);
           }}
         />

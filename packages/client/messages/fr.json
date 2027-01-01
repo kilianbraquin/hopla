@@ -36,11 +36,24 @@
   "status_edit_failed": "Impossible de modifier le statut",
   "label_waiting_for": "Attente",
   "waiting_until": "En attente jusqu'au {day}",
+  "waiting_for_tasks": "En attente de",
   "waiting_for_edit_current": "Modifier l'attente : {waitingFor}",
   "waiting_for_edit_failed": "Impossible de modifier l'attente",
   "waiting_for_nothing_set": "Non définie",
   "waiting_for_kind_date": "Jusqu'à une date",
   "waiting_for_until_day": "Jusqu'au {day}",
+  "waiting_for_task_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} tâche attendue",
+        "countPlural=*": "{count} tâches attendues"
+      }
+    }
+  ],
+  "awaited_tasks": "Tâches attendues",
+  "no_awaited_task_left": "plus aucune tâche attendue",
   "ready_to_resume": "Prête à reprendre",
   "since_day": "depuis le {day}",
   "since_today": "depuis aujourd'hui",
