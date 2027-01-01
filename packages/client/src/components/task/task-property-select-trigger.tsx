@@ -14,6 +14,9 @@ export const PROPERTY_SELECT_CONTENT_PROPS = {
   className: cn(NO_CLOSING_ANIMATION_CLASS_NAME, "w-(--radix-select-trigger-width)"),
 } as const;
 
+export const SELECT_TRIGGER_VALUE_LAYOUT_CLASS_NAME =
+  "*:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5";
+
 // The trigger of shadcn imposes its own icon.
 export function TaskPropertySelectTrigger({
   className,
@@ -24,7 +27,8 @@ export function TaskPropertySelectTrigger({
     <SelectPrimitive.Trigger
       className={cn(
         PROPERTY_TRIGGER_CLASS_NAME,
-        "text-sm *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:shrink-0",
+        SELECT_TRIGGER_VALUE_LAYOUT_CLASS_NAME,
+        "text-sm [&_svg]:shrink-0",
         className,
       )}
       {...props}
