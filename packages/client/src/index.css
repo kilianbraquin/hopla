@@ -42,6 +42,8 @@
   --color-background: var(--background);
   --color-status-backlog: var(--muted-foreground);
   --color-status-next: var(--color-neutral-200);
+  --color-status-waiting: var(--color-violet-400);
+  --color-status-waiting-background: var(--color-violet-950);
   --color-status-in-progress: var(--color-amber-400);
   --color-status-done: var(--color-green-400);
   --color-status-canceled: var(--color-neutral-500);

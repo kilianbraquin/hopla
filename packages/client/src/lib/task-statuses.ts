@@ -4,12 +4,18 @@ import { m } from "@/paraglide/messages.js";
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   BACKLOG: m.status_backlog(),
   NEXT: m.status_next(),
+  WAITING: m.status_waiting(),
   IN_PROGRESS: m.status_in_progress(),
   DONE: m.status_done(),
   CANCELED: m.status_canceled(),
 };
 
-export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satisfies TaskStatus[];
+export const ACTIVE_STATUSES = [
+  "BACKLOG",
+  "NEXT",
+  "WAITING",
+  "IN_PROGRESS",
+] as const satisfies TaskStatus[];
 
 export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
 

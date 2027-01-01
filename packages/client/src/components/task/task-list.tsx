@@ -229,7 +229,7 @@ export function TaskList({
       return (
         <EmptyList
           icon={<IconFilterOff aria-hidden />}
-          title={m.task_list_none_in_progress_or_next()}
+          title={m.task_list_none_outside_backlog()}
         />
       );
     }
