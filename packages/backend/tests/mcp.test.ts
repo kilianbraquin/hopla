@@ -274,6 +274,25 @@ test("the reads of a task give its archiving date once it is archived", async ()
   );
 });
 
+test("the reads of a task give what it waits for once it is known", async () => {
+  await call("createTask", {
+    actorId: "agent-11111111",
+    title: "Draw the Halloween logo",
+    status: "WAITING",
+    waitingFor: { kind: "date", date: "2020-10-01" },
+  });
+
+  const waitingTask = {
+    id: 1,
+    waitingFor: { kind: "date", date: "2020-10-01", isFulfilled: true },
+  };
+  expect(await callForJson("listTasks", {})).toMatchObject([waitingTask]);
+  expect(await callForJson("findTasks", { query: "logo" })).toMatchObject([waitingTask]);
+  expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toMatchObject(
+    waitingTask,
+  );
+});
+
 test("a session groups tasks under a parent task and reads the group from either side", async () => {
   const actorId = "agent-11111111";
   await call("createTask", { actorId, title: "Publish the release", status: "IN_PROGRESS" });

@@ -1,9 +1,10 @@
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ZodError } from "zod";
 import {
   ActorNotFoundError,
   ProjectNotFoundError,
   TaskNotFoundError,
+  TaskNotWaitingError,
 } from "../../src/actions/errors.ts";
 import { createProject, listProjects } from "../../src/actions/projects.ts";
 import { assignTag, createTag, listTags } from "../../src/actions/tags.ts";
@@ -19,6 +20,19 @@ let database: Database;
 beforeEach(() => {
   database = openTestDatabase();
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function createTaskWaitingUntil(date: string): number {
+  return createTask(database, {
+    actorId: "agent-00000001",
+    title: "Draw the Halloween logo",
+    status: "WAITING",
+    waitingFor: { kind: "date", date },
+  });
+}
 
 test("a task is created in BACKLOG unless stated otherwise", () => {
   const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
@@ -135,6 +149,97 @@ test("an archived task is reopened by leaving its final status", () => {
 
   expect(listTasks(database, { archived: false }).map((task) => task.id)).toEqual([taskId]);
   expect(listTasks(database, { archived: true })).toEqual([]);
+});
+
+test("a task waits for a date, which is fulfilled from the midnight of the user", () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2027, 8, 30, 23, 59, 59));
+  const taskId = createTaskWaitingUntil("2027-10-01");
+
+  expect(getTask(database, { taskId }).waitingFor).toEqual({
+    kind: "date",
+    date: "2027-10-01",
+    isFulfilled: false,
+  });
+
+  vi.setSystemTime(new Date(2027, 9, 1));
+
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({ isFulfilled: true });
+  expect(listTasks(database, {})).toMatchObject([{ waitingFor: { isFulfilled: true } }]);
+});
+
+test("a task can wait for a date that has passed", () => {
+  const taskId = createTaskWaitingUntil("2020-01-31");
+
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({ isFulfilled: true });
+});
+
+test("a task in WAITING waits for nothing known unless stated otherwise", () => {
+  const taskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Write the report",
+    status: "WAITING",
+  });
+
+  expect(getTask(database, { taskId }).waitingFor).toBeNull();
+});
+
+test("what a task waits for is changed, kept by the changes of other fields and cleared with null", () => {
+  const taskId = createTaskWaitingUntil("2027-10-01");
+
+  updateTask(database, {
+    actorId: "agent-00000002",
+    taskId,
+    waitingFor: { kind: "date", date: "2027-10-15" },
+  });
+  expect(actorIdsThatChangedTask(database, taskId)).toContain("agent-00000002");
+
+  updateTask(database, { actorId: "agent-00000001", taskId, status: "WAITING", title: "Logo" });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({ date: "2027-10-15" });
+
+  updateTask(database, { actorId: "agent-00000001", taskId, waitingFor: null });
+  expect(getTask(database, { taskId })).toMatchObject({ status: "WAITING", waitingFor: null });
+});
+
+test("writing the date a task already waits for records no change", () => {
+  const taskId = createTaskWaitingUntil("2027-10-01");
+
+  updateTask(database, {
+    actorId: "agent-00000002",
+    taskId,
+    waitingFor: { kind: "date", date: "2027-10-01" },
+  });
+
+  expect(actorIdsThatChangedTask(database, taskId)).toEqual(["agent-00000001"]);
+});
+
+test.each(["IN_PROGRESS", "DONE"] as const)(
+  "a task set to %s no longer waits for its date, even once it waits again",
+  (status) => {
+    const taskId = createTaskWaitingUntil("2027-10-01");
+
+    updateTask(database, { actorId: "agent-00000001", taskId, status });
+    expect(getTask(database, { taskId }).waitingFor).toBeNull();
+
+    updateTask(database, { actorId: "agent-00000001", taskId, status: "WAITING" });
+    expect(getTask(database, { taskId }).waitingFor).toBeNull();
+  },
+);
+
+test("a task in another status than WAITING cannot wait for a date", () => {
+  const waitingFor = { kind: "date", date: "2027-10-01" } as const;
+  const taskId = createTask(database, { actorId: "agent-00000001", title: "Write the report" });
+
+  expect(() =>
+    createTask(database, { actorId: "agent-00000001", title: "Draw the logo", waitingFor }),
+  ).toThrow(TaskNotWaitingError);
+  expect(() => updateTask(database, { actorId: "agent-00000001", taskId, waitingFor })).toThrow(
+    TaskNotWaitingError,
+  );
+  expect(listTasks(database, {})).toMatchObject([{ id: taskId, waitingFor: null }]);
+
+  updateTask(database, { actorId: "agent-00000001", taskId, status: "WAITING", waitingFor });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject(waitingFor);
 });
 
 test("updating a task that does not exist fails", () => {

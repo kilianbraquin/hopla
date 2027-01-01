@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `waiting_for` text;

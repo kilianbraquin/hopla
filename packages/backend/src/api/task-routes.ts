@@ -9,6 +9,7 @@ import {
   TaskHasSubtasksError,
   TaskIsItsOwnParentError,
   TaskNotFoundError,
+  TaskNotWaitingError,
 } from "../actions/errors.ts";
 import {
   createGettingStartedTasks,
@@ -75,6 +76,7 @@ const taskChangesBody = updateTaskInput.pick({
   title: true,
   description: true,
   status: true,
+  waitingFor: true,
 });
 
 const assignedParentTaskBody = assignParentTaskInput.pick({ parentTaskId: true });
@@ -141,6 +143,9 @@ export function createTaskRoutes(database: Database) {
         } catch (error) {
           if (error instanceof TaskNotFoundError) {
             return context.json({ error: error.message }, 404);
+          }
+          if (error instanceof TaskNotWaitingError) {
+            return context.json({ error: error.message }, 409);
           }
           throw error;
         }

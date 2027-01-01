@@ -1,7 +1,9 @@
+import { isDeepStrictEqual } from "node:util";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { FINAL_TASK_STATUSES, tasks, type TaskStatus } from "../database/schema.ts";
+import { TaskNotWaitingError } from "./errors.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { attachParentTask } from "./parent-tasks.ts";
@@ -13,15 +15,26 @@ import {
   statusSchema,
   taskDescriptionSchema,
   taskTitleSchema,
+  type WaitingFor,
+  waitingForSchema,
 } from "./schemas.ts";
 import { attachTag } from "./tags.ts";
 import { registerTaskActorWithChange } from "./task-actors.ts";
 import { recordTaskChange } from "./task-changes.ts";
 
-const TASK_FIELDS = ["title", "description", "status"] as const;
+const TASK_FIELDS = ["title", "description", "status", "waitingFor"] as const;
 
 function isFinalStatus(status: TaskStatus): boolean {
   return FINAL_TASK_STATUSES.some((finalStatus) => finalStatus === status);
+}
+
+function refuseWaitingForInOtherStatus(
+  status: TaskStatus,
+  waitingFor: WaitingFor | null | undefined,
+): void {
+  if (status !== "WAITING" && waitingFor !== undefined && waitingFor !== null) {
+    throw new TaskNotWaitingError(status);
+  }
 }
 
 export function insertTask(
@@ -49,6 +62,7 @@ export const createTaskInput = z.strictObject({
   title: taskTitleSchema,
   description: taskDescriptionSchema.optional(),
   status: statusSchema.default("BACKLOG"),
+  waitingFor: waitingForSchema.optional(),
   links: z.array(linkUrlSchema).default([]),
   projectId: idSchema.optional(),
   parentTaskId: idSchema.optional(),
@@ -61,6 +75,7 @@ export function createTask(database: Database, input: z.input<typeof createTaskI
 
   return database.transaction((transaction) => {
     requireActor(transaction, actorId);
+    refuseWaitingForInOtherStatus(fields.status, fields.waitingFor);
     const taskId = insertTask(transaction, actorId, fields);
 
     for (const url of links) {
@@ -90,23 +105,26 @@ export const updateTaskInput = z.strictObject({
   title: taskTitleSchema.optional(),
   description: taskDescriptionSchema.nullable().optional(),
   status: statusSchema.optional(),
+  waitingFor: waitingForSchema.nullable().optional(),
 });
 
 export function updateTask(database: Database, input: z.input<typeof updateTaskInput>): void {
-  const { actorId, taskId, ...changes } = updateTaskInput.parse(input);
+  const { actorId, taskId, ...fields } = updateTaskInput.parse(input);
 
   database.transaction((transaction) => {
     requireActor(transaction, actorId);
     const task = requireTask(transaction, taskId);
+    const newStatus = fields.status ?? task.status;
+    refuseWaitingForInOtherStatus(newStatus, fields.waitingFor);
+    const changes = newStatus === "WAITING" ? fields : { ...fields, waitingFor: null };
     const hasChangedField = TASK_FIELDS.some(
-      (field) => changes[field] !== undefined && changes[field] !== task[field],
+      (field) => changes[field] !== undefined && !isDeepStrictEqual(changes[field], task[field]),
     );
     if (!hasChangedField) {
       return;
     }
 
     const changedAt = new Date();
-    const newStatus = changes.status ?? task.status;
     const archivedAtOfNewStatus = isFinalStatus(newStatus) ? changedAt : null;
     const archivedAt = newStatus === task.status ? task.archivedAt : archivedAtOfNewStatus;
     transaction
