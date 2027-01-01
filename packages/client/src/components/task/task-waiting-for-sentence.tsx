@@ -3,7 +3,7 @@ import { TaskReferencePill } from "@/components/task/task-pill";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { AwaitedTask, WaitingFor } from "@/lib/api";
 import { keepActiveTasks } from "@/lib/awaited-tasks";
-import { formatLongDay, formatReadyToResume } from "@/lib/format";
+import { formatLongDay } from "@/lib/format";
 import { withSelectedTask } from "@/lib/selected-task";
 import { useToday } from "@/lib/today";
 import { m } from "@/paraglide/messages.js";
@@ -29,19 +29,26 @@ function AwaitedTaskPillLink({ awaitedTask }: { awaitedTask: AwaitedTask }) {
   );
 }
 
+function describeWaitingForDate(
+  { date, isFulfilled }: Extract<WaitingFor, { kind: "date" }>,
+  today: string,
+): string {
+  if (!isFulfilled) {
+    return m.waiting_until({ day: formatLongDay(date) });
+  }
+  return date === today
+    ? m.waiting_ended_today()
+    : m.waiting_ended_on_day({ day: formatLongDay(date) });
+}
+
 export function TaskWaitingForSentence({ waitingFor }: { waitingFor: WaitingFor }) {
   const today = useToday();
-  if (waitingFor.isFulfilled) {
-    return (
-      <p className="text-xs font-medium text-status-waiting">
-        {formatReadyToResume(waitingFor, today)}
-      </p>
-    );
-  }
-  if (waitingFor.kind === "date") {
+  if (waitingFor.kind === "date" || waitingFor.isFulfilled) {
     return (
       <p className="text-xs text-muted-foreground">
-        {m.waiting_until({ day: formatLongDay(waitingFor.date) })}
+        {waitingFor.kind === "date"
+          ? describeWaitingForDate(waitingFor, today)
+          : m.no_awaited_task_left()}
       </p>
     );
   }

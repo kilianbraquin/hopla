@@ -65,7 +65,7 @@ These rules are the user's instructions to you: "I" is the user.
 - When I name a task (Hopla#22), or when your search finds the one of the work, resume it from its description and its links. Name a task by its reference whenever you mention one.
 - Set a task to IN_PROGRESS when work on it starts, and never move it back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
 - Set a task to WAITING when it cannot go on without something from outside (a review, an answer, a deployment, a day to come, another task to finish), then back to IN_PROGRESS when work on it resumes: I then see in the lists which tasks to move forward. Keep it IN_PROGRESS when it waits for me alone, such as a pull request that nobody else reviews.
-- When you set a task to WAITING, give what it waits for (waitingFor) whenever it is a day or other tasks: Hopla shows the task as ready to resume from that day, or once these tasks are all archived, whereas a task that waits for nothing known can be forgotten.
+- When you set a task to WAITING, give what it waits for (waitingFor) whenever it is a day or other tasks: Hopla shows that the wait has ended from that day, or once these tasks are all archived, whereas a task that waits for nothing known can be forgotten.
 - Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: the links are there to follow the progress of the task.
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
 

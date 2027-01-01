@@ -1,5 +1,5 @@
 import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { IconBellFilled, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
@@ -20,12 +20,7 @@ import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { setWaitingFor, type TaskDetails, type WaitingFor } from "@/lib/api";
 import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import {
-  formatReasonToResume,
-  formatLongDay,
-  formatReadyToResume,
-  parseLocalIsoDay,
-} from "@/lib/format";
+import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useToday } from "@/lib/today";
 import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
@@ -88,6 +83,11 @@ function WaitingForCalendar({
       disabled={{ before: tomorrow }}
       selected={waitingForDay}
       onSelect={(day) => onDateSelect(toLocalIsoDay(day))}
+      // Important, as the colors that a day takes when hovered win over the ones of the selected day.
+      classNames={{
+        day_button:
+          "data-[selected-single=true]:bg-foreground! data-[selected-single=true]:text-background!",
+      }}
     />
   );
 }
@@ -200,14 +200,17 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
   if (waitingFor === null) {
     return m.waiting_for_nothing_set();
   }
-  if (waitingFor.isFulfilled) {
-    return formatReadyToResume(waitingFor, today);
+  if (waitingFor.kind === "tasks") {
+    return waitingFor.isFulfilled
+      ? m.no_awaited_task_left()
+      : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
   }
-  return waitingFor.kind === "date"
-    ? m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) })
-    : m.waiting_for_task_count({
-        count: keepActiveTasks(waitingFor.tasks).length,
-      });
+  if (!waitingFor.isFulfilled) {
+    return m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) });
+  }
+  return waitingFor.date === today
+    ? m.waiting_for_ended_today()
+    : m.waiting_for_ended_on_day({ day: formatLongDay(waitingFor.date) });
 }
 
 export function TaskWaitingForField({
@@ -238,25 +241,20 @@ export function TaskWaitingForField({
   const waitingFor = changeWaitingFor.isPending
     ? changeWaitingFor.variables.newWaitingFor
     : task.waitingFor;
+  const waitingForDescription = describeWaitingFor(waitingFor, today);
 
   return (
     <TaskDialogPopover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
-        aria-label={m.waiting_for_edit_current({
-          waitingFor: describeWaitingFor(waitingFor, today),
-        })}
+        aria-label={m.waiting_for_edit_current({ waitingFor: waitingForDescription })}
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
       >
-        {waitingFor?.isFulfilled === true ? (
-          <span className="min-w-0 text-muted-foreground">
-            <span className="text-status-waiting">{m.ready_to_resume()}</span>{" "}
-            <span className="inline-block">{formatReasonToResume(waitingFor, today)}</span>
-          </span>
-        ) : (
-          <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
-            {describeWaitingFor(waitingFor, today)}
-          </span>
-        )}
+        <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
+          {waitingFor?.isFulfilled === true && (
+            <IconBellFilled className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
+          )}
+          {waitingForDescription}
+        </span>
         <TaskPropertyActionIcon className="mt-0.5" />
       </PopoverTrigger>
       <PopoverContent

@@ -37,12 +37,12 @@ const TaskRow = memo(function TaskRow({
   return (
     <div
       data-state={hasMenuOpen ? "open" : undefined}
-      className="relative -mx-2 flex items-start gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-100 hover:bg-muted/50 data-[state=open]:bg-muted"
+      className="group/task-row relative -mx-2 flex items-start gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-100 hover:bg-muted/50 data-[state=open]:bg-muted"
     >
       {/* The area of the pill that reacts to a click is as tall as a row of one line, which the pill is not. */}
       <TaskReferencePillCopyButton
         task={task}
-        className="relative z-10 before:absolute before:inset-x-0 before:-inset-y-1.5"
+        className="z-10 before:absolute before:inset-x-0 before:-inset-y-1.5"
       />
       {/* The link covers the row, under the pill: a button inside a link would not be valid. */}
       <div className="min-w-0 flex-1">
