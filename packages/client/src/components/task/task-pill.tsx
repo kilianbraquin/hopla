@@ -10,12 +10,12 @@ import { STATUS_LABELS } from "@/lib/task-statuses";
 const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   BACKLOG:
     "bg-status-backlog/5 text-status-backlog! ring-status-backlog/25 [button]:hover:ring-status-backlog",
-  NEXT: "bg-status-next/15 text-status-next! ring-status-next/55 [button]:hover:ring-status-next",
+  NEXT: "bg-status-next/12 text-status-next! ring-status-next/50 [button]:hover:ring-status-next",
   WAITING:
-    "bg-status-waiting-background/70 text-status-waiting! ring-status-waiting/80 [button]:hover:ring-status-waiting",
+    "bg-status-waiting/12 text-status-waiting! ring-status-waiting/70 [button]:hover:ring-status-waiting",
   IN_PROGRESS:
     "bg-status-in-progress/20 text-status-in-progress! ring-status-in-progress/90 [button]:hover:bg-status-in-progress/30 [button]:hover:ring-status-in-progress",
-  DONE: "bg-status-done/15 text-status-done! ring-status-done/65 [button]:hover:ring-status-done",
+  DONE: "bg-status-done/12 text-status-done! ring-status-done/65 [button]:hover:ring-status-done",
   // The color of the status is too dark for a text this small.
   CANCELED:
     "bg-status-canceled-background text-muted-foreground! ring-status-canceled/65 [button]:hover:ring-status-canceled",

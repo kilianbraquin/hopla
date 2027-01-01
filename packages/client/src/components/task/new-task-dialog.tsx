@@ -39,11 +39,11 @@ const NEUTRAL_FILL_CLASS_NAME =
 
 const STATUS_FILL_CLASS_NAMES: Record<ActiveTaskStatus, string> = {
   BACKLOG: cn(NEUTRAL_FILL_CLASS_NAME, "text-status-backlog"),
-  NEXT: "bg-status-next/15 text-status-next hover:bg-status-next/25 data-[state=open]:bg-status-next/25",
+  NEXT: "bg-status-next/12 text-status-next hover:bg-status-next/22 data-[state=open]:bg-status-next/22",
   WAITING:
-    "bg-status-waiting-background/70 text-status-waiting hover:bg-status-waiting-background data-[state=open]:bg-status-waiting-background",
+    "bg-status-waiting/12 text-status-waiting hover:bg-status-waiting/22 data-[state=open]:bg-status-waiting/22",
   IN_PROGRESS:
-    "bg-status-in-progress/15 text-status-in-progress hover:bg-status-in-progress/25 data-[state=open]:bg-status-in-progress/25",
+    "bg-status-in-progress/20 text-status-in-progress hover:bg-status-in-progress/30 data-[state=open]:bg-status-in-progress/30",
 };
 
 function isModifiedEnter(event: KeyboardEvent): boolean {
