@@ -1,3 +1,4 @@
+import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -8,22 +9,55 @@ const dayWithYearFormat = new Intl.DateTimeFormat(getLocale(), {
   year: "numeric",
 });
 
+function formatWithYearUnlessCurrent(
+  date: Date,
+  format: Intl.DateTimeFormat,
+  formatWithYear: Intl.DateTimeFormat,
+): string {
+  const isInCurrentYear = date.getFullYear() === new Date().getFullYear();
+  const day = (isInCurrentYear ? format : formatWithYear).format(date);
+  // French writes the first day of a month as an ordinal, which Intl does not.
+  return day.replace(/^1(?=\s)/, "1er");
+}
+
 export function formatDay(isoDateTime: string): string {
-  const date = new Date(isoDateTime);
-  const isThisYear = date.getFullYear() === new Date().getFullYear();
-  return (isThisYear ? dayFormat : dayWithYearFormat).format(date);
+  return formatWithYearUnlessCurrent(new Date(isoDateTime), dayFormat, dayWithYearFormat);
+}
+
+const longDayFormat = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "long" });
+const longDayWithYearFormat = new Intl.DateTimeFormat(getLocale(), {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+// A day without a time would be read as midnight in UTC, which is the day before in America.
+export function parseLocalIsoDay(isoDay: string): Date {
+  return new Date(`${isoDay}T00:00`);
+}
+
+export function formatLongDay(isoDay: string): string {
+  return formatWithYearUnlessCurrent(
+    parseLocalIsoDay(isoDay),
+    longDayFormat,
+    longDayWithYearFormat,
+  );
+}
+
+export function formatSinceDay(isoDay: string, today: string): string {
+  return isoDay === today ? m.since_today() : m.since_day({ day: formatLongDay(isoDay) });
+}
+
+export function formatReadyToResume(isoDay: string, today: string): string {
+  return `${m.ready_to_resume()} ${formatSinceDay(isoDay, today)}`;
 }
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto" });
 const timeFormat = new Intl.DateTimeFormat(getLocale(), { hour: "numeric", minute: "2-digit" });
 
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 export function formatDayAndTime(isoDateTime: string): string {
   const date = new Date(isoDateTime);
-  const isToday = startOfDay(date).getTime() === startOfDay(new Date()).getTime();
+  const isToday = toLocalIsoDay(date) === toLocalIsoDay(new Date());
   const day = isToday ? relativeTimeFormat.format(0, "day") : formatDay(isoDateTime);
   return m.day_and_time({ day, time: timeFormat.format(date) });
 }

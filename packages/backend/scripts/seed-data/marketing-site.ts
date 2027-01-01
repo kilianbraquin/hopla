@@ -173,6 +173,21 @@ export const marketingSite: SeedProject = {
       updatedDaysAgo: 1,
     },
     {
+      title: "Count the sign-ups to the waiting list after its first month",
+      status: "WAITING",
+      waitingForDateInDays: 29,
+      createdDaysAgo: 1,
+    },
+    {
+      title: "Remove the redirects of the former marketing site",
+      description:
+        "The search engines follow the former addresses for a few weeks: removing the redirects sooner would lose the ranking of the pages.",
+      status: "WAITING",
+      waitingForDateInDays: -2,
+      createdDaysAgo: 44,
+      updatedDaysAgo: 43,
+    },
+    {
       title: "Open the marketing site to Spain",
       description: "The Spanish site starts with the pricing page and the pages of ten brands.",
       status: "BACKLOG",

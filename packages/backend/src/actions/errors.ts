@@ -1,3 +1,5 @@
+import type { TaskStatus } from "../database/schema.ts";
+
 export class ActionError extends Error {}
 
 export class ActorNotFoundError extends ActionError {
@@ -11,6 +13,15 @@ export class TaskNotFoundError extends ActionError {
   constructor(taskId: number) {
     super(`Task ${taskId} does not exist`);
     this.name = "TaskNotFoundError";
+  }
+}
+
+export class TaskNotWaitingError extends ActionError {
+  constructor(status: TaskStatus) {
+    super(
+      `A task in ${status} waits for nothing: set its status to WAITING in the same call, or leave waitingFor out`,
+    );
+    this.name = "TaskNotWaitingError";
   }
 }
 

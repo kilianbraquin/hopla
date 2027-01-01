@@ -3,6 +3,7 @@ import { alias } from "drizzle-orm/sqlite-core";
 import type { z } from "zod";
 import type { Transaction } from "../database/client.ts";
 import { links, projects, tasks, type TaskStatus } from "../database/schema.ts";
+import { toLocalIsoDay } from "../local-iso-day.ts";
 import { inJsonArray } from "./conditions.ts";
 import type { taskSortingSchema } from "./schemas.ts";
 import { selectTagsByTaskId } from "./tags.ts";
@@ -41,6 +42,10 @@ function selectSubtaskProgressByParentTaskId(transaction: Transaction, parentTas
   );
 }
 
+function hasDayStarted(isoDay: string): boolean {
+  return isoDay <= toLocalIsoDay(new Date());
+}
+
 export function selectTaskSummaries(
   transaction: Transaction,
   condition: SQL | undefined,
@@ -64,6 +69,7 @@ export function selectTaskSummaries(
       id: tasks.id,
       title: tasks.title,
       status: tasks.status,
+      waitingFor: tasks.waitingFor,
       projectId: tasks.projectId,
       projectName: projects.name,
       projectColor: projects.color,
@@ -95,6 +101,7 @@ export function selectTaskSummaries(
 
   return taskSummaries.map(
     ({
+      waitingFor,
       projectId,
       projectName,
       projectColor,
@@ -104,6 +111,8 @@ export function selectTaskSummaries(
       ...task
     }) => ({
       ...task,
+      waitingFor:
+        waitingFor === null ? null : { ...waitingFor, isFulfilled: hasDayStarted(waitingFor.date) },
       links: (linksByTaskId.get(task.id) ?? []).map((link) => link.url),
       project:
         projectId === null || projectName === null || projectColor === null

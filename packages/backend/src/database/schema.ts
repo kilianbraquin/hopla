@@ -9,6 +9,7 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
+import type { WaitingFor } from "../actions/schemas.ts";
 
 export const ACTIVE_TASK_STATUSES = ["BACKLOG", "NEXT", "WAITING", "IN_PROGRESS"] as const;
 
@@ -27,6 +28,7 @@ export const tasks = sqliteTable(
     title: text("title").notNull(),
     description: text("description"),
     status: text("status", { enum: TASK_STATUSES }).notNull(),
+    waitingFor: text("waiting_for", { mode: "json" }).$type<WaitingFor>(),
     projectId: integer("project_id").references(() => projects.id),
     parentTaskId: integer("parent_task_id").references((): AnySQLiteColumn => tasks.id, {
       onDelete: "set null",

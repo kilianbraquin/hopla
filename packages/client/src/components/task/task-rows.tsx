@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { TaskContextMenu } from "@/components/task/task-context-menu";
 import { TaskReferencePillCopyButton } from "@/components/task/task-pill";
 import { TaskSubtaskProgress } from "@/components/task/task-subtask-progress";
+import { TaskWaitingForSentence } from "@/components/task/task-waiting-for-sentence";
 import { TreeBranch, TreeTrunk } from "@/components/tree-lines";
 import type { TaskSummary } from "@/lib/api";
 import {
@@ -60,6 +61,7 @@ const TaskRow = memo(function TaskRow({
             </span>
           ))}
         </span>
+        {task.waitingFor !== null && <TaskWaitingForSentence waitingFor={task.waitingFor} />}
       </Link>
       {renderRowEnd?.(task)}
     </div>

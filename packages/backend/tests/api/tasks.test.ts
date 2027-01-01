@@ -460,6 +460,46 @@ test("PATCH /api/tasks/:id writes and removes the description in the name of the
   expect(actorIdsThatChangedTask(database, cleanupTaskId)).toContain("client");
 });
 
+test("PATCH /api/tasks/:id writes and removes the date a task waits for in the name of the client actor", async () => {
+  await patchTask(invoiceTaskId, { status: "WAITING" });
+
+  const writing = await patchTask(invoiceTaskId, {
+    waitingFor: { kind: "date", date: "2026-11-02" },
+  });
+  const waitingTask = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
+  const removing = await patchTask(invoiceTaskId, { waitingFor: null });
+  const clearedTask = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
+
+  expect(writing.status).toBe(204);
+  expect(waitingTask.waitingFor).toEqual({
+    kind: "date",
+    date: "2026-11-02",
+    isFulfilled: false,
+  });
+  expect(removing.status).toBe(204);
+  expect(clearedTask.waitingFor).toBeNull();
+  expect(actorIdsThatChangedTask(database, invoiceTaskId)).toContain("client");
+});
+
+test("PATCH /api/tasks/:id answers 409 for a date given to a task that does not wait and 400 for an invalid one", async () => {
+  const notWaiting = await patchTask(invoiceTaskId, {
+    waitingFor: { kind: "date", date: "2026-11-02" },
+  });
+  const unknownDay = await patchTask(invoiceTaskId, {
+    status: "WAITING",
+    waitingFor: { kind: "date", date: "2026-02-30" },
+  });
+  const computedField = await patchTask(invoiceTaskId, {
+    status: "WAITING",
+    waitingFor: { kind: "date", date: "2026-11-02", isFulfilled: true },
+  });
+
+  expect(notWaiting.status).toBe(409);
+  expect(unknownDay.status).toBe(400);
+  expect(computedField.status).toBe(400);
+  expect(getTask(database, { taskId: invoiceTaskId }).status).toBe("NEXT");
+});
+
 test("PATCH /api/tasks/:id records nothing when the status does not change", async () => {
   const response = await patchTask(invoiceTaskId, { status: "NEXT" });
 

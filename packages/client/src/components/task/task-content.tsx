@@ -7,6 +7,7 @@ import { TaskSubtasks } from "@/components/task/task-subtasks";
 import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
+import { TaskWaitingForField } from "@/components/task/task-waiting-for-field";
 import type { TaskDetails } from "@/lib/api";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
@@ -18,6 +19,11 @@ function TaskProperties({ task }: { task: TaskDetails }) {
       <TaskPropertyRow label={m.label_status()}>
         <TaskStatusSelect task={task} />
       </TaskPropertyRow>
+      {task.status === "WAITING" && (
+        <TaskPropertyRow label={m.label_waiting_for()}>
+          <TaskWaitingForField task={task} />
+        </TaskPropertyRow>
+      )}
       <TaskPropertyRow label={m.label_project()}>
         <TaskProjectSelect task={task} />
       </TaskPropertyRow>

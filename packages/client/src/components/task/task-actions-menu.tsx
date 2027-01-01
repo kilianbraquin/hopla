@@ -3,9 +3,10 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
+import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
 import { getChooseParentTaskLabel } from "@/components/task/task-parent-task-controls";
 import { TaskParentTaskPicker } from "@/components/task/task-parent-task-picker";
-import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
+import { TaskPickerPopoverContent } from "@/components/task/task-picker";
 import { TaskSubtaskMenuItems } from "@/components/task/task-subtask-menu-items";
 import { TaskSubtaskPicker } from "@/components/task/task-subtask-picker";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -45,7 +46,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
 
   return (
     <>
-      <TaskPickerPopover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
+      <TaskDialogPopover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
         <PopoverAnchor virtualRef={buttonRef} />
         <MoreActionsMenu
           buttonRef={buttonRef}
@@ -94,7 +95,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
             <TaskParentTaskPicker task={task} onPicked={() => setIsPickerOpen(false)} />
           )}
         </TaskPickerPopoverContent>
-      </TaskPickerPopover>
+      </TaskDialogPopover>
       <TaskDeleteDialog
         task={task}
         open={deletion.isOpen}

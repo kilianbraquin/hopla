@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
+import { toLocalIsoDay } from "../local-iso-day.ts";
 import { BUSY_TIMEOUT_IN_MILLISECONDS } from "./client.ts";
 
 const BACKUP_FILE_PATTERN = /^hopla-\d{4}-\d{2}-\d{2}\.db$/;
@@ -8,10 +9,7 @@ const KEPT_BACKUPS = 30;
 const BACKUP_IN_PROGRESS_NAME = "hopla-backup-in-progress.db";
 
 function backupFileName(day: Date): string {
-  const year = day.getFullYear();
-  const month = String(day.getMonth() + 1).padStart(2, "0");
-  const dayOfMonth = String(day.getDate()).padStart(2, "0");
-  return `hopla-${year}-${month}-${dayOfMonth}.db`;
+  return `hopla-${toLocalIsoDay(day)}.db`;
 }
 
 async function copyDatabase(
