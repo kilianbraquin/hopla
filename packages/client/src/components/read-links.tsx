@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { findGithubPullRequestReadLink } from "@/components/github-pull-request-read-link";
 import { findJiraIssueReadLink } from "@/components/jira-issue-read-link";
-import type { ReadLinkProps } from "@/components/task/task-read-link-row";
 import {
   type SynchronizedIntegrationId,
   useEnabledSynchronizedIntegrationIds,
@@ -9,7 +8,7 @@ import {
 
 export type ReadLink = {
   url: string;
-  renderRow: (props: Omit<ReadLinkProps, "url">) => ReactNode;
+  renderRow: () => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
 };
 

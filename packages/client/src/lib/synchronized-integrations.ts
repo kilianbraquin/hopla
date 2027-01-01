@@ -1,8 +1,6 @@
 import type { Settings, TaskSuggestion } from "@/lib/api";
 import { GITHUB_SYNCHRONIZED_INTEGRATION } from "@/lib/github-synchronized-integration";
 import { JIRA_SYNCHRONIZED_INTEGRATION } from "@/lib/jira-synchronized-integration";
-import type { SvgIcon } from "@/lib/link-services";
-import type { LinkStatus } from "@/lib/link-statuses";
 import { useSettings } from "@/lib/settings";
 
 // In the order the task suggestions and the links of a task show them.
@@ -10,18 +8,7 @@ const SYNCHRONIZED_INTEGRATION_IDS = ["jira", "github"] as const;
 
 export type SynchronizedIntegrationId = (typeof SYNCHRONIZED_INTEGRATION_IDS)[number];
 
-export type LinkStatusOf<Id extends SynchronizedIntegrationId> = {
-  [Service in SynchronizedIntegrationId]: Extract<LinkStatus, { service: Service }>;
-}[Id];
-
-export type LinkStatusDescription = {
-  label: string;
-  className: string;
-  IconReplacingLogo?: SvgIcon;
-};
-
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
-  describeStatus: (status: LinkStatusOf<Id>) => LinkStatusDescription;
   taskSuggestionKinds: {
     kind: Settings["enabledTaskSuggestionKinds"][Id][number];
     label: string;

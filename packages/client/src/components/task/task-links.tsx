@@ -199,15 +199,7 @@ export function TaskLinks({
             <NewLink taskId={task.id} onStopAdding={onStopAdding} />
           </li>
         )}
-        {readLinks.map(({ url, renderRow }) => {
-          const observedStatus = task.linkStatuses.find(
-            (linkStatus) => linkStatus.url === url,
-          )?.status;
-          const observedChecks = task.linkChecks.find(
-            (linkChecks) => linkChecks.url === url,
-          )?.checks;
-          return renderLinkFieldOrItem(url, renderRow({ observedStatus, observedChecks }));
-        })}
+        {readLinks.map(({ url, renderRow }) => renderLinkFieldOrItem(url, renderRow()))}
         {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
       </ul>
     </section>

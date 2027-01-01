@@ -1,66 +1,41 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { LinkSkeleton } from "@/components/link-skeleton";
-import { LabelWithIcon } from "@/components/task/task-label-with-icon";
 import { LinkServiceIcon } from "@/components/task/task-link-icon";
 import { LinkRow } from "@/components/task/task-link-row";
-import {
-  type ExistingChecksState,
-  GITHUB_CHECKS_CLASS_NAMES,
-  GITHUB_CHECKS_ICONS,
-  GITHUB_CHECKS_LABELS_IN_SENTENCE,
-  type LinkChecks,
-} from "@/lib/github-pull-requests";
-import {
-  describeLinkStatus,
-  type LinkStatus,
-  useObservationsKeptUpToDate,
-} from "@/lib/link-statuses";
+import type { SvgIcon } from "@/lib/link-services";
+import type { SynchronizedIntegrationId } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
+
+type LinkStatusDescription = {
+  label: string;
+  className: string;
+  IconReplacingLogo?: SvgIcon;
+};
 
 function ReadLinkIcon({
   service,
   status,
 }: {
-  service: LinkStatus["service"];
-  status: LinkStatus | undefined;
+  service: SynchronizedIntegrationId;
+  status: LinkStatusDescription | undefined;
 }) {
-  const description = status === undefined ? undefined : describeLinkStatus(status);
-  if (description?.IconReplacingLogo === undefined) {
+  if (status?.IconReplacingLogo === undefined) {
     return <LinkServiceIcon service={service} />;
   }
-  const { IconReplacingLogo, className } = description;
+  const { IconReplacingLogo, className } = status;
   return <IconReplacingLogo className={cn("shrink-0", className)} aria-hidden />;
 }
 
-function LinkStatusLabel({ status }: { status: LinkStatus }) {
-  const { label, className } = describeLinkStatus(status);
+function LinkStatusLabel({ status: { label, className } }: { status: LinkStatusDescription }) {
   return (
     <span className={cn("max-w-1/2 shrink-0 text-right wrap-break-word", className)}>{label}</span>
   );
 }
 
-function ChecksLine({ state }: { state: ExistingChecksState }) {
-  return (
-    <LabelWithIcon
-      Icon={GITHUB_CHECKS_ICONS[state]}
-      iconClassName={GITHUB_CHECKS_CLASS_NAMES[state]}
-      className="text-muted-foreground"
-      label={
-        <span className="block first-letter:uppercase">
-          {GITHUB_CHECKS_LABELS_IN_SENTENCE[state]}
-        </span>
-      }
-    />
-  );
-}
-
-type ReadLinkPage = { title: string; status: LinkStatus; checks?: LinkChecks };
-
-export type ReadLinkProps = {
-  url: string;
-  observedStatus: LinkStatus | undefined;
-  observedChecks: LinkChecks | undefined;
+type ReadLinkPage = {
+  title: string;
+  status: LinkStatusDescription;
 };
 
 export function ReadLinkRow({
@@ -68,29 +43,19 @@ export function ReadLinkRow({
   reference,
   isPending,
   page,
-  readAt,
-  observedStatus,
-  observedChecks,
+  children,
   ...rowProps
-}: ReadLinkProps & {
-  service: LinkStatus["service"];
+}: {
+  url: string;
+  service: SynchronizedIntegrationId;
   reference: string;
   // Until a first read answers or fails. The isPending of a query is true again at each read that
   // follows a failed one, and the skeleton would take the place of the failure.
   isPending: boolean;
-  // Null when the page of the link is gone or refused, undefined until it is read.
-  page: ReadLinkPage | null | undefined;
-  readAt: number;
+  page: ReadLinkPage | null;
 } & ComponentProps<"a">) {
-  useObservationsKeptUpToDate({ observedStatus, observedChecks, page, readAt });
-  // A page that is gone or refused leaves its observations as they were, which would show a status
-  // and checks that no longer hold. A page that was not read tells nothing against them.
-  const isGoneOrRefused = page === null;
-  // The page, which is not polled, can be older than the observations: it only stands in for them
-  // until the link is observed.
-  const status = isGoneOrRefused ? undefined : (observedStatus ?? page?.status);
-  const checks = isGoneOrRefused ? undefined : (observedChecks ?? page?.checks);
-  const isUnavailable = !isPending && (page === null || page === undefined);
+  const status = page?.status;
+  const isUnavailable = !isPending && page === null;
 
   return (
     <LinkRow
@@ -110,13 +75,13 @@ export function ReadLinkRow({
           {isUnavailable ? m.link_page_read_failed() : reference}
         </span>
         {status !== undefined && <LinkStatusLabel status={status} />}
-        {status === undefined && isPending && (
+        {isPending && (
           <span className="flex h-4 shrink-0 items-center">
             <LinkSkeleton className="h-3 w-16" />
           </span>
         )}
       </span>
-      {checks !== undefined && checks.state !== "none" && <ChecksLine state={checks.state} />}
+      {children}
     </LinkRow>
   );
 }

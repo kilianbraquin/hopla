@@ -9,7 +9,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchGithubPullRequest, type GithubPullRequest, type TaskDetails } from "@/lib/api";
+import { fetchGithubPullRequest, type GithubPullRequest } from "@/lib/api";
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import type { GithubPullRequestPart } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
@@ -43,9 +43,7 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   closed: IconGitPullRequestClosed,
 };
 
-export type LinkChecks = TaskDetails["linkChecks"][number]["checks"];
-
-export type ExistingChecksState = Exclude<LinkChecks["state"], "none">;
+export type ExistingChecksState = Exclude<GithubPullRequest["checksState"], "none">;
 
 export const GITHUB_CHECKS_CLASS_NAMES: Record<ExistingChecksState, string> = {
   passing: "text-status-done",
@@ -59,10 +57,10 @@ export const GITHUB_CHECKS_ICONS: Record<ExistingChecksState, TablerIcon> = {
   running: IconProgress,
 };
 
-export const GITHUB_CHECKS_LABELS_IN_SENTENCE: Record<ExistingChecksState, string> = {
-  passing: m.github_checks_passing_in_sentence(),
-  failing: m.github_checks_failing_in_sentence(),
-  running: m.github_checks_running_in_sentence(),
+export const GITHUB_CHECKS_LABELS: Record<ExistingChecksState, string> = {
+  passing: m.github_checks_passing(),
+  failing: m.github_checks_failing(),
+  running: m.github_checks_running(),
 };
 
 export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {
