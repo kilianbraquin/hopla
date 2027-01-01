@@ -9,13 +9,19 @@ const dayWithYearFormat = new Intl.DateTimeFormat(getLocale(), {
   year: "numeric",
 });
 
-function isInCurrentYear(date: Date): boolean {
-  return date.getFullYear() === new Date().getFullYear();
+function formatWithYearUnlessCurrent(
+  date: Date,
+  format: Intl.DateTimeFormat,
+  formatWithYear: Intl.DateTimeFormat,
+): string {
+  const isInCurrentYear = date.getFullYear() === new Date().getFullYear();
+  const day = (isInCurrentYear ? format : formatWithYear).format(date);
+  // French writes the first day of a month as an ordinal, which Intl does not.
+  return day.replace(/^1(?=\s)/, "1er");
 }
 
 export function formatDay(isoDateTime: string): string {
-  const date = new Date(isoDateTime);
-  return (isInCurrentYear(date) ? dayFormat : dayWithYearFormat).format(date);
+  return formatWithYearUnlessCurrent(new Date(isoDateTime), dayFormat, dayWithYearFormat);
 }
 
 const longDayFormat = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "long" });
@@ -31,10 +37,11 @@ export function parseLocalIsoDay(isoDay: string): Date {
 }
 
 export function formatLongDay(isoDay: string): string {
-  const date = parseLocalIsoDay(isoDay);
-  const day = (isInCurrentYear(date) ? longDayFormat : longDayWithYearFormat).format(date);
-  // French writes the first day of a month as an ordinal, which Intl does not.
-  return day.replace(/^1(?=\s)/, "1er");
+  return formatWithYearUnlessCurrent(
+    parseLocalIsoDay(isoDay),
+    longDayFormat,
+    longDayWithYearFormat,
+  );
 }
 
 export function formatSinceDay(isoDay: string, today: string): string {
