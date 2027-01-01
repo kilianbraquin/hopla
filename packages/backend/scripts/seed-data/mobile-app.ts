@@ -102,7 +102,7 @@ export const mobileApp: SeedProject = {
       title: "Pay with Apple Pay and Google Pay",
       tags: ["payments"],
       jiraKey: "MOB-741",
-      status: "IN_PROGRESS",
+      status: "WAITING",
       links: [
         `${PULL_REQUESTS}/857`,
         "https://hopla-demo.atlassian.net/wiki/spaces/MOB/pages/71204/Apple+Pay+and+Google+Pay+support+by+phone",
