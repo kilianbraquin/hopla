@@ -48,9 +48,16 @@ function isModifiedEnter(event: KeyboardEvent): boolean {
   return event.key === "Enter" && (event.metaKey || event.ctrlKey);
 }
 
-// The Enter that ends the composition of a character does not submit the form.
+const INPUT_METHOD_KEY_CODE = 229;
+
+// The Enter that ends the composition of a character does not submit the form. In Safari, the
+// composition is already over by then, and only the code of the key press tells it.
 function isEnterOutsideComposition(event: KeyboardEvent): boolean {
-  return event.key === "Enter" && !event.nativeEvent.isComposing;
+  return (
+    event.key === "Enter" &&
+    !event.nativeEvent.isComposing &&
+    event.keyCode !== INPUT_METHOD_KEY_CODE
+  );
 }
 
 function useShownProjectId(): number | null {
