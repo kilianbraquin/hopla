@@ -13,7 +13,7 @@ const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   NEXT: "bg-status-next/15 text-status-next! ring-status-next/55 [button]:hover:ring-status-next",
   IN_PROGRESS:
     "bg-status-in-progress/20 text-status-in-progress! ring-status-in-progress/90 [button]:hover:bg-status-in-progress/30 [button]:hover:ring-status-in-progress",
-  DONE: "bg-status-done/15 text-status-done! ring-status-done/40 [button]:hover:ring-status-done",
+  DONE: "bg-status-done/15 text-status-done! ring-status-done/65 [button]:hover:ring-status-done",
   // The color of the status is too dark for a text this small.
   CANCELED:
     "bg-status-canceled-background text-muted-foreground! ring-status-canceled/65 [button]:hover:ring-status-canceled",

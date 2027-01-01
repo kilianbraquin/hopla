@@ -43,7 +43,7 @@
   --color-status-backlog: var(--muted-foreground);
   --color-status-next: var(--color-neutral-200);
   --color-status-in-progress: var(--color-amber-400);
-  --color-status-done: var(--sidebar-primary);
+  --color-status-done: var(--color-green-400);
   --color-status-canceled: var(--color-neutral-500);
   --color-status-canceled-background: var(--color-neutral-900);
   --color-jira-in-progress: var(--color-blue-400);
