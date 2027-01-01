@@ -45,6 +45,7 @@
   --color-status-in-progress: var(--color-amber-400);
   --color-status-done: var(--sidebar-primary);
   --color-status-canceled: var(--color-neutral-500);
+  --color-status-canceled-background: var(--color-neutral-900);
   --color-jira-in-progress: var(--color-blue-400);
   --color-github-merged: var(--color-violet-400);
   --color-tree-line: var(--color-neutral-500);

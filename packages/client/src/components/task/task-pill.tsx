@@ -16,7 +16,7 @@ const STATUS_CLASS_NAMES: Record<TaskStatus, string> = {
   DONE: "bg-status-done/15 text-status-done! ring-status-done/40 [button]:hover:ring-status-done",
   // The color of the status is too dark for a text this small.
   CANCELED:
-    "bg-status-canceled/10 text-muted-foreground! ring-status-canceled/40 [button]:hover:ring-status-canceled",
+    "bg-status-canceled-background text-muted-foreground! ring-status-canceled/65 [button]:hover:ring-status-canceled",
 };
 
 const PILL_CLASS_NAME =
