@@ -12,7 +12,7 @@ import {
 } from "@/lib/selected-task";
 import { getTaskTitleClassName, STATUS_LABELS } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
-import { memo, type ReactNode, useState } from "react";
+import { memo, type ReactNode, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 const TaskRow = memo(function TaskRow({
@@ -28,6 +28,7 @@ const TaskRow = memo(function TaskRow({
   hasMenuOpen: boolean;
   renderRowEnd?: (task: TaskSummary) => ReactNode;
 }) {
+  const waitingForElementId = useId();
   const viewSearchParams = new URLSearchParams(viewSearch);
   const selectedTaskSearchParams = isSubtaskOfSelectedTask
     ? withTaskSelectedAmongSiblings(viewSearchParams, task.id)
@@ -47,6 +48,7 @@ const TaskRow = memo(function TaskRow({
       <div className="min-w-0 flex-1">
         <Link
           data-slot="task-row-link"
+          aria-describedby={task.waitingFor === null ? undefined : waitingForElementId}
           to={{ search: selectedTaskSearchParams.toString() }}
           className="block outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
         >
@@ -64,7 +66,11 @@ const TaskRow = memo(function TaskRow({
             ))}
           </span>
         </Link>
-        {task.waitingFor !== null && <TaskWaitingForSentence waitingFor={task.waitingFor} />}
+        {task.waitingFor !== null && (
+          <div id={waitingForElementId}>
+            <TaskWaitingForSentence waitingFor={task.waitingFor} />
+          </div>
+        )}
       </div>
       {renderRowEnd?.(task)}
     </div>
