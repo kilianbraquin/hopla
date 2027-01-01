@@ -83,6 +83,11 @@ function WaitingForCalendar({
       disabled={{ before: tomorrow }}
       selected={waitingForDay}
       onSelect={(day) => onDateSelect(toLocalIsoDay(day))}
+      // Important, as the colors that a day takes when hovered win over the ones of the selected day.
+      classNames={{
+        day_button:
+          "data-[selected-single=true]:bg-foreground! data-[selected-single=true]:text-background!",
+      }}
     />
   );
 }
