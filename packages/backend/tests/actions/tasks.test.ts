@@ -299,6 +299,13 @@ test("a deleted task is no longer waited for, and the last one leaves the task r
   });
 });
 
+test("a task waits once for a task given twice", () => {
+  const domainTaskId = createAwaitedTask("Reserve the domain");
+  const taskId = createTaskWaitingForTasks([domainTaskId, domainTaskId]);
+
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({ tasks: [{ id: domainTaskId }] });
+});
+
 test("a task cannot wait for a task that does not exist", () => {
   expect(() => createTaskWaitingForTasks([99])).toThrow(TaskNotFoundError);
 

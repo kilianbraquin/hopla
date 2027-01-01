@@ -50,6 +50,7 @@ export const waitingForSchema = z
       taskIds: z
         .array(idSchema)
         .min(1)
+        .transform((taskIds) => [...new Set(taskIds)])
         .describe(
           "Ids of all the tasks that must be archived before the task can go on, for example [22, 23]: they replace the ones it waited for",
         ),
