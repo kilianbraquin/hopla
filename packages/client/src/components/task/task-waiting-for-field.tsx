@@ -170,6 +170,12 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
           event.preventDefault();
           listRef.current?.focus();
         }}
+        // The buttons of the calendar leave the arrows unused, which would select another task.
+        onKeyDown={(event) => {
+          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            event.stopPropagation();
+          }
+        }}
         className="max-h-(--radix-popover-content-available-height) w-62 gap-0 overflow-y-auto p-0"
       >
         <WaitingForMenu
