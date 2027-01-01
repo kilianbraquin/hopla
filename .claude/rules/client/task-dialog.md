@@ -7,7 +7,6 @@ paths:
   - "packages/client/src/components/{markdown,search}.tsx"
   - "packages/client/src/pages/settings-page.tsx"
   - "packages/client/src/lib/{selected-task,task-deletion,task-reference}.ts"
-  - "packages/client/src/lib/inbox.ts"
   - "packages/client/src/pages/task-redirect.tsx"
 ---
 
@@ -21,4 +20,3 @@ paths:
 - Keep the order the rows had when the dialog opened until it closes, and the one of the subtasks while the selected task is one of them: a task that leaves the rows, or that a change sorts again, stays selectable at its place unless it is deleted, so that handling a task then going to the next one follows the list.
 - Replace the entry of the history when the navigation selects a task, so that the Back button of the browser still closes the dialog, or goes back to the parent task that a subtask was opened from, whose rows add an entry.
 - Let Escape give a field its saved value back before it closes the dialog.
-- Mark the signals of a task as seen once the dialog shows the task, without a button or a toast, the ones that come while it stays open included: reading the pages of the links records what changed as signals right after the dialog opens, which would leave the task signaled for a status the dialog shows. The user accepted that a comment that comes meanwhile goes unnoticed, as the dialog shows no signal.

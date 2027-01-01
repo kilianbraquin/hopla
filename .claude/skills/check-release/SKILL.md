@@ -74,7 +74,6 @@ Do it at a wide width and at 375 px, and in both languages when the messages cha
 What looks like a regression and is not one:
 
 - A dialog stays half transparent while the browser pane is hidden, as its page is then in the background: show the pane before taking a screenshot.
-- A task shows no signal once it was opened, as opening it marks them as seen: compare the signals on a task that no release opened.
 - The seed enables no integration. Once GitHub is enabled, the instance reads the account of the user and replaces the seeded pull requests to review. Jira tells it is not connected, as the seed has no connection. Enable them only when the diff touches what they show, and tell the user.
 - A key combination or a text typed in an open menu can fail to reach the page from the browser tools: do it with a click before concluding.
 

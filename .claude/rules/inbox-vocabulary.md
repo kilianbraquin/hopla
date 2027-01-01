@@ -13,9 +13,9 @@ paths:
   - "packages/backend/tests/synchronizer.test.ts"
   - "packages/client/src/components/inbox/**"
   - "packages/client/src/components/{read-links,*-read-link}.tsx"
-  - "packages/client/src/components/settings/settings-{signal,task-suggestion}-kinds.tsx"
-  - "packages/client/src/components/task/task-{signals,read-link-row,rows}.tsx"
-  - "packages/client/src/lib/{inbox*,signals,link-statuses,synchronization}.ts"
+  - "packages/client/src/components/settings/settings-task-suggestion-kinds.tsx"
+  - "packages/client/src/components/task/task-read-link-row.tsx"
+  - "packages/client/src/lib/{inbox*,link-statuses,synchronization}.ts"
   - "packages/client/src/lib/{synchronized-integrations,*-synchronized-integration}.ts"
   - "packages/client/src/pages/tasks-page.tsx"
 ---

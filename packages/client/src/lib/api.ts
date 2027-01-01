@@ -47,13 +47,8 @@ export type GithubPullRequest = InferResponseType<
 >;
 type LinkPage = InferResponseType<(typeof client)["link-pages"]["$get"], 200>;
 export type Inbox = InferResponseType<typeof client.inbox.$get, 200>;
-export type SignaledTask = Inbox["signaledTasks"][number];
-export type Signal = SignaledTask["signals"][number];
 export type TaskSuggestion = Inbox["taskSuggestions"][number];
 export type Synchronization = NonNullable<Inbox["synchronization"]>;
-type SeenLinkObservation = InferRequestType<
-  (typeof client.inbox)["link-observations"]["$patch"]
->["json"]["observations"][number];
 
 export type TaskFilters = {
   archived?: boolean;
@@ -458,13 +453,6 @@ export async function fetchInbox(): Promise<Inbox> {
 export async function synchronizeInbox(): Promise<void> {
   const response = await client.inbox.synchronization.$post();
   assertStatus(response, 204, "Synchronizing the inbox");
-}
-
-export async function updateSeenLinkObservations(
-  observations: SeenLinkObservation[],
-): Promise<void> {
-  const response = await client.inbox["link-observations"].$patch({ json: { observations } });
-  assertStatus(response, 204, "Changing what was seen of links");
 }
 
 export async function setTaskSuggestionsIgnored(urls: string[], ignored: boolean): Promise<void> {

@@ -6,7 +6,6 @@ import {
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
-import { SignalKindsSection } from "@/components/settings/settings-signal-kinds";
 import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-suggestion-kinds";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -108,7 +107,6 @@ function GithubOptions() {
         <GithubConnectionOption />
       </ConnectionSection>
       <TaskSuggestionKindsSection integrationId="github" />
-      <SignalKindsSection integrationId="github" />
     </>
   );
 }

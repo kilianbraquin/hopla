@@ -27,7 +27,6 @@ import {
   type TaskListQuery,
   type TaskSummary,
 } from "@/lib/api";
-import { useIsInboxFirstReadPending } from "@/lib/inbox";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import type { TaskDisplayView, TaskListView, TaskSorting } from "@/lib/task-display";
@@ -91,18 +90,11 @@ function ViewTaskRows({
   emptyView: ReactNode;
   onRowsEndReached: (() => void) | undefined;
 }) {
-  const isInboxFirstReadPending = useIsInboxFirstReadPending();
-
   if (error instanceof NotFoundError) {
     return <p className="text-muted-foreground">{m.project_not_found()}</p>;
   }
   if (tasks === undefined) {
     return error === null ? null : <p className="text-destructive">{m.tasks_load_failed()}</p>;
-  }
-  // Shown before the inbox is read, the rows would move as their signals arrive. An archived task
-  // has none.
-  if (view !== "archive" && isInboxFirstReadPending) {
-    return null;
   }
   // The tasks tell an empty view, not their groups: a task has none until its project is read.
   if (tasks.length === 0) {

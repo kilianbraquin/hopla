@@ -6,7 +6,7 @@ import type { LinkStatus } from "@/lib/link-statuses";
 import { useSettings } from "@/lib/settings";
 
 // In the order the task suggestions and the links of a task show them.
-export const SYNCHRONIZED_INTEGRATION_IDS = ["jira", "github"] as const;
+const SYNCHRONIZED_INTEGRATION_IDS = ["jira", "github"] as const;
 
 export type SynchronizedIntegrationId = (typeof SYNCHRONIZED_INTEGRATION_IDS)[number];
 
@@ -22,9 +22,6 @@ export type LinkStatusDescription = {
 
 export type SynchronizedIntegration<Id extends SynchronizedIntegrationId> = {
   describeStatus: (status: LinkStatusOf<Id>) => LinkStatusDescription;
-  labelStatusSignalInSentence: (status: LinkStatusOf<Id>) => string;
-  signalKinds: Settings["enabledSignalKinds"][Id];
-  commentsSignalLabelInSentence: string;
   taskSuggestionKinds: {
     kind: Settings["enabledTaskSuggestionKinds"][Id][number];
     label: string;

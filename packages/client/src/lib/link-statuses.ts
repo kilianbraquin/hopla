@@ -1,6 +1,6 @@
 import { hashKey, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
-import type { Signal } from "@/lib/api";
+import type { TaskDetails } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import type { LinkChecks } from "@/lib/github-pull-requests";
 import {
@@ -10,7 +10,7 @@ import {
   type SynchronizedIntegrationId,
 } from "@/lib/synchronized-integrations";
 
-export type LinkStatus = Extract<Signal, { kind: "status" }>["value"];
+export type LinkStatus = TaskDetails["linkStatuses"][number]["status"];
 
 export function describeLinkStatus<Id extends SynchronizedIntegrationId>(
   status: LinkStatusOf<Id>,

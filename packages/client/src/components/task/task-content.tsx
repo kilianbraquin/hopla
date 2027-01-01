@@ -8,7 +8,6 @@ import { TaskStatusSelect } from "@/components/task/task-status-select";
 import { TaskTags } from "@/components/task/task-tags";
 import { TaskTitle } from "@/components/task/task-title";
 import type { TaskDetails } from "@/lib/api";
-import { useSignalsMarkedSeen } from "@/lib/inbox";
 import { useTags } from "@/lib/tags";
 import { m } from "@/paraglide/messages.js";
 
@@ -32,7 +31,6 @@ function TaskProperties({ task }: { task: TaskDetails }) {
 }
 
 export function TaskBody({ task }: { task: TaskDetails }) {
-  useSignalsMarkedSeen(task.id);
   const [isAddingLink, setIsAddingLink] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
   return (
