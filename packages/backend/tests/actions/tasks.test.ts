@@ -5,6 +5,7 @@ import {
   ProjectNotFoundError,
   TaskNotFoundError,
   TaskNotWaitingError,
+  TaskWaitsForItselfError,
 } from "../../src/actions/errors.ts";
 import { createProject, listProjects } from "../../src/actions/projects.ts";
 import { assignTag, createTag, listTags } from "../../src/actions/tags.ts";
@@ -240,6 +241,86 @@ test("a task in another status than WAITING cannot wait for a date", () => {
 
   updateTask(database, { actorId: "agent-00000001", taskId, status: "WAITING", waitingFor });
   expect(getTask(database, { taskId }).waitingFor).toMatchObject(waitingFor);
+});
+
+function createTaskWaitingForTasks(taskIds: number[]): number {
+  return createTask(database, {
+    actorId: "agent-00000001",
+    title: "Publish the site",
+    status: "WAITING",
+    waitingFor: { kind: "tasks", taskIds },
+  });
+}
+
+function createAwaitedTask(title: string): number {
+  return createTask(database, { actorId: "agent-00000001", title });
+}
+
+test("a task waits for other tasks, which is fulfilled once they are all done or canceled", () => {
+  const domainTaskId = createAwaitedTask("Reserve the domain");
+  const pagesTaskId = createAwaitedTask("Translate the pages");
+  const taskId = createTaskWaitingForTasks([pagesTaskId, domainTaskId]);
+
+  expect(getTask(database, { taskId }).waitingFor).toEqual({
+    kind: "tasks",
+    tasks: [
+      { id: pagesTaskId, title: "Translate the pages", status: "BACKLOG" },
+      { id: domainTaskId, title: "Reserve the domain", status: "BACKLOG" },
+    ],
+    isFulfilled: false,
+  });
+
+  updateTask(database, { actorId: "agent-00000001", taskId: pagesTaskId, status: "DONE" });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({ isFulfilled: false });
+
+  updateTask(database, { actorId: "agent-00000001", taskId: domainTaskId, status: "CANCELED" });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    tasks: [{ status: "DONE" }, { status: "CANCELED" }],
+    isFulfilled: true,
+  });
+});
+
+test("a deleted task is no longer waited for, and the last one leaves the task ready to resume", () => {
+  const domainTaskId = createAwaitedTask("Reserve the domain");
+  const pagesTaskId = createAwaitedTask("Translate the pages");
+  const taskId = createTaskWaitingForTasks([domainTaskId, pagesTaskId]);
+
+  deleteTask(database, { actorId: "agent-00000001", taskId: domainTaskId });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    tasks: [{ id: pagesTaskId }],
+    isFulfilled: false,
+  });
+
+  deleteTask(database, { actorId: "agent-00000001", taskId: pagesTaskId });
+  expect(getTask(database, { taskId }).waitingFor).toEqual({
+    kind: "tasks",
+    tasks: [],
+    isFulfilled: true,
+  });
+});
+
+test("a task cannot wait for a task that does not exist", () => {
+  expect(() => createTaskWaitingForTasks([99])).toThrow(TaskNotFoundError);
+
+  expect(listTasks(database, {})).toEqual([]);
+});
+
+test("a task cannot wait for itself, directly or through other tasks", () => {
+  const taskId = createAwaitedTask("Reserve the domain");
+  const waitingTaskId = createTaskWaitingForTasks([taskId]);
+  const lastTaskId = createTaskWaitingForTasks([waitingTaskId]);
+
+  for (const awaitedTaskId of [taskId, waitingTaskId, lastTaskId]) {
+    expect(() =>
+      updateTask(database, {
+        actorId: "agent-00000001",
+        taskId,
+        status: "WAITING",
+        waitingFor: { kind: "tasks", taskIds: [awaitedTaskId] },
+      }),
+    ).toThrow(TaskWaitsForItselfError);
+  }
+  expect(getTask(database, { taskId })).toMatchObject({ status: "BACKLOG", waitingFor: null });
 });
 
 test("updating a task that does not exist fails", () => {

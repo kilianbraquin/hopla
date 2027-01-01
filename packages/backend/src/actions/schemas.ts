@@ -33,16 +33,31 @@ export const tagNameSchema = nonEmptyText.describe("Name of the tag, which no ot
 export const statusSchema = z
   .enum(TASK_STATUSES)
   .describe(
-    "BACKLOG: not to be started yet. NEXT: chosen to be started next (shown as Prioritaire in French). WAITING: cannot go on until something from outside comes, such as a review, an answer or a date. IN_PROGRESS: started. DONE: finished (final status). CANCELED: abandoned (final status).",
+    "BACKLOG: not to be started yet. NEXT: chosen to be started next (shown as Prioritaire in French). WAITING: cannot go on until something from outside comes, such as a review, an answer, a date or the end of another task. IN_PROGRESS: started. DONE: finished (final status). CANCELED: abandoned (final status).",
   );
 export const waitingForSchema = z
-  .strictObject({
-    kind: z.literal("date"),
-    date: z.iso
-      .date()
-      .describe("Day from which the task can go on, formatted as ISO 8601, for example 2026-01-31"),
-  })
-  .describe("What a task in WAITING waits for. Refused for a task in another status");
+  .discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.literal("date"),
+      date: z.iso
+        .date()
+        .describe(
+          "Day from which the task can go on, formatted as ISO 8601, for example 2026-01-31",
+        ),
+    }),
+    z.strictObject({
+      kind: z.literal("tasks"),
+      taskIds: z
+        .array(idSchema)
+        .min(1)
+        .describe(
+          "Ids of all the tasks that must be archived before the task can go on, for example [22, 23]: they replace the ones it waited for",
+        ),
+    }),
+  ])
+  .describe(
+    "What a task in WAITING waits for: a date or other tasks. Refused for a task in another status",
+  );
 export type WaitingFor = z.infer<typeof waitingForSchema>;
 export const taskSortingSchema = z
   .enum(["status", "modificationDate", "creationDate", "archivingDate", "title"])

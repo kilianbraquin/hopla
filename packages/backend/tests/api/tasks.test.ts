@@ -500,6 +500,32 @@ test("PATCH /api/tasks/:id answers 409 for a date given to a task that does not 
   expect(getTask(database, { taskId: invoiceTaskId }).status).toBe("NEXT");
 });
 
+test("PATCH /api/tasks/:id writes the tasks a task waits for, and answers 409 when it would wait for itself and 404 for an unknown one", async () => {
+  const writing = await patchTask(invoiceTaskId, {
+    status: "WAITING",
+    waitingFor: { kind: "tasks", taskIds: [cleanupTaskId] },
+  });
+  const waitingTask = await (await get(`/api/tasks/${invoiceTaskId}`)).json();
+  const loop = await patchTask(cleanupTaskId, {
+    status: "WAITING",
+    waitingFor: { kind: "tasks", taskIds: [invoiceTaskId] },
+  });
+  const unknownTask = await patchTask(invoiceTaskId, {
+    waitingFor: { kind: "tasks", taskIds: [999] },
+  });
+  const noTask = await patchTask(invoiceTaskId, { waitingFor: { kind: "tasks", taskIds: [] } });
+
+  expect(writing.status).toBe(204);
+  expect(waitingTask.waitingFor).toMatchObject({
+    kind: "tasks",
+    tasks: [{ id: cleanupTaskId, status: "DONE" }],
+    isFulfilled: true,
+  });
+  expect(loop.status).toBe(409);
+  expect(unknownTask.status).toBe(404);
+  expect(noTask.status).toBe(400);
+});
+
 test("PATCH /api/tasks/:id records nothing when the status does not change", async () => {
   const response = await patchTask(invoiceTaskId, { status: "NEXT" });
 
