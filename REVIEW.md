@@ -21,7 +21,7 @@ What no check of the repository tells:
 - A file that the archive of a release does not hold and that the backend reads after it started, which `mise run archive-check` does not tell.
 - A new word for a concept that the Vocabulary of `CLAUDE.md` or the code already names.
 - A task feature that fails or shows less with every integration disabled.
-- Code that shows or serves what an integration reads without checking that it is enabled (`useIsIntegrationEnabled`, `useEnabledSynchronizedIntegrationIds`, `useReadLinksOfEnabledIntegrations`, `requireEnabledIntegration`).
+- Code that shows or serves what an integration reads without checking that it is enabled (`useIsIntegrationEnabled`, `useEnabledSynchronizedIntegrationIds`, `useLinksOfEnabledIntegrations`, `requireEnabledIntegration`).
 - An integration that imports from another one.
 - Shared code that branches on Jira or GitHub by its name where a registry could hold what differs.
 

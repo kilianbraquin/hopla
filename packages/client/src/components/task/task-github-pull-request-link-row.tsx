@@ -1,7 +1,7 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
-import { ReadLinkRow } from "@/components/task/task-read-link-row";
+import { IntegrationLinkRow } from "@/components/task/task-integration-link-row";
 import {
   type ExistingChecksState,
   GITHUB_CHECKS_CLASS_NAMES,
@@ -40,7 +40,7 @@ export function GithubPullRequestLinkRow({
       : `${repositoryAndNumber} · ${GITHUB_PULL_REQUEST_PART_LABELS[part]}`;
   const checksState = pullRequest?.checksState ?? "none";
   return (
-    <ReadLinkRow
+    <IntegrationLinkRow
       {...props}
       service="github"
       reference={repositoryNumberAndPart}
@@ -59,6 +59,6 @@ export function GithubPullRequestLinkRow({
       }
     >
       {checksState !== "none" && <ChecksLine state={checksState} />}
-    </ReadLinkRow>
+    </IntegrationLinkRow>
   );
 }

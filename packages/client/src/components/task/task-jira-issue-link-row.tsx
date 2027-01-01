@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { ReadLinkRow } from "@/components/task/task-read-link-row";
+import { IntegrationLinkRow } from "@/components/task/task-integration-link-row";
 import { JIRA_STATUS_CATEGORY_CLASS_NAMES, useJiraIssue } from "@/lib/jira-issues";
 
 export function JiraIssueLinkRow({
@@ -8,7 +8,7 @@ export function JiraIssueLinkRow({
 }: { url: string; issueKey: string } & ComponentProps<"a">) {
   const { data: issue, isFetched } = useJiraIssue(new URL(props.url).hostname, issueKey);
   return (
-    <ReadLinkRow
+    <IntegrationLinkRow
       {...props}
       service="jira"
       reference={issueKey}

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
-import { useReadLinksOfEnabledIntegrations } from "@/components/read-links";
+import { useLinksOfEnabledIntegrations } from "@/components/integration-links";
 import { LinkUrlField } from "@/components/task/task-link-url-field";
 import { OtherLinkRow } from "@/components/task/task-other-link-row";
 import { TaskSectionAddButton } from "@/components/task/task-section-add-button";
@@ -146,7 +146,7 @@ export function TaskLinks({
   const listedLinks =
     isEditedLinkMissing && !isEditedLinkSaving ? [...task.links, editedUrl] : task.links;
   const sortedLinks = sortLinks(listedLinks);
-  const readLinks = useReadLinksOfEnabledIntegrations(sortedLinks);
+  const integrationLinks = useLinksOfEnabledIntegrations(sortedLinks);
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
@@ -175,7 +175,7 @@ export function TaskLinks({
     );
   }
 
-  const otherUrls = sortedLinks.filter((url) => !readLinks.some((link) => link.url === url));
+  const otherUrls = sortedLinks.filter((url) => !integrationLinks.some((link) => link.url === url));
 
   if (sortedLinks.length === 0 && !isAdding) {
     return null;
@@ -199,7 +199,7 @@ export function TaskLinks({
             <NewLink taskId={task.id} onStopAdding={onStopAdding} />
           </li>
         )}
-        {readLinks.map(({ url, renderRow }) => renderLinkFieldOrItem(url, renderRow()))}
+        {integrationLinks.map(({ url, renderRow }) => renderLinkFieldOrItem(url, renderRow()))}
         {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
       </ul>
     </section>

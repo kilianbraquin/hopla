@@ -13,7 +13,7 @@ type LinkStatusDescription = {
   IconReplacingLogo?: SvgIcon;
 };
 
-function ReadLinkIcon({
+function IntegrationLinkIcon({
   service,
   status,
 }: {
@@ -33,12 +33,12 @@ function LinkStatusLabel({ status: { label, className } }: { status: LinkStatusD
   );
 }
 
-type ReadLinkPage = {
+type IntegrationLinkPage = {
   title: string;
   status: LinkStatusDescription;
 };
 
-export function ReadLinkRow({
+export function IntegrationLinkRow({
   service,
   reference,
   isPending,
@@ -52,7 +52,7 @@ export function ReadLinkRow({
   // Until a first read answers or fails. The isPending of a query is true again at each read that
   // follows a failed one, and the skeleton would take the place of the failure.
   isPending: boolean;
-  page: ReadLinkPage | null;
+  page: IntegrationLinkPage | null;
 } & ComponentProps<"a">) {
   const status = page?.status;
   const isUnavailable = !isPending && page === null;
@@ -60,7 +60,7 @@ export function ReadLinkRow({
   return (
     <LinkRow
       {...rowProps}
-      icon={<ReadLinkIcon service={service} status={status} />}
+      icon={<IntegrationLinkIcon service={service} status={status} />}
       aria-busy={isPending}
     >
       <span className="wrap-break-word">
