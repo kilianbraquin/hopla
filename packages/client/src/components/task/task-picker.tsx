@@ -155,7 +155,6 @@ export function TaskPicker({
         start={<TaskReferencePill task={candidate} />}
         title={candidate.title}
         titleClassName={getTaskTitleClassName(candidate.status)}
-        isTitleWrapped={isChecked !== undefined}
         disabledReason={getDisabledReason?.(candidate.id)}
         isChecked={isChecked?.(candidate.id)}
         end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress ?? null} />}

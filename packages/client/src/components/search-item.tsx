@@ -9,7 +9,6 @@ export function SearchItem({
   start,
   title,
   titleClassName,
-  isTitleWrapped = false,
   disabledReason,
   end,
   isChecked,
@@ -19,7 +18,6 @@ export function SearchItem({
   start: ReactNode;
   title: string;
   titleClassName?: string;
-  isTitleWrapped?: boolean;
   disabledReason?: string;
   end?: ReactNode;
   isChecked?: boolean;
@@ -31,18 +29,11 @@ export function SearchItem({
       onSelect={onSelect}
       disabled={disabledReason !== undefined}
       data-checked={isChecked}
-      className={cn(
-        isTitleWrapped && "items-start [&>svg:last-child]:mt-0.5",
-        isChecked === undefined && WITHOUT_OPTION_CHECK_MARK,
-      )}
+      className={cn(isChecked === undefined && WITHOUT_OPTION_CHECK_MARK)}
     >
       {start}
       <span className="min-w-0 flex-1">
-        <span
-          className={cn("block", isTitleWrapped ? "wrap-break-word" : "truncate", titleClassName)}
-        >
-          {title}
-        </span>
+        <span className={cn("block truncate", titleClassName)}>{title}</span>
         {disabledReason !== undefined && <span className="block text-xs">{disabledReason}</span>}
       </span>
       {end}
