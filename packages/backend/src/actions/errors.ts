@@ -25,12 +25,12 @@ export class TaskNotWaitingError extends ActionError {
   }
 }
 
-export class TaskWaitsForItselfError extends ActionError {
+export class WaitingCycleError extends ActionError {
   constructor(taskId: number, awaitedTaskId: number) {
     super(
       `Task ${taskId} cannot wait for task ${awaitedTaskId}: it would wait for itself, directly or through other tasks`,
     );
-    this.name = "TaskWaitsForItselfError";
+    this.name = "WaitingCycleError";
   }
 }
 

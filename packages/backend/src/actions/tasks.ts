@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { isFinalStatus, tasks, type TaskStatus } from "../database/schema.ts";
-import { TaskNotWaitingError, TaskWaitsForItselfError } from "./errors.ts";
+import { TaskNotWaitingError, WaitingCycleError } from "./errors.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { attachParentTask } from "./parent-tasks.ts";
@@ -68,7 +68,7 @@ function refuseWaitingCycle(
   }
   for (const awaitedTaskId of waitingFor.taskIds) {
     if (collectTaskIdsOfWaitingChain(transaction, awaitedTaskId).has(taskId)) {
-      throw new TaskWaitsForItselfError(taskId, awaitedTaskId);
+      throw new WaitingCycleError(taskId, awaitedTaskId);
     }
   }
 }

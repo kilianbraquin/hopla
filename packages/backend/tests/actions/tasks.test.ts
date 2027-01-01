@@ -5,7 +5,7 @@ import {
   ProjectNotFoundError,
   TaskNotFoundError,
   TaskNotWaitingError,
-  TaskWaitsForItselfError,
+  WaitingCycleError,
 } from "../../src/actions/errors.ts";
 import { createProject, listProjects } from "../../src/actions/projects.ts";
 import { assignTag, createTag, listTags } from "../../src/actions/tags.ts";
@@ -325,7 +325,7 @@ test("a task cannot wait for itself, directly or through other tasks", () => {
         status: "WAITING",
         waitingFor: { kind: "tasks", taskIds: [awaitedTaskId] },
       }),
-    ).toThrow(TaskWaitsForItselfError);
+    ).toThrow(WaitingCycleError);
   }
   expect(getTask(database, { taskId })).toMatchObject({ status: "BACKLOG", waitingFor: null });
 });
