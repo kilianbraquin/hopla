@@ -15,4 +15,3 @@ paths:
 - Load a favicon from the site itself (`LinkFavicon`): the backend returns its address without fetching it.
 - Show no tooltip of a link while a field of the links is open: it would open over the field.
 - Give a status the colour its service gives it in the dialog of a task, and take the colour of a status of Jira from its category (`JIRA_STATUS_CATEGORY_CLASS_NAMES`), as each project of Jira names its own statuses.
-- Show the checks of a merged or a closed pull request too: they are a state of the pull request.

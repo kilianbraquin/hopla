@@ -43,7 +43,6 @@ export function IntegrationLinkRow({
   reference,
   isPending,
   page,
-  children,
   ...rowProps
 }: {
   url: string;
@@ -81,7 +80,6 @@ export function IntegrationLinkRow({
           </span>
         )}
       </span>
-      {children}
     </LinkRow>
   );
 }

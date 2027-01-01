@@ -1,11 +1,8 @@
 import {
-  IconCheck,
   IconGitMerge,
   IconGitPullRequest,
   IconGitPullRequestClosed,
   IconGitPullRequestDraft,
-  IconProgress,
-  IconX,
   type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -41,26 +38,6 @@ export const GITHUB_PULL_REQUEST_STATUS_ICONS: Record<GithubPullRequest["status"
   approved: IconGitPullRequest,
   merged: IconGitMerge,
   closed: IconGitPullRequestClosed,
-};
-
-export type ExistingChecksState = Exclude<GithubPullRequest["checksState"], "none">;
-
-export const GITHUB_CHECKS_CLASS_NAMES: Record<ExistingChecksState, string> = {
-  passing: "text-status-done",
-  failing: "text-destructive",
-  running: "text-muted-foreground",
-};
-
-export const GITHUB_CHECKS_ICONS: Record<ExistingChecksState, TablerIcon> = {
-  passing: IconCheck,
-  failing: IconX,
-  running: IconProgress,
-};
-
-export const GITHUB_CHECKS_LABELS: Record<ExistingChecksState, string> = {
-  passing: m.github_checks_passing(),
-  failing: m.github_checks_failing(),
-  running: m.github_checks_running(),
 };
 
 export const GITHUB_PULL_REQUEST_PART_LABELS: Record<GithubPullRequestPart, string> = {

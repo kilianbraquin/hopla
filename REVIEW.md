@@ -30,4 +30,4 @@ What no check of the repository tells:
 - What the CI checks: a failing test, lint, formatting, types, and the files, exports and dependencies that nothing uses.
 - The files a tool writes: `CHANGELOG.md`, `.release-please-manifest.json`, `.github/workflows/actions.lock` and `pnpm-lock.yaml`.
 - A missing test in the client, which has none.
-- Code outside `packages/backend/src/integrations/<id>` that names a tool: a registry, the files of one integration, the address of a link, and what only one tool has (the sessions of Claude Code, the checks and the number of a pull request).
+- Code outside `packages/backend/src/integrations/<id>` that names a tool: a registry, the files of one integration, the address of a link, and what only one tool has (the sessions of Claude Code, the number of a pull request).
