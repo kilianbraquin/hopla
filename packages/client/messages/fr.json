@@ -41,6 +41,7 @@
   "waiting_for_edit_failed": "Impossible de modifier l'attente",
   "waiting_for_nothing_set": "Non définie",
   "waiting_for_kind_date": "Jusqu'à une date",
+  "waiting_for_kind_tasks": "Tâches attendues",
   "waiting_for_until_day": "Jusqu'au {day}",
   "waiting_for_task_count": [
     {
@@ -53,6 +54,9 @@
     }
   ],
   "awaited_tasks": "Tâches attendues",
+  "awaited_tasks_cleared": "Les tâches ne sont plus attendues",
+  "waiting_cycle_direct": "Attend déjà cette tâche",
+  "waiting_cycle_through_task": "Attend #{taskId}, qui attend cette tâche",
   "no_awaited_task_left": "plus aucune tâche attendue",
   "ready_to_resume": "Prête à reprendre",
   "since_day": "depuis le {day}",
