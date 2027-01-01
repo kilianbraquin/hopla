@@ -47,7 +47,7 @@ function createSubtask(title: string, status: TaskStatus): number {
 function taskIdsListedWithBacklogHidden(): number[] {
   return ids(
     listTasks(database, {
-      anyOfStatuses: ["NEXT", "IN_PROGRESS"],
+      anyOfStatuses: ACTIVE_TASK_STATUSES.filter((status) => status !== "BACKLOG"),
       sorting: "status",
       groupedByParentTask: true,
     }),
@@ -159,7 +159,7 @@ test("a limit keeps the most recently modified tasks", () => {
   expect(() => listTasks(database, { limit: 0 })).toThrow(ZodError);
 });
 
-test("a sorting by status lists the tasks in progress, next, of the backlog, done, then canceled", () => {
+test("a sorting by status lists the tasks in progress, waiting, next, of the backlog, done, then canceled", () => {
   const backlogTaskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Translate the invoices",
@@ -170,10 +170,16 @@ test("a sorting by status lists the tasks in progress, next, of the backlog, don
     title: "Migrate the archive",
     status: "CANCELED",
   });
+  const waitingTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Renew the contract",
+    status: "WAITING",
+  });
   updateTask(database, { actorId: "agent-00000001", taskId: reportTaskId, status: "IN_PROGRESS" });
 
   expect(ids(listTasks(database, { sorting: "status" }))).toEqual([
     reportTaskId,
+    waitingTaskId,
     invoiceTaskId,
     backlogTaskId,
     cleanupTaskId,
@@ -721,6 +727,7 @@ test("a subtask is listed on its own unless the tasks are grouped by parent task
 
 test.each<{ parentStatus: TaskStatus; listedStatuses: TaskStatus[] }>([
   { parentStatus: "IN_PROGRESS", listedStatuses: [...ACTIVE_TASK_STATUSES] },
+  { parentStatus: "WAITING", listedStatuses: [...ACTIVE_TASK_STATUSES] },
   { parentStatus: "NEXT", listedStatuses: [...ACTIVE_TASK_STATUSES] },
   { parentStatus: "BACKLOG", listedStatuses: [...ACTIVE_TASK_STATUSES] },
   { parentStatus: "DONE", listedStatuses: [...TASK_STATUSES] },
@@ -757,7 +764,7 @@ test("grouped by parent task, the active subtasks come right after their parent 
   ).toEqual([invoiceTaskId, nextSubtaskId, startedSubtaskId, backlogSubtaskId, reportTaskId]);
 });
 
-test("grouped by parent task, a parent task of the backlog is listed without the backlog only with a subtask in progress or next", () => {
+test("grouped by parent task, a parent task of the backlog is listed without the backlog only with a subtask outside of it", () => {
   const subtaskId = createSubtask("Test the export", "NEXT");
   updateTask(database, { actorId: "agent-00000001", taskId: invoiceTaskId, status: "BACKLOG" });
 
@@ -771,7 +778,7 @@ test("grouped by parent task, a parent task of the backlog is listed without the
 test.each<{ listedSubtaskStatuses: Settings["listedSubtaskStatuses"] }>([
   { listedSubtaskStatuses: [] },
   { listedSubtaskStatuses: ["IN_PROGRESS"] },
-  { listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"] },
+  { listedSubtaskStatuses: [...ACTIVE_TASK_STATUSES] },
 ])(
   "grouped by parent task, the subtasks are listed in the statuses of the setting: $listedSubtaskStatuses",
   ({ listedSubtaskStatuses }) => {
@@ -783,7 +790,7 @@ test.each<{ listedSubtaskStatuses: Settings["listedSubtaskStatuses"] }>([
 );
 
 test("grouped by parent task, the subtasks of the backlog are left out with the backlog, whatever the setting", () => {
-  updateSettings(database, { listedSubtaskStatuses: ["BACKLOG", "NEXT", "IN_PROGRESS"] });
+  updateSettings(database, { listedSubtaskStatuses: [...ACTIVE_TASK_STATUSES] });
   createSubtask("Translate the export", "BACKLOG");
 
   expect(taskIdsListedWithBacklogHidden()).toEqual([invoiceTaskId, reportTaskId]);

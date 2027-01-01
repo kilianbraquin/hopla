@@ -219,7 +219,7 @@ export const storefront: SeedProject = {
       tags: ["bug", "payments"],
       parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1481",
-      status: "IN_PROGRESS",
+      status: "WAITING",
       links: [`${PULL_REQUESTS}/2197`],
       createdDaysAgo: 4,
       updatedDaysAgo: 1,

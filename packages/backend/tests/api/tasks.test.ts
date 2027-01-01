@@ -471,7 +471,7 @@ test("PATCH /api/tasks/:id answers 404 for a task that does not exist and 400 fo
   const unknown = await patchTask(9999, { status: "IN_PROGRESS" });
   const otherField = await patchTask(invoiceTaskId, { projectId: billingProjectId });
   const emptyTitle = await patchTask(invoiceTaskId, { title: "" });
-  const unknownStatus = await patchTask(invoiceTaskId, { status: "WAITING" });
+  const unknownStatus = await patchTask(invoiceTaskId, { status: "PAUSED" });
 
   expect(unknown.status).toBe(404);
   expect(otherField.status).toBe(400);

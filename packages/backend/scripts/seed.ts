@@ -102,12 +102,12 @@ function seedTask(
   }
 
   const followUps: (() => void)[] = [];
-  if (task.status === "IN_PROGRESS" || task.status === "DONE") {
+  if (task.status === "IN_PROGRESS" || task.status === "WAITING" || task.status === "DONE") {
     followUps.push(() =>
       updateTask(database, { actorId: creatorId, taskId, status: "IN_PROGRESS" }),
     );
   }
-  if (task.status === "DONE" || task.status === "CANCELED") {
+  if (task.status === "WAITING" || task.status === "DONE" || task.status === "CANCELED") {
     followUps.push(() =>
       updateTask(database, { actorId: followerId, taskId, status: task.status }),
     );

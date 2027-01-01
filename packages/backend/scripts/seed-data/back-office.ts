@@ -103,7 +103,7 @@ export const backOffice: SeedProject = {
     {
       title: "Move the calls to the label printer from the renderer to the main process",
       jiraKey: "BO-227",
-      status: "IN_PROGRESS",
+      status: "WAITING",
       links: [`${PULL_REQUESTS}/315`],
       createdDaysAgo: 8,
       updatedDaysAgo: 2,

@@ -48,6 +48,15 @@ const DELETED_TASK = `
   insert into tasks (id, title, status, created_at, updated_at) values (3, 'Rename the export', 'TODO', 5, 5);
   delete from tasks where id = 3;
 `;
+const PARENT_TASK = `
+  insert into tasks (id, title, status, created_at, updated_at) values (3, 'Ship the export', 'NEXT', 5, 6);
+  update tasks set parent_task_id = 3 where id = 1;
+`;
+const LINK_OBSERVATION = `
+  insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
+`;
+
+const WAITING_STATUS_MIGRATION_NAME = "20270101191413_add_waiting_status";
 
 let database: DatabaseSync;
 
@@ -79,17 +88,20 @@ function insertTaskWithLinkTagAndActor(status: string) {
     insert into projects (id, name, color, position) values (1, 'billing', 'teal', 0);
     insert into tasks (id, title, description, status, project_id, created_at, updated_at) values (1, 'Review the invoice export', 'Cover the third quarter.', '${status}', 1, 1, 2);
     insert into links (id, task_id, url) values (1, 1, 'https://github.com/acme/shop/pull/12');
-    insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
     insert into tags (id, name, position) values (1, 'urgent', 0);
     insert into task_tags (task_id, tag_id) values (1, 1);
     insert into task_actors (task_id, actor_id, has_changed_task, last_activity_at) values (1, '${CLIENT_ACTOR_ID}', 1, 1);
   `);
 }
 
-function readRowsThatCascadeFromTasks() {
-  return ["links", "link_observations", "task_tags", "task_actors"].map((table) => ({
+function insertSetting(key: string, value: string) {
+  database.prepare("insert into settings (key, value) values (?, ?)").run(key, value);
+}
+
+function readTables(tables: string[]) {
+  return tables.map((table) => ({
     table,
-    rows: database.prepare(`select * from ${table}`).all(),
+    rows: database.prepare(`select * from ${table} order by 1`).all(),
   }));
 }
 
@@ -130,13 +142,15 @@ test.each(STATUS_REPLACEMENTS)(
 test.each(STATUS_REPLACEMENTS)(
   "replacing the status $replacedStatus keeps the link, the tag and the actor of a task",
   ({ migrationName, replacedStatus }) => {
+    const tables = ["links", "link_observations", "task_tags", "task_actors"];
     applyMigrationsBefore(migrationName);
     insertTaskWithLinkTagAndActor(replacedStatus);
-    const rowsBeforeMigration = readRowsThatCascadeFromTasks();
+    database.exec(LINK_OBSERVATION);
+    const rowsBeforeMigration = readTables(tables);
 
     applyMigration(migrationName);
 
-    expect(readRowsThatCascadeFromTasks()).toEqual(rowsBeforeMigration);
+    expect(readTables(tables)).toEqual(rowsBeforeMigration);
   },
 );
 
@@ -175,13 +189,46 @@ test.each(STATUS_REPLACEMENTS)(
   },
 );
 
+test("adding the status WAITING keeps the tasks, with their parent task, their links, their tags and their actors", () => {
+  const tables = ["tasks", "links", "task_tags", "task_actors"];
+  applyMigrationsBefore(WAITING_STATUS_MIGRATION_NAME);
+  insertTaskWithLinkTagAndActor("IN_PROGRESS");
+  database.exec(`${ARCHIVED_TASK}${PARENT_TASK}`);
+  const rowsBeforeMigration = readTables(tables);
+
+  applyMigration(WAITING_STATUS_MIGRATION_NAME);
+
+  expect(readTables(tables)).toEqual(rowsBeforeMigration);
+});
+
+test.each([
+  {
+    storedValue: '["BACKLOG","NEXT","IN_PROGRESS"]',
+    newValue: '["BACKLOG","NEXT","IN_PROGRESS","WAITING"]',
+  },
+  { storedValue: '["BACKLOG","NEXT"]', newValue: '["BACKLOG","NEXT"]' },
+])(
+  "adding the status WAITING lists the subtasks that wait only where the ones in progress are listed: $storedValue",
+  ({ storedValue, newValue }) => {
+    applyMigrationsBefore(WAITING_STATUS_MIGRATION_NAME);
+    insertSetting("listedSubtaskStatuses", storedValue);
+    insertSetting("newSessionPrompt", '"IN_PROGRESS"');
+
+    applyMigration(WAITING_STATUS_MIGRATION_NAME);
+
+    expect(database.prepare("select key, value from settings order by key").all()).toEqual([
+      { key: "listedSubtaskStatuses", value: newValue },
+      { key: "newSessionPrompt", value: '"IN_PROGRESS"' },
+    ]);
+  },
+);
+
 test.each(SETTING_REMOVALS)(
   "removing the setting $removedKey deletes its stored value and no other setting",
   ({ migrationName, removedKey, storedValue }) => {
     applyMigrationsBefore(migrationName);
-    const insertSetting = database.prepare("insert into settings (key, value) values (?, ?)");
-    insertSetting.run(removedKey, storedValue);
-    insertSetting.run("newSessionPrompt", '"Resume {task}"');
+    insertSetting(removedKey, storedValue);
+    insertSetting("newSessionPrompt", '"Resume {task}"');
 
     applyMigration(migrationName);
 

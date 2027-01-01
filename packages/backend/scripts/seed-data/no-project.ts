@@ -10,7 +10,7 @@ export const tasksWithoutProject: SeedTask[] = [
   },
   {
     title: "Request a test account for each membership plan",
-    status: "IN_PROGRESS",
+    status: "WAITING",
     createdDaysAgo: 4,
     updatedDaysAgo: 1,
   },
