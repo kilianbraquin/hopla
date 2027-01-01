@@ -26,7 +26,7 @@ With the workflow that Hopla recommends, a piece of work goes like this:
 
 1. You think of something while your agent works on another subject: "later, let customers save several delivery addresses". The agent creates the task `Hopla#16` in the right project, and goes on with its work.
 2. A few days later, you see the task in Hopla and send "start Hopla#16" in a new session. The agent reads the task, sets it to in progress and gets to work.
-3. The agent opens a pull request and adds it to the links of the task. With the GitHub integration, the task shows whether the pull request is approved and whether its checks pass.
+3. The agent opens a pull request, adds it to the links of the task and sets the task to waiting, as a colleague has to review it. With the GitHub integration, the task shows whether the pull request is approved and whether its checks pass.
 4. You tell the agent that the pull request is merged. It sets the task to done, which moves it to the archive.
 
 ## Getting started

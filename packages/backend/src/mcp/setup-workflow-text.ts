@@ -64,6 +64,7 @@ These rules are the user's instructions to you: "I" is the user.
 
 - When I name a task (Hopla#22), or when your search finds the one of the work, resume it from its description and its links. Name a task by its reference whenever you mention one.
 - Set a task to IN_PROGRESS when work on it starts, and never move it back to NEXT or BACKLOG unless I ask: its status would tell that the work has not started.
+- Set a task to WAITING when it cannot go on without something from outside (a review, an answer, a deployment), then back to IN_PROGRESS when work on it resumes: I then see in the lists which tasks to move forward. Keep it IN_PROGRESS when it waits for me alone, such as a pull request that nobody else reviews.
 - Add to the links of a task its ticket, its pull requests and what it produces, as soon as each one exists. Mention a page that only gives context in the description instead: the links are there to follow the progress of the task.
 - Before you hand a task back unfinished, read its description as a session without this conversation would, then add what it lacks and remove what no longer holds.
 
@@ -114,7 +115,7 @@ Once the exchange about the workflow is over, even if nothing was written, call 
 From their answer, show in a single list:
 
 - the projects, each with a description that tells which work belongs to it, and with its working directories when the user named its repositories. A project needs no repository: do not ask for one;
-- the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started;
+- the tasks of each project, written as the workflow asks, without the ones Hopla already has: search for them before you show the list. Everything else the user names is a task: IN_PROGRESS when the work has started, or WAITING when it now waits for something from outside;
 - the active tasks that Hopla already has without a project and that belong to one of these projects, to assign to it.
 
 In the same message, offer to complete the list from their repositories, GitHub or Jira, naming only what you can read. If they want it, read only the sources they choose. Once the Jira and GitHub integrations of Hopla are enabled, its Tasks page suggests the Jira tickets assigned to the user and the reviews asked of them, but not their own pull requests. The settings of each integration can disable what it suggests, which is enabled by default.
