@@ -184,7 +184,7 @@ export function TaskPicker({
     <Command
       shouldFilter={false}
       defaultValue={isChecked === undefined ? undefined : NOTHING_HIGHLIGHTED_VALUE}
-      style={taskReferencePillWidthStyle(activeTasks ?? [])}
+      style={taskReferencePillWidthStyle([...tasksToPutFirst, ...(activeTasks ?? [])])}
       onKeyDown={(event) => {
         // The query is empty once a task is picked or created: Enter pressed twice or held down
         // would pick a task that the list then shows.
