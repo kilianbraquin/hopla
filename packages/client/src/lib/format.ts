@@ -1,3 +1,4 @@
+import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -8,22 +9,21 @@ const dayWithYearFormat = new Intl.DateTimeFormat(getLocale(), {
   year: "numeric",
 });
 
+function isInCurrentYear(date: Date): boolean {
+  return date.getFullYear() === new Date().getFullYear();
+}
+
 export function formatDay(isoDateTime: string): string {
   const date = new Date(isoDateTime);
-  const isThisYear = date.getFullYear() === new Date().getFullYear();
-  return (isThisYear ? dayFormat : dayWithYearFormat).format(date);
+  return (isInCurrentYear(date) ? dayFormat : dayWithYearFormat).format(date);
 }
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto" });
 const timeFormat = new Intl.DateTimeFormat(getLocale(), { hour: "numeric", minute: "2-digit" });
 
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 export function formatDayAndTime(isoDateTime: string): string {
   const date = new Date(isoDateTime);
-  const isToday = startOfDay(date).getTime() === startOfDay(new Date()).getTime();
+  const isToday = toLocalIsoDay(date) === toLocalIsoDay(new Date());
   const day = isToday ? relativeTimeFormat.format(0, "day") : formatDay(isoDateTime);
   return m.day_and_time({ day, time: timeFormat.format(date) });
 }

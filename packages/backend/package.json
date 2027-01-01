@@ -13,7 +13,8 @@
   "exports": {
     "./api": "./src/api/routes.ts",
     "./coding-agent-setup": "./src/coding-agent-setup.ts",
-    "./link-addresses": "./src/links/addresses.ts"
+    "./link-addresses": "./src/links/addresses.ts",
+    "./local-iso-day": "./src/local-iso-day.ts"
   },
   "scripts": {
     "dev": "node --watch src/index.ts",
