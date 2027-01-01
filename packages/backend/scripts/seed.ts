@@ -12,6 +12,7 @@ import { registerTaskActor } from "../src/actions/task-actors.ts";
 import { replaceTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import { openDatabase, type Database } from "../src/database/client.ts";
+import { toLocalIsoDay } from "../src/local-iso-day.ts";
 import { backOffice } from "./seed-data/back-office.ts";
 import { assignedIssues, reviewRequestedPullRequests } from "./seed-data/inbox.ts";
 import { marketingSite } from "./seed-data/marketing-site.ts";
@@ -67,6 +68,12 @@ function resolveTaskReferences(description: string): string {
   });
 }
 
+function toWaitingFor(daysFromSeed: number) {
+  const date = new Date(seedTime);
+  date.setDate(date.getDate() + daysFromSeed);
+  return { kind: "date", date: toLocalIsoDay(date) } as const;
+}
+
 function seedTask(
   database: Database,
   projectId: number | undefined,
@@ -109,7 +116,15 @@ function seedTask(
   }
   if (task.status === "WAITING" || task.status === "DONE" || task.status === "CANCELED") {
     followUps.push(() =>
-      updateTask(database, { actorId: followerId, taskId, status: task.status }),
+      updateTask(database, {
+        actorId: followerId,
+        taskId,
+        status: task.status,
+        waitingFor:
+          task.waitingForDateInDays === undefined
+            ? undefined
+            : toWaitingFor(task.waitingForDateInDays),
+      }),
     );
   }
 
