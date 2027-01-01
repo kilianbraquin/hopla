@@ -18,7 +18,7 @@ function jiraAddressOf({ site, cloudId }: JiraConnection): string {
 
 type JiraRequest = ServiceRequest & { path: string };
 
-export type JiraReading<Answer> =
+type JiraReading<Answer> =
   | { status: "found"; answer: Answer }
   | { status: "refused" | "unreachable" };
 

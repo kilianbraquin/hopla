@@ -4,7 +4,7 @@ import { isRefusal, type JiraCredentials, requestJira, sendToJira } from "./requ
 const NOT_FOUND = 404;
 const ISSUE_FIELDS = ["summary", "status", "priority"];
 
-export const statusAnswerSchema = z.object({
+const statusAnswerSchema = z.object({
   name: z.string(),
   statusCategory: z.object({ key: z.enum(["new", "indeterminate", "done", "undefined"]) }),
 });
@@ -19,7 +19,7 @@ const issueAnswerSchema = z.object({
 });
 
 type IssueStatusCategory = z.infer<typeof statusAnswerSchema>["statusCategory"]["key"];
-export type IssueStatus = { name: string; category: IssueStatusCategory };
+type IssueStatus = { name: string; category: IssueStatusCategory };
 
 /** @internal */
 export type JiraIssue = {
@@ -72,8 +72,8 @@ export async function readIssue(
   };
 }
 
-// Jira returns no more issues than this to a request that asks for several of them.
-export const ISSUE_COUNT_PER_REQUEST = 100;
+// Jira returns no more issues than this to one page of a search.
+const ISSUE_COUNT_PER_PAGE = 100;
 
 const ASSIGNED_ISSUES_QUERY =
   "assignee = currentUser() AND statusCategory != Done ORDER BY created ASC";
@@ -98,7 +98,7 @@ export async function readAssignedIssues(
     const search = new URLSearchParams({
       jql: ASSIGNED_ISSUES_QUERY,
       fields: "summary",
-      maxResults: String(ISSUE_COUNT_PER_REQUEST),
+      maxResults: String(ISSUE_COUNT_PER_PAGE),
       ...(pageToken !== undefined && { nextPageToken: pageToken }),
     });
     const pageReading = await requestJira(

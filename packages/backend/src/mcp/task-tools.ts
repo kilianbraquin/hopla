@@ -111,8 +111,6 @@ export const taskTools: ToolRegistration[] = [
       registerTaskActor(database, input);
       const {
         actors: _actors,
-        linkStatuses: _linkStatuses,
-        linkChecks: _linkChecks,
         subtasks,
         description,
         ...taskSummary

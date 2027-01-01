@@ -2,11 +2,6 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
-  listSignaledTasks,
-  updateLinkObservationSeenValues,
-  updateLinkObservationSeenValuesInput,
-} from "../actions/link-observations.ts";
-import {
   ignoreTaskSuggestions,
   ignoreTaskSuggestionsInput,
   listTaskSuggestions,
@@ -27,7 +22,6 @@ export function createInboxRoutes(database: Database, synchronizer: Synchronizer
     .get("/inbox", (context) =>
       context.json(
         {
-          signaledTasks: listSignaledTasks(database),
           taskSuggestions: listTaskSuggestions(database),
           synchronization: synchronizer.getLastSynchronization(),
         },
@@ -38,14 +32,6 @@ export function createInboxRoutes(database: Database, synchronizer: Synchronizer
       await synchronizer.synchronize();
       return context.body(null, 204);
     })
-    .patch(
-      "/inbox/link-observations",
-      zValidator("json", updateLinkObservationSeenValuesInput),
-      (context) => {
-        updateLinkObservationSeenValues(database, context.req.valid("json"));
-        return context.body(null, 204);
-      },
-    )
     .patch("/inbox/task-suggestions", zValidator("json", taskSuggestionsChangeBody), (context) => {
       const change = context.req.valid("json");
       const { urls } = change;

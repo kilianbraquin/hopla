@@ -36,7 +36,6 @@ import {
   matchesEveryWord,
 } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
-import { selectLinkChecks, selectLinkStatuses } from "./link-observations.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
 import { getSettings } from "./settings.ts";
@@ -75,8 +74,6 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
         sorting: "status",
       }),
       actors: actorsOfTask,
-      linkStatuses: selectLinkStatuses(transaction, taskId),
-      linkChecks: selectLinkChecks(transaction, taskId),
     };
   });
 }

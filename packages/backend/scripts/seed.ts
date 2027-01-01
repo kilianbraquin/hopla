@@ -3,7 +3,6 @@ import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { mock } from "node:test";
 import { createActorId } from "../src/actions/actors.ts";
-import { listActiveTaskLinks, recordLinkObservations } from "../src/actions/link-observations.ts";
 import { addLink } from "../src/actions/links.ts";
 import { createProject } from "../src/actions/projects.ts";
 import { findTasks } from "../src/actions/search-queries.ts";
@@ -14,13 +13,7 @@ import { replaceTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask, updateTask } from "../src/actions/tasks.ts";
 import { openDatabase, type Database } from "../src/database/client.ts";
 import { backOffice } from "./seed-data/back-office.ts";
-import {
-  assignedIssues,
-  linkChecksChanges,
-  linkCommentsChanges,
-  linkStatusChanges,
-  reviewRequestedPullRequests,
-} from "./seed-data/inbox.ts";
+import { assignedIssues, reviewRequestedPullRequests } from "./seed-data/inbox.ts";
 import { marketingSite } from "./seed-data/marketing-site.ts";
 import { mobileApp } from "./seed-data/mobile-app.ts";
 import { tasksWithoutProject } from "./seed-data/no-project.ts";
@@ -200,46 +193,9 @@ function seedRecentSession(
   }
 }
 
-// The integrations are disabled in a seeded database: what they would have observed and
-// suggested is listed once they are enabled.
+// The integrations are disabled in a seeded database: what they would have suggested is listed once
+// they are enabled.
 function seedInbox(database: Database) {
-  const activeTaskLinks = listActiveTaskLinks(database);
-  function findSeededLinkId(url: string): number {
-    const link = activeTaskLinks.find((activeTaskLink) => activeTaskLink.url === url);
-    if (link === undefined) {
-      throw new Error(`No seeded active task has the link ${url}`);
-    }
-    return link.id;
-  }
-  function seedTimeBefore(hoursAgo: number): number {
-    return Math.round(seedTime - hoursAgo * HOUR_IN_MILLISECONDS);
-  }
-
-  for (const { url, seenStatus, status, changedHoursAgo } of linkStatusChanges) {
-    const linkId = findSeededLinkId(url);
-    for (const value of [seenStatus, status]) {
-      mock.timers.setTime(seedTimeBefore(changedHoursAgo));
-      recordLinkObservations(database, { observations: [{ linkId, kind: "status", value }] });
-    }
-  }
-  for (const { url, service, seenCommentHoursAgo, commentHoursAgo } of linkCommentsChanges) {
-    const linkId = findSeededLinkId(url);
-    for (const hoursAgo of [seenCommentHoursAgo, commentHoursAgo]) {
-      const latestUnansweredCommentAt =
-        hoursAgo === null ? null : new Date(seedTimeBefore(hoursAgo)).toISOString();
-      mock.timers.setTime(seedTimeBefore(commentHoursAgo));
-      recordLinkObservations(database, {
-        observations: [{ linkId, kind: "comments", value: { service, latestUnansweredCommentAt } }],
-      });
-    }
-  }
-  for (const { url, seenChecks, checks, changedHoursAgo } of linkChecksChanges) {
-    const linkId = findSeededLinkId(url);
-    for (const value of [seenChecks, checks]) {
-      mock.timers.setTime(seedTimeBefore(changedHoursAgo));
-      recordLinkObservations(database, { observations: [{ linkId, kind: "checks", value }] });
-    }
-  }
   replaceTaskSuggestions(database, {
     integrationId: "jira",
     suggestions: assignedIssues.map(({ key, summary }) => ({

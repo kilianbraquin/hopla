@@ -54,13 +54,13 @@ A concept has one word, in the backend and in the client. These are the ones a n
 - Selected: the selected task is the one a page shows in a dialog over it, named by `?task=` in its address, whether its rows list the task or not.
 - View, listed: a view is a page that lists tasks (`tasks`, `project`, `tag` and `archive`), and every view but the Archive page keeps its own sorting. A task is listed when it is among the rows of a view.
 - Parent task, subtask, grouped: a parent task is a task that has subtasks, which are tasks of its project, on a single level. A subtask is grouped while its parent task is active.
-- Observation, signal, seen, task suggestion, ignored, inbox, synchronization: the words of what the integrations tell. Read their definitions in `.claude/rules/inbox-vocabulary.md` before using one or naming something close to them.
+- Task suggestion, ignored, seen, inbox, synchronization: the words of what the integrations tell. Read their definitions in `.claude/rules/inbox-vocabulary.md` before using one or naming something close to them.
 - Working directory: a folder of the machine of the user that a new Claude Code session opens in, named by its path. A project has its working directories, in an order of its own, which the `workingDirectoriesByProjectId` setting keeps, and two projects can have the same one.
 - Filters, view filters: the filters of a task list are what its page asks the backend for (`TaskFilters`: its project or its tag, its archived or its active tasks), which the user does not change. Its view filters are what the user narrows its rows to (`ViewFilters` and the query on the Archive page, `useListedStatuses` elsewhere), which `listTasks` applies (`anyOfStatuses`, `anyOfProjectIds`, `anyOfTagIds` and `query`).
 
 ## Integrations
 
-- Hopla is a to-do application that works with every integration disabled: creating, listing, changing and archiving a task need none, and what an integration adds (a menu item, a signal) is shown only while it is enabled.
+- Hopla is a to-do application that works with every integration disabled: creating, listing, changing and archiving a task need none, and what an integration adds (a menu item, a task suggestion) is shown only while it is enabled.
 - An integration imports nothing from another one: each is enabled, disabled and removed alone.
 - Shared code never branches on Jira or GitHub by its name: it reads what differs from a registry that each integration feeds, so that a new one changes its own files and the registries alone. Only the address of a link is read by its tool (`links/addresses.ts`, `recognizeLink`).
 - What only one tool has (the sessions of Claude Code, the checks of a pull request) needs no registry: with one member, it would guess what a second one needs.
