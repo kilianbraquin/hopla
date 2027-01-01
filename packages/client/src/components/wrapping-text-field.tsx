@@ -17,6 +17,7 @@ export function WrappingTextField({
   onChange: (text: string) => void;
 } & Pick<
   ComponentProps<"textarea">,
+  | "ref"
   | "className"
   | "placeholder"
   | "maxLength"
@@ -36,7 +37,7 @@ export function WrappingTextField({
       enterKeyHint="done"
       aria-label={label}
       className={cn(
-        "block field-sizing-content w-full resize-none overflow-hidden outline-none",
+        "block field-sizing-content w-full resize-none overflow-hidden outline-none placeholder:text-muted-foreground/70",
         className,
       )}
       value={value}

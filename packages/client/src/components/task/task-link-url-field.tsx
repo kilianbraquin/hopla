@@ -59,7 +59,7 @@ export function LinkUrlField({
         autoCapitalize="off"
         spellCheck={false}
         aria-invalid={isInvalid}
-        className="break-all placeholder:text-muted-foreground/70"
+        className="break-all"
         value={draft}
         onChange={(newDraft) => {
           setDraft(newDraft);
