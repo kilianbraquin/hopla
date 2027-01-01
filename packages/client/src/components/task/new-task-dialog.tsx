@@ -143,7 +143,7 @@ function NewTaskForm({
         ref={titleFieldRef}
         label={m.title_field()}
         placeholder={m.title_field()}
-        className="px-5 pt-5 pb-6 text-xl leading-7 font-semibold"
+        className="max-h-[50svh] overflow-y-auto px-5 pt-5 pb-6 text-xl leading-7 font-semibold"
         value={title}
         onChange={setTitle}
       />
