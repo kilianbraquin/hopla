@@ -48,6 +48,9 @@ const DELETED_TASK = `
   insert into tasks (id, title, status, created_at, updated_at) values (3, 'Rename the export', 'TODO', 5, 5);
   delete from tasks where id = 3;
 `;
+const LINK_OBSERVATION = `
+  insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
+`;
 
 let database: DatabaseSync;
 
@@ -79,17 +82,20 @@ function insertTaskWithLinkTagAndActor(status: string) {
     insert into projects (id, name, color, position) values (1, 'billing', 'teal', 0);
     insert into tasks (id, title, description, status, project_id, created_at, updated_at) values (1, 'Review the invoice export', 'Cover the third quarter.', '${status}', 1, 1, 2);
     insert into links (id, task_id, url) values (1, 1, 'https://github.com/acme/shop/pull/12');
-    insert into link_observations (link_id, kind, value, seen_value, changed_at) values (1, 'status', '"approved"', '"open"', 1);
     insert into tags (id, name, position) values (1, 'urgent', 0);
     insert into task_tags (task_id, tag_id) values (1, 1);
     insert into task_actors (task_id, actor_id, has_changed_task, last_activity_at) values (1, '${CLIENT_ACTOR_ID}', 1, 1);
   `);
 }
 
-function readRowsThatCascadeFromTasks() {
-  return ["links", "link_observations", "task_tags", "task_actors"].map((table) => ({
+function insertSetting(key: string, value: string) {
+  database.prepare("insert into settings (key, value) values (?, ?)").run(key, value);
+}
+
+function readTables(tables: string[]) {
+  return tables.map((table) => ({
     table,
-    rows: database.prepare(`select * from ${table}`).all(),
+    rows: database.prepare(`select * from ${table} order by 1`).all(),
   }));
 }
 
@@ -130,13 +136,15 @@ test.each(STATUS_REPLACEMENTS)(
 test.each(STATUS_REPLACEMENTS)(
   "replacing the status $replacedStatus keeps the link, the tag and the actor of a task",
   ({ migrationName, replacedStatus }) => {
+    const tables = ["links", "link_observations", "task_tags", "task_actors"];
     applyMigrationsBefore(migrationName);
     insertTaskWithLinkTagAndActor(replacedStatus);
-    const rowsBeforeMigration = readRowsThatCascadeFromTasks();
+    database.exec(LINK_OBSERVATION);
+    const rowsBeforeMigration = readTables(tables);
 
     applyMigration(migrationName);
 
-    expect(readRowsThatCascadeFromTasks()).toEqual(rowsBeforeMigration);
+    expect(readTables(tables)).toEqual(rowsBeforeMigration);
   },
 );
 
@@ -179,9 +187,8 @@ test.each(SETTING_REMOVALS)(
   "removing the setting $removedKey deletes its stored value and no other setting",
   ({ migrationName, removedKey, storedValue }) => {
     applyMigrationsBefore(migrationName);
-    const insertSetting = database.prepare("insert into settings (key, value) values (?, ?)");
-    insertSetting.run(removedKey, storedValue);
-    insertSetting.run("newSessionPrompt", '"Resume {task}"');
+    insertSetting(removedKey, storedValue);
+    insertSetting("newSessionPrompt", '"Resume {task}"');
 
     applyMigration(migrationName);
 
