@@ -16,7 +16,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import { PopoverContent } from "@/components/ui/popover";
 import { useActiveTasks } from "@/lib/active-tasks";
 import type { TaskStatus, TaskSummary } from "@/lib/api";
 import { useCommandQuery } from "@/lib/command-query";
@@ -196,11 +196,6 @@ export function TaskPicker({
       </CommandList>
     </Command>
   );
-}
-
-export function TaskPickerPopover(props: Omit<ComponentProps<typeof Popover>, "modal">) {
-  // Modal, as the dialog of a task blocks the scroll of what is outside of it, which the popover is.
-  return <Popover {...props} modal />;
 }
 
 export function TaskPickerPopoverContent(

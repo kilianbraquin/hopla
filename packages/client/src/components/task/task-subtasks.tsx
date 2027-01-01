@@ -1,7 +1,8 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
-import { TaskPickerPopover, TaskPickerPopoverContent } from "@/components/task/task-picker";
+import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
+import { TaskPickerPopoverContent } from "@/components/task/task-picker";
 import { taskReferencePillWidthStyle } from "@/components/task/task-pill";
 import { TaskRows } from "@/components/task/task-rows";
 import { TaskSectionAddButton } from "@/components/task/task-section-add-button";
@@ -13,14 +14,14 @@ import { m } from "@/paraglide/messages.js";
 
 function AddSubtaskButton({ task }: { task: TaskDetails }) {
   return (
-    <TaskPickerPopover>
+    <TaskDialogPopover>
       <PopoverTrigger asChild>
         <TaskSectionAddButton label={m.subtask_add()} className="-ml-1" />
       </PopoverTrigger>
       <TaskPickerPopoverContent align="start" aria-label={m.subtask_add()}>
         <TaskSubtaskPicker task={task} />
       </TaskPickerPopoverContent>
-    </TaskPickerPopover>
+    </TaskDialogPopover>
   );
 }
 
