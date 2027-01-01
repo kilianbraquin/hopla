@@ -106,7 +106,7 @@
   "parent_task_choose": "Choisir une tâche parente",
   "parent_task_change": "Changer de tâche parente",
   "parent_task_remove": "Retirer de la tâche parente",
-  "parent_task_search_placeholder": "Rechercher une tâche",
+  "task_search_placeholder": "Rechercher une tâche",
   "parent_task_change_failed": "Impossible de changer la tâche parente",
   "task_delete_title": "Supprimer cette tâche ?",
   "task_delete_description": "« {title} » sera supprimée définitivement, avec ses liens",

@@ -29,7 +29,7 @@ export function TaskSubtaskPicker({ task }: TaskProps) {
       task={task}
       placeholder={m.subtask_search_placeholder()}
       canPick={(otherTask) => otherTask.parentTask === null && canHaveParentTask(otherTask)}
-      onPick={attachSubtask.mutate}
+      onPick={({ id }) => attachSubtask.mutate(id)}
       onCreate={createSubtask.mutate}
     />
   );
