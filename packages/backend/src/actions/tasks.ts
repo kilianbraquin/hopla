@@ -2,8 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { FINAL_TASK_STATUSES, tasks, type TaskStatus } from "../database/schema.ts";
-import { TaskNotWaitingError } from "./errors.ts";
+import { isFinalStatus, tasks, type TaskStatus } from "../database/schema.ts";
+import { TaskNotWaitingError, WaitingCycleError } from "./errors.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { attachParentTask } from "./parent-tasks.ts";
@@ -24,16 +24,52 @@ import { recordTaskChange } from "./task-changes.ts";
 
 const TASK_FIELDS = ["title", "description", "status", "waitingFor"] as const;
 
-function isFinalStatus(status: TaskStatus): boolean {
-  return FINAL_TASK_STATUSES.some((finalStatus) => finalStatus === status);
-}
-
 function refuseWaitingForInOtherStatus(
   status: TaskStatus,
   waitingFor: WaitingFor | null | undefined,
 ): void {
   if (status !== "WAITING" && waitingFor !== undefined && waitingFor !== null) {
     throw new TaskNotWaitingError(status);
+  }
+}
+
+function requireAwaitedTasks(
+  transaction: Transaction,
+  waitingFor: WaitingFor | null | undefined,
+): void {
+  if (waitingFor?.kind === "tasks") {
+    waitingFor.taskIds.forEach((awaitedTaskId) => requireTask(transaction, awaitedTaskId));
+  }
+}
+
+function collectTaskIdsOfWaitingChain(transaction: Transaction, firstTaskId: number): Set<number> {
+  const taskIds = new Set([firstTaskId]);
+  // The iteration of a set goes through the values added to it on the way.
+  for (const id of taskIds) {
+    const task = transaction
+      .select({ waitingFor: tasks.waitingFor })
+      .from(tasks)
+      .where(eq(tasks.id, id))
+      .get();
+    if (task?.waitingFor?.kind === "tasks") {
+      task.waitingFor.taskIds.forEach((awaitedTaskId) => taskIds.add(awaitedTaskId));
+    }
+  }
+  return taskIds;
+}
+
+function refuseWaitingCycle(
+  transaction: Transaction,
+  taskId: number,
+  waitingFor: WaitingFor | null | undefined,
+): void {
+  if (waitingFor?.kind !== "tasks") {
+    return;
+  }
+  for (const awaitedTaskId of waitingFor.taskIds) {
+    if (collectTaskIdsOfWaitingChain(transaction, awaitedTaskId).has(taskId)) {
+      throw new WaitingCycleError(taskId, awaitedTaskId);
+    }
   }
 }
 
@@ -77,6 +113,8 @@ export function createTask(database: Database, input: z.input<typeof createTaskI
     requireActor(transaction, actorId);
     refuseWaitingForInOtherStatus(fields.status, fields.waitingFor);
     const taskId = insertTask(transaction, actorId, fields);
+    requireAwaitedTasks(transaction, fields.waitingFor);
+    refuseWaitingCycle(transaction, taskId, fields.waitingFor);
 
     for (const url of links) {
       insertLink(transaction, actorId, taskId, url);
@@ -116,6 +154,8 @@ export function updateTask(database: Database, input: z.input<typeof updateTaskI
     const task = requireTask(transaction, taskId);
     const newStatus = fields.status ?? task.status;
     refuseWaitingForInOtherStatus(newStatus, fields.waitingFor);
+    requireAwaitedTasks(transaction, fields.waitingFor);
+    refuseWaitingCycle(transaction, taskId, fields.waitingFor);
     const changes = newStatus === "WAITING" ? fields : { ...fields, waitingFor: null };
     const hasChangedField = TASK_FIELDS.some(
       (field) => changes[field] !== undefined && !isDeepStrictEqual(changes[field], task[field]),

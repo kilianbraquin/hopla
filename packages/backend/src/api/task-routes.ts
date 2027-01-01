@@ -10,6 +10,7 @@ import {
   TaskIsItsOwnParentError,
   TaskNotFoundError,
   TaskNotWaitingError,
+  WaitingCycleError,
 } from "../actions/errors.ts";
 import {
   createGettingStartedTasks,
@@ -144,7 +145,7 @@ export function createTaskRoutes(database: Database) {
           if (error instanceof TaskNotFoundError) {
             return context.json({ error: error.message }, 404);
           }
-          if (error instanceof TaskNotWaitingError) {
+          if (error instanceof TaskNotWaitingError || error instanceof WaitingCycleError) {
             return context.json({ error: error.message }, 409);
           }
           throw error;

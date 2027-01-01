@@ -20,9 +20,9 @@ function isTextField(element: EventTarget | null): boolean {
   return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
 }
 
-// The row of a task is the link that selects it.
+// A row also holds a link for each task that its own one waits for.
 function findRowLink(taskId: string): HTMLAnchorElement | undefined {
-  const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[role="listitem"] a');
+  const rowLinks = document.querySelectorAll<HTMLAnchorElement>('[data-slot="task-row-link"]');
   return [...rowLinks].find(
     (rowLink) => findSelectedTaskId(new URL(rowLink.href).searchParams) === taskId,
   );

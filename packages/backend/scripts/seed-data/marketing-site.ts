@@ -216,6 +216,29 @@ export const marketingSite: SeedProject = {
       createdDaysAgo: 7,
     },
     {
+      title: "Publish the Spanish site",
+      parentTaskTitle: "Open the marketing site to Spain",
+      status: "WAITING",
+      waitingForTaskTitles: [
+        "Estimate the orders the shop would get from Spain",
+        "Reserve the domain of the Spanish site",
+        "Translate the marketing pages into Spanish",
+      ],
+      createdDaysAgo: 7,
+      updatedDaysAgo: 6,
+    },
+    {
+      title: "Ask Google to read the regional pages again",
+      tags: ["seo"],
+      status: "WAITING",
+      waitingForTaskTitles: [
+        "Fix the hreflang tags that name the wrong region",
+        "Move the blog to the marketing site",
+      ],
+      createdDaysAgo: 5,
+      updatedDaysAgo: 4,
+    },
+    {
       title: "Add visual regression tests to the pricing page",
       description:
         "A screenshot per layout of the plans and per language, compared on every pull request.",

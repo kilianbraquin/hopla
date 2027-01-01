@@ -21,6 +21,10 @@ export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
 
 export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];
 
+export function isArchivedStatus(status: TaskStatus): boolean {
+  return ARCHIVED_STATUSES.includes(status);
+}
+
 export function getTaskTitleClassName(status: TaskStatus): string | undefined {
   return status === "CANCELED" ? "text-muted-foreground line-through" : undefined;
 }

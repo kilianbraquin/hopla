@@ -2,12 +2,13 @@ import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { type RefObject, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { type DayPickerLocale, formatMonthDropdown } from "react-day-picker";
 import { enUS } from "react-day-picker/locale/en-US";
 import { fr } from "react-day-picker/locale/fr";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
+import { TaskAwaitedTaskPicker } from "@/components/task/task-awaited-task-picker";
 import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
 import {
   PROPERTY_TRIGGER_CLASS_NAME,
@@ -16,99 +17,162 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { type TaskDetails, updateTask, type WaitingFor } from "@/lib/api";
+import { setWaitingFor, type TaskDetails, type WaitingFor } from "@/lib/api";
+import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
-import { formatLongDay, formatReadyToResume, formatSinceDay, parseLocalIsoDay } from "@/lib/format";
+import {
+  formatReasonToResume,
+  formatLongDay,
+  formatReadyToResume,
+  parseLocalIsoDay,
+} from "@/lib/format";
 import { useToday } from "@/lib/today";
+import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
 import { getLocale, type Locale } from "@/paraglide/runtime.js";
 
 const CALENDAR_LOCALES: Record<Locale, DayPickerLocale> = { en: enUS, fr };
 const LISTED_YEAR_COUNT = 5;
 
-function WaitingForDatePicker({
-  waitingFor,
+function WaitingForMenuScreen({
+  label,
+  className,
   onBack,
-  onDateSelect,
+  children,
 }: {
-  waitingFor: WaitingFor | null;
+  label: string;
+  className?: string;
   onBack: () => void;
-  onDateSelect: (isoDay: string) => void;
+  children: ReactNode;
 }) {
-  const today = parseLocalIsoDay(useToday());
-  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-  const waitingForDay =
-    waitingFor === null || waitingFor.isFulfilled ? undefined : parseLocalIsoDay(waitingFor.date);
-
   return (
-    <>
+    <div className={cn("flex flex-col", className)}>
       <button
         type="button"
         onClick={onBack}
         className="flex items-center gap-1 border-b px-2 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         <IconChevronLeft className="size-4" aria-hidden />
-        {m.waiting_for_kind_date()}
+        {label}
       </button>
-      <Calendar
-        mode="single"
-        required
-        autoFocus
-        locale={CALENDAR_LOCALES[getLocale()]}
-        captionLayout="dropdown"
-        formatters={{ formatMonthDropdown }}
-        startMonth={tomorrow}
-        endMonth={new Date(tomorrow.getFullYear() + LISTED_YEAR_COUNT - 1, 11)}
-        defaultMonth={waitingForDay}
-        disabled={{ before: tomorrow }}
-        selected={waitingForDay}
-        onSelect={(day) => onDateSelect(toLocalIsoDay(day))}
-      />
-    </>
+      {children}
+    </div>
+  );
+}
+
+function WaitingForCalendar({
+  waitingFor,
+  onDateSelect,
+}: {
+  waitingFor: WaitingFor | null;
+  onDateSelect: (isoDay: string) => void;
+}) {
+  const today = parseLocalIsoDay(useToday());
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const waitingForDay =
+    waitingFor?.kind === "date" && !waitingFor.isFulfilled
+      ? parseLocalIsoDay(waitingFor.date)
+      : undefined;
+
+  return (
+    <Calendar
+      mode="single"
+      required
+      autoFocus
+      locale={CALENDAR_LOCALES[getLocale()]}
+      captionLayout="dropdown"
+      formatters={{ formatMonthDropdown }}
+      startMonth={tomorrow}
+      endMonth={new Date(tomorrow.getFullYear() + LISTED_YEAR_COUNT - 1, 11)}
+      defaultMonth={waitingForDay}
+      disabled={{ before: tomorrow }}
+      selected={waitingForDay}
+      onSelect={(day) => onDateSelect(toLocalIsoDay(day))}
+    />
   );
 }
 
 function WaitingForMenu({
+  task,
   waitingFor,
   listRef,
-  onDateChange,
+  onWaitingForChange,
+  onClose,
 }: {
+  task: Pick<TaskDetails, "id" | "project">;
   waitingFor: WaitingFor | null;
   listRef: RefObject<HTMLDivElement | null>;
-  onDateChange: (isoDay: string | null) => void;
+  onWaitingForChange: (waitingFor: WaitingFor | null) => void;
+  onClose: () => void;
 }) {
-  const [isChoosingDate, setIsChoosingDate] = useState(false);
+  const [openedKind, setOpenedKind] = useState<WaitingFor["kind"] | null>(null);
 
   function goBackToOptions() {
-    flushSync(() => setIsChoosingDate(false));
+    flushSync(() => setOpenedKind(null));
     listRef.current?.focus();
   }
 
-  if (isChoosingDate) {
+  if (openedKind === "date") {
     return (
-      <WaitingForDatePicker
-        waitingFor={waitingFor}
+      <WaitingForMenuScreen label={m.waiting_for_kind_date()} onBack={goBackToOptions}>
+        <WaitingForCalendar
+          waitingFor={waitingFor}
+          onDateSelect={(date) => {
+            onWaitingForChange({ kind: "date", date, isFulfilled: false });
+            onClose();
+          }}
+        />
+      </WaitingForMenuScreen>
+    );
+  }
+  if (openedKind === "tasks") {
+    return (
+      <WaitingForMenuScreen
+        label={m.waiting_for_kind_tasks()}
+        className="w-96 max-w-[calc(100vw-2rem)]"
         onBack={goBackToOptions}
-        onDateSelect={onDateChange}
-      />
+      >
+        <TaskAwaitedTaskPicker
+          task={task}
+          awaitedTasks={waitingFor?.kind === "tasks" ? waitingFor.tasks : []}
+          onAwaitedTasksChange={(tasks) =>
+            onWaitingForChange(
+              tasks.length === 0
+                ? null
+                : { kind: "tasks", tasks, isFulfilled: keepActiveTasks(tasks).length === 0 },
+            )
+          }
+        />
+      </WaitingForMenuScreen>
     );
   }
   return (
-    <Command defaultValue={waitingFor?.kind ?? "nothing"}>
+    <Command className="w-62" defaultValue={waitingFor?.kind ?? "nothing"}>
       <CommandList ref={listRef} label={m.label_waiting_for()}>
         <CommandItem
           value="nothing"
           data-checked={waitingFor === null}
-          onSelect={() => onDateChange(null)}
+          onSelect={() => {
+            onWaitingForChange(null);
+            onClose();
+          }}
         >
           {m.waiting_for_nothing_set()}
         </CommandItem>
         <CommandItem
           value="date"
           data-checked={waitingFor?.kind === "date"}
-          onSelect={() => setIsChoosingDate(true)}
+          onSelect={() => setOpenedKind("date")}
         >
           {m.waiting_for_kind_date()}
+          <IconChevronRight className="order-last" aria-hidden />
+        </CommandItem>
+        <CommandItem
+          value="tasks"
+          data-checked={waitingFor?.kind === "tasks"}
+          onSelect={() => setOpenedKind("tasks")}
+        >
+          {m.waiting_for_kind_tasks()}
           <IconChevronRight className="order-last" aria-hidden />
         </CommandItem>
       </CommandList>
@@ -116,29 +180,63 @@ function WaitingForMenu({
   );
 }
 
+type WaitingForChange = {
+  previousWaitingFor: WaitingFor | null;
+  newWaitingFor: WaitingFor | null;
+};
+
+function isClearingSeveralAwaitedTasks({
+  previousWaitingFor,
+  newWaitingFor,
+}: WaitingForChange): boolean {
+  return (
+    previousWaitingFor?.kind === "tasks" &&
+    previousWaitingFor.tasks.length > 1 &&
+    newWaitingFor?.kind !== "tasks"
+  );
+}
+
 function describeWaitingFor(waitingFor: WaitingFor | null, today: string): string {
   if (waitingFor === null) {
     return m.waiting_for_nothing_set();
   }
-  return waitingFor.isFulfilled
-    ? formatReadyToResume(waitingFor.date, today)
-    : m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) });
+  if (waitingFor.isFulfilled) {
+    return formatReadyToResume(waitingFor, today);
+  }
+  return waitingFor.kind === "date"
+    ? m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) })
+    : m.waiting_for_task_count({
+        count: keepActiveTasks(waitingFor.tasks).length,
+      });
 }
 
-export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "waitingFor"> }) {
+export function TaskWaitingForField({
+  task,
+}: {
+  task: Pick<TaskDetails, "id" | "project" | "waitingFor">;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const today = useToday();
   const queryClient = useQueryClient();
-  const setWaitingFor = useMutation({
-    mutationFn: (newWaitingFor: Omit<WaitingFor, "isFulfilled"> | null) =>
-      updateTask(task.id, { waitingFor: newWaitingFor }),
-    onSuccess: () => invalidateDatabaseQueries(queryClient),
+  const changeWaitingFor = useMutation({
+    // Each checked task saves the whole list, so the last list must be the last one written.
+    scope: { id: `waiting-for-${task.id}` },
+    mutationFn: ({ newWaitingFor }: WaitingForChange) => setWaitingFor(task.id, newWaitingFor),
+    onSuccess: (_data, change) => {
+      if (isClearingSeveralAwaitedTasks(change)) {
+        showUndoToast(queryClient, {
+          message: m.awaited_tasks_cleared(),
+          undo: () => setWaitingFor(task.id, change.previousWaitingFor),
+        });
+      }
+      return invalidateDatabaseQueries(queryClient);
+    },
     onError: () => toast.error(m.waiting_for_edit_failed()),
   });
 
-  const waitingFor = setWaitingFor.isPending
-    ? setWaitingFor.variables && { ...setWaitingFor.variables, isFulfilled: false }
+  const waitingFor = changeWaitingFor.isPending
+    ? changeWaitingFor.variables.newWaitingFor
     : task.waitingFor;
 
   return (
@@ -152,7 +250,7 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
         {waitingFor?.isFulfilled === true ? (
           <span className="min-w-0 text-muted-foreground">
             <span className="text-status-waiting">{m.ready_to_resume()}</span>{" "}
-            <span className="inline-block">{formatSinceDay(waitingFor.date, today)}</span>
+            <span className="inline-block">{formatReasonToResume(waitingFor, today)}</span>
           </span>
         ) : (
           <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
@@ -176,15 +274,16 @@ export function TaskWaitingForField({ task }: { task: Pick<TaskDetails, "id" | "
             event.stopPropagation();
           }
         }}
-        className="max-h-(--radix-popover-content-available-height) w-62 gap-0 overflow-y-auto p-0"
+        className="max-h-(--radix-popover-content-available-height) w-auto gap-0 overflow-y-auto p-0"
       >
         <WaitingForMenu
+          task={task}
           waitingFor={waitingFor}
           listRef={listRef}
-          onDateChange={(date) => {
-            setWaitingFor.mutate(date === null ? null : { kind: "date", date });
-            setIsOpen(false);
-          }}
+          onWaitingForChange={(newWaitingFor) =>
+            changeWaitingFor.mutate({ previousWaitingFor: waitingFor, newWaitingFor })
+          }
+          onClose={() => setIsOpen(false)}
         />
       </PopoverContent>
     </TaskDialogPopover>

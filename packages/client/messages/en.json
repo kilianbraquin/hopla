@@ -36,11 +36,28 @@
   "status_edit_failed": "Couldn't edit the status",
   "label_waiting_for": "Waiting for",
   "waiting_until": "Waiting until {day}",
+  "waiting_for_tasks": "Waiting for",
   "waiting_for_edit_current": "Edit what the task waits for: {waitingFor}",
   "waiting_for_edit_failed": "Couldn't edit what the task waits for",
   "waiting_for_nothing_set": "Not set",
   "waiting_for_kind_date": "Until a date",
+  "waiting_for_kind_tasks": "Other tasks",
   "waiting_for_until_day": "Until {day}",
+  "waiting_for_task_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} task",
+        "countPlural=*": "{count} tasks"
+      }
+    }
+  ],
+  "awaited_tasks": "Awaited tasks",
+  "awaited_tasks_cleared": "The tasks are no longer awaited",
+  "waiting_cycle_direct": "Already waiting for this task",
+  "waiting_cycle_through_task": "Waiting for #{taskId}, which is waiting for this task",
+  "no_awaited_task_left": "no awaited task left",
   "ready_to_resume": "Ready to resume",
   "since_day": "since {day}",
   "since_today": "since today",
@@ -93,7 +110,7 @@
   "parent_task_choose": "Choose a parent task",
   "parent_task_change": "Change parent task",
   "parent_task_remove": "Take out of parent task",
-  "parent_task_search_placeholder": "Search for a task",
+  "task_search_placeholder": "Search for a task",
   "parent_task_change_failed": "Couldn't change the parent task",
   "task_delete_title": "Delete this task?",
   "task_delete_description": "“{title}” will be permanently deleted, along with its links",

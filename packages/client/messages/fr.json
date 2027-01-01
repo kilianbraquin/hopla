@@ -36,11 +36,28 @@
   "status_edit_failed": "Impossible de modifier le statut",
   "label_waiting_for": "Attente",
   "waiting_until": "En attente jusqu'au {day}",
+  "waiting_for_tasks": "En attente de",
   "waiting_for_edit_current": "Modifier l'attente : {waitingFor}",
   "waiting_for_edit_failed": "Impossible de modifier l'attente",
   "waiting_for_nothing_set": "Non définie",
   "waiting_for_kind_date": "Jusqu'à une date",
+  "waiting_for_kind_tasks": "Tâches attendues",
   "waiting_for_until_day": "Jusqu'au {day}",
+  "waiting_for_task_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} tâche attendue",
+        "countPlural=*": "{count} tâches attendues"
+      }
+    }
+  ],
+  "awaited_tasks": "Tâches attendues",
+  "awaited_tasks_cleared": "Les tâches ne sont plus attendues",
+  "waiting_cycle_direct": "Attend déjà cette tâche",
+  "waiting_cycle_through_task": "Attend #{taskId}, qui attend cette tâche",
+  "no_awaited_task_left": "plus aucune tâche attendue",
   "ready_to_resume": "Prête à reprendre",
   "since_day": "depuis le {day}",
   "since_today": "depuis aujourd'hui",
@@ -93,7 +110,7 @@
   "parent_task_choose": "Choisir une tâche parente",
   "parent_task_change": "Changer de tâche parente",
   "parent_task_remove": "Retirer de la tâche parente",
-  "parent_task_search_placeholder": "Rechercher une tâche",
+  "task_search_placeholder": "Rechercher une tâche",
   "parent_task_change_failed": "Impossible de changer la tâche parente",
   "task_delete_title": "Supprimer cette tâche ?",
   "task_delete_description": "« {title} » sera supprimée définitivement, avec ses liens",

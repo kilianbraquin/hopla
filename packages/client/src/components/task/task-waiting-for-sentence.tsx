@@ -1,20 +1,56 @@
-import type { WaitingFor } from "@/lib/api";
+import { Link, useSearchParams } from "react-router";
+import { TaskReferencePill } from "@/components/task/task-pill";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { AwaitedTask, WaitingFor } from "@/lib/api";
+import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { formatLongDay, formatReadyToResume } from "@/lib/format";
+import { withSelectedTask } from "@/lib/selected-task";
 import { useToday } from "@/lib/today";
 import { m } from "@/paraglide/messages.js";
+
+function AwaitedTaskPillLink({ awaitedTask }: { awaitedTask: AwaitedTask }) {
+  const [searchParams] = useSearchParams();
+  // A tooltip that can be hovered stays open while the pointer goes towards it, which it does on the
+  // way to the next pill.
+  return (
+    <Tooltip disableHoverableContent>
+      <TooltipTrigger asChild>
+        {/* Over the link of the row, which covers it. */}
+        <Link
+          to={{ search: withSelectedTask(searchParams, awaitedTask.id).toString() }}
+          className="relative z-10 flex rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <TaskReferencePill task={awaitedTask} />
+        </Link>
+      </TooltipTrigger>
+      {/* Its arrow covers the top of the pill, and would take the pointer from it. */}
+      <TooltipContent className="pointer-events-none">{awaitedTask.title}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function TaskWaitingForSentence({ waitingFor }: { waitingFor: WaitingFor }) {
   const today = useToday();
   if (waitingFor.isFulfilled) {
     return (
-      <span className="block text-xs font-medium text-status-waiting">
-        {formatReadyToResume(waitingFor.date, today)}
-      </span>
+      <p className="text-xs font-medium text-status-waiting">
+        {formatReadyToResume(waitingFor, today)}
+      </p>
+    );
+  }
+  if (waitingFor.kind === "date") {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {m.waiting_until({ day: formatLongDay(waitingFor.date) })}
+      </p>
     );
   }
   return (
-    <span className="block text-xs text-muted-foreground">
-      {m.waiting_until({ day: formatLongDay(waitingFor.date) })}
-    </span>
+    <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground [--task-reference-pill-width:auto]">
+      {m.waiting_for_tasks()}
+      {keepActiveTasks(waitingFor.tasks).map((awaitedTask) => (
+        <AwaitedTaskPillLink key={awaitedTask.id} awaitedTask={awaitedTask} />
+      ))}
+    </div>
   );
 }

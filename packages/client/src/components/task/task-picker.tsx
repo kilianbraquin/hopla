@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useRef } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { SearchItem } from "@/components/search-item";
 import { TaskProjectLabel } from "@/components/task/task-project-controls";
 import {
@@ -23,16 +23,23 @@ import { useCommandQuery } from "@/lib/command-query";
 import { restoreFocus } from "@/lib/dialog-focus";
 import { getProjectValue, useProjects } from "@/lib/projects";
 import { parseNumber, parseTaskReference } from "@/lib/task-reference";
+import { getTaskTitleClassName } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 const LISTED_CANDIDATE_COUNT_PER_PROJECT = 20;
 export const NEW_TASK_STATUS: TaskStatus = "BACKLOG";
 
+// No option has this value: cmdk highlights the first one unless one is named.
+const NOTHING_HIGHLIGHTED_VALUE = "nothing-highlighted";
+
+type PickerTask = Pick<TaskSummary, "id" | "title" | "status"> &
+  Partial<Pick<TaskSummary, "subtaskProgress">>;
 type CandidateGroup = { project: TaskSummary["project"]; candidates: TaskSummary[] };
 
 function groupCandidatesByProject(
   candidates: TaskSummary[],
   projectsToPutFirst: TaskSummary["project"][],
+  pickedTaskIds: number[],
 ): CandidateGroup[] {
   const projectsInGroupOrder = [...projectsToPutFirst, ...candidates.map(({ project }) => project)];
   // A map keeps the place where a key was first set.
@@ -41,7 +48,9 @@ function groupCandidatesByProject(
     project,
     candidates: candidates
       .filter((candidate) => candidate.project?.id === project?.id)
-      .slice(0, LISTED_CANDIDATE_COUNT_PER_PROJECT),
+      .filter(
+        ({ id }, index) => index < LISTED_CANDIDATE_COUNT_PER_PROJECT || pickedTaskIds.includes(id),
+      ),
   }));
 }
 
@@ -50,6 +59,10 @@ export function TaskPicker({
   placeholder,
   canPick,
   sortWithoutQuery = (tasks) => tasks,
+  tasksToPutFirst = [],
+  isChecked,
+  getDisabledReason,
+  autoFocus,
   onPick,
   onCreate,
 }: {
@@ -57,18 +70,30 @@ export function TaskPicker({
   placeholder: string;
   canPick: (otherTask: TaskSummary) => boolean;
   sortWithoutQuery?: (tasks: TaskSummary[]) => TaskSummary[];
-  onPick: (pickedTaskId: number) => void;
+  tasksToPutFirst?: PickerTask[];
+  // Makes the picker one that checks several tasks, which Enter would uncheck if one of them were
+  // highlighted at the opening.
+  isChecked?: (taskId: number) => boolean;
+  // A task that cannot be picked is only listed once it is searched for, with the reason.
+  getDisabledReason?: (taskId: number) => string | undefined;
+  autoFocus?: boolean;
+  onPick: (pickedTask: PickerTask) => void;
   onCreate?: (title: string) => void;
 }) {
   const { query, trimmedQuery, changeQuery, nameOption, listRef } = useCommandQuery();
   const { activeTasks, haveActiveTasksLoadFailed, searchActiveTasks } = useActiveTasks();
   const projects = useProjects();
   const hasJustPickedRef = useRef(false);
+  // A task picked from a search stays listed past the limit of its project, to be unchecked.
+  const [pickedTaskIds, setPickedTaskIds] = useState<number[]>([]);
   const referencedTaskId = parseTaskReference(trimmedQuery);
   const namedTaskId = referencedTaskId ?? parseNumber(trimmedQuery);
 
   function startNextPick() {
-    changeQuery("");
+    // A checked task stays where it is, and so does the list.
+    if (isChecked === undefined || query !== "") {
+      changeQuery("");
+    }
     hasJustPickedRef.current = true;
   }
 
@@ -86,8 +111,14 @@ export function TaskPicker({
     const matchingTasks = searchActiveTasks(trimmedQuery).filter(({ id }) => id !== namedTaskId);
     return [...namedTasks, ...matchingTasks];
   }
+  const firstTasks = trimmedQuery === "" ? tasksToPutFirst : [];
+  const firstTaskIds = new Set(firstTasks.map(({ id }) => id));
   const candidates = listTasks().filter(
-    (otherTask) => otherTask.id !== task.id && canPick(otherTask),
+    (otherTask) =>
+      otherTask.id !== task.id &&
+      !firstTaskIds.has(otherTask.id) &&
+      canPick(otherTask) &&
+      (trimmedQuery !== "" || getDisabledReason?.(otherTask.id) === undefined),
   );
   // A reference names a task that exists: it is not the title of a new one.
   const canCreate = onCreate !== undefined && trimmedQuery !== "" && referencedTaskId === null;
@@ -108,22 +139,28 @@ export function TaskPicker({
   function hasCreationItem({ project }: CandidateGroup): boolean {
     return isCreationFirst && project?.id === task.project?.id;
   }
-  const listedGroups = groupCandidatesByProject(candidates, listProjectsToPutFirst()).filter(
-    (group) => group.candidates.length > 0 || hasCreationItem(group),
-  );
+  const listedGroups = groupCandidatesByProject(
+    candidates,
+    listProjectsToPutFirst(),
+    pickedTaskIds,
+  ).filter((group) => group.candidates.length > 0 || hasCreationItem(group));
   // The tasks without a project have a heading once there is a project to tell them from.
   const hasProjects = projects.length > 0;
 
-  function renderCandidate(candidate: TaskSummary) {
+  function renderCandidate(candidate: PickerTask) {
     return (
       <SearchItem
         key={candidate.id}
         optionValue={nameOption(String(candidate.id))}
         start={<TaskReferencePill task={candidate} />}
         title={candidate.title}
-        end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress} />}
+        titleClassName={getTaskTitleClassName(candidate.status)}
+        disabledReason={getDisabledReason?.(candidate.id)}
+        isChecked={isChecked?.(candidate.id)}
+        end={<TaskSubtaskProgress subtaskProgress={candidate.subtaskProgress ?? null} />}
         onSelect={() => {
-          onPick(candidate.id);
+          onPick(candidate);
+          setPickedTaskIds([...pickedTaskIds, candidate.id]);
           startNextPick();
         }}
       />
@@ -145,7 +182,8 @@ export function TaskPicker({
   return (
     <Command
       shouldFilter={false}
-      style={taskReferencePillWidthStyle(activeTasks ?? [])}
+      defaultValue={isChecked === undefined ? undefined : NOTHING_HIGHLIGHTED_VALUE}
+      style={taskReferencePillWidthStyle([...tasksToPutFirst, ...(activeTasks ?? [])])}
       onKeyDown={(event) => {
         // The query is empty once a task is picked or created: Enter pressed twice or held down
         // would pick a task that the list then shows.
@@ -157,6 +195,7 @@ export function TaskPicker({
       }}
     >
       <CommandInput
+        autoFocus={autoFocus}
         value={query}
         onValueChange={changeQuery}
         placeholder={placeholder}
@@ -172,6 +211,7 @@ export function TaskPicker({
           <p className="py-6 text-center text-sm text-destructive">{m.tasks_load_failed()}</p>
         )}
         {activeTasks !== undefined && <CommandEmpty>{m.search_no_result()}</CommandEmpty>}
+        {firstTasks.length > 0 && <CommandGroup>{firstTasks.map(renderCandidate)}</CommandGroup>}
         {listedGroups.map((group) => (
           <CommandGroup
             key={getProjectValue(group.project?.id ?? null)}

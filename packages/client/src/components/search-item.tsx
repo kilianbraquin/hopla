@@ -9,20 +9,33 @@ export function SearchItem({
   start,
   title,
   titleClassName,
+  disabledReason,
   end,
+  isChecked,
   onSelect,
 }: {
   optionValue: string;
   start: ReactNode;
   title: string;
   titleClassName?: string;
+  disabledReason?: string;
   end?: ReactNode;
+  isChecked?: boolean;
   onSelect: () => void;
 }) {
   return (
-    <CommandItem value={optionValue} onSelect={onSelect} className={WITHOUT_OPTION_CHECK_MARK}>
+    <CommandItem
+      value={optionValue}
+      onSelect={onSelect}
+      disabled={disabledReason !== undefined}
+      data-checked={isChecked}
+      className={cn(isChecked === undefined && WITHOUT_OPTION_CHECK_MARK)}
+    >
       {start}
-      <span className={cn("min-w-0 flex-1 truncate", titleClassName)}>{title}</span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate", titleClassName)}>{title}</span>
+        {disabledReason !== undefined && <span className="block text-xs">{disabledReason}</span>}
+      </span>
       {end}
     </CommandItem>
   );

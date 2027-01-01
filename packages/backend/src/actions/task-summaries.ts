@@ -2,10 +2,10 @@ import { asc, count, desc, eq, ne, sql, type SQL, type SQLWrapper } from "drizzl
 import { alias } from "drizzle-orm/sqlite-core";
 import type { z } from "zod";
 import type { Transaction } from "../database/client.ts";
-import { links, projects, tasks, type TaskStatus } from "../database/schema.ts";
+import { isFinalStatus, links, projects, tasks, type TaskStatus } from "../database/schema.ts";
 import { toLocalIsoDay } from "../local-iso-day.ts";
 import { inJsonArray } from "./conditions.ts";
-import type { taskSortingSchema } from "./schemas.ts";
+import type { taskSortingSchema, WaitingFor } from "./schemas.ts";
 import { selectTagsByTaskId } from "./tags.ts";
 
 export type TaskSorting = z.infer<typeof taskSortingSchema>;
@@ -44,6 +44,36 @@ function selectSubtaskProgressByParentTaskId(transaction: Transaction, parentTas
 
 function hasDayStarted(isoDay: string): boolean {
   return isoDay <= toLocalIsoDay(new Date());
+}
+
+type AwaitedTask = Pick<typeof tasks.$inferSelect, "id" | "title" | "status">;
+
+function selectAwaitedTasksById(
+  transaction: Transaction,
+  waitingTasks: { waitingFor: WaitingFor | null }[],
+): Map<number, AwaitedTask> {
+  const awaitedTaskIds = waitingTasks.flatMap(({ waitingFor }) =>
+    waitingFor?.kind === "tasks" ? waitingFor.taskIds : [],
+  );
+  const awaitedTasks = transaction
+    .select({ id: tasks.id, title: tasks.title, status: tasks.status })
+    .from(tasks)
+    .where(inJsonArray(tasks.id, awaitedTaskIds))
+    .all();
+  return new Map(awaitedTasks.map((task) => [task.id, task]));
+}
+
+function toWaitingForSummary(waitingFor: WaitingFor, awaitedTasksById: Map<number, AwaitedTask>) {
+  if (waitingFor.kind === "date") {
+    return { ...waitingFor, isFulfilled: hasDayStarted(waitingFor.date) };
+  }
+  // A deleted task keeps its id among the awaited ones, and holds the task no longer.
+  const awaitedTasks = waitingFor.taskIds.flatMap((id) => awaitedTasksById.get(id) ?? []);
+  return {
+    kind: waitingFor.kind,
+    tasks: awaitedTasks,
+    isFulfilled: awaitedTasks.every(({ status }) => isFinalStatus(status)),
+  };
 }
 
 export function selectTaskSummaries(
@@ -98,6 +128,7 @@ export function selectTaskSummaries(
   const linksByTaskId = Map.groupBy(taskLinks, (link) => link.taskId);
   const tagsByTaskId = selectTagsByTaskId(transaction, taskIds);
   const subtaskProgressByParentTaskId = selectSubtaskProgressByParentTaskId(transaction, taskIds);
+  const awaitedTasksById = selectAwaitedTasksById(transaction, taskSummaries);
 
   return taskSummaries.map(
     ({
@@ -111,8 +142,7 @@ export function selectTaskSummaries(
       ...task
     }) => ({
       ...task,
-      waitingFor:
-        waitingFor === null ? null : { ...waitingFor, isFulfilled: hasDayStarted(waitingFor.date) },
+      waitingFor: waitingFor === null ? null : toWaitingForSummary(waitingFor, awaitedTasksById),
       links: (linksByTaskId.get(task.id) ?? []).map((link) => link.url),
       project:
         projectId === null || projectName === null || projectColor === null

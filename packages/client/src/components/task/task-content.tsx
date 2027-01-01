@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TaskAwaitedTasks } from "@/components/task/task-awaited-tasks";
 import { TaskDescription } from "@/components/task/task-description";
 import { TaskLinks } from "@/components/task/task-links";
 import { TaskProjectSelect } from "@/components/task/task-project-select";
@@ -39,15 +40,18 @@ function TaskProperties({ task }: { task: TaskDetails }) {
 export function TaskBody({ task }: { task: TaskDetails }) {
   const [isAddingLink, setIsAddingLink] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
+  const awaitedTasks = task.waitingFor?.kind === "tasks" ? task.waitingFor.tasks : [];
   return (
     // The last row takes what the panel adds to the height, so that the description stays under
-    // the title. The description comes before the panel in the document, so that the focus goes
-    // from the title to the description as the eye does in two columns: one column shows it last.
+    // the title. The awaited tasks and the description come before the panel in the document, so
+    // that the focus goes from the title to them as the eye does in two columns: one column shows
+    // them last.
     <div className="grid @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 px-4 pt-4 @md:px-6 @md:pt-6">
         <TaskTitle task={task} onLinkAdd={() => setIsAddingLink(true)} />
       </div>
       <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
+        {awaitedTasks.length > 0 && <TaskAwaitedTasks awaitedTasks={awaitedTasks} />}
         <TaskDescription taskId={task.id} description={task.description} isFoldable={hasSubtasks} />
         {hasSubtasks && <TaskSubtasks task={task} />}
       </div>
