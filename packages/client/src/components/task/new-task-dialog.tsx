@@ -68,7 +68,7 @@ function useShownProjectId(): number | null {
 }
 
 // The trigger of shadcn imposes its border and its icon.
-function FilledSelectTrigger({
+function BorderlessSelectTrigger({
   className,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Trigger>) {
@@ -152,12 +152,12 @@ function NewTaskForm({
           value={status}
           onValueChange={(statusValue) => setStatus(parseActiveTaskStatus(statusValue))}
         >
-          <FilledSelectTrigger
+          <BorderlessSelectTrigger
             aria-label={m.status_edit_current({ status: STATUS_LABELS[status] })}
             className={STATUS_FILL_CLASS_NAMES[status]}
           >
             <SelectValue>{STATUS_LABELS[status]}</SelectValue>
-          </FilledSelectTrigger>
+          </BorderlessSelectTrigger>
           <SelectContent>
             <SelectGroup>
               <TaskStatusOptions statuses={ACTIVE_STATUSES} RadioItem={SelectItem} />
@@ -168,7 +168,7 @@ function NewTaskForm({
           value={getProjectValue(projectId)}
           onValueChange={(projectValue) => setChosenProjectId(parseProjectValue(projectValue))}
         >
-          <FilledSelectTrigger
+          <BorderlessSelectTrigger
             aria-label={m.project_edit_current({ project: project?.name ?? m.no_project() })}
             className={cn(
               NEUTRAL_FILL_CLASS_NAME,
@@ -179,7 +179,7 @@ function NewTaskForm({
             <SelectValue>
               <TaskProjectLabel project={project} />
             </SelectValue>
-          </FilledSelectTrigger>
+          </BorderlessSelectTrigger>
           <TaskProjectSelectContent projects={projects} className="max-w-72" />
         </Select>
         <Button type="submit" size="sm" disabled={!canSave} className="ml-auto">
