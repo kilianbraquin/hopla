@@ -1,5 +1,5 @@
 import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { IconBellFilled, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
@@ -245,6 +245,9 @@ export function TaskWaitingForField({
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
       >
         <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
+          {waitingFor?.isFulfilled === true && (
+            <IconBellFilled className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
+          )}
           {waitingForDescription}
         </span>
         <TaskPropertyActionIcon className="mt-0.5" />

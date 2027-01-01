@@ -1,4 +1,4 @@
-import { IconPlus } from "@tabler/icons-react";
+import { IconBellFilled, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { CSSProperties } from "react";
 import { TaskReferenceCopyButton } from "@/components/task/task-reference-copy-button";
@@ -72,7 +72,7 @@ export function TaskReferencePillCopyButton({
   task,
   className,
 }: {
-  task: Pick<TaskSummary, "id" | "status">;
+  task: Pick<TaskSummary, "id" | "status" | "waitingFor">;
   className?: string;
 }) {
   return (
@@ -80,12 +80,18 @@ export function TaskReferencePillCopyButton({
       taskId={task.id}
       className={cn(
         REFERENCE_PILL_CLASS_NAME,
-        "cursor-pointer",
+        "relative cursor-pointer",
         STATUS_CLASS_NAMES[task.status],
         className,
       )}
     >
       #{task.id}
+      {task.waitingFor?.isFulfilled === true && (
+        // Cuts the ring of the pill around the bell, in the color of the row, which starts 2px below its top.
+        <span className="absolute -top-2 -right-2 flex size-4 items-center justify-center overflow-hidden rounded-full bg-background before:absolute before:inset-0 before:top-0.5 before:transition-colors before:duration-100 group-hover/task-row:before:bg-muted/50 group-data-[state=open]/task-row:before:bg-muted">
+          <IconBellFilled className="relative size-3 text-foreground" aria-hidden />
+        </span>
+      )}
     </TaskReferenceCopyButton>
   );
 }
