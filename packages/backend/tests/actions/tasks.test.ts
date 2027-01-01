@@ -280,7 +280,7 @@ test("a task waits for other tasks, which is fulfilled once they are all done or
   });
 });
 
-test("a deleted task is no longer waited for, and the last one leaves the task ready to resume", () => {
+test("a deleted task is no longer waited for, and the last one ends the wait", () => {
   const domainTaskId = createAwaitedTask("Reserve the domain");
   const pagesTaskId = createAwaitedTask("Translate the pages");
   const taskId = createTaskWaitingForTasks([domainTaskId, pagesTaskId]);
