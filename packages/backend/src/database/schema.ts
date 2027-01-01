@@ -19,6 +19,10 @@ export const TASK_STATUSES = [...ACTIVE_TASK_STATUSES, ...FINAL_TASK_STATUSES] a
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+export function isFinalStatus(status: TaskStatus): boolean {
+  return FINAL_TASK_STATUSES.some((finalStatus) => finalStatus === status);
+}
+
 const taskStatusList = sql.raw(TASK_STATUSES.map((status) => `'${status}'`).join(", "));
 
 export const tasks = sqliteTable(

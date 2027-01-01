@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
-import { FINAL_TASK_STATUSES, tasks, type TaskStatus } from "../database/schema.ts";
+import { isFinalStatus, tasks, type TaskStatus } from "../database/schema.ts";
 import { TaskNotWaitingError } from "./errors.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
@@ -23,10 +23,6 @@ import { registerTaskActorWithChange } from "./task-actors.ts";
 import { recordTaskChange } from "./task-changes.ts";
 
 const TASK_FIELDS = ["title", "description", "status", "waitingFor"] as const;
-
-function isFinalStatus(status: TaskStatus): boolean {
-  return FINAL_TASK_STATUSES.some((finalStatus) => finalStatus === status);
-}
 
 function refuseWaitingForInOtherStatus(
   status: TaskStatus,
