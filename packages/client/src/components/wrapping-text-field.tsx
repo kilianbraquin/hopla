@@ -17,6 +17,7 @@ export function WrappingTextField({
   onChange: (text: string) => void;
 } & Pick<
   ComponentProps<"textarea">,
+  | "ref"
   | "className"
   | "placeholder"
   | "maxLength"

@@ -11,6 +11,8 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 
 export const ACTIVE_STATUSES = ["BACKLOG", "NEXT", "IN_PROGRESS"] as const satisfies TaskStatus[];
 
+export type ActiveTaskStatus = (typeof ACTIVE_STATUSES)[number];
+
 export const ARCHIVED_STATUSES: TaskStatus[] = ["DONE", "CANCELED"];
 
 export function getTaskTitleClassName(status: TaskStatus): string | undefined {
@@ -26,4 +28,12 @@ export function parseTaskStatus(value: string): TaskStatus {
     throw new Error(`Unknown task status: ${value}`);
   }
   return value;
+}
+
+export function parseActiveTaskStatus(value: string): ActiveTaskStatus {
+  const status = ACTIVE_STATUSES.find((activeStatus) => activeStatus === value);
+  if (status === undefined) {
+    throw new Error(`Unknown active task status: ${value}`);
+  }
+  return status;
 }
