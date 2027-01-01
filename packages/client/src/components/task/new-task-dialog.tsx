@@ -35,7 +35,7 @@ import { m } from "@/paraglide/messages.js";
 export const NEW_TASK_HOTKEY: HotkeyChord = "Q";
 
 const NEUTRAL_FILL_CLASS_NAME =
-  "bg-secondary hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)] data-[state=open]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)]";
+  "bg-foreground/10 hover:bg-foreground/15 data-[state=open]:bg-foreground/15";
 
 const STATUS_FILL_CLASS_NAMES: Record<ActiveTaskStatus, string> = {
   BACKLOG: cn(NEUTRAL_FILL_CLASS_NAME, "text-status-backlog"),
