@@ -19,7 +19,7 @@ import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { TaskDetails, WaitingFor } from "@/lib/api";
 import { countActiveTasks, getAwaitedTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
-import { useFollowableUrls } from "@/lib/link-events";
+import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { useToday } from "@/lib/today";
 import { hasLinkEvents, isFulfilledOrHasLinkEvents } from "@/lib/waiting-for";
 import { m } from "@/paraglide/messages.js";
@@ -98,14 +98,14 @@ function WaitingForMenu({
   onWaitingForChange,
   onClose,
 }: {
-  task: Pick<TaskDetails, "id" | "project" | "links">;
+  task: Pick<TaskDetails, "id" | "project">;
   waitingFor: WaitingFor | null;
   listRef: RefObject<HTMLDivElement | null>;
   onWaitingForChange: (waitingFor: WaitingFor | null) => void;
   onClose: () => void;
 }) {
   const [openedKind, setOpenedKind] = useState<WaitingFor["kind"] | null>(null);
-  const followableUrls = useFollowableUrls(task.links);
+  const hasEnabledSynchronizedIntegration = useEnabledSynchronizedIntegrationIds().length > 0;
   const isWaitingForLinkActivity = waitingFor?.kind === "linkActivity";
 
   function goBackToOptions() {
@@ -154,17 +154,14 @@ function WaitingForMenu({
         >
           {m.waiting_for_nothing_set()}
         </CommandItem>
-        {/* An agent can set it on a task without a link to follow. */}
-        {(followableUrls.length > 0 || isWaitingForLinkActivity) && (
+        {/* An agent can set it while no synchronized integration is enabled. */}
+        {(hasEnabledSynchronizedIntegration || isWaitingForLinkActivity) && (
           <CommandItem
             value="linkActivity"
             data-checked={isWaitingForLinkActivity}
             onSelect={() => {
               if (!isWaitingForLinkActivity) {
-                onWaitingForChange({
-                  kind: "linkActivity",
-                  links: followableUrls.map((url) => ({ url, events: [] })),
-                });
+                onWaitingForChange({ kind: "linkActivity", links: [] });
               }
               onClose();
             }}
@@ -235,7 +232,7 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
 export function TaskWaitingForField({
   task,
 }: {
-  task: Pick<TaskDetails, "id" | "project" | "links" | "waitingFor">;
+  task: Pick<TaskDetails, "id" | "project" | "waitingFor">;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);

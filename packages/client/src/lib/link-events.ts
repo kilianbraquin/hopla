@@ -1,16 +1,6 @@
-import { findLinkActivityIntegrationId } from "@hopla/backend/link-addresses";
 import type { LinkEvent } from "@/lib/api";
-import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-
-export function useFollowableUrls(urls: string[]): string[] {
-  const enabledIntegrationIds = useEnabledSynchronizedIntegrationIds();
-  return urls.filter((url) => {
-    const integrationId = findLinkActivityIntegrationId(url);
-    return integrationId !== null && enabledIntegrationIds.includes(integrationId);
-  });
-}
 
 const authorListFormat = new Intl.ListFormat(getLocale(), { type: "conjunction" });
 
