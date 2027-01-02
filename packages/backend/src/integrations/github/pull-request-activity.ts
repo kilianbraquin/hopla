@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { LinkEventReading, LinkReading } from "../../actions/link-events.ts";
 import type { LinkEvent } from "../../actions/schemas.ts";
+import { sliceInGroups } from "../item-groups.ts";
 import type { GithubPullRequestReference } from "./pull-requests.ts";
 import { requestGithub, visibleNodesSchema } from "./requests.ts";
 
@@ -343,15 +344,10 @@ export async function readPullRequestActivities(
   fetchFromGithub: typeof fetch = fetch,
 ): Promise<GithubPullRequestActivitiesReading> {
   const linkReadings: LinkReading[] = [];
-  for (
-    let start = 0;
-    start < followedPullRequests.length;
-    start += PULL_REQUEST_COUNT_PER_REQUEST
-  ) {
-    const requestedPullRequests = followedPullRequests.slice(
-      start,
-      start + PULL_REQUEST_COUNT_PER_REQUEST,
-    );
+  for (const requestedPullRequests of sliceInGroups(
+    followedPullRequests,
+    PULL_REQUEST_COUNT_PER_REQUEST,
+  )) {
     const variables = Object.fromEntries(
       requestedPullRequests.flatMap(({ reference, followedSince }, index) => [
         [`owner${index}`, reference.owner],
