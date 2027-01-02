@@ -242,12 +242,7 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
         ? m.no_awaited_task_left()
         : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
     case "linkActivity":
-      if (hasLinkEvents(waitingFor)) {
-        return m.new_link_activity();
-      }
-      return waitingFor.links.length === 0
-        ? m.waiting_for_kind_link_activity_without_followed_link()
-        : m.waiting_for_kind_link_activity();
+      return hasLinkEvents(waitingFor) ? m.new_link_activity() : m.waiting_for_kind_link_activity();
   }
 }
 

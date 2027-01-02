@@ -49,12 +49,7 @@ function describeWaitingFor(waitingFor: WaitingFor, today: string): string {
     case "tasks":
       return m.no_awaited_task_left();
     case "linkActivity":
-      if (hasLinkEvents(waitingFor)) {
-        return m.new_link_activity();
-      }
-      return waitingFor.links.length === 0
-        ? m.waiting_for_link_activity_without_followed_link()
-        : m.waiting_for_link_activity();
+      return hasLinkEvents(waitingFor) ? m.new_link_activity() : m.waiting_for_link_activity();
   }
 }
 
