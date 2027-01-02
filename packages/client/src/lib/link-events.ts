@@ -19,17 +19,21 @@ export type LinkEventSentences = {
   withoutAuthor: () => string;
 };
 
-// The events told by the same sentences are told together, with all their authors.
+// A sentence takes the place of its last event, so that a pull request approved between two requests
+// for changes does not read as approved.
 export function describeLinkEvents(
   events: LinkEvent[],
   getSentences: (event: LinkEvent) => LinkEventSentences,
 ): string[] {
-  return [...Map.groupBy(events, getSentences)].flatMap(
-    ([{ withAuthors, withoutAuthor }, eventsToldTogether]) => {
+  return [...Map.groupBy(events.toReversed(), getSentences)]
+    .toReversed()
+    .flatMap(([{ withAuthors, withoutAuthor }, eventsToldTogether]) => {
       if (withAuthors === undefined) {
         return [withoutAuthor()];
       }
-      const authorNames = new Set(eventsToldTogether.flatMap(({ author }) => author?.name ?? []));
+      const authorNames = new Set(
+        eventsToldTogether.toReversed().flatMap(({ author }) => author?.name ?? []),
+      );
       const hasUnknownAuthor = eventsToldTogether.some(({ author }) => author === null);
       return [
         ...(authorNames.size > 0
@@ -42,6 +46,5 @@ export function describeLinkEvents(
           : []),
         ...(hasUnknownAuthor ? [withoutAuthor()] : []),
       ];
-    },
-  );
+    });
 }
