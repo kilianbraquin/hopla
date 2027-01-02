@@ -11,7 +11,7 @@ import { getSettings, integrationIdSchema, type LinkActivityIntegrationId } from
 
 type Link = typeof links.$inferSelect;
 
-function followLinks(
+function followIntegrationLinks(
   transaction: Transaction,
   taskLinks: Pick<Link, "id" | "url">[],
   followedSince: Date,
@@ -26,7 +26,7 @@ function followLinks(
 export function followLinkIfAwaited(transaction: Transaction, link: Link): void {
   const { waitingFor } = requireTask(transaction, link.taskId);
   if (waitingFor?.kind === "linkActivity") {
-    followLinks(transaction, [link], new Date());
+    followIntegrationLinks(transaction, [link], new Date());
   }
 }
 
@@ -40,7 +40,7 @@ export function followTaskLinks(
     .from(links)
     .where(eq(links.taskId, taskId))
     .all();
-  followLinks(transaction, taskLinks, followedSince);
+  followIntegrationLinks(transaction, taskLinks, followedSince);
 }
 
 export function unfollowLink(transaction: Transaction, linkId: number): void {
