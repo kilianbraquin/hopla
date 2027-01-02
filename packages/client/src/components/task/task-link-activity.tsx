@@ -13,11 +13,11 @@ import { m } from "@/paraglide/messages.js";
 function MarkLinkEventsSeenButton({ events }: { events: LinkEvent[] }) {
   const queryClient = useQueryClient();
   const markSeen = useMutation({
-    mutationFn: () => setLinkEventsSeen(events, true),
-    onSuccess: () => {
+    mutationFn: (seenEvents: LinkEvent[]) => setLinkEventsSeen(seenEvents, true),
+    onSuccess: (_data, seenEvents) => {
       showUndoToast(queryClient, {
         message: m.link_events_marked_seen(),
-        undo: () => setLinkEventsSeen(events, false),
+        undo: () => setLinkEventsSeen(seenEvents, false),
       });
       return invalidateDatabaseQueries(queryClient);
     },
@@ -32,7 +32,7 @@ function MarkLinkEventsSeenButton({ events }: { events: LinkEvent[] }) {
           aria-label={m.link_events_mark_seen()}
           className="text-muted-foreground hover:text-foreground"
           disabled={markSeen.isPending}
-          onClick={() => markSeen.mutate()}
+          onClick={() => markSeen.mutate(events)}
         >
           <IconEyeCheck aria-hidden />
         </Button>
