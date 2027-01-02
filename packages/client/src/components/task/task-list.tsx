@@ -3,7 +3,7 @@ import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-
 import { useState, type ReactNode } from "react";
 import { EmptyList } from "@/components/empty-list";
 import { PageColumn } from "@/components/layout/page";
-import { PageActions, PageHeader, PageSubtitle } from "@/components/layout/page-header";
+import { PageActions, PageHeader } from "@/components/layout/page-header";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { TaskBacklogToggle } from "@/components/task/task-backlog-toggle";
 import { TaskFilterChips } from "@/components/task/task-filter-chips";
@@ -256,7 +256,7 @@ export function TaskList({
           )}
         </PageActions>
       </PageHeader>
-      {subtitle !== undefined && <PageSubtitle>{subtitle}</PageSubtitle>}
+      {subtitle !== undefined && <div className="mb-2">{subtitle}</div>}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}
