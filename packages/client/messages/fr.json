@@ -66,6 +66,65 @@
   "waiting_cycle_direct": "Attend déjà cette tâche",
   "waiting_cycle_through_task": "Attend #{taskId}, qui attend cette tâche",
   "no_awaited_task_left": "Plus aucune tâche attendue",
+  "new_link_activity": "Nouvelle activité sur les liens suivis",
+  "unseen_link_activity": "Nouvelle activité",
+  "link_events_mark_seen": "Marquer comme vu",
+  "link_events_marked_seen": "Activité marquée comme vue, la tâche reste en attente",
+  "link_events_mark_seen_failed": "Impossible de marquer l'activité comme vue",
+  "link_event_unknown_author": "Quelqu'un",
+  "link_event_other_unknown_author": "quelqu'un d'autre",
+  "link_event_comment": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a commenté",
+        "countPlural=*": "{authors} ont commenté"
+      }
+    }
+  ],
+  "github_link_event_approval": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a approuvé",
+        "countPlural=*": "{authors} ont approuvé"
+      }
+    }
+  ],
+  "github_link_event_changes_request": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a demandé des modifications",
+        "countPlural=*": "{authors} ont demandé des modifications"
+      }
+    }
+  ],
+  "github_link_event_commits": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a ajouté des commits",
+        "countPlural=*": "{authors} ont ajouté des commits"
+      }
+    }
+  ],
+  "github_link_event_merge": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a fusionné",
+        "countPlural=*": "{authors} ont fusionné"
+      }
+    }
+  ],
+  "github_link_event_closing": "La PR a été fermée sans être fusionnée",
+  "github_link_event_failed_checks": "La CI a échoué",
   "elapsed_minutes": "{count}min",
   "elapsed_hours": "{count}h",
   "elapsed_days": "{count}j",
@@ -322,11 +381,17 @@
   "inbox_assigned_issues": "Tickets assignés",
   "inbox_pull_requests_to_review": "Pull requests à relire",
   "inbox_review_task_title": "Review {pullRequest}",
+  "integration_link_activity": "Activité signalée",
+  "integration_link_activity_description": "Pour les tâches qui attendent l'activité de leurs liens",
+  "integration_link_activity_bots": "Activité des bots",
+  "integration_github_link_activity_comments": "Commentaires",
+  "integration_github_link_activity_commits": "Commits de quelqu'un d'autre",
+  "integration_github_link_activity_failed_checks": "CI en échec sur vos pull requests",
   "inbox_task_suggestions": "Tâches suggérées",
   "inbox_task_suggestions_short": "Suggestions",
   "inbox_task_created": "Tâche créée",
   "inbox_task_open": "Ouvrir",
-  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme lues",
+  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme vues",
   "inbox_ignore": "Ignorer",
   "inbox_ignore_all": "Tout ignorer",
   "inbox_ignore_failed": "Impossible d'ignorer la suggestion",

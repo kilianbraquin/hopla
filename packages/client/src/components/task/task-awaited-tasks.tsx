@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { useId } from "react";
 import { Link, useSearchParams } from "react-router";
 import { TaskReferencePill, taskReferencePillWidthStyle } from "@/components/task/task-pill";
+import { TaskWaitingForCard } from "@/components/task/task-waiting-for-card";
 import type { AwaitedTask } from "@/lib/api";
 import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { withSelectedTask } from "@/lib/selected-task";
@@ -9,20 +9,15 @@ import { getTaskTitleClassName, isArchivedStatus } from "@/lib/task-statuses";
 import { m } from "@/paraglide/messages.js";
 
 export function TaskAwaitedTasks({ awaitedTasks }: { awaitedTasks: AwaitedTask[] }) {
-  const headingId = useId();
   const [searchParams] = useSearchParams();
   const activeTasks = keepActiveTasks(awaitedTasks);
   const archivedTasks = awaitedTasks.filter(({ status }) => isArchivedStatus(status));
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-xl border bg-card px-4 py-3"
+    <TaskWaitingForCard
+      title={activeTasks.length > 0 ? m.waiting_for_tasks() : m.awaited_tasks()}
       style={taskReferencePillWidthStyle(awaitedTasks)}
     >
-      <h2 id={headingId} className="mb-1 text-sm font-semibold">
-        {activeTasks.length > 0 ? m.waiting_for_tasks() : m.awaited_tasks()}
-      </h2>
       <ul>
         {[...activeTasks, ...archivedTasks].map((awaitedTask) => (
           <li key={awaitedTask.id}>
@@ -44,6 +39,6 @@ export function TaskAwaitedTasks({ awaitedTasks }: { awaitedTasks: AwaitedTask[]
           </li>
         ))}
       </ul>
-    </section>
+    </TaskWaitingForCard>
   );
 }

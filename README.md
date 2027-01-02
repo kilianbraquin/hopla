@@ -26,7 +26,7 @@ With the workflow that Hopla recommends, a piece of work goes like this:
 
 1. You think of something while your agent works on another subject: "later, let customers save several delivery addresses". The agent creates the task `Hopla#16` in the right project, and goes on with its work.
 2. A few days later, you see the task in Hopla and send "start Hopla#16" in a new session. The agent reads the task, sets it to in progress and gets to work.
-3. The agent opens a pull request, adds it to the links of the task and sets the task to waiting, as a colleague has to review it. With the GitHub integration, the task shows whether the pull request is approved.
+3. The agent opens a pull request, adds it to the links of the task and sets the task to waiting for the activity of its links, as a colleague has to review it. With the GitHub integration, a bell marks the task once your colleague comments, asks for changes or approves, and the task tells who did what.
 4. You tell the agent that the pull request is merged. It sets the task to done, which moves it to the archive.
 
 ## Getting started
@@ -91,11 +91,11 @@ The workflow applies from the next session. To change it, send the message again
 
 The integrations are optional and disabled at first: enable the ones you want in the Integrations tab of the settings.
 
-| Integration | What it adds                                                                                            | What it needs                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Claude Code | Opens a Claude Code session from a task, in a working directory of its project                          | The Claude Desktop application                                         |
-| GitHub      | Shows on a task the status of its pull requests, and suggests as tasks the ones you are asked to review | The [`gh` CLI](https://cli.github.com), signed in with `gh auth login` |
-| Jira        | Shows on a task the status of its issues, and suggests as tasks the ones assigned to you                | A Jira API token, which the settings help you to create                |
+| Integration | What it adds                                                                                                                                                      | What it needs                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Claude Code | Opens a Claude Code session from a task, in a working directory of its project                                                                                    | The Claude Desktop application                                         |
+| GitHub      | Shows on a task the status of its pull requests, tells what others do on them while the task waits for it, and suggests as tasks the ones you are asked to review | The [`gh` CLI](https://cli.github.com), signed in with `gh auth login` |
+| Jira        | Shows on a task the status of its issues, and suggests as tasks the ones assigned to you                                                                          | A Jira API token, which the settings help you to create                |
 
 ## Your data
 

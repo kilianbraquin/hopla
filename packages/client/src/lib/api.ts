@@ -8,6 +8,8 @@ export type TaskSummary = InferResponseType<typeof client.tasks.$get, 200>[numbe
 export type TaskDetails = InferResponseType<(typeof client.tasks)[":id"]["$get"], 200>;
 export type TaskStatus = TaskSummary["status"];
 export type WaitingFor = NonNullable<TaskSummary["waitingFor"]>;
+export type FollowedLink = Extract<WaitingFor, { kind: "linkActivity" }>["links"][number];
+export type LinkEvent = FollowedLink["events"][number];
 export type AwaitedTask = Extract<WaitingFor, { kind: "tasks" }>["tasks"][number];
 export type TaskActor = TaskDetails["actors"][number];
 export type Project = InferResponseType<typeof client.projects.$get, 200>[number];
@@ -318,6 +320,13 @@ export async function removeLink(taskId: number, url: string): Promise<void> {
     json: { url },
   });
   assertStatus(response, 204, `Removing a link of task ${taskId}`);
+}
+
+export async function setLinkEventsSeen(events: LinkEvent[], seen: boolean): Promise<void> {
+  const response = await client["link-events"].$patch({
+    json: { ids: events.map(({ id }) => id), seen },
+  });
+  assertStatus(response, 204, "Changing seen link events");
 }
 
 export async function fetchProjects(): Promise<Project[]> {
