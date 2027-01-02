@@ -147,13 +147,17 @@ export function TaskLinks({
     isEditedLinkMissing && !isEditedLinkSaving ? [...task.links, editedUrl] : task.links;
   const sortedLinks = sortLinks(listedLinks);
   const integrationLinks = useLinksOfEnabledIntegrations(sortedLinks);
-  const followedUrls =
-    task.waitingFor?.kind === "linkActivity" ? task.waitingFor.links.map(({ url }) => url) : null;
+  const isWaitingForLinkActivity = task.waitingFor?.kind === "linkActivity";
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
-  function isNotFollowedDuringWait(url: string): boolean {
-    return followedUrls !== null && !followedUrls.includes(url);
+  function renderOtherLinkRow(url: string) {
+    return (
+      <OtherLinkRow
+        url={url}
+        isNotFollowedDuringWait={isWaitingForLinkActivity && !task.followableUrls.includes(url)}
+      />
+    );
   }
 
   function renderLinkFieldOrItem(url: string, row: ReactNode) {
@@ -208,21 +212,12 @@ export function TaskLinks({
         {integrationLinks.map(({ url, renderRow }) =>
           renderLinkFieldOrItem(
             url,
-            // The connection of the integration does not reach the page: its own row would only tell that
-            // the page could not be read.
-            isNotFollowedDuringWait(url) ? (
-              <OtherLinkRow url={url} isNotFollowedDuringWait />
-            ) : (
-              renderRow()
-            ),
+            // The connection of the integration does not reach the page of a link that cannot be
+            // followed: its own row would only tell that the page could not be read.
+            task.followableUrls.includes(url) ? renderRow() : renderOtherLinkRow(url),
           ),
         )}
-        {otherUrls.map((url) =>
-          renderLinkFieldOrItem(
-            url,
-            <OtherLinkRow url={url} isNotFollowedDuringWait={isNotFollowedDuringWait(url)} />,
-          ),
-        )}
+        {otherUrls.map((url) => renderLinkFieldOrItem(url, renderOtherLinkRow(url)))}
       </ul>
     </section>
   );
