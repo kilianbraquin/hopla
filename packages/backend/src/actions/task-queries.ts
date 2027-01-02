@@ -36,6 +36,7 @@ import {
   matchesEveryWord,
 } from "./conditions.ts";
 import { TaskNotFoundError } from "./errors.ts";
+import { isFollowableUrl } from "./followed-links.ts";
 import { requireProject, requireTag, requireTask } from "./lookups.ts";
 import { dateTimeSchema, idSchema, statusSchema, taskSortingSchema } from "./schemas.ts";
 import { getSettings } from "./settings.ts";
@@ -73,6 +74,7 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
     return {
       ...task,
       description,
+      followableUrls: task.links.filter((url) => isFollowableUrl(transaction, url)),
       awaitedTaskSummaries: selectTaskSummaries(
         transaction,
         inJsonArray(tasks.id, awaitedTaskIds),

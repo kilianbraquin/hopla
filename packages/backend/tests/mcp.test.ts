@@ -361,6 +361,7 @@ test("a session reads what others did on the pull requests that a task waits for
   const task = await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 });
   const listedTasks = await callForJson("listTasks", {});
   expect(task).toHaveProperty("waitingFor", waitingFor);
+  expect(task).not.toHaveProperty("followableUrls");
   expect(listedTasks).toHaveProperty("0.waitingFor", waitingFor);
 });
 

@@ -426,3 +426,18 @@ test("an issue is told among the followed links only while Jira is connected to 
   updateJiraConnection(database, { site: "other.atlassian.net", email: "ada@acme.test" });
   expect(listUrlsOfWaitingFor(taskId)).toEqual([ISSUE_URL_OF_ANOTHER_SITE, PULL_REQUEST_URL]);
 });
+
+test("a task that waits for nothing tells the links whose activity it could wait for", () => {
+  const taskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Ship the feature",
+    links: [ISSUE_URL, ISSUE_URL_OF_ANOTHER_SITE, PULL_REQUEST_URL, DESIGN_URL],
+  });
+  expect(getTask(database, { taskId }).followableUrls).toEqual([PULL_REQUEST_URL]);
+
+  updateJiraConnection(database, { site: "Acme.atlassian.net", email: "ada@acme.test" });
+  expect(getTask(database, { taskId }).followableUrls).toEqual([ISSUE_URL, PULL_REQUEST_URL]);
+
+  updateSettings(database, { enabledIntegrations: ["github"] });
+  expect(getTask(database, { taskId }).followableUrls).toEqual([PULL_REQUEST_URL]);
+});
