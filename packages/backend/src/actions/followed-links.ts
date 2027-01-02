@@ -46,8 +46,8 @@ export function unfollowTaskLinks(transaction: Transaction, taskId: number): voi
   transaction.delete(followedLinks).where(inArray(followedLinks.linkId, linkIds)).run();
 }
 
-// Whether the connection of an integration reaches an address that the integration reads.
-const FOLLOWABLE_URL_CHECKS: Record<
+// Whether an address that an integration reads is one of the site that it is connected to.
+const CONNECTED_SITE_CHECKS: Record<
   LinkActivityIntegrationId,
   (transaction: Transaction, url: string) => boolean
 > = {
@@ -74,7 +74,7 @@ export function selectFollowedLinksByTaskId(
       return (
         integrationId !== null &&
         enabledIntegrations.includes(integrationId) &&
-        FOLLOWABLE_URL_CHECKS[integrationId](transaction, url)
+        CONNECTED_SITE_CHECKS[integrationId](transaction, url)
       );
     });
   const eventsByLinkId = selectUnseenLinkEventsByLinkId(
