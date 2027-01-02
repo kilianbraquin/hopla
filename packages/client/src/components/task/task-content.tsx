@@ -41,7 +41,6 @@ function TaskProperties({ task }: { task: TaskDetails }) {
 export function TaskBody({ task }: { task: TaskDetails }) {
   const [isAddingLink, setIsAddingLink] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
-  const awaitedTasks = task.waitingFor?.kind === "tasks" ? task.waitingFor.tasks : [];
   const followedLinksWithEvents =
     task.waitingFor?.kind === "linkActivity"
       ? task.waitingFor.links.filter(({ events }) => events.length > 0)
@@ -56,7 +55,7 @@ export function TaskBody({ task }: { task: TaskDetails }) {
         <TaskTitle task={task} onLinkAdd={() => setIsAddingLink(true)} />
       </div>
       <div className="@container order-last flex min-w-0 flex-col gap-6 p-4 @md:px-6 @md:pb-6">
-        {awaitedTasks.length > 0 && <TaskAwaitedTasks awaitedTasks={awaitedTasks} />}
+        <TaskAwaitedTasks task={task} />
         {followedLinksWithEvents.length > 0 && (
           <TaskLinkActivity followedLinks={followedLinksWithEvents} />
         )}
