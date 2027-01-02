@@ -1,6 +1,9 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { z } from "zod";
+import { listFollowedLinks } from "../src/actions/followed-links.ts";
+import { recordLinkEvents } from "../src/actions/link-events.ts";
+import { updateSettings } from "../src/actions/settings.ts";
 import { getTask, listTasks } from "../src/actions/task-queries.ts";
 import { createTask } from "../src/actions/tasks.ts";
 import { createApp } from "../src/app.ts";
@@ -291,6 +294,54 @@ test("the reads of a task give what it waits for once it is known", async () => 
   expect(await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 })).toMatchObject(
     waitingTask,
   );
+});
+
+test("a session reads what others did on the pull requests that a task waits for, without the ids of the events", async () => {
+  updateSettings(database, { enabledIntegrations: ["github"] });
+  const pullRequestUrl = "https://github.com/acme/app/pull/12";
+  await call("createTask", {
+    actorId: "agent-11111111",
+    title: "Add magic link sign-in",
+    status: "WAITING",
+    waitingFor: { kind: "linkActivity" },
+    links: [pullRequestUrl],
+  });
+  for (const followedLink of listFollowedLinks(database, { integrationId: "github" })) {
+    recordLinkEvents(database, {
+      linkId: followedLink.linkId,
+      followedSince: followedLink.followedSince,
+      lastReadPosition: null,
+      events: [
+        {
+          externalId: "review-1",
+          event: { kind: "review", decision: "approved" },
+          author: { name: "ada", isBot: false },
+          occurredAt: new Date("2027-01-04T10:00:00Z"),
+        },
+      ],
+    });
+  }
+
+  const waitingFor = {
+    kind: "linkActivity",
+    links: [
+      {
+        url: pullRequestUrl,
+        events: [
+          {
+            kind: "review",
+            decision: "approved",
+            author: { name: "ada", isBot: false },
+            occurredAt: "2027-01-04T10:00:00.000Z",
+          },
+        ],
+      },
+    ],
+  };
+  const task = await callForJson("getTask", { actorId: "agent-11111111", taskId: 1 });
+  const listedTasks = await callForJson("listTasks", {});
+  expect(task).toHaveProperty("waitingFor", waitingFor);
+  expect(listedTasks).toHaveProperty("0.waitingFor", waitingFor);
 });
 
 test("a session groups tasks under a parent task and reads the group from either side", async () => {
