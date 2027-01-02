@@ -20,6 +20,7 @@ import { openTestDatabase } from "../test-database.ts";
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
   enabledTaskSuggestionKinds: { jira: ["assignedIssues"], github: ["reviewRequestedPullRequests"] },
+  enabledLinkActivity: { github: ["comments", "commits", "failedChecks", "bots"] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {

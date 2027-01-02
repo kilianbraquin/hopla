@@ -22,6 +22,8 @@ const jiraTaskSuggestionKindSchema = z.enum(["assignedIssues"]);
 
 const githubTaskSuggestionKindSchema = z.enum(["reviewRequestedPullRequests"]);
 
+const githubLinkActivitySchema = z.enum(["comments", "commits", "failedChecks", "bots"]);
+
 function areDistinct(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
@@ -31,6 +33,9 @@ const settingsSchema = z.strictObject({
   enabledTaskSuggestionKinds: z.strictObject({
     jira: z.array(jiraTaskSuggestionKindSchema),
     github: z.array(githubTaskSuggestionKindSchema),
+  }),
+  enabledLinkActivity: z.strictObject({
+    github: z.array(githubLinkActivitySchema),
   }),
   newSessionPrompt: z
     .string()
@@ -52,12 +57,15 @@ const settingsSchema = z.strictObject({
 export type Settings = z.infer<typeof settingsSchema>;
 export type IntegrationId = (typeof INTEGRATION_IDS)[number];
 
+export type LinkActivityIntegrationId = keyof Settings["enabledLinkActivity"];
+
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
   enabledTaskSuggestionKinds: {
     jira: [...jiraTaskSuggestionKindSchema.options],
     github: [...githubTaskSuggestionKindSchema.options],
   },
+  enabledLinkActivity: { github: [...githubLinkActivitySchema.options] },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {

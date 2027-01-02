@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { isFinalStatus, tasks, type TaskStatus } from "../database/schema.ts";
 import { TaskNotWaitingError, WaitingCycleError } from "./errors.ts";
+import { followTaskLinks, unfollowTaskLinks } from "./followed-links.ts";
 import { insertLink } from "./links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { attachParentTask } from "./parent-tasks.ts";
@@ -157,10 +158,10 @@ export function updateTask(database: Database, input: z.input<typeof updateTaskI
     requireAwaitedTasks(transaction, fields.waitingFor);
     refuseWaitingCycle(transaction, taskId, fields.waitingFor);
     const changes = newStatus === "WAITING" ? fields : { ...fields, waitingFor: null };
-    const hasChangedField = TASK_FIELDS.some(
+    const changedFields = TASK_FIELDS.filter(
       (field) => changes[field] !== undefined && !isDeepStrictEqual(changes[field], task[field]),
     );
-    if (!hasChangedField) {
+    if (changedFields.length === 0) {
       return;
     }
 
@@ -172,6 +173,12 @@ export function updateTask(database: Database, input: z.input<typeof updateTaskI
       .set({ ...changes, archivedAt })
       .where(eq(tasks.id, taskId))
       .run();
+    if (changedFields.includes("waitingFor")) {
+      unfollowTaskLinks(transaction, taskId);
+      if (changes.waitingFor?.kind === "linkActivity") {
+        followTaskLinks(transaction, taskId, changedAt);
+      }
+    }
     recordTaskChange(transaction, taskId, actorId, changedAt);
   });
 }

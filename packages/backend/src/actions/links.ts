@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Database, Transaction } from "../database/client.ts";
 import { links } from "../database/schema.ts";
 import { LinkAlreadyExistsError, LinkNotFoundError } from "./errors.ts";
+import { followLinkIfAwaited, unfollowLink } from "./followed-links.ts";
 import { requireActor, requireTask } from "./lookups.ts";
 import { actorIdSchema, idSchema, linkUrlSchema, urlSchema } from "./schemas.ts";
 import { recordTaskChange } from "./task-changes.ts";
@@ -25,7 +26,8 @@ export function insertLink(
     return;
   }
 
-  transaction.insert(links).values({ taskId, url }).run();
+  const link = transaction.insert(links).values({ taskId, url }).returning().get();
+  followLinkIfAwaited(transaction, link);
   recordTaskChange(transaction, taskId, actorId);
 }
 
@@ -65,6 +67,8 @@ export function updateLink(database: Database, input: z.input<typeof updateLinkI
     }
 
     transaction.update(links).set({ url: newUrl }).where(eq(links.id, link.id)).run();
+    unfollowLink(transaction, link.id);
+    followLinkIfAwaited(transaction, link);
     recordTaskChange(transaction, taskId, actorId);
   });
 }
