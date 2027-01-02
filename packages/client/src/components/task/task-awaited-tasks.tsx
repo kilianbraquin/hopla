@@ -6,7 +6,7 @@ import { useTaskWaitingForControls } from "@/components/task/task-waiting-for-co
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TaskDetails, TaskSummary } from "@/lib/api";
-import { toWaitingFor } from "@/lib/awaited-tasks";
+import { getAwaitedTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
@@ -37,7 +37,7 @@ export function TaskAwaitedTasks({
   task: Pick<TaskDetails, "id" | "waitingFor" | "awaitedTaskSummaries">;
 }) {
   const { waitingFor, changeWaitingFor } = useTaskWaitingForControls(task);
-  const awaitedTasks = waitingFor?.kind === "tasks" ? waitingFor.tasks : [];
+  const awaitedTasks = getAwaitedTasks(waitingFor);
   const awaitedTaskSummaries = task.awaitedTaskSummaries.filter((summary) =>
     awaitedTasks.some(({ id }) => id === summary.id),
   );

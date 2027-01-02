@@ -5,7 +5,14 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { setWaitingFor, type TaskSummary, type WaitingFor } from "@/lib/api";
+import {
+  type AwaitedTask,
+  fetchTask,
+  setWaitingFor,
+  type TaskSummary,
+  type WaitingFor,
+} from "@/lib/api";
+import { getAwaitedTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { showUndoToast } from "@/lib/undo-toast";
 import { m } from "@/paraglide/messages.js";
@@ -16,6 +23,12 @@ type WaitingForChange = {
   undoToastMessage?: string;
 };
 
+// Another removal, or an agent, can have changed the list since these tasks were removed: it is read again.
+async function restoreAwaitedTasks(taskId: number, removedTasks: AwaitedTask[]): Promise<void> {
+  const { waitingFor } = await fetchTask(String(taskId));
+  await setWaitingFor(taskId, toWaitingFor([...getAwaitedTasks(waitingFor), ...removedTasks]));
+}
+
 export function useTaskWaitingForControls(task: Pick<TaskSummary, "id" | "waitingFor">) {
   const queryClient = useQueryClient();
   const mutationKey = ["task-waiting-for", task.id];
@@ -24,11 +37,15 @@ export function useTaskWaitingForControls(task: Pick<TaskSummary, "id" | "waitin
     // Each change of the awaited tasks saves the whole list, so the last list must be the last one written.
     scope: { id: `waiting-for-${task.id}` },
     mutationFn: ({ newWaitingFor }: WaitingForChange) => setWaitingFor(task.id, newWaitingFor),
-    onSuccess: (_data, { previousWaitingFor, undoToastMessage }) => {
+    onSuccess: (_data, { previousWaitingFor, newWaitingFor, undoToastMessage }) => {
       if (undoToastMessage !== undefined) {
+        const keptTaskIds = getAwaitedTasks(newWaitingFor).map(({ id }) => id);
+        const removedTasks = getAwaitedTasks(previousWaitingFor).filter(
+          ({ id }) => !keptTaskIds.includes(id),
+        );
         showUndoToast(queryClient, {
           message: undoToastMessage,
-          undo: () => setWaitingFor(task.id, previousWaitingFor),
+          undo: () => restoreAwaitedTasks(task.id, removedTasks),
         });
       }
       return invalidateDatabaseQueries(queryClient);

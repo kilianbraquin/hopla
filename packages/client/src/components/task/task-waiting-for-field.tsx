@@ -17,7 +17,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { TaskDetails, WaitingFor } from "@/lib/api";
-import { keepActiveTasks, toWaitingFor } from "@/lib/awaited-tasks";
+import { getAwaitedTasks, keepActiveTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useFollowableUrls } from "@/lib/link-events";
 import { useToday } from "@/lib/today";
@@ -135,7 +135,7 @@ function WaitingForMenu({
       >
         <TaskAwaitedTaskPicker
           task={task}
-          awaitedTasks={waitingFor?.kind === "tasks" ? waitingFor.tasks : []}
+          awaitedTasks={getAwaitedTasks(waitingFor)}
           onAwaitedTasksChange={(tasks) => onWaitingForChange(toWaitingFor(tasks))}
         />
       </WaitingForMenuScreen>

@@ -5,6 +5,10 @@ export function keepActiveTasks(awaitedTasks: AwaitedTask[]): AwaitedTask[] {
   return awaitedTasks.filter(({ status }) => !isArchivedStatus(status));
 }
 
+export function getAwaitedTasks(waitingFor: WaitingFor | null): AwaitedTask[] {
+  return waitingFor?.kind === "tasks" ? waitingFor.tasks : [];
+}
+
 export function toWaitingFor(awaitedTasks: AwaitedTask[]): WaitingFor | null {
   if (awaitedTasks.length === 0) {
     return null;
