@@ -306,15 +306,20 @@ test("the events read for a wait that has started again in the meantime are not 
   ]);
 });
 
+const ADA_REVIEW = "review by ada";
+const RENOVATE_REVIEW = "review by renovate";
+
 test.each([
-  [["comments"], ["comment by ada", "review by ada"]],
-  [["commits"], ["review by ada", "commits by ada"]],
-  [["failedChecks"], ["review by ada", "failedChecks"]],
-  [["bots"], ["review by ada", "comment by renovate", "review by renovate", "commits by renovate"]],
-  [[], ["review by ada"]],
+  [["comments"], true, ["comment by ada", ADA_REVIEW, "comment by renovate", RENOVATE_REVIEW]],
+  [["comments"], false, ["comment by ada", ADA_REVIEW]],
+  [["commits"], true, [ADA_REVIEW, "commits by ada", RENOVATE_REVIEW, "commits by renovate"]],
+  [["commits"], false, [ADA_REVIEW, "commits by ada"]],
+  [["failedChecks"], false, [ADA_REVIEW, "failedChecks"]],
+  [[], true, [ADA_REVIEW, RENOVATE_REVIEW]],
+  [[], false, [ADA_REVIEW]],
 ] as const)(
-  "the enabled activity %j tells its events alone, and always the review of a person and a change of status",
-  (github, toldEvents) => {
+  "the enabled activity %j, with the one of bots enabled: %s, tells its events, the reviews and always a change of status",
+  (github, isGithubBotActivityEnabled, toldEvents) => {
     const renovate = { name: "renovate", isBot: true };
     const taskId = createTaskWaitingForLinkActivity();
     const approval = { kind: "review", decision: "approved" } as const;
@@ -330,7 +335,10 @@ test.each([
       createEvent("9", { kind: "statusChange", newStatus: "closed" }, renovate),
     ]);
 
-    updateSettings(database, { enabledLinkActivity: { github: [...github] } });
+    updateSettings(database, {
+      enabledLinkActivity: { github: [...github] },
+      isBotActivityEnabled: { github: isGithubBotActivityEnabled },
+    });
 
     expect(
       listEvents(taskId).map(({ kind, author }) =>

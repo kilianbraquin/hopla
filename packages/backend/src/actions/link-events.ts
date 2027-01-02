@@ -7,40 +7,36 @@ import { inJsonArray } from "./conditions.ts";
 import { idSchema, type LinkEvent, linkEventSchema } from "./schemas.ts";
 import { getSettings, type LinkActivityIntegrationId, type Settings } from "./settings.ts";
 
-type EnabledLinkActivity = Settings["enabledLinkActivity"];
-
-// An event whose activity is null is told whatever the settings.
-const LINK_ACTIVITY_OF_EVENT: {
-  [Id in LinkActivityIntegrationId]: (
-    event: LinkEvent,
-    isAuthorBot: boolean,
-  ) => EnabledLinkActivity[Id][number] | null;
+// An event whose activity is null is told whatever the enabled activity.
+const LINK_ACTIVITY_OF_EVENT_KIND: {
+  [Id in LinkActivityIntegrationId]: Record<
+    LinkEvent["kind"],
+    Settings["enabledLinkActivity"][Id][number] | null
+  >;
 } = {
-  github({ kind }, isAuthorBot) {
-    switch (kind) {
-      case "comment":
-        return isAuthorBot ? "bots" : "comments";
-      case "review":
-        return isAuthorBot ? "bots" : null;
-      case "commits":
-        return isAuthorBot ? "bots" : "commits";
-      case "failedChecks":
-        return "failedChecks";
-      case "statusChange":
-        return null;
-    }
+  github: {
+    comment: "comments",
+    review: null,
+    commits: "commits",
+    failedChecks: "failedChecks",
+    statusChange: null,
   },
 };
 
 function isLinkEventEnabled(
-  enabledLinkActivity: EnabledLinkActivity,
+  { enabledLinkActivity, isBotActivityEnabled }: Settings,
   { url, event, isAuthorBot }: { url: string; event: LinkEvent; isAuthorBot: boolean },
 ): boolean {
   const integrationId = findLinkActivityIntegrationId(url);
   if (integrationId === null) {
     return false;
   }
-  const activity = LINK_ACTIVITY_OF_EVENT[integrationId](event, isAuthorBot);
+  // A change of status matters to the task whoever made it, such as a bot that merges.
+  const isBotIgnored = !isBotActivityEnabled[integrationId] && event.kind !== "statusChange";
+  if (isAuthorBot && isBotIgnored) {
+    return false;
+  }
+  const activity = LINK_ACTIVITY_OF_EVENT_KIND[integrationId][event.kind];
   return activity === null || enabledLinkActivity[integrationId].includes(activity);
 }
 
@@ -54,7 +50,7 @@ export function selectUnseenLinkEventsByLinkId(
   transaction: Transaction,
   linkIds: number[],
 ): Map<number, LinkEventSummary[]> {
-  const { enabledLinkActivity } = getSettings(transaction);
+  const settings = getSettings(transaction);
   const unseenEvents = transaction
     .select({
       id: linkEvents.id,
@@ -70,7 +66,7 @@ export function selectUnseenLinkEventsByLinkId(
     .where(and(inJsonArray(linkEvents.linkId, linkIds), eq(linkEvents.seen, false)))
     .orderBy(asc(linkEvents.occurredAt), asc(linkEvents.id))
     .all()
-    .filter((linkEvent) => isLinkEventEnabled(enabledLinkActivity, linkEvent));
+    .filter((linkEvent) => isLinkEventEnabled(settings, linkEvent));
 
   return new Map(
     [...Map.groupBy(unseenEvents, ({ linkId }) => linkId)].map(([linkId, eventsOfLink]) => [
