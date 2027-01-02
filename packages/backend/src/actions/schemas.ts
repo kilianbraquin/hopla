@@ -55,11 +55,32 @@ export const waitingForSchema = z
           "Ids of all the tasks that must be archived before the task can go on, for example [22, 23]: they replace the ones it waited for",
         ),
     }),
+    z.strictObject({
+      kind: z
+        .literal("linkActivity")
+        .describe(
+          "What others do on the links of the task, whether they are added before or after. Only the GitHub pull requests are followed, while the GitHub integration is enabled: an empty links in the waitingFor of the task means that nothing is followed",
+        ),
+    }),
   ])
   .describe(
-    "What a task in WAITING waits for: a date or other tasks. Refused for a task in another status",
+    "What a task in WAITING waits for: a date, other tasks or the activity of its links. Refused for a task in another status",
   );
 export type WaitingFor = z.infer<typeof waitingForSchema>;
+export const linkEventSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("comment") }),
+  z.strictObject({
+    kind: z.literal("review"),
+    decision: z.enum(["approved", "changesRequested"]),
+  }),
+  z.strictObject({ kind: z.literal("commits") }),
+  z.strictObject({
+    kind: z.literal("statusChange"),
+    newStatus: z.enum(["merged", "closed"]),
+  }),
+  z.strictObject({ kind: z.literal("failedChecks") }),
+]);
+export type LinkEvent = z.infer<typeof linkEventSchema>;
 export const taskSortingSchema = z
   .enum(["status", "modificationDate", "creationDate", "archivingDate", "title"])
   .describe(

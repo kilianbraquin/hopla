@@ -1,3 +1,4 @@
+import type { LinkActivityIntegrationId } from "../actions/settings.ts";
 import type { GithubPullRequestReference } from "../integrations/github/pull-requests.ts";
 
 export type { GithubPullRequestReference };
@@ -71,4 +72,8 @@ export function findGithubPullRequest(url: string): GithubPullRequestReference |
     return null;
   }
   return PULL_REQUEST_NUMBER.test(number) ? { owner, repository, number: Number(number) } : null;
+}
+
+export function findLinkActivityIntegrationId(url: string): LinkActivityIntegrationId | null {
+  return findGithubPullRequest(url) === null ? null : "github";
 }

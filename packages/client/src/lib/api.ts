@@ -233,10 +233,9 @@ export async function deleteTag(tagId: number): Promise<void> {
   assertStatus(response, 204, `Deleting tag ${tagId}`);
 }
 
-export async function updateTask(
-  taskId: number,
-  changes: InferRequestType<(typeof client.tasks)[":id"]["$patch"]>["json"],
-): Promise<void> {
+type TaskChanges = InferRequestType<(typeof client.tasks)[":id"]["$patch"]>["json"];
+
+export async function updateTask(taskId: number, changes: TaskChanges): Promise<void> {
   const response = await client.tasks[":id"].$patch({
     param: { id: String(taskId) },
     json: changes,
@@ -244,15 +243,21 @@ export async function updateTask(
   assertStatus(response, 204, `Changing task ${taskId}`);
 }
 
+function toWaitingForInput(waitingFor: WaitingFor): NonNullable<TaskChanges["waitingFor"]> {
+  switch (waitingFor.kind) {
+    case "date":
+      return { kind: "date", date: waitingFor.date };
+    case "tasks":
+      return { kind: "tasks", taskIds: waitingFor.tasks.map(({ id }) => id) };
+    case "linkActivity":
+      return { kind: "linkActivity" };
+  }
+}
+
 export async function setWaitingFor(taskId: number, waitingFor: WaitingFor | null): Promise<void> {
-  if (waitingFor === null) {
-    return updateTask(taskId, { waitingFor: null });
-  }
-  if (waitingFor.kind === "tasks") {
-    const taskIds = waitingFor.tasks.map(({ id }) => id);
-    return updateTask(taskId, { waitingFor: { kind: "tasks", taskIds } });
-  }
-  return updateTask(taskId, { waitingFor: { kind: "date", date: waitingFor.date } });
+  return updateTask(taskId, {
+    waitingFor: waitingFor === null ? null : toWaitingForInput(waitingFor),
+  });
 }
 
 export async function setTaskProject(taskId: number, projectId: number | null): Promise<void> {

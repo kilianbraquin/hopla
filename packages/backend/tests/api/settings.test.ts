@@ -32,6 +32,8 @@ test("GET /api/settings returns every setting, changed or not", async () => {
       jira: ["assignedIssues"],
       github: ["reviewRequestedPullRequests"],
     },
+    enabledLinkActivity: { github: ["comments", "commits", "failedChecks"] },
+    isBotActivityEnabled: { github: true },
     newSessionPrompt: "Resume {task}",
     workingDirectoriesByProjectId: {},
     taskDisplays: {

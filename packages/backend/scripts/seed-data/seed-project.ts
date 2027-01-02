@@ -1,3 +1,4 @@
+import type { LinkEventReading } from "../../src/actions/link-events.ts";
 import type { ProjectColor, TaskStatus } from "../../src/database/schema.ts";
 
 export type SeedTask = {
@@ -7,6 +8,10 @@ export type SeedTask = {
   status: TaskStatus;
   waitingForDateInDays?: number;
   waitingForTaskTitles?: string[];
+  // What happened on the pull request of a task that waits for the activity of its links.
+  linkEventsDuringWait?: (Pick<LinkEventReading, "event" | "author"> & {
+    occurredHoursAgo: number;
+  })[];
   links?: string[];
   tags?: string[];
   parentTaskTitle?: string;

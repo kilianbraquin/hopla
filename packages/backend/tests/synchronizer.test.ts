@@ -1,10 +1,18 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { listFollowedLinks } from "../src/actions/followed-links.ts";
 import { updateJiraConnection } from "../src/actions/jira-connection.ts";
+import type { LinkReading } from "../src/actions/link-events.ts";
 import { updateSettings } from "../src/actions/settings.ts";
+import { getTask } from "../src/actions/task-queries.ts";
 import { listTaskSuggestions } from "../src/actions/task-suggestions.ts";
+import { createTask } from "../src/actions/tasks.ts";
 import type { Database } from "../src/database/client.ts";
 import { settings } from "../src/database/schema.ts";
+import type {
+  GithubPullRequestActivitiesReading,
+  readPullRequestActivities,
+} from "../src/integrations/github/pull-request-activity.ts";
 import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
 import type { GhTokenReading } from "../src/integrations/github/token.ts";
 import type { JiraAssignedIssuesReading } from "../src/integrations/jira/issues.ts";
@@ -24,6 +32,8 @@ let apiToken: string | undefined;
 let ghTokenReading: GhTokenReading;
 let githubReadingTokens: string[];
 let reviewRequestedPullRequestsReading: GithubReviewRequestedPullRequestsReading;
+let pullRequestActivitiesReading: GithubPullRequestActivitiesReading;
+let followedPullRequests: Parameters<typeof readPullRequestActivities>[1];
 let assignedIssuesReading: JiraAssignedIssuesReading;
 let jiraReadingCredentials: JiraCredentials[];
 
@@ -31,6 +41,10 @@ function createTestSynchronizer() {
   return createSynchronizer(database, [
     createSynchronizedGithub({
       readGhToken: async () => ghTokenReading,
+      readPullRequestActivities: async (_token, pullRequests) => {
+        followedPullRequests = pullRequests;
+        return pullRequestActivitiesReading;
+      },
       readReviewRequestedPullRequests: async (token) => {
         githubReadingTokens.push(token);
         return reviewRequestedPullRequestsReading;
@@ -56,6 +70,8 @@ beforeEach(() => {
   ghTokenReading = { status: "found", token: "gho_token" };
   githubReadingTokens = [];
   reviewRequestedPullRequestsReading = { status: "found", pullRequests: [] };
+  pullRequestActivitiesReading = { status: "found", linkReadings: [] };
+  followedPullRequests = [];
   assignedIssuesReading = { status: "found", issues: [] };
   jiraReadingCredentials = [];
 });
@@ -107,6 +123,93 @@ test("the pull requests whose review is asked of the account become the suggesti
   expect(listTaskSuggestions(database)).toEqual([
     { ...EXPORT_ROUTE_PULL_REQUEST, integrationId: "github", seen: false },
   ]);
+});
+
+function createTaskWaitingForPullRequests(numbers: number[]): number {
+  return createTask(database, {
+    actorId: "agent-00000001",
+    title: "Ship the export",
+    status: "WAITING",
+    waitingFor: { kind: "linkActivity" },
+    links: numbers.map((number) => `https://github.com/acme/api/pull/${number}`),
+  });
+}
+
+const APPROVAL = {
+  externalId: "approval",
+  event: { kind: "review", decision: "approved" },
+  author: { name: "ada", isBot: false },
+  occurredAt: new Date("2026-03-01T09:02:00Z"),
+} as const;
+
+function createApprovalReading(pullRequestNumber: number): LinkReading {
+  const url = `https://github.com/acme/api/pull/${pullRequestNumber}`;
+  const followedLink = listFollowedLinks(database, { integrationId: "github" }).find(
+    (link) => link.url === url,
+  );
+  if (followedLink === undefined) {
+    throw new Error(`No task follows ${url}`);
+  }
+  const { linkId, followedSince } = followedLink;
+  return { linkId, followedSince, lastReadPosition: "c0ffee", events: [APPROVAL] };
+}
+
+test("the activity of the followed pull requests is recorded, and the next reading starts where the last one stopped", async () => {
+  const taskId = createTaskWaitingForPullRequests([87, 88]);
+  const synchronizer = createTestSynchronizer();
+  pullRequestActivitiesReading = { status: "found", linkReadings: [createApprovalReading(88)] };
+
+  await synchronizer.synchronize();
+  await synchronizer.synchronize();
+
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    links: [
+      { url: "https://github.com/acme/api/pull/87", events: [] },
+      {
+        url: "https://github.com/acme/api/pull/88",
+        events: [{ kind: "review", decision: "approved", author: { name: "ada" } }],
+      },
+    ],
+  });
+  expect(followedPullRequests).toMatchObject([
+    { reference: { owner: "acme", repository: "api", number: 87 }, lastReadPosition: null },
+    { reference: { owner: "acme", repository: "api", number: 88 }, lastReadPosition: "c0ffee" },
+  ]);
+});
+
+test("a failed reading of the followed pull requests keeps what was told of them", async () => {
+  const taskId = createTaskWaitingForPullRequests([87]);
+  const synchronizer = createTestSynchronizer();
+  pullRequestActivitiesReading = { status: "found", linkReadings: [createApprovalReading(87)] };
+  await synchronizer.synchronize();
+
+  pullRequestActivitiesReading = { status: "unreachable" };
+  await synchronizer.synchronize();
+
+  expect(synchronizer.getLastSynchronization()).toMatchObject({ github: "unreachable" });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    links: [{ events: [{ kind: "review" }] }],
+  });
+});
+
+test("the suggestions and the activity of the links are recorded even when the reading of the other fails", async () => {
+  const taskId = createTaskWaitingForPullRequests([87]);
+  const synchronizer = createTestSynchronizer();
+  const suggestedPullRequest = { url: "https://github.com/acme/web/pull/9", title: "Fix the menu" };
+
+  reviewRequestedPullRequestsReading = { status: "found", pullRequests: [suggestedPullRequest] };
+  pullRequestActivitiesReading = { status: "unreachable" };
+  await synchronizer.synchronize();
+  expect(synchronizer.getLastSynchronization()).toMatchObject({ github: "unreachable" });
+  expect(listTaskSuggestions(database)).toMatchObject([suggestedPullRequest]);
+
+  reviewRequestedPullRequestsReading = { status: "refused" };
+  pullRequestActivitiesReading = { status: "found", linkReadings: [createApprovalReading(87)] };
+  await synchronizer.synchronize();
+  expect(synchronizer.getLastSynchronization()).toMatchObject({ github: "refused" });
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    links: [{ events: [{ kind: "review" }] }],
+  });
 });
 
 test("a synchronization tells when it finished and what came of each enabled integration", async () => {
@@ -191,12 +294,15 @@ test("Jira is not read without a connection or without its API token", async () 
   expect(jiraReadingCredentials).toEqual([]);
 });
 
-test("an integration that fails unexpectedly is logged and does not stop the other one", async () => {
+test("a read that fails unexpectedly is logged and stops neither the other one nor the other integration", async () => {
+  const taskId = createTaskWaitingForPullRequests([87]);
+  pullRequestActivitiesReading = { status: "found", linkReadings: [createApprovalReading(87)] };
   const logError = vi.spyOn(console, "error").mockImplementation(() => {});
   const failure = new Error("GitHub answered with status 502");
   const synchronizer = createSynchronizer(database, [
     createSynchronizedGithub({
       readGhToken: async () => ghTokenReading,
+      readPullRequestActivities: async () => pullRequestActivitiesReading,
       readReviewRequestedPullRequests: async () => {
         throw failure;
       },
@@ -214,6 +320,9 @@ test("an integration that fails unexpectedly is logged and does not stop the oth
     jira: "synchronized",
   });
   expect(logError).toHaveBeenCalledWith("The synchronization with github failed", failure);
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    links: [{ events: [{ kind: "review" }] }],
+  });
 });
 
 test("the synchronizations asked for while one runs share another one that follows it", async () => {

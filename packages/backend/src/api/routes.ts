@@ -5,6 +5,7 @@ import { createClaudeCodeRoutes } from "./claude-code-routes.ts";
 import { createGithubRoutes } from "./github-routes.ts";
 import { createInboxRoutes } from "./inbox-routes.ts";
 import { createJiraRoutes } from "./jira-routes.ts";
+import { createLinkEventRoutes } from "./link-event-routes.ts";
 import { createLinkPageRoutes } from "./link-page-routes.ts";
 import { createLinkRoutes } from "./link-routes.ts";
 import { createProjectRoutes } from "./project-routes.ts";
@@ -20,6 +21,7 @@ export function createApiRoutes(database: Database, synchronizer = createSynchro
     .route("/", createProjectRoutes(database))
     .route("/", createTagRoutes(database))
     .route("/", createLinkRoutes(database))
+    .route("/", createLinkEventRoutes(database))
     .route("/", createLinkPageRoutes())
     .route("/", createSettingsRoutes(database))
     .route("/", createRepositoryRoutes(database))

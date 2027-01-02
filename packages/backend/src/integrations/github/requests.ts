@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import { GITHUB_HOST } from "../../links/addresses.ts";
 import {
   announcesReachedRateLimit,
@@ -16,6 +16,12 @@ type GithubRequest<AnswerSchema extends z.ZodType> = ServiceRequest & {
 export type GithubReading<Answer> =
   | { status: "found"; answer: Answer }
   | { status: "refused" | "unreachable" };
+
+// GitHub answers with a null in the place of a node that the token is not allowed to see, such as a
+// pull request of an organization that requires single sign-on, next to the error that tells why.
+export function visibleNodesSchema<NodeSchema extends z.ZodType>(nodeSchema: NodeSchema) {
+  return z.array(nodeSchema.nullable()).transform((nodes) => nodes.filter((node) => node !== null));
+}
 
 export async function requestGithub<AnswerSchema extends z.ZodType>(
   token: string,

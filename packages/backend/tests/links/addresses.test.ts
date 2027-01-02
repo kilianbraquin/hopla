@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   canonicalAddressOf,
+  findLinkActivityIntegrationId,
   findGithubPullRequest,
   findJiraIssueKey,
   sharedAddressPartOf,
@@ -86,4 +87,12 @@ test.each([
   ["is not on GitHub", "https://gitlab.com/acme/web/pull/12"],
 ])("findGithubPullRequest finds no pull request in an address that %s", (_case, url) => {
   expect(findGithubPullRequest(url)).toBeNull();
+});
+
+test.each([
+  ["https://github.com/acme/web/pull/12", "github"],
+  ["https://github.com/acme/web/issues/12", null],
+  ["https://acme.atlassian.net/browse/APP-7", null],
+])("findLinkActivityIntegrationId gives the integration that follows %s", (url, integrationId) => {
+  expect(findLinkActivityIntegrationId(url)).toBe(integrationId);
 });

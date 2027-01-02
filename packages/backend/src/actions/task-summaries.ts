@@ -5,6 +5,7 @@ import type { Transaction } from "../database/client.ts";
 import { isFinalStatus, links, projects, tasks, type TaskStatus } from "../database/schema.ts";
 import { toLocalIsoDay } from "../local-iso-day.ts";
 import { inJsonArray } from "./conditions.ts";
+import { selectFollowedLinksByTaskId, type FollowedLinkSummary } from "./followed-links.ts";
 import type { taskSortingSchema, WaitingFor } from "./schemas.ts";
 import { selectTagsByTaskId } from "./tags.ts";
 
@@ -63,9 +64,16 @@ function selectAwaitedTasksById(
   return new Map(awaitedTasks.map((task) => [task.id, task]));
 }
 
-function toWaitingForSummary(waitingFor: WaitingFor, awaitedTasksById: Map<number, AwaitedTask>) {
+function toWaitingForSummary(
+  waitingFor: WaitingFor,
+  awaitedTasksById: Map<number, AwaitedTask>,
+  followedLinks: FollowedLinkSummary[],
+) {
   if (waitingFor.kind === "date") {
     return { ...waitingFor, isFulfilled: hasDayStarted(waitingFor.date) };
+  }
+  if (waitingFor.kind === "linkActivity") {
+    return { kind: waitingFor.kind, links: followedLinks };
   }
   // A deleted task keeps its id among the awaited ones, and holds the task no longer.
   const awaitedTasks = waitingFor.taskIds.flatMap((id) => awaitedTasksById.get(id) ?? []);
@@ -129,6 +137,7 @@ export function selectTaskSummaries(
   const tagsByTaskId = selectTagsByTaskId(transaction, taskIds);
   const subtaskProgressByParentTaskId = selectSubtaskProgressByParentTaskId(transaction, taskIds);
   const awaitedTasksById = selectAwaitedTasksById(transaction, taskSummaries);
+  const followedLinksByTaskId = selectFollowedLinksByTaskId(transaction, taskIds);
 
   return taskSummaries.map(
     ({
@@ -142,7 +151,14 @@ export function selectTaskSummaries(
       ...task
     }) => ({
       ...task,
-      waitingFor: waitingFor === null ? null : toWaitingForSummary(waitingFor, awaitedTasksById),
+      waitingFor:
+        waitingFor === null
+          ? null
+          : toWaitingForSummary(
+              waitingFor,
+              awaitedTasksById,
+              followedLinksByTaskId.get(task.id) ?? [],
+            ),
       links: (linksByTaskId.get(task.id) ?? []).map((link) => link.url),
       project:
         projectId === null || projectName === null || projectColor === null

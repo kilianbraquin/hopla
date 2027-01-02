@@ -9,7 +9,7 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
-import type { WaitingFor } from "../actions/schemas.ts";
+import type { LinkEvent, WaitingFor } from "../actions/schemas.ts";
 
 export const ACTIVE_TASK_STATUSES = ["BACKLOG", "NEXT", "WAITING", "IN_PROGRESS"] as const;
 
@@ -60,6 +60,32 @@ export const links = sqliteTable(
     url: text("url").notNull(),
   },
   (table) => [unique("links_task_id_url_unique").on(table.taskId, table.url)],
+);
+
+export const followedLinks = sqliteTable("followed_links", {
+  linkId: integer("link_id")
+    .primaryKey()
+    .references(() => links.id, { onDelete: "cascade" }),
+  followedSince: integer("followed_since", { mode: "timestamp_ms" }).notNull(),
+  // Where the last reading of the link stopped, in a form that its integration alone knows.
+  lastReadPosition: text("last_read_position"),
+});
+
+export const linkEvents = sqliteTable(
+  "link_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    linkId: integer("link_id")
+      .notNull()
+      .references(() => followedLinks.linkId, { onDelete: "cascade" }),
+    externalId: text("external_id").notNull(),
+    event: text("event", { mode: "json" }).$type<LinkEvent>().notNull(),
+    authorName: text("author_name"),
+    isAuthorBot: integer("is_author_bot", { mode: "boolean" }).notNull(),
+    occurredAt: integer("occurred_at", { mode: "timestamp_ms" }).notNull(),
+    seen: integer("seen", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [unique("link_events_link_id_external_id_unique").on(table.linkId, table.externalId)],
 );
 
 export const PROJECT_COLORS = [
