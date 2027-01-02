@@ -44,9 +44,7 @@ function ProjectPageTitle({
           <MoreActionsMenu>
             <DropdownMenuItem onSelect={onDescriptionEdit}>
               <IconPencil aria-hidden />
-              {project.description === null
-                ? m.project_description_request()
-                : m.project_description_edit()}
+              {m.project_description_edit()}
             </DropdownMenuItem>
             {isClaudeCodeEnabled && (
               <DropdownMenuItem onSelect={() => workingDirectoriesDialog.setIsOpen(true)}>
