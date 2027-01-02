@@ -1,8 +1,7 @@
-import { jiraConnectionSchema } from "../../actions/jira-connection.ts";
+import { isSiteOfJiraConnection, jiraConnectionSchema } from "../../actions/jira-connection.ts";
 import { findJiraIssueKey } from "../../links/addresses.ts";
 import type { SynchronizedIntegration } from "../synchronized-integration.ts";
 import { readApiToken } from "./api-token.ts";
-import { isSiteOfConnection } from "./connection.ts";
 import { readIssueActivities } from "./issue-activity.ts";
 import { readAssignedIssues } from "./issues.ts";
 
@@ -49,7 +48,7 @@ export function createSynchronizedJira(
         async readLinkActivity(followedLinks) {
           const followedIssues = followedLinks.flatMap(({ linkId, followedSince, url }) => {
             const key = findJiraIssueKey(url);
-            return key !== null && isSiteOfConnection(new URL(url).hostname, connection)
+            return key !== null && isSiteOfJiraConnection(new URL(url).hostname, connection)
               ? [{ linkId, followedSince, key }]
               : [];
           });

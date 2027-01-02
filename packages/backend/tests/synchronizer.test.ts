@@ -232,7 +232,6 @@ test("the activity of the followed issues is recorded, without reading the ones 
         url: issueUrl,
         events: [{ kind: "comment", author: { name: "Grace Roy" } }],
       },
-      { url: issueUrlOfAnotherSite, events: [] },
     ],
   });
 });

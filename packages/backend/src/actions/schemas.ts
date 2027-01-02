@@ -59,7 +59,7 @@ export const waitingForSchema = z
       kind: z
         .literal("linkActivity")
         .describe(
-          "What others do on the links of the task, whether they are added before or after. Only the GitHub pull requests and the Jira issues are followed, while the integration of each is enabled: an empty links in the waitingFor of the task means that nothing is followed. An issue of another Jira site than the connected one is listed there too, but nothing is ever told of it",
+          "What others do on the links of the task, whether they are added before or after. Only the GitHub pull requests and the issues of the connected Jira site are followed, while the integration of each is enabled: an empty links in the waitingFor of the task means that nothing is followed",
         ),
     }),
   ])

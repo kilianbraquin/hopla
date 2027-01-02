@@ -152,6 +152,10 @@ export function TaskLinks({
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
+  function isNotFollowedDuringWait(url: string): boolean {
+    return followedUrls !== null && !followedUrls.includes(url);
+  }
+
   function renderLinkFieldOrItem(url: string, row: ReactNode) {
     if (url === editedUrl) {
       return (
@@ -201,14 +205,22 @@ export function TaskLinks({
             <NewLink taskId={task.id} onStopAdding={onStopAdding} />
           </li>
         )}
-        {integrationLinks.map(({ url, renderRow }) => renderLinkFieldOrItem(url, renderRow()))}
+        {integrationLinks.map(({ url, renderRow }) =>
+          renderLinkFieldOrItem(
+            url,
+            // The connection of the integration does not reach the page: its own row would only tell that
+            // the page could not be read.
+            isNotFollowedDuringWait(url) ? (
+              <OtherLinkRow url={url} isNotFollowedDuringWait />
+            ) : (
+              renderRow()
+            ),
+          ),
+        )}
         {otherUrls.map((url) =>
           renderLinkFieldOrItem(
             url,
-            <OtherLinkRow
-              url={url}
-              isNotFollowedDuringWait={followedUrls !== null && !followedUrls.includes(url)}
-            />,
+            <OtherLinkRow url={url} isNotFollowedDuringWait={isNotFollowedDuringWait(url)} />,
           ),
         )}
       </ul>

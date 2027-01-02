@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "../database/client.ts";
+import type { Database, Transaction } from "../database/client.ts";
 import { integrationConnections } from "../database/schema.ts";
 import type { IntegrationId } from "./settings.ts";
 
@@ -18,7 +18,13 @@ export const jiraConnectionSchema = z.strictObject({
 
 export type JiraConnection = z.infer<typeof jiraConnectionSchema>;
 
-export function getJiraConnection(database: Database): JiraConnection | undefined {
+// The key of an issue may name a different issue on another site. A site keeps the case it was typed
+// in, which names its token in the keychain, and the host of a link is always in lower case.
+export function isSiteOfJiraConnection(host: string, { site }: JiraConnection): boolean {
+  return host === site.toLowerCase();
+}
+
+export function getJiraConnection(database: Database | Transaction): JiraConnection | undefined {
   const storedConnection = database
     .select()
     .from(integrationConnections)
@@ -27,6 +33,11 @@ export function getJiraConnection(database: Database): JiraConnection | undefine
   return storedConnection === undefined
     ? undefined
     : jiraConnectionSchema.parse(storedConnection.value);
+}
+
+export function isJiraConnectedToSiteOf(transaction: Transaction, url: string): boolean {
+  const connection = getJiraConnection(transaction);
+  return connection !== undefined && isSiteOfJiraConnection(new URL(url).hostname, connection);
 }
 
 export function updateJiraConnection(
