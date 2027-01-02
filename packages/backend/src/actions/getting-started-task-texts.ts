@@ -46,7 +46,7 @@ You can find these messages again in the settings, in the [Coding agent](/settin
 
 - **Claude Code**: open a session right from a task, in the Claude Desktop app
 - **Jira**: follow the status of your tickets, and find the ones assigned to you
-- **GitHub**: follow the status and the CI of your pull requests, and find the ones you have to review`,
+- **GitHub**: follow the status of your pull requests, and find the ones you have to review`,
     },
     applicationInstallation: {
       title: "Install Hopla as an application (optional)",
@@ -88,7 +88,7 @@ Vous retrouverez ces messages dans les réglages, onglet [Agent de code](/settin
 
 - **Claude Code** : ouvrez une session directement depuis une tâche, dans l'application Claude Desktop
 - **Jira** : suivez le statut de vos tickets, et retrouvez ceux qui vous sont assignés
-- **GitHub** : suivez le statut et la CI de vos pull requests, et retrouvez celles que vous devez relire`,
+- **GitHub** : suivez le statut de vos pull requests, et retrouvez celles que vous devez relire`,
     },
     applicationInstallation: {
       title: "Installer Hopla comme application (facultatif)",

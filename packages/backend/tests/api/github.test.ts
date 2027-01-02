@@ -13,7 +13,6 @@ import { openTestDatabase } from "../test-database.ts";
 const PULL_REQUEST: GithubPullRequest = {
   title: "Add magic link sign-in",
   status: "approved",
-  checksState: "passing",
   author: { login: "ada" },
   additions: 120,
   deletions: 34,

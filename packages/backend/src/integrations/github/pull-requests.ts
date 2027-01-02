@@ -28,9 +28,6 @@ const PULL_REQUEST_QUERY = `
         }
         additions
         deletions
-        statusCheckRollup {
-          state
-        }
       }
     }
   }
@@ -45,10 +42,6 @@ const pullRequestAnswerSchema = z.object({
   author: z.object({ login: z.string() }).nullable(),
   additions: z.number().int(),
   deletions: z.number().int(),
-  // The checks of the head of a pull request, null without any check.
-  statusCheckRollup: z
-    .object({ state: z.enum(["EXPECTED", "ERROR", "FAILURE", "PENDING", "SUCCESS"]) })
-    .nullable(),
 });
 
 type PullRequestAnswer = z.infer<typeof pullRequestAnswerSchema>;
@@ -69,13 +62,10 @@ type GithubPullRequestStatus =
   | "merged"
   | "closed";
 
-type GithubChecksState = "passing" | "failing" | "running" | "none";
-
 /** @internal */
 export type GithubPullRequest = {
   title: string;
   status: GithubPullRequestStatus;
-  checksState: GithubChecksState;
   author: { login: string } | null;
   additions: number;
   deletions: number;
@@ -104,19 +94,6 @@ function statusOf({ state, isDraft, reviewDecision }: PullRequestAnswer): Github
   // GitHub gives no decision to a pull request that nobody reviewed in a repository that
   // requires no review: it waits for one all the same.
   return "reviewNeeded";
-}
-
-const CHECKS_STATES = {
-  SUCCESS: "passing",
-  PENDING: "running",
-  // A required check that has not reported yet.
-  EXPECTED: "running",
-  FAILURE: "failing",
-  ERROR: "failing",
-} as const satisfies Record<string, GithubChecksState>;
-
-function checksStateOf({ statusCheckRollup }: PullRequestAnswer): GithubChecksState {
-  return statusCheckRollup === null ? "none" : CHECKS_STATES[statusCheckRollup.state];
 }
 
 export async function readPullRequest(
@@ -153,7 +130,6 @@ export async function readPullRequest(
     pullRequest: {
       title: pullRequestAnswer.title,
       status: statusOf(pullRequestAnswer),
-      checksState: checksStateOf(pullRequestAnswer),
       author: pullRequestAnswer.author,
       additions: pullRequestAnswer.additions,
       deletions: pullRequestAnswer.deletions,

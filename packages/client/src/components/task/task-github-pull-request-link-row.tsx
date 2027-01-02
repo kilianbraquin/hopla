@@ -1,12 +1,7 @@
 import type { GithubPullRequestReference } from "@hopla/backend/link-addresses";
-import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { IntegrationLinkRow } from "@/components/task/task-integration-link-row";
 import {
-  type ExistingChecksState,
-  GITHUB_CHECKS_CLASS_NAMES,
-  GITHUB_CHECKS_ICONS,
-  GITHUB_CHECKS_LABELS,
   GITHUB_PULL_REQUEST_PART_LABELS,
   GITHUB_PULL_REQUEST_STATUS_CLASS_NAMES,
   GITHUB_PULL_REQUEST_STATUS_ICONS,
@@ -14,18 +9,6 @@ import {
   useGithubPullRequest,
 } from "@/lib/github-pull-requests";
 import { findGithubPullRequestPart, formatGithubPullRequestReference } from "@/lib/links";
-
-function ChecksLine({ state }: { state: ExistingChecksState }) {
-  const Icon = GITHUB_CHECKS_ICONS[state];
-  return (
-    <span className="flex gap-1.5 text-xs text-muted-foreground">
-      <span className="flex h-4 shrink-0 items-center">
-        <Icon className={cn("size-3.5", GITHUB_CHECKS_CLASS_NAMES[state])} aria-hidden />
-      </span>
-      <span className="min-w-0 wrap-break-word">{GITHUB_CHECKS_LABELS[state]}</span>
-    </span>
-  );
-}
 
 export function GithubPullRequestLinkRow({
   reference,
@@ -38,7 +21,6 @@ export function GithubPullRequestLinkRow({
     part === null
       ? repositoryAndNumber
       : `${repositoryAndNumber} · ${GITHUB_PULL_REQUEST_PART_LABELS[part]}`;
-  const checksState = pullRequest?.checksState ?? "none";
   return (
     <IntegrationLinkRow
       {...props}
@@ -57,8 +39,6 @@ export function GithubPullRequestLinkRow({
               },
             }
       }
-    >
-      {checksState !== "none" && <ChecksLine state={checksState} />}
-    </IntegrationLinkRow>
+    />
   );
 }
