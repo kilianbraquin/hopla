@@ -78,7 +78,7 @@
   "github_link_event_changes_request": "{authors} requested changes",
   "github_link_event_commits": "{authors} added commits",
   "github_link_event_merge": "{authors} merged",
-  "github_link_event_closing": "The PR was closed without being merged",
+  "github_link_event_closing": "{authors} closed the PR without merging it",
   "github_link_event_failed_checks": "The CI failed",
   "jira_link_event_title_change": "{authors} changed the title",
   "jira_link_event_description_change": "{authors} changed the description",
