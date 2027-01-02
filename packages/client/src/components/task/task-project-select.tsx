@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { ComponentProps, KeyboardEvent, PointerEvent } from "react";
+import type { ComponentProps, KeyboardEvent } from "react";
 import {
   TaskProjectLabel,
   TaskProjectOptions,
@@ -55,12 +55,6 @@ export function TaskProjectSelectContent({
   );
 }
 
-// Radix opens the select on the pointerdown of a mouse without focusing its trigger, and a dialog opened
-// by the selection would then give the focus back to what had it before.
-function focusTrigger(event: PointerEvent<HTMLButtonElement>) {
-  event.currentTarget.focus({ preventScroll: true });
-}
-
 function ProjectSelect({
   project,
   projects,
@@ -75,7 +69,6 @@ function ProjectSelect({
       <TaskPropertySelectTrigger
         aria-label={m.project_edit_current({ project: project?.name ?? m.no_project() })}
         className={cn(project === null && "text-muted-foreground")}
-        onPointerDown={focusTrigger}
       >
         <SelectValue>
           <TaskProjectLabel project={project} />

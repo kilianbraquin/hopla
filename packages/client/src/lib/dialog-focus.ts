@@ -4,10 +4,17 @@ const OPEN_MENU_SELECTOR = ':is([role="menu"], [role="listbox"])[data-state="ope
 
 const lastFocusedElements = new WeakMap<Element, HTMLElement>();
 
-// A menu is rendered outside the root and the dialogs, which leaves its focus out: the menu is gone by
-// the time the dialog it opened closes.
+// A menu is rendered outside the root and the dialogs, which leaves its items out: they are gone by
+// the time the dialog it opened closes, and its trigger stands for them.
 function findDialogOrRoot(element: Element): Element | null {
   return element.closest(`${DIALOG_SELECTOR}, ${ROOT_SELECTOR}`);
+}
+
+function findMenuTrigger(element: Element): HTMLElement | null {
+  const menu = element.closest(OPEN_MENU_SELECTOR);
+  return menu === null
+    ? null
+    : document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`);
 }
 
 // An element that leaves takes the focus with it, to the body.
@@ -63,9 +70,12 @@ export function restoreFocus() {
 export function manageDialogFocus() {
   document.addEventListener("focusin", ({ target }) => {
     if (target instanceof HTMLElement) {
-      const dialogOrRoot = findDialogOrRoot(target);
+      // Radix keeps a clicked trigger from taking the focus: the field the user left for the menu would
+      // get it back when the dialog opened from that menu closes.
+      const elementToRefocus = findMenuTrigger(target) ?? target;
+      const dialogOrRoot = findDialogOrRoot(elementToRefocus);
       if (dialogOrRoot !== null) {
-        lastFocusedElements.set(dialogOrRoot, target);
+        lastFocusedElements.set(dialogOrRoot, elementToRefocus);
       }
     }
   });
