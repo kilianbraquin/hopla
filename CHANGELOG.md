@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.19.0](https://github.com/kilianbraquin/hopla/compare/v1.18.0...v1.19.0) (2027-01-02)
+
+
+### Features
+
+* change a task that another one waits for from its menu, and stop waiting for it in one click ([#208](https://github.com/kilianbraquin/hopla/issues/208)) ([57f4234](https://github.com/kilianbraquin/hopla/commit/57f4234f6816a1348f57f4dba47363e090e989d9))
+* create a task from a simpler dialog, with its title in large above its status and its project ([#194](https://github.com/kilianbraquin/hopla/issues/194)) ([421584b](https://github.com/kilianbraquin/hopla/commit/421584b8ee160d7d7651028e6cac9b2fc25df888))
+* edit the description and the working directories of a project from its page ([#206](https://github.com/kilianbraquin/hopla/issues/206)) ([d045e8d](https://github.com/kilianbraquin/hopla/commit/d045e8dc38d21195e7f76202cadbb44ad202be18))
+* let a task wait for the activity of its GitHub pull requests ([#203](https://github.com/kilianbraquin/hopla/issues/203)) ([4440d71](https://github.com/kilianbraquin/hopla/commit/4440d71e8aeb9c1abe4beac6737b5d9b85f2d56b))
+* see what happened on the Jira tickets a task waits for ([#205](https://github.com/kilianbraquin/hopla/issues/205)) ([ae0a0f1](https://github.com/kilianbraquin/hopla/commit/ae0a0f165a92bdc7aa43b907ae6e2871a75a965a))
+* see what happened on the pull requests a task waits for ([#204](https://github.com/kilianbraquin/hopla/issues/204)) ([f53b449](https://github.com/kilianbraquin/hopla/commit/f53b449b8fc24603ba86e26cf6fa39ce45cc8abd))
+* show the next tasks in white and make the ones in progress stand out more ([#195](https://github.com/kilianbraquin/hopla/issues/195)) ([7d6988a](https://github.com/kilianbraquin/hopla/commit/7d6988af7bd93460804bc6e15fbd1141012738be))
+* show the pull requests of a task without their checks, for links that are simpler to read ([#202](https://github.com/kilianbraquin/hopla/issues/202)) ([d1e6d1a](https://github.com/kilianbraquin/hopla/commit/d1e6d1ae6f7a706cdaa6839b23b90e6330de4260))
+* show what changed on the links of a task only while the task waits for it ([#192](https://github.com/kilianbraquin/hopla/issues/192)) ([4a72843](https://github.com/kilianbraquin/hopla/commit/4a7284388dcdd26fa6982fb876ae43a020850030))
+* tell a canceled task from one of the backlog by its darker pill, and show what is done in a brighter green ([#196](https://github.com/kilianbraquin/hopla/issues/196)) ([e44f15d](https://github.com/kilianbraquin/hopla/commit/e44f15d0720ce92b556f671a1875b8cb677b95f0))
+* tell the date a waiting task waits for, and see when its wait has ended ([#199](https://github.com/kilianbraquin/hopla/issues/199)) ([b0ea7e3](https://github.com/kilianbraquin/hopla/commit/b0ea7e3d4acb074a5cf33f0a966aa80ee019879a))
+* tell the tasks that wait for a review or an answer from the ones in progress, with the new waiting status ([#197](https://github.com/kilianbraquin/hopla/issues/197)) ([bda5efb](https://github.com/kilianbraquin/hopla/commit/bda5efb2213ca70d6d3f313dc531be9130c13369))
+* tell which tasks a waiting task waits for, and see when none of them is left ([#200](https://github.com/kilianbraquin/hopla/issues/200)) ([c396b93](https://github.com/kilianbraquin/hopla/commit/c396b93c719c5948d06344a87e9388f7a954b575))
+
+
+### Bug Fixes
+
+* close a tooltip as soon as the pointer leaves its element ([#215](https://github.com/kilianbraquin/hopla/issues/215)) ([1eda1fc](https://github.com/kilianbraquin/hopla/commit/1eda1fc445fe63316f9d24f02734212b9270d8ec))
+* show a Jira ticket of another site as a plain link instead of telling that its page couldn't be read ([#212](https://github.com/kilianbraquin/hopla/issues/212)) ([93ed86f](https://github.com/kilianbraquin/hopla/commit/93ed86f61956f2bfcec7885264ae55bdb96ccd18))
+* stop a title from being edited again when a dialog opened from its menu closes ([#210](https://github.com/kilianbraquin/hopla/issues/210)) ([8596285](https://github.com/kilianbraquin/hopla/commit/8596285885229f5159bf8f3d29dd9180a210a209))
+
 ## [1.18.0](https://github.com/kilianbraquin/hopla/compare/v1.17.0...v1.18.0) (2026-12-31)
 
 
