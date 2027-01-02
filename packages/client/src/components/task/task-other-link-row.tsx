@@ -4,6 +4,9 @@ import { LinkServiceIcon, WebIcon } from "@/components/task/task-link-icon";
 import { LinkRow } from "@/components/task/task-link-row";
 import { useLinkPage } from "@/lib/link-pages";
 import { recognizeLink, type RecognizedLink, splitLinkAddress } from "@/lib/links";
+import { m } from "@/paraglide/messages.js";
+
+type OtherLinkRowProps = { url: string; hasNotFollowedLabel: boolean } & ComponentProps<"a">;
 
 // The favicon takes the place of the web icon once it is loaded: a site may have none at the
 // address its page gives.
@@ -23,30 +26,46 @@ function LinkFavicon({ url }: { url: string }) {
   );
 }
 
-function LinkAddress({ url }: { url: string }) {
+function LinkAddressLine({
+  hasNotFollowedLabel,
+  className,
+  children,
+}: { hasNotFollowedLabel: boolean } & ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("flex items-baseline justify-between gap-3 text-muted-foreground", className)}
+    >
+      <span className="truncate">{children}</span>
+      {hasNotFollowedLabel && <span className="shrink-0 text-xs">{m.link_not_followed()}</span>}
+    </span>
+  );
+}
+
+function LinkAddress({ url, hasNotFollowedLabel }: { url: string; hasNotFollowedLabel: boolean }) {
   const { host, path } = splitLinkAddress(url);
   return (
-    <span className="truncate text-xs text-muted-foreground">
+    <LinkAddressLine hasNotFollowedLabel={hasNotFollowedLabel} className="text-xs">
       {host}
       {path}
-    </span>
+    </LinkAddressLine>
   );
 }
 
 function RecognizedLinkRow({
   url,
   link,
+  hasNotFollowedLabel,
   ...rowProps
-}: { url: string; link: RecognizedLink } & ComponentProps<"a">) {
+}: { link: RecognizedLink } & OtherLinkRowProps) {
   return (
     <LinkRow {...rowProps} url={url} icon={<LinkServiceIcon service={link.service} />}>
       <span className="truncate">{link.label}</span>
-      <LinkAddress url={url} />
+      <LinkAddress url={url} hasNotFollowedLabel={hasNotFollowedLabel} />
     </LinkRow>
   );
 }
 
-function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & ComponentProps<"a">) {
+function UnrecognizedLinkRow({ url, hasNotFollowedLabel, ...anchorProps }: OtherLinkRowProps) {
   const { data: page } = useLinkPage(url);
   const faviconUrl = page?.faviconUrl;
   const title = page?.title ?? null;
@@ -60,25 +79,25 @@ function UnrecognizedLinkRow({ url, ...anchorProps }: { url: string } & Componen
       }
     >
       {title === null ? (
-        <span className="truncate text-muted-foreground">
+        <LinkAddressLine hasNotFollowedLabel={hasNotFollowedLabel}>
           <span className="text-foreground">{host}</span>
           {path}
-        </span>
+        </LinkAddressLine>
       ) : (
         <>
           <span className="truncate">{title}</span>
-          <LinkAddress url={url} />
+          <LinkAddress url={url} hasNotFollowedLabel={hasNotFollowedLabel} />
         </>
       )}
     </LinkRow>
   );
 }
 
-export function OtherLinkRow({ url, ...anchorProps }: { url: string } & ComponentProps<"a">) {
-  const recognizedLink = recognizeLink(url);
+export function OtherLinkRow(props: OtherLinkRowProps) {
+  const recognizedLink = recognizeLink(props.url);
   return recognizedLink === null ? (
-    <UnrecognizedLinkRow {...anchorProps} url={url} />
+    <UnrecognizedLinkRow {...props} />
   ) : (
-    <RecognizedLinkRow {...anchorProps} url={url} link={recognizedLink} />
+    <RecognizedLinkRow {...props} link={recognizedLink} />
   );
 }

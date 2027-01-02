@@ -297,6 +297,7 @@
   "link_edit_failed": "Impossible de modifier le lien",
   "link_copy_failed": "Impossible de copier le lien",
   "link_delete_failed": "Impossible de supprimer le lien",
+  "link_not_followed": "Non suivi",
   "link_page_read_failed": "Impossible de lire la page",
   "github_pull_request_draft": "Brouillon",
   "github_pull_request_review_needed": "À relire",

@@ -147,6 +147,8 @@ export function TaskLinks({
     isEditedLinkMissing && !isEditedLinkSaving ? [...task.links, editedUrl] : task.links;
   const sortedLinks = sortLinks(listedLinks);
   const integrationLinks = useLinksOfEnabledIntegrations(sortedLinks);
+  const followedUrls =
+    task.waitingFor?.kind === "linkActivity" ? task.waitingFor.links.map(({ url }) => url) : null;
   // A tooltip opens over the links next to its own, where a field would be typed in.
   const hasTooltip = editedUrl === null && !isAdding;
 
@@ -200,7 +202,15 @@ export function TaskLinks({
           </li>
         )}
         {integrationLinks.map(({ url, renderRow }) => renderLinkFieldOrItem(url, renderRow()))}
-        {otherUrls.map((url) => renderLinkFieldOrItem(url, <OtherLinkRow url={url} />))}
+        {otherUrls.map((url) =>
+          renderLinkFieldOrItem(
+            url,
+            <OtherLinkRow
+              url={url}
+              hasNotFollowedLabel={followedUrls !== null && !followedUrls.includes(url)}
+            />,
+          ),
+        )}
       </ul>
     </section>
   );

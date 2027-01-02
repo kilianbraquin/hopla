@@ -225,6 +225,7 @@
   "link_edit_failed": "Couldn't edit the link",
   "link_copy_failed": "Couldn't copy the link",
   "link_delete_failed": "Couldn't delete the link",
+  "link_not_followed": "Not followed",
   "link_page_read_failed": "Couldn't read the page",
   "github_pull_request_draft": "Draft",
   "github_pull_request_review_needed": "Review needed",
