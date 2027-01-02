@@ -1,5 +1,5 @@
 import type { WaitingFor } from "@/lib/api";
-import { keepActiveTasks } from "@/lib/awaited-tasks";
+import { countActiveTasks } from "@/lib/awaited-tasks";
 import { formatLongDay } from "@/lib/format";
 import { useToday } from "@/lib/today";
 import { hasLinkEvents } from "@/lib/waiting-for";
@@ -24,7 +24,7 @@ function describeWaitingFor(waitingFor: WaitingFor, today: string): string {
     case "tasks":
       return waitingFor.isFulfilled
         ? m.no_awaited_task_left()
-        : m.waiting_for_tasks({ count: keepActiveTasks(waitingFor.tasks).length });
+        : m.waiting_for_tasks({ count: countActiveTasks(waitingFor.tasks) });
     case "linkActivity":
       return hasLinkEvents(waitingFor) ? m.new_link_activity() : m.waiting_for_link_activity();
   }

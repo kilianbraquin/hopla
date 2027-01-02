@@ -1,8 +1,8 @@
 import type { AwaitedTask, TaskSummary, WaitingFor } from "@/lib/api";
 import { isArchivedStatus } from "@/lib/task-statuses";
 
-export function keepActiveTasks(awaitedTasks: AwaitedTask[]): AwaitedTask[] {
-  return awaitedTasks.filter(({ status }) => !isArchivedStatus(status));
+export function countActiveTasks(awaitedTasks: AwaitedTask[]): number {
+  return awaitedTasks.filter(({ status }) => !isArchivedStatus(status)).length;
 }
 
 export function getAwaitedTasks(waitingFor: WaitingFor | null): AwaitedTask[] {
@@ -16,7 +16,7 @@ export function toWaitingFor(awaitedTasks: AwaitedTask[]): WaitingFor | null {
   return {
     kind: "tasks",
     tasks: awaitedTasks,
-    isFulfilled: keepActiveTasks(awaitedTasks).length === 0,
+    isFulfilled: countActiveTasks(awaitedTasks) === 0,
   };
 }
 
