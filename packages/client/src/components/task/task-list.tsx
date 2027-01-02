@@ -3,7 +3,7 @@ import { hashKey, keepPreviousData, skipToken, useQuery } from "@tanstack/react-
 import { useState, type ReactNode } from "react";
 import { EmptyList } from "@/components/empty-list";
 import { PageColumn } from "@/components/layout/page";
-import { PageActions, PageHeader, PageNotice } from "@/components/layout/page-header";
+import { PageActions, PageHeader, PageSubtitle } from "@/components/layout/page-header";
 import { SelectedTaskDialog } from "@/components/task/task-dialog";
 import { TaskBacklogToggle } from "@/components/task/task-backlog-toggle";
 import { TaskFilterChips } from "@/components/task/task-filter-chips";
@@ -215,13 +215,13 @@ export function TaskList({
   filters,
   title,
   actions,
-  notice,
+  subtitle,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters & { archived: false };
   title: ReactNode;
   actions?: ReactNode;
-  notice?: ReactNode;
+  subtitle?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const { isBacklogListed, listedStatuses, onBacklogToggle } = useListedStatuses();
@@ -246,7 +246,7 @@ export function TaskList({
 
   return (
     <PageColumn>
-      <PageHeader className={notice === undefined ? "mb-6" : "mb-1"}>
+      <PageHeader className={subtitle === undefined ? "mb-6" : "mb-1"}>
         {title}
         <PageActions>
           {actions}
@@ -256,7 +256,7 @@ export function TaskList({
           )}
         </PageActions>
       </PageHeader>
-      {notice !== undefined && <PageNotice>{notice}</PageNotice>}
+      {subtitle !== undefined && <PageSubtitle>{subtitle}</PageSubtitle>}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}

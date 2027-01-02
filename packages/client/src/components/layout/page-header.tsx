@@ -58,7 +58,7 @@ export function EditablePageTitle({
   );
 }
 
-export function PageNotice({ children }: { children: ReactNode }) {
+export function PageSubtitle({ children }: { children: ReactNode }) {
   // Starts where the title does, after the icon and, in a narrow window, the button of the sidebar.
   return <div className="mb-2 ml-9 max-md:ml-18">{children}</div>;
 }

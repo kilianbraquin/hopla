@@ -95,7 +95,7 @@ function ProjectTaskList({ project }: { project: Project }) {
             onDescriptionEdit={openDescriptionDialog}
           />
         }
-        notice={
+        subtitle={
           project.description === null ? (
             <button
               type="button"
