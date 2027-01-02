@@ -38,7 +38,16 @@
   "waiting_until": "En attente jusqu'au {day}",
   "waiting_ended_on_day": "Attente finie le {day}",
   "waiting_ended_today": "Attente finie aujourd'hui",
-  "waiting_for_tasks": "En attente de",
+  "waiting_for_tasks": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En attente d'une tâche",
+        "countPlural=*": "En attente de {count} tâches"
+      }
+    }
+  ],
   "waiting_for_link_activity": "En attente d'une nouvelle activité sur les liens suivis",
   "waiting_for_edit_current": "Modifier l'attente : {waitingFor}",
   "waiting_for_edit_failed": "Impossible de modifier l'attente",

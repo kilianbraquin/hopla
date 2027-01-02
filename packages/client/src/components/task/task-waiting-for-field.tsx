@@ -17,7 +17,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { TaskDetails, WaitingFor } from "@/lib/api";
-import { getAwaitedTasks, keepActiveTasks, toWaitingFor } from "@/lib/awaited-tasks";
+import { countActiveTasks, getAwaitedTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useFollowableUrls } from "@/lib/link-events";
 import { useToday } from "@/lib/today";
@@ -226,7 +226,7 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
     case "tasks":
       return waitingFor.isFulfilled
         ? m.no_awaited_task_left()
-        : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
+        : m.waiting_for_task_count({ count: countActiveTasks(waitingFor.tasks) });
     case "linkActivity":
       return hasLinkEvents(waitingFor) ? m.new_link_activity() : m.waiting_for_kind_link_activity();
   }

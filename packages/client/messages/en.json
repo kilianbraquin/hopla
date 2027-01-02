@@ -38,7 +38,16 @@
   "waiting_until": "Waiting until {day}",
   "waiting_ended_on_day": "Wait ended on {day}",
   "waiting_ended_today": "Wait ended today",
-  "waiting_for_tasks": "Waiting for",
+  "waiting_for_tasks": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Waiting for a task",
+        "countPlural=*": "Waiting for {count} tasks"
+      }
+    }
+  ],
   "waiting_for_link_activity": "Waiting for new activity on the followed links",
   "waiting_for_edit_current": "Edit what the task waits for: {waitingFor}",
   "waiting_for_edit_failed": "Couldn't edit what the task waits for",
