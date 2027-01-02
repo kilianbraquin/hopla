@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { findGithubPullRequestIntegrationLink } from "@/components/github-pull-request-integration-link";
 import { findJiraIssueIntegrationLink } from "@/components/jira-issue-integration-link";
+import type { LinkEvent } from "@/lib/api";
 import {
   type SynchronizedIntegrationId,
   useEnabledSynchronizedIntegrationIds,
@@ -9,6 +10,8 @@ import {
 export type IntegrationLink = {
   url: string;
   renderRow: () => ReactNode;
+  // Missing when the integration reads no activity.
+  renderActivity?: (events: LinkEvent[]) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
 };
 

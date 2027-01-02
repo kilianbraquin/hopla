@@ -67,6 +67,67 @@
   "waiting_cycle_through_task": "Attend #{taskId}, qui attend cette tâche",
   "no_awaited_task_left": "Plus aucune tâche attendue",
   "new_link_activity": "Nouvelle activité sur les liens suivis",
+  "unseen_link_activity": "Nouvelle activité",
+  "link_events_mark_seen": "Marquer comme vu",
+  "link_events_marked_seen": "Activité marquée comme vue, la tâche reste en attente",
+  "link_events_mark_seen_failed": "Impossible de marquer l'activité comme vue",
+  "link_event_comment": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a commenté",
+        "countPlural=*": "{authors} ont commenté"
+      }
+    }
+  ],
+  "link_event_comment_without_author": "Un commentaire a été ajouté",
+  "github_link_event_approval": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a approuvé",
+        "countPlural=*": "{authors} ont approuvé"
+      }
+    }
+  ],
+  "github_link_event_approval_without_author": "La PR a été approuvée",
+  "github_link_event_changes_request": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a demandé des modifications",
+        "countPlural=*": "{authors} ont demandé des modifications"
+      }
+    }
+  ],
+  "github_link_event_changes_request_without_author": "Des modifications ont été demandées",
+  "github_link_event_commits": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a ajouté des commits",
+        "countPlural=*": "{authors} ont ajouté des commits"
+      }
+    }
+  ],
+  "github_link_event_commits_without_author": "Des commits ont été ajoutés",
+  "github_link_event_merge": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a fusionné",
+        "countPlural=*": "{authors} ont fusionné"
+      }
+    }
+  ],
+  "github_link_event_merge_without_author": "La PR a été fusionnée",
+  "github_link_event_closing": "La PR a été fermée sans être fusionnée",
+  "github_link_event_failed_checks": "La CI a échoué",
   "elapsed_minutes": "{count}min",
   "elapsed_hours": "{count}h",
   "elapsed_days": "{count}j",
