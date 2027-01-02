@@ -68,7 +68,7 @@ export function updateLink(database: Database, input: z.input<typeof updateLinkI
 
     transaction.update(links).set({ url: newUrl }).where(eq(links.id, link.id)).run();
     unfollowLink(transaction, link.id);
-    followLinkIfAwaited(transaction, link);
+    followLinkIfAwaited(transaction, { ...link, url: newUrl });
     recordTaskChange(transaction, taskId, actorId);
   });
 }

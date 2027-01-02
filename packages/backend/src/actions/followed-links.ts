@@ -11,16 +11,22 @@ import { getSettings, integrationIdSchema, type LinkActivityIntegrationId } from
 
 type Link = typeof links.$inferSelect;
 
-// A link that no integration reads is followed too: one that learns to read it then knows since when
-// the task waits.
-function followLink(transaction: Transaction, linkId: number, followedSince: Date): void {
-  transaction.insert(followedLinks).values({ linkId, followedSince }).run();
+function followLinks(
+  transaction: Transaction,
+  taskLinks: Pick<Link, "id" | "url">[],
+  followedSince: Date,
+): void {
+  taskLinks
+    .filter(({ url }) => findLinkActivityIntegrationId(url) !== null)
+    .forEach(({ id }) =>
+      transaction.insert(followedLinks).values({ linkId: id, followedSince }).run(),
+    );
 }
 
-export function followLinkIfAwaited(transaction: Transaction, { id, taskId }: Link): void {
-  const { waitingFor } = requireTask(transaction, taskId);
+export function followLinkIfAwaited(transaction: Transaction, link: Link): void {
+  const { waitingFor } = requireTask(transaction, link.taskId);
   if (waitingFor?.kind === "linkActivity") {
-    followLink(transaction, id, new Date());
+    followLinks(transaction, [link], new Date());
   }
 }
 
@@ -30,11 +36,11 @@ export function followTaskLinks(
   followedSince: Date,
 ): void {
   const taskLinks = transaction
-    .select({ id: links.id })
+    .select({ id: links.id, url: links.url })
     .from(links)
     .where(eq(links.taskId, taskId))
     .all();
-  taskLinks.forEach(({ id }) => followLink(transaction, id, followedSince));
+  followLinks(transaction, taskLinks, followedSince);
 }
 
 export function unfollowLink(transaction: Transaction, linkId: number): void {
