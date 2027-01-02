@@ -1,4 +1,4 @@
-import { IconTrash } from "@tabler/icons-react";
+import { IconFolder, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { toast } from "sonner";
@@ -9,15 +9,21 @@ import { ProjectColorPopover } from "@/components/project-color-popover";
 import { ProjectDeleteDialog } from "@/components/project-delete-dialog";
 import { TaskList } from "@/components/task/task-list";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { WorkingDirectoriesDialog } from "@/components/working-directories-dialog";
 import { type Project, updateProject } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { projectsQueryOptions } from "@/lib/projects";
+import { useIsIntegrationEnabled } from "@/lib/settings";
+import { useProjectWorkingDirectories } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
 function ProjectPageTitle({ project }: { project: Project }) {
   const queryClient = useQueryClient();
   const deletion = useForegroundDialog();
+  const workingDirectoriesDialog = useForegroundDialog();
+  const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
+  const hasWorkingDirectories = useProjectWorkingDirectories(project.id).length > 0;
   const rename = useMutation({
     mutationFn: (name: string) => updateProject(project.id, { name }),
     onSuccess: () => invalidateDatabaseQueries(queryClient),
@@ -31,6 +37,12 @@ function ProjectPageTitle({ project }: { project: Project }) {
         label={m.project_name()}
         menu={
           <MoreActionsMenu>
+            {isClaudeCodeEnabled && (
+              <DropdownMenuItem onSelect={() => workingDirectoriesDialog.setIsOpen(true)}>
+                <IconFolder aria-hidden />
+                {hasWorkingDirectories ? m.working_directories_edit() : m.working_directory_add()}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem variant="destructive" onSelect={() => deletion.setIsOpen(true)}>
               <IconTrash aria-hidden />
               {m.project_delete()}
@@ -38,6 +50,11 @@ function ProjectPageTitle({ project }: { project: Project }) {
           </MoreActionsMenu>
         }
         onSave={(name) => rename.mutate(name)}
+      />
+      <WorkingDirectoriesDialog
+        project={project}
+        open={workingDirectoriesDialog.isOpen}
+        onOpenChange={workingDirectoriesDialog.setIsOpen}
       />
       <ProjectDeleteDialog
         project={project}

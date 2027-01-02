@@ -1,6 +1,5 @@
 import { IconChevronDown, IconFolder, IconPencil } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import {
@@ -18,10 +17,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { WorkingDirectoriesDialog } from "@/components/working-directories-dialog";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
+import type { Project } from "@/lib/api";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { useIsIntegrationEnabled } from "@/lib/settings";
-import { projectSettingsUrl } from "@/lib/settings-page";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
@@ -44,14 +45,15 @@ function NewSessionIconAndLabel() {
 }
 
 export function WorkingDirectoryActions({
-  projectId,
+  project,
   claudePrompt,
 }: {
-  projectId: number;
+  project: Pick<Project, "id" | "name" | "color">;
   claudePrompt: string | undefined;
 }) {
   const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
-  const workingDirectories = useProjectWorkingDirectories(projectId);
+  const workingDirectories = useProjectWorkingDirectories(project.id);
+  const workingDirectoriesDialog = useForegroundDialog();
   if (!isClaudeCodeEnabled) {
     return null;
   }
@@ -107,14 +109,17 @@ export function WorkingDirectoryActions({
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to={projectSettingsUrl(projectId)}>
-              <IconPencil aria-hidden />
-              {m.working_directories_edit()}
-            </Link>
+          <DropdownMenuItem onSelect={() => workingDirectoriesDialog.setIsOpen(true)}>
+            <IconPencil aria-hidden />
+            {m.working_directories_edit()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <WorkingDirectoriesDialog
+        project={project}
+        open={workingDirectoriesDialog.isOpen}
+        onOpenChange={workingDirectoriesDialog.setIsOpen}
+      />
     </ButtonGroup>
   );
 }

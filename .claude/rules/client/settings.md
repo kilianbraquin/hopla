@@ -2,7 +2,7 @@
 paths:
   - "packages/client/src/components/settings/**"
   - "packages/client/src/components/task/task-sorting-menu.tsx"
-  - "packages/client/src/components/working-directory-picker.tsx"
+  - "packages/client/src/components/{working-directories-dialog,working-directory-picker}.tsx"
   - "packages/client/src/pages/settings-page.tsx"
   - "packages/client/src/lib/settings*"
   - "packages/client/src/lib/{machine-repositories,jira-connection,github-connection}.ts"

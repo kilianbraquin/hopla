@@ -11,5 +11,5 @@ export function TaskWorkingDirectoryActions({
   if (task.project === null) {
     return null;
   }
-  return <WorkingDirectoryActions projectId={task.project.id} claudePrompt={newSessionPrompt} />;
+  return <WorkingDirectoryActions project={task.project} claudePrompt={newSessionPrompt} />;
 }
