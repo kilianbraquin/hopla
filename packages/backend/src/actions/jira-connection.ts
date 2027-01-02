@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "../database/client.ts";
+import type { Database, Transaction } from "../database/client.ts";
 import { integrationConnections } from "../database/schema.ts";
 import type { IntegrationId } from "./settings.ts";
 
@@ -24,7 +24,7 @@ export function isSiteOfJiraConnection(host: string, { site }: JiraConnection): 
   return host === site.toLowerCase();
 }
 
-export function getJiraConnection(database: Database): JiraConnection | undefined {
+export function getJiraConnection(database: Database | Transaction): JiraConnection | undefined {
   const storedConnection = database
     .select()
     .from(integrationConnections)
@@ -33,6 +33,11 @@ export function getJiraConnection(database: Database): JiraConnection | undefine
   return storedConnection === undefined
     ? undefined
     : jiraConnectionSchema.parse(storedConnection.value);
+}
+
+export function isJiraConnectedToSiteOf(transaction: Transaction, url: string): boolean {
+  const connection = getJiraConnection(transaction);
+  return connection !== undefined && isSiteOfJiraConnection(new URL(url).hostname, connection);
 }
 
 export function updateJiraConnection(

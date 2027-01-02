@@ -4,9 +4,10 @@ import type { Database, Transaction } from "../database/client.ts";
 import { followedLinks, links } from "../database/schema.ts";
 import { findLinkActivityIntegrationId } from "../links/addresses.ts";
 import { inJsonArray } from "./conditions.ts";
+import { isJiraConnectedToSiteOf } from "./jira-connection.ts";
 import { type LinkEventSummary, selectUnseenLinkEventsByLinkId } from "./link-events.ts";
 import { requireTask } from "./lookups.ts";
-import { getSettings, integrationIdSchema } from "./settings.ts";
+import { getSettings, integrationIdSchema, type LinkActivityIntegrationId } from "./settings.ts";
 
 type Link = typeof links.$inferSelect;
 
@@ -45,6 +46,15 @@ export function unfollowTaskLinks(transaction: Transaction, taskId: number): voi
   transaction.delete(followedLinks).where(inArray(followedLinks.linkId, linkIds)).run();
 }
 
+// Whether the connection of an integration reaches an address that the integration reads.
+const FOLLOWABLE_URL_CHECKS: Record<
+  LinkActivityIntegrationId,
+  (transaction: Transaction, url: string) => boolean
+> = {
+  jira: isJiraConnectedToSiteOf,
+  github: () => true,
+};
+
 export type FollowedLinkSummary = { url: string; events: LinkEventSummary[] };
 
 export function selectFollowedLinksByTaskId(
@@ -61,7 +71,11 @@ export function selectFollowedLinksByTaskId(
     .all()
     .filter(({ url }) => {
       const integrationId = findLinkActivityIntegrationId(url);
-      return integrationId !== null && enabledIntegrations.includes(integrationId);
+      return (
+        integrationId !== null &&
+        enabledIntegrations.includes(integrationId) &&
+        FOLLOWABLE_URL_CHECKS[integrationId](transaction, url)
+      );
     });
   const eventsByLinkId = selectUnseenLinkEventsByLinkId(
     transaction,

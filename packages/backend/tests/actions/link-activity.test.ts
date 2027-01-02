@@ -5,6 +5,7 @@ import {
   recordLinkEvents,
   updateLinkEvents,
 } from "../../src/actions/link-events.ts";
+import { updateJiraConnection } from "../../src/actions/jira-connection.ts";
 import { addLink, removeLink, updateLink } from "../../src/actions/links.ts";
 import { type LinkActivityIntegrationId, updateSettings } from "../../src/actions/settings.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
@@ -16,6 +17,7 @@ import { openTestDatabase } from "../test-database.ts";
 const PULL_REQUEST_URL = "https://github.com/acme/app/pull/12";
 const NEXT_PULL_REQUEST_URL = "https://github.com/acme/app/pull/13";
 const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
+const ISSUE_URL_OF_ANOTHER_SITE = "https://other.atlassian.net/browse/APP-7";
 const DESIGN_URL = "https://www.figma.com/design/abc/Checkout";
 const WAIT_START = new Date("2027-01-04T09:00:00Z");
 const LINK_ACTIVITY = { kind: "linkActivity" } as const;
@@ -66,12 +68,20 @@ function createEvent(
   return { externalId, event, author, occurredAt: new Date("2027-01-04T10:00:00Z") };
 }
 
-function listEvents(taskId: number) {
+function listLinksOfWaitingFor(taskId: number) {
   const { waitingFor } = getTask(database, { taskId });
   if (waitingFor?.kind !== "linkActivity") {
     throw new Error("The task does not wait for the activity of its links");
   }
-  return waitingFor.links.flatMap(({ events }) => events);
+  return waitingFor.links;
+}
+
+function listUrlsOfWaitingFor(taskId: number): string[] {
+  return listLinksOfWaitingFor(taskId).map(({ url }) => url);
+}
+
+function listEvents(taskId: number) {
+  return listLinksOfWaitingFor(taskId).flatMap(({ events }) => events);
 }
 
 function listEventKinds(taskId: number): string[] {
@@ -367,6 +377,7 @@ test.each([
   "the enabled activity %j of Jira, with the one of bots enabled: %s, tells its events, without the ones of bots when it is not, but for a change of status",
   (jira, isJiraBotActivityEnabled, toldEvents) => {
     const automation = { name: "automation", isBot: true };
+    updateJiraConnection(database, { site: "Acme.atlassian.net", email: "ada@acme.test" });
     const taskId = createTaskWaitingForLinkActivity([ISSUE_URL]);
     recordEventsOfFirstFollowedLink(
       [
@@ -399,4 +410,19 @@ test("the followed links are not told while their integration is disabled", () =
 
   updateSettings(database, { enabledIntegrations: ["github"] });
   expect(listEventKinds(taskId)).toEqual(["comment"]);
+});
+
+test("an issue is told among the followed links only while Jira is connected to its site", () => {
+  const taskId = createTaskWaitingForLinkActivity([
+    ISSUE_URL,
+    ISSUE_URL_OF_ANOTHER_SITE,
+    PULL_REQUEST_URL,
+  ]);
+  expect(listUrlsOfWaitingFor(taskId)).toEqual([PULL_REQUEST_URL]);
+
+  updateJiraConnection(database, { site: "Acme.atlassian.net", email: "ada@acme.test" });
+  expect(listUrlsOfWaitingFor(taskId)).toEqual([ISSUE_URL, PULL_REQUEST_URL]);
+
+  updateJiraConnection(database, { site: "other.atlassian.net", email: "ada@acme.test" });
+  expect(listUrlsOfWaitingFor(taskId)).toEqual([ISSUE_URL_OF_ANOTHER_SITE, PULL_REQUEST_URL]);
 });
