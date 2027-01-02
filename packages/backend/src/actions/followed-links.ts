@@ -55,13 +55,21 @@ const CONNECTED_SITE_CHECKS: Record<
   github: () => true,
 };
 
+export function isFollowableUrl(transaction: Transaction, url: string): boolean {
+  const integrationId = findLinkActivityIntegrationId(url);
+  return (
+    integrationId !== null &&
+    getSettings(transaction).enabledIntegrations.includes(integrationId) &&
+    CONNECTED_SITE_CHECKS[integrationId](transaction, url)
+  );
+}
+
 export type FollowedLinkSummary = { url: string; events: LinkEventSummary[] };
 
 export function selectFollowedLinksByTaskId(
   transaction: Transaction,
   taskIds: number[],
 ): Map<number, FollowedLinkSummary[]> {
-  const { enabledIntegrations } = getSettings(transaction);
   const followedLinksOfTasks = transaction
     .select({ taskId: links.taskId, linkId: links.id, url: links.url })
     .from(followedLinks)
@@ -69,14 +77,7 @@ export function selectFollowedLinksByTaskId(
     .where(inJsonArray(links.taskId, taskIds))
     .orderBy(asc(links.id))
     .all()
-    .filter(({ url }) => {
-      const integrationId = findLinkActivityIntegrationId(url);
-      return (
-        integrationId !== null &&
-        enabledIntegrations.includes(integrationId) &&
-        CONNECTED_SITE_CHECKS[integrationId](transaction, url)
-      );
-    });
+    .filter(({ url }) => isFollowableUrl(transaction, url));
   const eventsByLinkId = selectUnseenLinkEventsByLinkId(
     transaction,
     followedLinksOfTasks.map(({ linkId }) => linkId),

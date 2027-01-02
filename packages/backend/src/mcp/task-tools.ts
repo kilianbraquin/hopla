@@ -129,6 +129,7 @@ export const taskTools: ToolRegistration[] = [
       const {
         actors: _actors,
         awaitedTaskSummaries: _awaitedTaskSummaries,
+        followableUrls: _followableUrls,
         subtasks,
         description,
         ...taskSummary
