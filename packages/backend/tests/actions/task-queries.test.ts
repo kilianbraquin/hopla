@@ -706,6 +706,25 @@ test("reading a parent task gives its subtasks by status, archived ones included
   expect(getTask(database, { taskId: reportTaskId }).subtasks).toEqual([]);
 });
 
+test("reading a task gives the summaries of the tasks it waits for by status, archived ones included", () => {
+  const startedTaskId = createSubtask("Fix the rounding", "IN_PROGRESS");
+  const doneTaskId = createSubtask("Test the export", "DONE");
+  const waitingTaskId = createTask(database, {
+    actorId: "agent-00000001",
+    title: "Send the invoices",
+    status: "WAITING",
+    waitingFor: { kind: "tasks", taskIds: [doneTaskId, startedTaskId] },
+  });
+
+  const { awaitedTaskSummaries } = getTask(database, { taskId: waitingTaskId });
+
+  expect(awaitedTaskSummaries).toEqual(
+    listTasks(database, { anyOfTaskIds: [startedTaskId, doneTaskId], sorting: "status" }),
+  );
+  expect(ids(awaitedTaskSummaries)).toEqual([startedTaskId, doneTaskId]);
+  expect(getTask(database, { taskId: startedTaskId }).awaitedTaskSummaries).toEqual([]);
+});
+
 test("tasks are filtered by whether they have subtasks", () => {
   const subtaskId = createSubtask("Test the export", "DONE");
 

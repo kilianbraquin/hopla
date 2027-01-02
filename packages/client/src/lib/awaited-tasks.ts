@@ -1,8 +1,23 @@
-import type { AwaitedTask, TaskSummary } from "@/lib/api";
+import type { AwaitedTask, TaskSummary, WaitingFor } from "@/lib/api";
 import { isArchivedStatus } from "@/lib/task-statuses";
 
 export function keepActiveTasks(awaitedTasks: AwaitedTask[]): AwaitedTask[] {
   return awaitedTasks.filter(({ status }) => !isArchivedStatus(status));
+}
+
+export function getAwaitedTasks(waitingFor: WaitingFor | null): AwaitedTask[] {
+  return waitingFor?.kind === "tasks" ? waitingFor.tasks : [];
+}
+
+export function toWaitingFor(awaitedTasks: AwaitedTask[]): WaitingFor | null {
+  if (awaitedTasks.length === 0) {
+    return null;
+  }
+  return {
+    kind: "tasks",
+    tasks: awaitedTasks,
+    isFulfilled: keepActiveTasks(awaitedTasks).length === 0,
+  };
 }
 
 // Waiting for one of these tasks would close a cycle. Each has its next task on the way to this one,

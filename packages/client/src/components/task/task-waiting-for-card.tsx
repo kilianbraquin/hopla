@@ -13,7 +13,7 @@ export function TaskWaitingForCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border bg-card px-4 py-3"
+      className="rounded-xl border bg-card px-4 py-3 [--background-behind-task-rows:var(--card)]"
       style={style}
     >
       <h2 id={headingId} className="mb-1 text-sm font-semibold">

@@ -67,9 +67,17 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
       .orderBy(desc(taskActors.lastActivityAt))
       .all();
 
+    const awaitedTaskIds =
+      task.waitingFor?.kind === "tasks" ? task.waitingFor.tasks.map(({ id }) => id) : [];
+
     return {
       ...task,
       description,
+      awaitedTaskSummaries: selectTaskSummaries(
+        transaction,
+        inJsonArray(tasks.id, awaitedTaskIds),
+        { sorting: "status" },
+      ),
       subtasks: selectTaskSummaries(transaction, eq(tasks.parentTaskId, taskId), {
         sorting: "status",
       }),

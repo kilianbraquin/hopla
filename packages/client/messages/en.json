@@ -61,6 +61,8 @@
   ],
   "awaited_tasks": "Awaited tasks",
   "awaited_tasks_cleared": "The tasks are no longer awaited",
+  "awaited_task_remove": "Stop waiting for this task",
+  "awaited_task_removed": "The task is no longer awaited",
   "waiting_cycle_direct": "Already waiting for this task",
   "waiting_cycle_through_task": "Waiting for #{taskId}, which is waiting for this task",
   "no_awaited_task_left": "No awaited task left",

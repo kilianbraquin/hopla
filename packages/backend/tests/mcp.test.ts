@@ -296,6 +296,26 @@ test("the reads of a task give what it waits for once it is known", async () => 
   );
 });
 
+test("getTask gives the tasks that a task waits for by their id, title and status alone", async () => {
+  const actorId = "agent-11111111";
+  await call("createTask", { actorId, title: "Publish the release" });
+  await call("createTask", {
+    actorId,
+    title: "Announce the release",
+    status: "WAITING",
+    waitingFor: { kind: "tasks", taskIds: [1] },
+  });
+
+  const task = await callForJson("getTask", { actorId, taskId: 2 });
+
+  expect(task).toHaveProperty("waitingFor", {
+    kind: "tasks",
+    tasks: [{ id: 1, title: "Publish the release", status: "BACKLOG" }],
+    isFulfilled: false,
+  });
+  expect(task).not.toHaveProperty("awaitedTaskSummaries");
+});
+
 test("a session reads what others did on the pull requests that a task waits for, without the ids of the events", async () => {
   updateSettings(database, { enabledIntegrations: ["github"] });
   const pullRequestUrl = "https://github.com/acme/app/pull/12";
