@@ -21,6 +21,7 @@ import { setWaitingFor, type TaskDetails, type WaitingFor } from "@/lib/api";
 import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
+import { useFollowableUrls } from "@/lib/link-events";
 import { useToday } from "@/lib/today";
 import { showUndoToast } from "@/lib/undo-toast";
 import { hasLinkEvents, isFulfilledOrHasLinkEvents } from "@/lib/waiting-for";
@@ -100,13 +101,15 @@ function WaitingForMenu({
   onWaitingForChange,
   onClose,
 }: {
-  task: Pick<TaskDetails, "id" | "project">;
+  task: Pick<TaskDetails, "id" | "project" | "links">;
   waitingFor: WaitingFor | null;
   listRef: RefObject<HTMLDivElement | null>;
   onWaitingForChange: (waitingFor: WaitingFor | null) => void;
   onClose: () => void;
 }) {
   const [openedKind, setOpenedKind] = useState<WaitingFor["kind"] | null>(null);
+  const followableUrls = useFollowableUrls(task.links);
+  const isWaitingForLinkActivity = waitingFor?.kind === "linkActivity";
 
   function goBackToOptions() {
     flushSync(() => setOpenedKind(null));
@@ -160,6 +163,24 @@ function WaitingForMenu({
         >
           {m.waiting_for_nothing_set()}
         </CommandItem>
+        {/* An agent can set it on a task without a link to follow. */}
+        {(followableUrls.length > 0 || isWaitingForLinkActivity) && (
+          <CommandItem
+            value="linkActivity"
+            data-checked={isWaitingForLinkActivity}
+            onSelect={() => {
+              if (!isWaitingForLinkActivity) {
+                onWaitingForChange({
+                  kind: "linkActivity",
+                  links: followableUrls.map((url) => ({ url, events: [] })),
+                });
+              }
+              onClose();
+            }}
+          >
+            {m.waiting_for_kind_link_activity()}
+          </CommandItem>
+        )}
         <CommandItem
           value="date"
           data-checked={waitingFor?.kind === "date"}
@@ -233,7 +254,7 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
 export function TaskWaitingForField({
   task,
 }: {
-  task: Pick<TaskDetails, "id" | "project" | "waitingFor">;
+  task: Pick<TaskDetails, "id" | "project" | "links" | "waitingFor">;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
