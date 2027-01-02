@@ -124,6 +124,9 @@ export function TaskRows({
     ? nestSubtasks(tasks)
     : tasks.map((task) => ({ task, nestedSubtasks: [] }));
 
+  const isTargetTaskUnderParentTask =
+    areSubtasksGrouped && tasks.some(({ id }) => id === targetTask?.parentTask?.id);
+
   function renderRow(task: TaskSummary) {
     return (
       <TaskRow
@@ -147,7 +150,12 @@ export function TaskRows({
   }
 
   return (
-    <TaskContextMenu targetTask={targetTask} open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+    <TaskContextMenu
+      targetTask={targetTask}
+      isParentTaskShown={areSubtasksOfSelectedTask || isTargetTaskUnderParentTask}
+      open={isMenuOpen}
+      onOpenChange={setIsMenuOpen}
+    >
       <div role="list">
         {topLevelRows.map(({ task, nestedSubtasks }) => {
           const hasNestedSubtasks = nestedSubtasks.length > 0;

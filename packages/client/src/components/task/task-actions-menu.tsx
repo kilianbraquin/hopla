@@ -74,6 +74,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
           </DropdownMenuItem>
           <TaskSubtaskMenuItems
             task={task}
+            isParentTaskShown
             MenuItem={DropdownMenuItem}
             onSubtaskAdd={() => openPicker("subtask")}
             onParentTaskChoose={() => openPicker("parentTask")}

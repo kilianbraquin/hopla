@@ -82,12 +82,14 @@ type MenuTask = Pick<
 
 function TaskMenuItems({
   task,
+  isParentTaskShown,
   onSubtaskProjectChange,
   onSubtaskAdd,
   onParentTaskChoose,
   onDelete,
 }: {
   task: MenuTask;
+  isParentTaskShown: boolean;
   onSubtaskProjectChange: (projectChange: SubtaskProjectChange) => void;
   onSubtaskAdd: () => void;
   onParentTaskChoose: () => void;
@@ -153,6 +155,7 @@ function TaskMenuItems({
       )}
       <TaskSubtaskMenuItems
         task={task}
+        isParentTaskShown={isParentTaskShown}
         MenuItem={AlignedContextMenuItem}
         onSubtaskAdd={onSubtaskAdd}
         onParentTaskChoose={onParentTaskChoose}
@@ -182,11 +185,13 @@ function TaskMenuItems({
 // holds share this one, which shows the task it was opened on.
 export function TaskContextMenu({
   targetTask,
+  isParentTaskShown,
   open,
   onOpenChange,
   children,
 }: {
   targetTask: MenuTask | undefined;
+  isParentTaskShown: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
@@ -204,6 +209,7 @@ export function TaskContextMenu({
           {targetTask !== undefined && (
             <TaskMenuItems
               task={targetTask}
+              isParentTaskShown={isParentTaskShown}
               onSubtaskProjectChange={subtaskProjectChange.openFor}
               onSubtaskAdd={() => subtaskAddition.openFor(targetTask)}
               onParentTaskChoose={() => parentTaskChoice.openFor(targetTask)}
