@@ -6,6 +6,7 @@ import { keepActiveTasks } from "@/lib/awaited-tasks";
 import { formatLongDay } from "@/lib/format";
 import { withSelectedTask } from "@/lib/selected-task";
 import { useToday } from "@/lib/today";
+import { hasLinkEvents } from "@/lib/waiting-for";
 import { m } from "@/paraglide/messages.js";
 
 function AwaitedTaskPillLink({ awaitedTask }: { awaitedTask: AwaitedTask }) {
@@ -48,6 +49,9 @@ function describeWaitingFor(waitingFor: WaitingFor, today: string): string {
     case "tasks":
       return m.no_awaited_task_left();
     case "linkActivity":
+      if (hasLinkEvents(waitingFor)) {
+        return m.new_link_activity();
+      }
       return waitingFor.links.length === 0
         ? m.waiting_for_link_activity_without_followed_link()
         : m.waiting_for_link_activity();

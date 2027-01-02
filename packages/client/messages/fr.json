@@ -66,6 +66,7 @@
   "waiting_cycle_direct": "Attend déjà cette tâche",
   "waiting_cycle_through_task": "Attend #{taskId}, qui attend cette tâche",
   "no_awaited_task_left": "Plus aucune tâche attendue",
+  "new_link_activity": "Nouvelle activité sur les liens suivis",
   "elapsed_minutes": "{count}min",
   "elapsed_hours": "{count}h",
   "elapsed_days": "{count}j",

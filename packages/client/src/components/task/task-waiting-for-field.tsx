@@ -23,7 +23,7 @@ import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useToday } from "@/lib/today";
 import { showUndoToast } from "@/lib/undo-toast";
-import { isWaitFulfilled } from "@/lib/waiting-for";
+import { hasLinkEvents, isFulfilledOrHasLinkEvents } from "@/lib/waiting-for";
 import { m } from "@/paraglide/messages.js";
 import { getLocale, type Locale } from "@/paraglide/runtime.js";
 
@@ -221,6 +221,9 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
         ? m.no_awaited_task_left()
         : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
     case "linkActivity":
+      if (hasLinkEvents(waitingFor)) {
+        return m.new_link_activity();
+      }
       return waitingFor.links.length === 0
         ? m.waiting_for_kind_link_activity_without_followed_link()
         : m.waiting_for_kind_link_activity();
@@ -264,7 +267,7 @@ export function TaskWaitingForField({
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
       >
         <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
-          {isWaitFulfilled(waitingFor) && (
+          {isFulfilledOrHasLinkEvents(waitingFor) && (
             <IconBellFilled className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
           )}
           {waitingForDescription}

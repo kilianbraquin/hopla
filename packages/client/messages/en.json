@@ -66,6 +66,7 @@
   "waiting_cycle_direct": "Already waiting for this task",
   "waiting_cycle_through_task": "Waiting for #{taskId}, which is waiting for this task",
   "no_awaited_task_left": "No awaited task left",
+  "new_link_activity": "New activity on the followed links",
   "elapsed_minutes": "{count}min",
   "elapsed_hours": "{count}h",
   "elapsed_days": "{count}d",
