@@ -1,29 +1,26 @@
 import { toLocalIsoDay } from "@hopla/backend/local-iso-day";
 import { IconBellFilled, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { type DayPickerLocale, formatMonthDropdown } from "react-day-picker";
 import { enUS } from "react-day-picker/locale/en-US";
 import { fr } from "react-day-picker/locale/fr";
 import { flushSync } from "react-dom";
-import { toast } from "sonner";
 import { TaskAwaitedTaskPicker } from "@/components/task/task-awaited-task-picker";
 import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
 import {
   PROPERTY_TRIGGER_CLASS_NAME,
   TaskPropertyActionIcon,
 } from "@/components/task/task-property-trigger";
+import { useTaskWaitingForControls } from "@/components/task/task-waiting-for-controls";
 import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { setWaitingFor, type TaskDetails, type WaitingFor } from "@/lib/api";
-import { keepActiveTasks } from "@/lib/awaited-tasks";
-import { invalidateDatabaseQueries } from "@/lib/database-queries";
+import type { TaskDetails, WaitingFor } from "@/lib/api";
+import { keepActiveTasks, toWaitingFor } from "@/lib/awaited-tasks";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useFollowableUrls } from "@/lib/link-events";
 import { useToday } from "@/lib/today";
-import { showUndoToast } from "@/lib/undo-toast";
 import { hasLinkEvents, isFulfilledOrHasLinkEvents } from "@/lib/waiting-for";
 import { m } from "@/paraglide/messages.js";
 import { getLocale, type Locale } from "@/paraglide/runtime.js";
@@ -139,13 +136,7 @@ function WaitingForMenu({
         <TaskAwaitedTaskPicker
           task={task}
           awaitedTasks={waitingFor?.kind === "tasks" ? waitingFor.tasks : []}
-          onAwaitedTasksChange={(tasks) =>
-            onWaitingForChange(
-              tasks.length === 0
-                ? null
-                : { kind: "tasks", tasks, isFulfilled: keepActiveTasks(tasks).length === 0 },
-            )
-          }
+          onAwaitedTasksChange={(tasks) => onWaitingForChange(toWaitingFor(tasks))}
         />
       </WaitingForMenuScreen>
     );
@@ -202,15 +193,10 @@ function WaitingForMenu({
   );
 }
 
-type WaitingForChange = {
-  previousWaitingFor: WaitingFor | null;
-  newWaitingFor: WaitingFor | null;
-};
-
-function isClearingSeveralAwaitedTasks({
-  previousWaitingFor,
-  newWaitingFor,
-}: WaitingForChange): boolean {
+function isClearingSeveralAwaitedTasks(
+  previousWaitingFor: WaitingFor | null,
+  newWaitingFor: WaitingFor | null,
+): boolean {
   return (
     previousWaitingFor?.kind === "tasks" &&
     previousWaitingFor.tasks.length > 1 &&
@@ -259,26 +245,7 @@ export function TaskWaitingForField({
   const [isOpen, setIsOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const today = useToday();
-  const queryClient = useQueryClient();
-  const changeWaitingFor = useMutation({
-    // Each checked task saves the whole list, so the last list must be the last one written.
-    scope: { id: `waiting-for-${task.id}` },
-    mutationFn: ({ newWaitingFor }: WaitingForChange) => setWaitingFor(task.id, newWaitingFor),
-    onSuccess: (_data, change) => {
-      if (isClearingSeveralAwaitedTasks(change)) {
-        showUndoToast(queryClient, {
-          message: m.awaited_tasks_cleared(),
-          undo: () => setWaitingFor(task.id, change.previousWaitingFor),
-        });
-      }
-      return invalidateDatabaseQueries(queryClient);
-    },
-    onError: () => toast.error(m.waiting_for_edit_failed()),
-  });
-
-  const waitingFor = changeWaitingFor.isPending
-    ? changeWaitingFor.variables.newWaitingFor
-    : task.waitingFor;
+  const { waitingFor, changeWaitingFor } = useTaskWaitingForControls(task);
   const waitingForDescription = describeWaitingFor(waitingFor, today);
 
   return (
@@ -317,7 +284,12 @@ export function TaskWaitingForField({
           waitingFor={waitingFor}
           listRef={listRef}
           onWaitingForChange={(newWaitingFor) =>
-            changeWaitingFor.mutate({ previousWaitingFor: waitingFor, newWaitingFor })
+            changeWaitingFor(
+              newWaitingFor,
+              isClearingSeveralAwaitedTasks(waitingFor, newWaitingFor)
+                ? m.awaited_tasks_cleared()
+                : undefined,
+            )
           }
           onClose={() => setIsOpen(false)}
         />
