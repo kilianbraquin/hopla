@@ -62,7 +62,7 @@ export function TaskAwaitedTasks({
   }
   return (
     <TaskWaitingForCard
-      title={activeTaskSummaries.length > 0 ? m.waiting_for_tasks() : m.awaited_tasks()}
+      title={activeTaskSummaries.length > 0 ? m.active_awaited_tasks() : m.awaited_tasks()}
       style={taskReferencePillWidthStyle(awaitedTaskSummaries)}
     >
       {activeTaskSummaries.length > 0 && (
