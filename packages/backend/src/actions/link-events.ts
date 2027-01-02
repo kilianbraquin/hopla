@@ -7,7 +7,7 @@ import { inJsonArray } from "./conditions.ts";
 import { idSchema, type LinkEvent, linkEventSchema } from "./schemas.ts";
 import { getSettings, type LinkActivityIntegrationId, type Settings } from "./settings.ts";
 
-// An event whose activity is null is told whatever the enabled activity.
+// An event whose activity is null has none to enable: only its author can leave it out.
 const LINK_ACTIVITY_OF_EVENT_KIND: {
   [Id in LinkActivityIntegrationId]: Record<
     LinkEvent["kind"],
@@ -32,8 +32,9 @@ function isLinkEventEnabled(
     return false;
   }
   // A change of status matters to the task whoever made it, such as a bot that merges.
-  const isBotIgnored = !isBotActivityEnabled[integrationId] && event.kind !== "statusChange";
-  if (isAuthorBot && isBotIgnored) {
+  const isDisabledBotActivity =
+    isAuthorBot && !isBotActivityEnabled[integrationId] && event.kind !== "statusChange";
+  if (isDisabledBotActivity) {
     return false;
   }
   const activity = LINK_ACTIVITY_OF_EVENT_KIND[integrationId][event.kind];

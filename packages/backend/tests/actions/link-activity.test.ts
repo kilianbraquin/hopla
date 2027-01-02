@@ -306,19 +306,24 @@ test("the events read for a wait that has started again in the meantime are not 
   ]);
 });
 
-const ADA_REVIEW = "review by ada";
-const RENOVATE_REVIEW = "review by renovate";
-
 test.each([
-  [["comments"], true, ["comment by ada", ADA_REVIEW, "comment by renovate", RENOVATE_REVIEW]],
-  [["comments"], false, ["comment by ada", ADA_REVIEW]],
-  [["commits"], true, [ADA_REVIEW, "commits by ada", RENOVATE_REVIEW, "commits by renovate"]],
-  [["commits"], false, [ADA_REVIEW, "commits by ada"]],
-  [["failedChecks"], false, [ADA_REVIEW, "failedChecks"]],
-  [[], true, [ADA_REVIEW, RENOVATE_REVIEW]],
-  [[], false, [ADA_REVIEW]],
+  [
+    ["comments"],
+    true,
+    ["comment by ada", "review by ada", "comment by renovate", "review by renovate"],
+  ],
+  [["comments"], false, ["comment by ada", "review by ada"]],
+  [
+    ["commits"],
+    true,
+    ["review by ada", "commits by ada", "review by renovate", "commits by renovate"],
+  ],
+  [["commits"], false, ["review by ada", "commits by ada"]],
+  [["failedChecks"], false, ["review by ada", "failedChecks"]],
+  [[], true, ["review by ada", "review by renovate"]],
+  [[], false, ["review by ada"]],
 ] as const)(
-  "the enabled activity %j, with the one of bots enabled: %s, tells its events, the reviews and always a change of status",
+  "the enabled activity %j, with the one of bots enabled: %s, tells its events and the reviews, without the ones of bots when it is not, and always a change of status",
   (github, isGithubBotActivityEnabled, toldEvents) => {
     const renovate = { name: "renovate", isBot: true };
     const taskId = createTaskWaitingForLinkActivity();
