@@ -9,7 +9,7 @@ import { fr } from "react-day-picker/locale/fr";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { TaskAwaitedTaskPicker } from "@/components/task/task-awaited-task-picker";
-import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
+import { DialogPopover } from "@/components/dialog-popover";
 import {
   PROPERTY_TRIGGER_CLASS_NAME,
   TaskPropertyActionIcon,
@@ -282,7 +282,7 @@ export function TaskWaitingForField({
   const waitingForDescription = describeWaitingFor(waitingFor, today);
 
   return (
-    <TaskDialogPopover open={isOpen} onOpenChange={setIsOpen}>
+    <DialogPopover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
         aria-label={m.waiting_for_edit_current({ waitingFor: waitingForDescription })}
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
@@ -322,6 +322,6 @@ export function TaskWaitingForField({
           onClose={() => setIsOpen(false)}
         />
       </PopoverContent>
-    </TaskDialogPopover>
+    </DialogPopover>
   );
 }
