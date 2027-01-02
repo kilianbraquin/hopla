@@ -1,50 +1,89 @@
+import { listFollowedLinks } from "../actions/followed-links.ts";
 import { getIntegrationConnection } from "../actions/integration-connections.ts";
-import { getSettings } from "../actions/settings.ts";
+import { recordLinkEvents } from "../actions/link-events.ts";
+import { getSettings, type IntegrationId } from "../actions/settings.ts";
 import { replaceTaskSuggestions } from "../actions/task-suggestions.ts";
 import type { Database } from "../database/client.ts";
 import { SYNCHRONIZED_INTEGRATIONS } from "./synchronized-integrations.ts";
 
 type SynchronizedIntegration = (typeof SYNCHRONIZED_INTEGRATIONS)[number];
 
-type ReadingFailureStatus = Exclude<
-  Awaited<ReturnType<SynchronizedIntegration["read"]>>["status"],
-  "found"
->;
+type Connection = Awaited<ReturnType<SynchronizedIntegration["connect"]>>;
 
-type IntegrationSynchronizationStatus = "synchronized" | ReadingFailureStatus | "failed";
+type ConnectedIntegration = Extract<Connection, { status: "connected" }>;
+
+type IntegrationSynchronizationStatus =
+  | "synchronized"
+  | Exclude<Connection["status"], "connected">
+  | "failed";
 
 // An integration is left out while it is disabled.
 export type Synchronization = { finishedAt: Date } & Partial<
   Record<SynchronizedIntegration["integrationId"], IntegrationSynchronizationStatus>
 >;
 
-async function synchronizeIntegration(
-  database: Database,
-  { integrationId, read }: SynchronizedIntegration,
+// What fails in a way it does not expect must stop neither the other read of its integration nor
+// the other integrations.
+async function synchronizeOrReportFailure(
+  integrationId: IntegrationId,
+  synchronize: () => Promise<IntegrationSynchronizationStatus>,
 ): Promise<IntegrationSynchronizationStatus> {
-  const reading = await read(getIntegrationConnection(database, { integrationId }));
+  try {
+    return await synchronize();
+  } catch (error) {
+    console.error(`The synchronization with ${integrationId} failed`, error);
+    return "failed";
+  }
+}
+
+async function synchronizeTaskSuggestions(
+  database: Database,
+  integrationId: IntegrationId,
+  { readTaskSuggestions }: ConnectedIntegration,
+): Promise<IntegrationSynchronizationStatus> {
+  const reading = await readTaskSuggestions();
   if (reading.status !== "found") {
     return reading.status;
   }
-
   replaceTaskSuggestions(database, { integrationId, suggestions: reading.taskSuggestions });
   return "synchronized";
 }
 
-// A reading that fails in a way it does not expect must not stop the other integrations.
-async function synchronizeIntegrationOrReportFailure(
+async function synchronizeLinkActivity(
   database: Database,
-  synchronizedIntegration: SynchronizedIntegration,
+  integrationId: IntegrationId,
+  { readLinkActivity }: ConnectedIntegration,
 ): Promise<IntegrationSynchronizationStatus> {
-  try {
-    return await synchronizeIntegration(database, synchronizedIntegration);
-  } catch (error) {
-    console.error(
-      `The synchronization with ${synchronizedIntegration.integrationId} failed`,
-      error,
-    );
-    return "failed";
+  if (readLinkActivity === undefined) {
+    return "synchronized";
   }
+  const reading = await readLinkActivity(listFollowedLinks(database, { integrationId }));
+  if (reading.status !== "found") {
+    return reading.status;
+  }
+  for (const linkReading of reading.linkReadings) {
+    recordLinkEvents(database, linkReading);
+  }
+  return "synchronized";
+}
+
+async function synchronizeIntegration(
+  database: Database,
+  { integrationId, connect }: SynchronizedIntegration,
+): Promise<IntegrationSynchronizationStatus> {
+  const connection = await connect(getIntegrationConnection(database, { integrationId }));
+  if (connection.status !== "connected") {
+    return connection.status;
+  }
+
+  const statuses = await Promise.all(
+    [synchronizeTaskSuggestions, synchronizeLinkActivity].map((synchronize) =>
+      synchronizeOrReportFailure(integrationId, () =>
+        synchronize(database, integrationId, connection),
+      ),
+    ),
+  );
+  return statuses.find((status) => status !== "synchronized") ?? "synchronized";
 }
 
 export function createSynchronizer(
@@ -62,7 +101,9 @@ export function createSynchronizer(
         .filter(({ integrationId }) => enabledIntegrations.includes(integrationId))
         .map(async (synchronizedIntegration) => ({
           integrationId: synchronizedIntegration.integrationId,
-          status: await synchronizeIntegrationOrReportFailure(database, synchronizedIntegration),
+          status: await synchronizeOrReportFailure(synchronizedIntegration.integrationId, () =>
+            synchronizeIntegration(database, synchronizedIntegration),
+          ),
         })),
     );
 

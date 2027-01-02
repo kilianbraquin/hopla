@@ -37,6 +37,7 @@ beforeEach(() => {
     createSynchronizer(database, [
       createSynchronizedGithub({
         readGhToken: async () => ({ status: "found", token: "gho_token" }),
+        readPullRequestActivities: async () => ({ status: "found", linkReadings: [] }),
         readReviewRequestedPullRequests: async () => ({ status: "found", pullRequests: [] }),
       }),
       createSynchronizedJira({
