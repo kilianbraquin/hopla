@@ -13,7 +13,6 @@ import {
   IntegrationSettings,
   IntegrationSettingsList,
 } from "@/components/settings/settings-integrations";
-import { ProjectSettings, ProjectSettingsList } from "@/components/settings/settings-projects";
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundError, UnreachableError } from "@/lib/api";
 import { ARCHIVE_PAGE } from "@/lib/archive-page";
@@ -81,11 +80,6 @@ export function App() {
             <Route path={SETTINGS_PAGE.section} element={<SettingsPage />}>
               <Route index element={<Navigate to={SETTINGS_TABS.general.section} replace />} />
               <Route path={SETTINGS_TABS.general.section} element={<GeneralSettings />} />
-              <Route path={SETTINGS_TABS.projects.section}>
-                <Route index element={<ProjectSettingsList />} />
-                {/* `projectId` would have the sidebar and the new task dialog take it for the page of the project. */}
-                <Route path=":settingsProjectId" element={<ProjectSettings />} />
-              </Route>
               <Route path={SETTINGS_TABS.codingAgent.section} element={<CodingAgentSetup />} />
               <Route path={SETTINGS_TABS.integrations.section}>
                 <Route index element={<IntegrationSettingsList />} />

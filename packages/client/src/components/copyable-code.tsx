@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { m } from "@/paraglide/messages.js";
 
-function copyText(text: string) {
+export function copyText(text: string) {
   navigator.clipboard.writeText(text).then(
     () => toast.success(m.text_copied()),
     () => toast.error(m.text_copy_failed()),

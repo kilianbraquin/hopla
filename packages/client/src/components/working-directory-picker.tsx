@@ -1,6 +1,7 @@
-import { IconFolder, IconTrash } from "@tabler/icons-react";
+import { IconFolder } from "@tabler/icons-react";
 import { cn } from "cn";
 import { type ReactNode, useState } from "react";
+import { DialogPopover } from "@/components/dialog-popover";
 import {
   Command,
   CommandEmpty,
@@ -9,7 +10,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMachineRepositories } from "@/lib/machine-repositories";
 import {
   expandHomeDirectory,
@@ -46,12 +47,10 @@ function WorkingDirectoryLabel({
 }
 
 function WorkingDirectoryPicker({
-  selectedWorkingDirectory,
-  otherWorkingDirectories,
+  addedWorkingDirectories,
   onSelect,
 }: {
-  selectedWorkingDirectory: string | null;
-  otherWorkingDirectories: string[];
+  addedWorkingDirectories: string[];
   onSelect: (workingDirectory: string) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -66,16 +65,12 @@ function WorkingDirectoryPicker({
     if (!isAbsolutePath(typedPath)) {
       return <p className={PICKER_MESSAGE_CLASS_NAME}>{m.working_directory_path_hint()}</p>;
     }
-    if (otherWorkingDirectories.includes(typedPath)) {
+    if (addedWorkingDirectories.includes(typedPath)) {
       return <p className={PICKER_MESSAGE_CLASS_NAME}>{m.working_directory_already_added()}</p>;
     }
     return (
       <CommandGroup>
-        <CommandItem
-          value={typedPath}
-          data-checked={typedPath === selectedWorkingDirectory}
-          onSelect={() => onSelect(typedPath)}
-        >
+        <CommandItem value={typedPath} onSelect={() => onSelect(typedPath)}>
           <WorkingDirectoryLabel
             name={m.working_directory_use_path()}
             workingDirectory={typedPath}
@@ -96,7 +91,7 @@ function WorkingDirectoryPicker({
     const lowerCaseQuery = trimmedQuery.toLowerCase();
     const matchingRepositories = machineRepositories.data.repositories.filter(
       (repository) =>
-        !otherWorkingDirectories.includes(repository.path) &&
+        !addedWorkingDirectories.includes(repository.path) &&
         (repository.name.toLowerCase().includes(lowerCaseQuery) ||
           folderName(repository.path).toLowerCase().includes(lowerCaseQuery)),
     );
@@ -111,7 +106,6 @@ function WorkingDirectoryPicker({
               <CommandItem
                 key={repository.path}
                 value={repository.path}
-                data-checked={repository.path === selectedWorkingDirectory}
                 onSelect={() => onSelect(repository.path)}
               >
                 <WorkingDirectoryLabel name={repository.name} workingDirectory={repository.path} />
@@ -145,50 +139,30 @@ function WorkingDirectoryPicker({
 }
 
 export function WorkingDirectoryPopover({
-  selectedWorkingDirectory,
-  otherWorkingDirectories,
+  addedWorkingDirectories,
   onSelect,
-  onRemove,
   children,
 }: {
-  selectedWorkingDirectory: string | null;
-  otherWorkingDirectories: string[];
+  addedWorkingDirectories: string[];
   onSelect: (workingDirectory: string) => void;
-  onRemove?: () => void;
   children: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <DialogPopover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         align="start"
         className="w-(--radix-popover-trigger-width) min-w-72 gap-0 p-0"
       >
         <WorkingDirectoryPicker
-          selectedWorkingDirectory={selectedWorkingDirectory}
-          otherWorkingDirectories={otherWorkingDirectories}
+          addedWorkingDirectories={addedWorkingDirectories}
           onSelect={(workingDirectory) => {
             setIsOpen(false);
-            if (workingDirectory !== selectedWorkingDirectory) {
-              onSelect(workingDirectory);
-            }
+            onSelect(workingDirectory);
           }}
         />
-        {onRemove !== undefined && (
-          // Outside the command, whose Enter key selects its highlighted entry.
-          <div className="border-t p-1">
-            <button
-              type="button"
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-destructive outline-hidden hover:bg-destructive/10 focus-visible:bg-destructive/10"
-              onClick={onRemove}
-            >
-              <IconTrash aria-hidden className="size-4 shrink-0" />
-              {m.working_directory_remove()}
-            </button>
-          </div>
-        )}
       </PopoverContent>
-    </Popover>
+    </DialogPopover>
   );
 }

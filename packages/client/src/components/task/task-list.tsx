@@ -215,11 +215,13 @@ export function TaskList({
   filters,
   title,
   actions,
+  subtitle,
 }: {
   view: TaskDisplayView;
   filters: TaskFilters & { archived: false };
   title: ReactNode;
   actions?: ReactNode;
+  subtitle?: ReactNode;
 }) {
   const taskDisplays = useSettings()?.taskDisplays;
   const { isBacklogListed, listedStatuses, onBacklogToggle } = useListedStatuses();
@@ -244,7 +246,7 @@ export function TaskList({
 
   return (
     <PageColumn>
-      <PageHeader className="mb-6">
+      <PageHeader className={subtitle === undefined ? "mb-6" : "mb-1"}>
         {title}
         <PageActions>
           {actions}
@@ -254,6 +256,7 @@ export function TaskList({
           )}
         </PageActions>
       </PageHeader>
+      {subtitle !== undefined && <div className="mb-2">{subtitle}</div>}
       {/* The rows of a view stay while it lists other statuses or loads another sorting: a key per view keeps them from staying under another view. */}
       <ViewTasks
         key={hashKey([filters])}

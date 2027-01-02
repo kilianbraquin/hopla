@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { MoreActionsMenu } from "@/components/more-actions-menu";
 import { TaskDeleteDialog } from "@/components/task/task-delete-dialog";
-import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
+import { DialogPopover } from "@/components/dialog-popover";
 import { getChooseParentTaskLabel } from "@/components/task/task-parent-task-controls";
 import { TaskParentTaskPicker } from "@/components/task/task-parent-task-picker";
 import { TaskPickerPopoverContent } from "@/components/task/task-picker";
@@ -46,7 +46,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
 
   return (
     <>
-      <TaskDialogPopover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
+      <DialogPopover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
         <PopoverAnchor virtualRef={buttonRef} />
         <MoreActionsMenu
           buttonRef={buttonRef}
@@ -95,7 +95,7 @@ export function TaskActionsMenu({ task, onLinkAdd }: { task: TaskDetails; onLink
             <TaskParentTaskPicker task={task} onPicked={() => setIsPickerOpen(false)} />
           )}
         </TaskPickerPopoverContent>
-      </TaskDialogPopover>
+      </DialogPopover>
       <TaskDeleteDialog
         task={task}
         open={deletion.isOpen}

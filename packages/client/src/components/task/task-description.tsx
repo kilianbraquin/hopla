@@ -7,6 +7,7 @@ import { Markdown } from "@/components/markdown";
 import { updateTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { useDraft } from "@/lib/draft";
+import { isCommandOrControlEnter } from "@/lib/keyboard";
 import { m } from "@/paraglide/messages.js";
 
 function isClickOnTheTextItself(event: MouseEvent<HTMLElement>): boolean {
@@ -49,7 +50,7 @@ function DescriptionField({
         onClose();
       }}
       onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        if (isCommandOrControlEnter(event)) {
           event.currentTarget.blur();
         }
         if (event.key === "Escape") {

@@ -1,6 +1,5 @@
 import { IconChevronDown, IconFolder, IconPencil } from "@tabler/icons-react";
 import { cn } from "cn";
-import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import {
@@ -18,10 +17,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { WorkingDirectoriesDialog } from "@/components/working-directories-dialog";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
+import type { Project } from "@/lib/api";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
-import { useIsIntegrationEnabled } from "@/lib/settings";
-import { projectSettingsUrl } from "@/lib/settings-page";
+import { useForegroundDialog } from "@/lib/foreground-dialog";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
@@ -44,23 +44,20 @@ function NewSessionIconAndLabel() {
 }
 
 export function WorkingDirectoryActions({
-  projectId,
+  project,
   claudePrompt,
 }: {
-  projectId: number;
+  project: Pick<Project, "id" | "name" | "color">;
   claudePrompt: string | undefined;
 }) {
-  const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
-  const workingDirectories = useProjectWorkingDirectories(projectId);
-  if (!isClaudeCodeEnabled) {
-    return null;
-  }
+  const workingDirectories = useProjectWorkingDirectories(project.id);
+  const workingDirectoriesDialog = useForegroundDialog();
+  const [defaultWorkingDirectory] = workingDirectories;
 
-  const [mainWorkingDirectory] = workingDirectories;
   return (
     <ButtonGroup className="rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <DropdownMenu>
-        {mainWorkingDirectory === undefined ? (
+        {defaultWorkingDirectory === undefined ? (
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-1.5">
               <NewSessionIconAndLabel />
@@ -71,13 +68,13 @@ export function WorkingDirectoryActions({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="sm" className="gap-1.5 @max-xl:hidden" asChild>
-                  <a href={newSessionUrl(mainWorkingDirectory, claudePrompt)}>
+                  <a href={newSessionUrl(defaultWorkingDirectory, claudePrompt)}>
                     <NewSessionIconAndLabel />
                   </a>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <WorkingDirectoryName workingDirectory={mainWorkingDirectory} />
+                <WorkingDirectoryName workingDirectory={defaultWorkingDirectory} />
               </TooltipContent>
             </Tooltip>
             <ButtonGroupSeparator className="data-vertical:my-2 @max-xl:hidden" />
@@ -107,14 +104,17 @@ export function WorkingDirectoryActions({
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to={projectSettingsUrl(projectId)}>
-              <IconPencil aria-hidden />
-              {m.working_directories_edit()}
-            </Link>
+          <DropdownMenuItem onSelect={() => workingDirectoriesDialog.setIsOpen(true)}>
+            <IconPencil aria-hidden />
+            {m.working_directories_edit()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <WorkingDirectoriesDialog
+        project={project}
+        open={workingDirectoriesDialog.isOpen}
+        onOpenChange={workingDirectoriesDialog.setIsOpen}
+      />
     </ButtonGroup>
   );
 }
@@ -126,8 +126,8 @@ export function WorkingDirectoryContextMenuItems({
   workingDirectories: string[];
   claudePrompt: string | undefined;
 }) {
-  const [mainWorkingDirectory, ...otherWorkingDirectories] = workingDirectories;
-  if (mainWorkingDirectory === undefined) {
+  const [defaultWorkingDirectory, ...otherWorkingDirectories] = workingDirectories;
+  if (defaultWorkingDirectory === undefined) {
     return null;
   }
   const label = (
@@ -139,7 +139,7 @@ export function WorkingDirectoryContextMenuItems({
   if (otherWorkingDirectories.length === 0) {
     return (
       <ContextMenuItem asChild>
-        <a href={newSessionUrl(mainWorkingDirectory, claudePrompt)}>{label}</a>
+        <a href={newSessionUrl(defaultWorkingDirectory, claudePrompt)}>{label}</a>
       </ContextMenuItem>
     );
   }
