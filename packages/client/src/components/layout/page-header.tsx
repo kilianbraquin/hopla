@@ -58,6 +58,11 @@ export function EditablePageTitle({
   );
 }
 
+export function PageNotice({ children }: { children: ReactNode }) {
+  // Starts where the title does, after the icon and, in a narrow window, the button of the sidebar.
+  return <div className="mb-2 ml-9 max-md:ml-18">{children}</div>;
+}
+
 export function PageActions({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("flex shrink-0 items-center gap-2", className)}>{children}</div>;
 }
