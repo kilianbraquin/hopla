@@ -11,8 +11,10 @@ function findDialogOrRoot(element: Element): Element | null {
 }
 
 function findMenuTrigger(element: Element): HTMLElement | null {
-  const triggerId = element.closest('[role="menu"]')?.getAttribute("aria-labelledby") ?? null;
-  return triggerId === null ? null : document.getElementById(triggerId);
+  const menu = element.closest(OPEN_MENU_SELECTOR);
+  return menu === null
+    ? null
+    : document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`);
 }
 
 // An element that leaves takes the focus with it, to the body.
