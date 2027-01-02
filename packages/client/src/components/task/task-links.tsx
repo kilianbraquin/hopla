@@ -84,9 +84,7 @@ function LinkItem({
 
   return (
     <li className="group/link relative hover:bg-muted has-aria-expanded:bg-muted has-[button:focus-visible]:bg-muted">
-      {/* It would stay open over the link above, or over what adds a link, while the pointer goes
-          there through it. */}
-      <Tooltip disableHoverableContent>
+      <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
         {hasTooltip && <TooltipContent className="break-all">{url}</TooltipContent>}
       </Tooltip>
