@@ -68,7 +68,6 @@
       }
     }
   ],
-  "active_awaited_tasks": "En attente de",
   "awaited_tasks": "Tâches attendues",
   "awaited_tasks_cleared": "Les tâches ne sont plus attendues",
   "awaited_task_remove": "Ne plus attendre cette tâche",

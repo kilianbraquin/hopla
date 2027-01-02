@@ -68,7 +68,6 @@
       }
     }
   ],
-  "active_awaited_tasks": "Waiting for",
   "awaited_tasks": "Awaited tasks",
   "awaited_tasks_cleared": "The tasks are no longer awaited",
   "awaited_task_remove": "Stop waiting for this task",
