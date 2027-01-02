@@ -20,8 +20,11 @@ import { openTestDatabase } from "../test-database.ts";
 const DEFAULT_SETTINGS: Settings = {
   enabledIntegrations: [],
   enabledTaskSuggestionKinds: { jira: ["assignedIssues"], github: ["reviewRequestedPullRequests"] },
-  enabledLinkActivity: { github: ["comments", "commits", "failedChecks"] },
-  isBotActivityEnabled: { github: true },
+  enabledLinkActivity: {
+    jira: ["comments", "contentChanges", "statusChanges"],
+    github: ["comments", "commits", "failedChecks"],
+  },
+  isBotActivityEnabled: { jira: true, github: true },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -166,6 +169,24 @@ test("an integration missing from the stored kinds of task suggestions has its d
   expect(getSettings(database).enabledTaskSuggestionKinds).toEqual({
     jira: [],
     github: ["reviewRequestedPullRequests"],
+  });
+});
+
+test("an integration missing from the stored link activity has its default one", () => {
+  database
+    .insert(settings)
+    .values([
+      { key: "enabledLinkActivity", value: { github: ["commits"] } },
+      { key: "isBotActivityEnabled", value: { github: false } },
+    ])
+    .run();
+
+  expect(getSettings(database)).toMatchObject({
+    enabledLinkActivity: {
+      jira: ["comments", "contentChanges", "statusChanges"],
+      github: ["commits"],
+    },
+    isBotActivityEnabled: { jira: true, github: false },
   });
 });
 

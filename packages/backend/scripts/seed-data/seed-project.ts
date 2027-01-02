@@ -8,7 +8,8 @@ export type SeedTask = {
   status: TaskStatus;
   waitingForDateInDays?: number;
   waitingForTaskTitles?: string[];
-  // What happened on the pull request of a task that waits for the activity of its links.
+  // What happened on the pull request of a task that waits for the activity of its links, or on its
+  // ticket when it has no pull request.
   linkEventsDuringWait?: (Pick<LinkEventReading, "event" | "author"> & {
     occurredHoursAgo: number;
   })[];

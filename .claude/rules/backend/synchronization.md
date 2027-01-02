@@ -4,6 +4,7 @@ paths:
   - "packages/backend/src/integrations/synchronized-integration.ts"
   - "packages/backend/src/integrations/*/synchronized-integration.ts"
   - "packages/backend/src/integrations/github/pull-request-activity.ts"
+  - "packages/backend/src/integrations/jira/issue-activity.ts"
   - "packages/backend/tests/synchronizer.test.ts"
 ---
 

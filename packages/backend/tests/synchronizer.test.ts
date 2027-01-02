@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { listFollowedLinks } from "../src/actions/followed-links.ts";
 import { updateJiraConnection } from "../src/actions/jira-connection.ts";
-import type { LinkReading } from "../src/actions/link-events.ts";
-import { updateSettings } from "../src/actions/settings.ts";
+import type { LinkEventReading, LinkReading } from "../src/actions/link-events.ts";
+import { type LinkActivityIntegrationId, updateSettings } from "../src/actions/settings.ts";
 import { getTask } from "../src/actions/task-queries.ts";
 import { listTaskSuggestions } from "../src/actions/task-suggestions.ts";
 import { createTask } from "../src/actions/tasks.ts";
@@ -15,6 +15,10 @@ import type {
 } from "../src/integrations/github/pull-request-activity.ts";
 import type { GithubReviewRequestedPullRequestsReading } from "../src/integrations/github/review-requested-pull-requests.ts";
 import type { GhTokenReading } from "../src/integrations/github/token.ts";
+import type {
+  JiraIssueActivitiesReading,
+  readIssueActivities,
+} from "../src/integrations/jira/issue-activity.ts";
 import type { JiraAssignedIssuesReading } from "../src/integrations/jira/issues.ts";
 import { createSynchronizedGithub } from "../src/integrations/github/synchronized-integration.ts";
 import type { JiraCredentials } from "../src/integrations/jira/requests.ts";
@@ -36,6 +40,8 @@ let pullRequestActivitiesReading: GithubPullRequestActivitiesReading;
 let followedPullRequests: Parameters<typeof readPullRequestActivities>[1];
 let assignedIssuesReading: JiraAssignedIssuesReading;
 let jiraReadingCredentials: JiraCredentials[];
+let issueActivitiesReading: JiraIssueActivitiesReading;
+let followedIssues: Parameters<typeof readIssueActivities>[1];
 
 function createTestSynchronizer() {
   return createSynchronizer(database, [
@@ -56,6 +62,10 @@ function createTestSynchronizer() {
         jiraReadingCredentials.push(credentials);
         return assignedIssuesReading;
       },
+      readIssueActivities: async (_credentials, issues) => {
+        followedIssues = issues;
+        return issueActivitiesReading;
+      },
     }),
   ]);
 }
@@ -74,6 +84,8 @@ beforeEach(() => {
   followedPullRequests = [];
   assignedIssuesReading = { status: "found", issues: [] };
   jiraReadingCredentials = [];
+  issueActivitiesReading = { status: "found", linkReadings: [] };
+  followedIssues = [];
 });
 
 afterEach(() => {
@@ -125,33 +137,49 @@ test("the pull requests whose review is asked of the account become the suggesti
   ]);
 });
 
-function createTaskWaitingForPullRequests(numbers: number[]): number {
+function createTaskWaitingForLinkActivity(links: string[]): number {
   return createTask(database, {
     actorId: "agent-00000001",
     title: "Ship the export",
     status: "WAITING",
     waitingFor: { kind: "linkActivity" },
-    links: numbers.map((number) => `https://github.com/acme/api/pull/${number}`),
+    links,
   });
 }
 
-const APPROVAL = {
-  externalId: "approval",
-  event: { kind: "review", decision: "approved" },
-  author: { name: "ada", isBot: false },
-  occurredAt: new Date("2026-03-01T09:02:00Z"),
-} as const;
+function createTaskWaitingForPullRequests(numbers: number[]): number {
+  return createTaskWaitingForLinkActivity(
+    numbers.map((number) => `https://github.com/acme/api/pull/${number}`),
+  );
+}
 
-function createApprovalReading(pullRequestNumber: number): LinkReading {
-  const url = `https://github.com/acme/api/pull/${pullRequestNumber}`;
-  const followedLink = listFollowedLinks(database, { integrationId: "github" }).find(
+function createLinkReading(
+  integrationId: LinkActivityIntegrationId,
+  url: string,
+  reading: Pick<LinkReading, "lastReadPosition" | "events">,
+): LinkReading {
+  const followedLink = listFollowedLinks(database, { integrationId }).find(
     (link) => link.url === url,
   );
   if (followedLink === undefined) {
     throw new Error(`No task follows ${url}`);
   }
   const { linkId, followedSince } = followedLink;
-  return { linkId, followedSince, lastReadPosition: "c0ffee", events: [APPROVAL] };
+  return { linkId, followedSince, ...reading };
+}
+
+const APPROVAL: LinkEventReading = {
+  externalId: "approval",
+  event: { kind: "review", decision: "approved" },
+  author: { name: "ada", isBot: false },
+  occurredAt: new Date("2026-03-01T09:02:00Z"),
+};
+
+function createApprovalReading(pullRequestNumber: number): LinkReading {
+  return createLinkReading("github", `https://github.com/acme/api/pull/${pullRequestNumber}`, {
+    lastReadPosition: "c0ffee",
+    events: [APPROVAL],
+  });
 }
 
 test("the activity of the followed pull requests is recorded, and the next reading starts where the last one stopped", async () => {
@@ -175,6 +203,38 @@ test("the activity of the followed pull requests is recorded, and the next readi
     { reference: { owner: "acme", repository: "api", number: 87 }, lastReadPosition: null },
     { reference: { owner: "acme", repository: "api", number: 88 }, lastReadPosition: "c0ffee" },
   ]);
+});
+
+test("the activity of the followed issues is recorded, without reading the ones of another site", async () => {
+  const issueUrl = "https://acme.atlassian.net/browse/APP-9";
+  const issueUrlOfAnotherSite = "https://other.atlassian.net/browse/APP-9";
+  const taskId = createTaskWaitingForLinkActivity([issueUrl, issueUrlOfAnotherSite]);
+  const issueReading = createLinkReading("jira", issueUrl, {
+    lastReadPosition: null,
+    events: [
+      {
+        externalId: "comment:10042",
+        event: { kind: "comment" },
+        author: { name: "Grace Roy", isBot: false },
+        occurredAt: new Date("2026-03-01T09:02:00Z"),
+      },
+    ],
+  });
+  issueActivitiesReading = { status: "found", linkReadings: [issueReading] };
+
+  await createTestSynchronizer().synchronize();
+
+  const { linkId, followedSince } = issueReading;
+  expect(followedIssues).toEqual([{ linkId, followedSince, key: "APP-9" }]);
+  expect(getTask(database, { taskId }).waitingFor).toMatchObject({
+    links: [
+      {
+        url: issueUrl,
+        events: [{ kind: "comment", author: { name: "Grace Roy" } }],
+      },
+      { url: issueUrlOfAnotherSite, events: [] },
+    ],
+  });
 });
 
 test("a failed reading of the followed pull requests keeps what was told of them", async () => {
@@ -310,6 +370,7 @@ test("a read that fails unexpectedly is logged and stops neither the other one n
     createSynchronizedJira({
       readApiToken: async () => apiToken,
       readAssignedIssues: async () => assignedIssuesReading,
+      readIssueActivities: async () => issueActivitiesReading,
     }),
   ]);
 

@@ -7,19 +7,21 @@ import { inJsonArray } from "./conditions.ts";
 import { idSchema, type LinkEvent, linkEventSchema } from "./schemas.ts";
 import { getSettings, type LinkActivityIntegrationId, type Settings } from "./settings.ts";
 
-// An event whose activity is null has none to enable: only its author can leave it out.
+// An event whose kind is left out has no activity to enable: only its author can leave it out.
 const LINK_ACTIVITY_OF_EVENT_KIND: {
-  [Id in LinkActivityIntegrationId]: Record<
-    LinkEvent["kind"],
-    Settings["enabledLinkActivity"][Id][number] | null
+  [Id in LinkActivityIntegrationId]: Partial<
+    Record<LinkEvent["kind"], Settings["enabledLinkActivity"][Id][number]>
   >;
 } = {
+  jira: {
+    comment: "comments",
+    contentChange: "contentChanges",
+    statusChange: "statusChanges",
+  },
   github: {
     comment: "comments",
-    review: null,
     commits: "commits",
     failedChecks: "failedChecks",
-    statusChange: null,
   },
 };
 
@@ -38,7 +40,8 @@ function isLinkEventEnabled(
     return false;
   }
   const activity = LINK_ACTIVITY_OF_EVENT_KIND[integrationId][event.kind];
-  return activity === null || enabledLinkActivity[integrationId].includes(activity);
+  const enabledActivities: string[] = enabledLinkActivity[integrationId];
+  return activity === undefined || enabledActivities.includes(activity);
 }
 
 export type LinkEventSummary = LinkEvent & {

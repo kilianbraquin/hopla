@@ -22,6 +22,8 @@ const jiraTaskSuggestionKindSchema = z.enum(["assignedIssues"]);
 
 const githubTaskSuggestionKindSchema = z.enum(["reviewRequestedPullRequests"]);
 
+const jiraLinkActivitySchema = z.enum(["comments", "contentChanges", "statusChanges"]);
+
 const githubLinkActivitySchema = z.enum(["comments", "commits", "failedChecks"]);
 
 function areDistinct(values: string[]): boolean {
@@ -35,9 +37,10 @@ const settingsSchema = z.strictObject({
     github: z.array(githubTaskSuggestionKindSchema),
   }),
   enabledLinkActivity: z.strictObject({
+    jira: z.array(jiraLinkActivitySchema),
     github: z.array(githubLinkActivitySchema),
   }),
-  isBotActivityEnabled: z.strictObject({ github: z.boolean() }),
+  isBotActivityEnabled: z.strictObject({ jira: z.boolean(), github: z.boolean() }),
   newSessionPrompt: z
     .string()
     .refine((prompt) => prompt.trim() !== "", "the prompt of a new session cannot be blank"),
@@ -66,8 +69,11 @@ const DEFAULT_SETTINGS: Settings = {
     jira: [...jiraTaskSuggestionKindSchema.options],
     github: [...githubTaskSuggestionKindSchema.options],
   },
-  enabledLinkActivity: { github: [...githubLinkActivitySchema.options] },
-  isBotActivityEnabled: { github: true },
+  enabledLinkActivity: {
+    jira: [...jiraLinkActivitySchema.options],
+    github: [...githubLinkActivitySchema.options],
+  },
+  isBotActivityEnabled: { jira: true, github: true },
   newSessionPrompt: "{task}: ",
   workingDirectoriesByProjectId: {},
   taskDisplays: {
@@ -83,6 +89,12 @@ const storedSettingsSchema = settingsSchema.extend({
   enabledTaskSuggestionKinds: settingsSchema.shape.enabledTaskSuggestionKinds
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledTaskSuggestionKinds, ...stored })),
+  enabledLinkActivity: settingsSchema.shape.enabledLinkActivity
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.enabledLinkActivity, ...stored })),
+  isBotActivityEnabled: settingsSchema.shape.isBotActivityEnabled
+    .partial()
+    .transform((stored) => ({ ...DEFAULT_SETTINGS.isBotActivityEnabled, ...stored })),
   taskDisplays: settingsSchema.shape.taskDisplays
     .partial()
     .transform((stored) => ({ ...DEFAULT_SETTINGS.taskDisplays, ...stored })),

@@ -11,7 +11,7 @@ paths:
 # Settings and integrations
 
 - Give a new setting its type in `settingsSchema` of `actions/settings.ts` and the value it has until it is changed in `DEFAULT_SETTINGS`: it needs no migration.
-- An integration added to the `enabledTaskSuggestionKinds` setting or a view added to `taskDisplays` needs its value in `DEFAULT_SETTINGS`, without a migration: `storedSettingsSchema` completes a value stored without it.
+- An integration added to the `enabledTaskSuggestionKinds`, `enabledLinkActivity` or `isBotActivityEnabled` setting, or a view added to `taskDisplays`, needs its value in `DEFAULT_SETTINGS`, without a migration: `storedSettingsSchema` completes a value stored without it.
 - A key added to another setting that is an object, or inside the display of a view, needs the same completion in `storedSettingsSchema`: the stored value replaces the whole default, and the settings could not be read by a user who had changed it.
 - A setting that is removed needs a migration that deletes its stored value: the schema refuses an unknown setting, and no setting could be read by a user who had changed it.
 - An integration or a view that is removed needs a migration that deletes what is stored of it, in the settings (`enabledIntegrations`, `enabledTaskSuggestionKinds`, `enabledLinkActivity`, `isBotActivityEnabled`, `taskDisplays`) and, for an integration, in its connection and its task suggestions: the schemas refuse an unknown integration or view, and no setting could be read by a user who had changed them.

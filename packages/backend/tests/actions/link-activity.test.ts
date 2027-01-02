@@ -6,7 +6,7 @@ import {
   updateLinkEvents,
 } from "../../src/actions/link-events.ts";
 import { addLink, removeLink, updateLink } from "../../src/actions/links.ts";
-import { updateSettings } from "../../src/actions/settings.ts";
+import { type LinkActivityIntegrationId, updateSettings } from "../../src/actions/settings.ts";
 import { getTask } from "../../src/actions/task-queries.ts";
 import { createTask, deleteTask, updateTask } from "../../src/actions/tasks.ts";
 import type { Database } from "../../src/database/client.ts";
@@ -15,6 +15,7 @@ import { openTestDatabase } from "../test-database.ts";
 
 const PULL_REQUEST_URL = "https://github.com/acme/app/pull/12";
 const NEXT_PULL_REQUEST_URL = "https://github.com/acme/app/pull/13";
+const ISSUE_URL = "https://acme.atlassian.net/browse/APP-7";
 const DESIGN_URL = "https://www.figma.com/design/abc/Checkout";
 const WAIT_START = new Date("2027-01-04T09:00:00Z");
 const LINK_ACTIVITY = { kind: "linkActivity" } as const;
@@ -24,7 +25,7 @@ let database: Database;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: WAIT_START });
   database = openTestDatabase();
-  updateSettings(database, { enabledIntegrations: ["github"] });
+  updateSettings(database, { enabledIntegrations: ["jira", "github"] });
 });
 
 afterEach(() => {
@@ -45,8 +46,11 @@ function listFollowedUrls(): string[] {
   return listFollowedLinks(database, { integrationId: "github" }).map(({ url }) => url);
 }
 
-function recordEventsOfFirstFollowedLink(events: LinkEventReading[]): void {
-  const [followedLink] = listFollowedLinks(database, { integrationId: "github" });
+function recordEventsOfFirstFollowedLink(
+  events: LinkEventReading[],
+  integrationId: LinkActivityIntegrationId = "github",
+): void {
+  const [followedLink] = listFollowedLinks(database, { integrationId });
   if (followedLink === undefined) {
     throw new Error("No link is followed");
   }
@@ -341,8 +345,8 @@ test.each([
     ]);
 
     updateSettings(database, {
-      enabledLinkActivity: { github: [...github] },
-      isBotActivityEnabled: { github: isGithubBotActivityEnabled },
+      enabledLinkActivity: { jira: [], github: [...github] },
+      isBotActivityEnabled: { jira: false, github: isGithubBotActivityEnabled },
     });
 
     expect(
@@ -350,6 +354,39 @@ test.each([
         author === null ? kind : `${kind} by ${author.name}`,
       ),
     ).toEqual([...toldEvents, "statusChange by ada", "statusChange by renovate"]);
+  },
+);
+
+test.each([
+  [["comments"], true, ["comment by ada", "comment by automation"]],
+  [["comments"], false, ["comment by ada"]],
+  [["contentChanges"], false, ["contentChange by ada"]],
+  [["statusChanges"], false, ["statusChange by ada", "statusChange by automation"]],
+  [[], true, []],
+] as const)(
+  "the enabled activity %j of Jira, with the one of bots enabled: %s, tells its events, without the ones of bots when it is not, but for a change of status",
+  (jira, isJiraBotActivityEnabled, toldEvents) => {
+    const automation = { name: "automation", isBot: true };
+    const taskId = createTaskWaitingForLinkActivity([ISSUE_URL]);
+    recordEventsOfFirstFollowedLink(
+      [
+        createEvent("1", { kind: "comment" }),
+        createEvent("2", { kind: "contentChange", changedField: "title" }),
+        createEvent("3", { kind: "statusChange", newStatus: "In Review" }),
+        createEvent("4", { kind: "comment" }, automation),
+        createEvent("5", { kind: "statusChange", newStatus: "Done" }, automation),
+      ],
+      "jira",
+    );
+
+    updateSettings(database, {
+      enabledLinkActivity: { jira: [...jira], github: [] },
+      isBotActivityEnabled: { jira: isJiraBotActivityEnabled, github: false },
+    });
+
+    expect(listEvents(taskId).map(({ kind, author }) => `${kind} by ${author?.name}`)).toEqual(
+      toldEvents,
+    );
   },
 );
 

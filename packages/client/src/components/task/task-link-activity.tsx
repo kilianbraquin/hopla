@@ -57,7 +57,7 @@ export function TaskLinkActivity({ followedLinks }: { followedLinks: FollowedLin
             key={url}
             className="-mx-2 flex items-start rounded-md transition-colors duration-100 hover:bg-muted/50"
           >
-            {integrationLinks.find((link) => link.url === url)?.renderActivity?.(events)}
+            {integrationLinks.find((link) => link.url === url)?.renderActivity(events)}
             <MarkLinkEventsSeenButton events={events} />
           </li>
         ))}

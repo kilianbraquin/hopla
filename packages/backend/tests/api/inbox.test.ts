@@ -43,6 +43,7 @@ beforeEach(() => {
       createSynchronizedJira({
         readApiToken: async () => undefined,
         readAssignedIssues: async () => ({ status: "found", issues: [] }),
+        readIssueActivities: async () => ({ status: "found", linkReadings: [] }),
       }),
     ]),
   );
