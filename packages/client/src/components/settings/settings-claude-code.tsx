@@ -9,6 +9,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
+import { isCommandOrControlEnter } from "@/lib/keyboard";
 import { TASK_PLACEHOLDER } from "@/lib/new-session-prompt";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
 import { SETTINGS_PROJECTS_URL } from "@/lib/settings-page";
@@ -44,7 +45,7 @@ function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string 
       onChange={(event) => setDraft(event.target.value)}
       onBlur={saveDraft}
       onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        if (isCommandOrControlEnter(event)) {
           event.currentTarget.blur();
         }
         if (event.key === "Escape") {

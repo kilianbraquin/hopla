@@ -22,6 +22,7 @@ import { WrappingTextField } from "@/components/wrapping-text-field";
 import { createTask } from "@/lib/api";
 import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { restoreFocus } from "@/lib/dialog-focus";
+import { isCommandOrControlEnter } from "@/lib/keyboard";
 import { getProjectValue, parseProjectValue, useProjects } from "@/lib/projects";
 import { withSelectedTask } from "@/lib/selected-task";
 import {
@@ -45,10 +46,6 @@ const STATUS_FILL_CLASS_NAMES: Record<ActiveTaskStatus, string> = {
   IN_PROGRESS:
     "bg-status-in-progress/20 text-status-in-progress hover:bg-status-in-progress/30 data-[state=open]:bg-status-in-progress/30",
 };
-
-function isModifiedEnter(event: KeyboardEvent): boolean {
-  return event.key === "Enter" && (event.metaKey || event.ctrlKey);
-}
 
 const INPUT_METHOD_KEY_CODE = 229;
 
@@ -133,7 +130,7 @@ function NewTaskForm({
           event.target instanceof Node && event.currentTarget.contains(event.target);
         const isEnterInTitle =
           event.target === titleFieldRef.current && isEnterOutsideComposition(event);
-        if (isOutsideSelectList && (isModifiedEnter(event) || isEnterInTitle)) {
+        if (isOutsideSelectList && (isCommandOrControlEnter(event) || isEnterInTitle)) {
           // Runs before the fields, so that neither the title takes a line break nor a select opens its list.
           event.preventDefault();
           event.currentTarget.requestSubmit();
