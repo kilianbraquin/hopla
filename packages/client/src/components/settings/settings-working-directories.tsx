@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { IconFolder, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import { SettingsSection, SettingsSurface } from "@/components/settings/settings-surface";
-import { WorkingDirectoryPopover } from "@/components/settings/settings-working-directory-picker";
+import { WorkingDirectoryPopover } from "@/components/working-directory-picker";
 import { SortableProvider } from "@/components/sortable-provider";
 import type { Project } from "@/lib/api";
 import { useUpdateSettings } from "@/lib/settings";
