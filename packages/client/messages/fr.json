@@ -431,7 +431,7 @@
   "integration_github_link_activity_commits": "Commits de quelqu'un d'autre",
   "integration_github_link_activity_failed_checks": "CI en échec sur vos pull requests",
   "integration_jira_link_activity_content_changes": "Contenu du ticket modifié",
-  "integration_jira_link_activity_status_changes": "Changement de statut",
+  "integration_jira_link_activity_status_changes": "Changements de statut",
   "inbox_task_suggestions": "Tâches suggérées",
   "inbox_task_suggestions_short": "Suggestions",
   "inbox_task_created": "Tâche créée",
