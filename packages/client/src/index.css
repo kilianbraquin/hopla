@@ -161,6 +161,13 @@
   .tabler-icon {
     scale: 1.125;
   }
+  /* A closed tooltip fades out over the element next to its own, which the pointer must reach through it, and through the wrapper Radix puts around it. In a dialog, Radix gives the tooltip an inline `pointer-events`. */
+  [data-radix-popper-content-wrapper]:has(> [data-slot="tooltip-content"][data-state="closed"]) {
+    &,
+    & > * {
+      pointer-events: none !important;
+    }
+  }
 }
 
 /* A browser that cannot tell when a heading is stuck scrolls it with its group: stuck without the fade, it cuts the items. The selectors are more specific than the classes of the generated list, which they win over. */

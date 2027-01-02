@@ -27,7 +27,9 @@ export function AppLayout() {
   useFailedReadToast();
 
   return (
-    <TooltipProvider delayDuration={TOOLTIP_DELAY_IN_MILLISECONDS}>
+    // A tooltip that can be hovered stays open over the element next to its own while the pointer goes
+    // there through it.
+    <TooltipProvider delayDuration={TOOLTIP_DELAY_IN_MILLISECONDS} disableHoverableContent>
       {/* `open` keeps the desktop sidebar expanded: its trigger is hidden from `md`, so the keyboard shortcut of the provider must not collapse it. */}
       {/* The provider holds the height of the viewport, so that the margins of the inset stay inside it. */}
       <SidebarProvider open style={SIDEBAR_STYLE} className="h-svh pt-titlebar">

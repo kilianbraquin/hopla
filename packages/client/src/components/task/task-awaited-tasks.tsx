@@ -11,9 +11,8 @@ import { keepTooltipClosedOnFocus } from "@/lib/tooltip";
 import { m } from "@/paraglide/messages.js";
 
 function RemoveAwaitedTaskButton({ onRemove }: { onRemove: () => void }) {
-  // A tooltip that can be hovered stays open while the pointer goes through it to the next row.
   return (
-    <Tooltip disableHoverableContent>
+    <Tooltip>
       <TooltipTrigger asChild onFocus={keepTooltipClosedOnFocus}>
         {/* Over the link of the row, which covers it, and without making the row taller. */}
         <Button
