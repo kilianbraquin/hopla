@@ -22,7 +22,6 @@ import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import type { Project } from "@/lib/api";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
 import { useForegroundDialog } from "@/lib/foreground-dialog";
-import { useIsIntegrationEnabled } from "@/lib/settings";
 import { useProjectWorkingDirectories, useWorkingDirectoryName } from "@/lib/working-directories";
 import { m } from "@/paraglide/messages.js";
 
@@ -51,14 +50,10 @@ export function WorkingDirectoryActions({
   project: Pick<Project, "id" | "name" | "color">;
   claudePrompt: string | undefined;
 }) {
-  const isClaudeCodeEnabled = useIsIntegrationEnabled("claude-code");
   const workingDirectories = useProjectWorkingDirectories(project.id);
   const workingDirectoriesDialog = useForegroundDialog();
-  if (!isClaudeCodeEnabled) {
-    return null;
-  }
-
   const [defaultWorkingDirectory] = workingDirectories;
+
   return (
     <ButtonGroup className="rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <DropdownMenu>
