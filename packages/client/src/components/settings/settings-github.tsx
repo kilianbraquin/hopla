@@ -6,6 +6,7 @@ import {
   ConnectionState,
   type SettingsIntegration,
 } from "@/components/settings/settings-integration";
+import { LinkActivitySection } from "@/components/settings/settings-link-activity";
 import { TaskSuggestionKindsSection } from "@/components/settings/settings-task-suggestion-kinds";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +108,14 @@ function GithubOptions() {
         <GithubConnectionOption />
       </ConnectionSection>
       <TaskSuggestionKindsSection integrationId="github" />
+      <LinkActivitySection
+        integrationId="github"
+        activityLabels={[
+          { activity: "comments", label: m.integration_github_link_activity_comments() },
+          { activity: "commits", label: m.integration_github_link_activity_commits() },
+          { activity: "failedChecks", label: m.integration_github_link_activity_failed_checks() },
+        ]}
+      />
     </>
   );
 }
