@@ -15,8 +15,8 @@ export function SettingsDetailHeader({
   backUrl: string;
   icon: ReactNode;
   name: string;
-  summary?: string;
-  children?: ReactNode;
+  summary: string;
+  children: ReactNode;
 }) {
   return (
     <div className="flex items-center gap-3 text-sm">
@@ -28,7 +28,7 @@ export function SettingsDetailHeader({
       <span className="flex shrink-0 items-center [&>svg]:size-5">{icon}</span>
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-base font-medium">{name}</h2>
-        {summary !== undefined && <p className="text-muted-foreground">{summary}</p>}
+        <p className="text-muted-foreground">{summary}</p>
       </div>
       {children}
     </div>
