@@ -10,8 +10,7 @@ import {
 export type IntegrationLink = {
   url: string;
   renderRow: () => ReactNode;
-  // Missing when the integration reads no activity.
-  renderActivity?: (events: LinkEvent[]) => ReactNode;
+  renderActivity: (events: LinkEvent[]) => ReactNode;
   renderTaskSuggestionDetails: () => ReactNode;
 };
 

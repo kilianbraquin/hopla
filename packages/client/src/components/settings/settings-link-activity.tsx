@@ -9,14 +9,15 @@ import { toggleValue } from "@/lib/toggle-value";
 import { m } from "@/paraglide/messages.js";
 
 type LinkActivityIntegrationId = keyof Settings["enabledLinkActivity"];
-type LinkActivityKind = Settings["enabledLinkActivity"][LinkActivityIntegrationId][number];
+type LinkActivityKind<Id extends LinkActivityIntegrationId> =
+  Settings["enabledLinkActivity"][Id][number];
 
-export function LinkActivitySection({
+export function LinkActivitySection<Id extends LinkActivityIntegrationId>({
   integrationId,
   activityLabels,
 }: {
-  integrationId: LinkActivityIntegrationId;
-  activityLabels: { activity: LinkActivityKind; label: string }[];
+  integrationId: Id;
+  activityLabels: { activity: LinkActivityKind<Id>; label: string }[];
 }) {
   const settings = useSettings();
   const updateSettings = useUpdateSettings();
@@ -25,7 +26,7 @@ export function LinkActivitySection({
     return null;
   }
   const { enabledLinkActivity, isBotActivityEnabled } = settings;
-  const enabledActivities: LinkActivityKind[] = enabledLinkActivity[integrationId];
+  const enabledActivities: LinkActivityKind<Id>[] = enabledLinkActivity[integrationId];
 
   return (
     <SettingsSection

@@ -237,6 +237,33 @@ export const storefront: SeedProject = {
       updatedDaysAgo: 1,
     },
     {
+      title: "Let customers pay with several gift cards",
+      description:
+        "The checkout takes a single gift card for an order. The product team has to tell how many it may take, and in which order they are spent.",
+      tags: ["payments"],
+      jiraKey: "SHOP-1484",
+      status: "WAITING",
+      linkEventsDuringWait: [
+        {
+          event: { kind: "contentChange", changedField: "description" },
+          author: { name: "Inès Garnier", isBot: false },
+          occurredHoursAgo: 4,
+        },
+        {
+          event: { kind: "comment" },
+          author: { name: "Inès Garnier", isBot: false },
+          occurredHoursAgo: 3,
+        },
+        {
+          event: { kind: "statusChange", newStatus: "To Do" },
+          author: { name: "Inès Garnier", isBot: false },
+          occurredHoursAgo: 2,
+        },
+      ],
+      createdDaysAgo: 5,
+      updatedDaysAgo: 2,
+    },
+    {
       title: "Tell the customer why their bank refused a card",
       parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1482",

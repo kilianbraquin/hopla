@@ -125,6 +125,27 @@
   ],
   "github_link_event_closing": "La PR a été fermée sans être fusionnée",
   "github_link_event_failed_checks": "La CI a échoué",
+  "jira_link_event_title_change": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a modifié le titre",
+        "countPlural=*": "{authors} ont modifié le titre"
+      }
+    }
+  ],
+  "jira_link_event_description_change": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{authors} a modifié la description",
+        "countPlural=*": "{authors} ont modifié la description"
+      }
+    }
+  ],
+  "jira_link_event_status_change": "{authors} a passé le ticket à « {status} »",
   "elapsed_minutes": "{count}min",
   "elapsed_hours": "{count}h",
   "elapsed_days": "{count}j",
@@ -384,9 +405,11 @@
   "integration_link_activity": "Activité signalée",
   "integration_link_activity_description": "Pour les tâches qui attendent l'activité de leurs liens",
   "integration_link_activity_bots": "Activité des bots",
-  "integration_github_link_activity_comments": "Commentaires",
+  "integration_link_activity_comments": "Commentaires",
   "integration_github_link_activity_commits": "Commits de quelqu'un d'autre",
   "integration_github_link_activity_failed_checks": "CI en échec sur vos pull requests",
+  "integration_jira_link_activity_content_changes": "Contenu du ticket modifié",
+  "integration_jira_link_activity_status_changes": "Changement de statut",
   "inbox_task_suggestions": "Tâches suggérées",
   "inbox_task_suggestions_short": "Suggestions",
   "inbox_task_created": "Tâche créée",

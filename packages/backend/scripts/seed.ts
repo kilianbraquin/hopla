@@ -90,16 +90,18 @@ function toWaitingFor(
   return { kind: "date", date: toLocalIsoDay(date) };
 }
 
-function seedLinkEvents(
-  database: Database,
-  { title, links = [], linkEventsDuringWait = [] }: SeedTask,
-): void {
+function linksOf({ jiraKey, links = [] }: SeedTask): string[] {
+  return jiraKey === undefined ? links : [`${JIRA_TICKETS}/${jiraKey}`, ...links];
+}
+
+function seedLinkEvents(database: Database, task: SeedTask): void {
+  const { title, linkEventsDuringWait = [] } = task;
   if (linkEventsDuringWait.length === 0) {
     return;
   }
-  const followedLink = listFollowedLinks(database, { integrationId: "github" }).find(({ url }) =>
-    links.includes(url),
-  );
+  const followedLink = (["github", "jira"] as const)
+    .flatMap((integrationId) => listFollowedLinks(database, { integrationId }))
+    .find(({ url }) => linksOf(task).includes(url));
   if (followedLink === undefined) {
     throw new Error(`The task "${title}" has no link to follow`);
   }
@@ -122,7 +124,6 @@ function seedTask(
   task: SeedTask,
   taskIndex: number,
 ) {
-  const ticketLinks = task.jiraKey === undefined ? [] : [`${JIRA_TICKETS}/${task.jiraKey}`];
   const timeOfDayOffset = ((taskIndex * 47) % 360) * MINUTE_IN_MILLISECONDS;
   const createdAt = seedTime - task.createdDaysAgo * DAY_IN_MILLISECONDS - timeOfDayOffset;
   const updatedAt =
@@ -137,7 +138,7 @@ function seedTask(
     description:
       task.description === undefined ? undefined : resolveTaskReferences(task.description),
     status: task.status === "BACKLOG" ? "BACKLOG" : "NEXT",
-    links: [...ticketLinks, ...(task.links ?? [])],
+    links: linksOf(task),
     projectId,
     parentTaskId:
       task.parentTaskTitle === undefined

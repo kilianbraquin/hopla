@@ -27,14 +27,17 @@ function listAuthors(events: LinkEvent[]): string[] {
 }
 
 // A sentence takes the place of its last event, so that a pull request approved between two requests
-// for changes does not read as approved.
+// for changes does not read as approved. An event that its integration never makes has none.
 export function describeLinkEvents(
   events: LinkEvent[],
-  getSentence: (event: LinkEvent) => LinkEventSentence,
+  getSentence: (event: LinkEvent) => LinkEventSentence | null,
 ): string[] {
   return [...Map.groupBy(events.toReversed(), getSentence)]
     .toReversed()
-    .map(([tellSentence, eventsToldTogether]) => {
+    .flatMap(([tellSentence, eventsToldTogether]) => {
+      if (tellSentence === null) {
+        return [];
+      }
       const authors = listAuthors(eventsToldTogether.toReversed());
       return tellSentence({ authors: authorListFormat.format(authors), count: authors.length });
     });

@@ -12,12 +12,16 @@ const GITHUB_LINK_EVENT_SENTENCES = {
   failedChecks: m.github_link_event_failed_checks,
 } satisfies Record<string, LinkEventSentence>;
 
-export function getGithubLinkEventSentence(event: LinkEvent): LinkEventSentence {
+export function getGithubLinkEventSentence(event: LinkEvent): LinkEventSentence | null {
   switch (event.kind) {
     case "review":
       return GITHUB_LINK_EVENT_SENTENCES[event.decision];
     case "statusChange":
-      return GITHUB_LINK_EVENT_SENTENCES[event.newStatus];
+      return event.newStatus === "merged"
+        ? GITHUB_LINK_EVENT_SENTENCES.merged
+        : GITHUB_LINK_EVENT_SENTENCES.closed;
+    case "contentChange":
+      return null;
     default:
       return GITHUB_LINK_EVENT_SENTENCES[event.kind];
   }

@@ -111,7 +111,7 @@ function GithubOptions() {
       <LinkActivitySection
         integrationId="github"
         activityLabels={[
-          { activity: "comments", label: m.integration_github_link_activity_comments() },
+          { activity: "comments", label: m.integration_link_activity_comments() },
           { activity: "commits", label: m.integration_github_link_activity_commits() },
           { activity: "failedChecks", label: m.integration_github_link_activity_failed_checks() },
         ]}
