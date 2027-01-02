@@ -1,14 +1,14 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { getJiraConnection, updateJiraConnection } from "../actions/jira-connection.ts";
+import {
+  getJiraConnection,
+  isSiteOfJiraConnection,
+  updateJiraConnection,
+} from "../actions/jira-connection.ts";
 import type { Database } from "../database/client.ts";
 import { readApiToken, writeApiToken } from "../integrations/jira/api-token.ts";
-import {
-  checkConnection,
-  findAcceptedCredentials,
-  isSiteOfConnection,
-} from "../integrations/jira/connection.ts";
+import { checkConnection, findAcceptedCredentials } from "../integrations/jira/connection.ts";
 import { readIssue } from "../integrations/jira/issues.ts";
 import { jiraCredentialsSchema } from "../integrations/jira/requests.ts";
 import { requireEnabledIntegration } from "./enabled-integration.ts";
@@ -72,7 +72,7 @@ export function createJiraRoutes(
         const { key } = context.req.valid("param");
         const { site } = context.req.valid("query");
         const connection = getJiraConnection(database);
-        if (connection === undefined || !isSiteOfConnection(site, connection)) {
+        if (connection === undefined || !isSiteOfJiraConnection(site, connection)) {
           return context.json({ error: `Jira is not connected to ${site}` }, 404);
         }
         const apiToken = await jira.readApiToken(connection);

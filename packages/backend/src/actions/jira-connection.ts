@@ -18,6 +18,12 @@ export const jiraConnectionSchema = z.strictObject({
 
 export type JiraConnection = z.infer<typeof jiraConnectionSchema>;
 
+// The key of an issue may name a different issue on another site. A site keeps the case it was typed
+// in, which names its token in the keychain, and the host of a link is always in lower case.
+export function isSiteOfJiraConnection(host: string, { site }: JiraConnection): boolean {
+  return host === site.toLowerCase();
+}
+
 export function getJiraConnection(database: Database): JiraConnection | undefined {
   const storedConnection = database
     .select()
