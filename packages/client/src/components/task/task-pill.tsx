@@ -89,7 +89,7 @@ export function TaskReferencePillCopyButton({
       #{task.id}
       {isFulfilledOrHasLinkEvents(task.waitingFor) && (
         // In the color of the row, so that the pill looks cut around the bell, and clipped where it is over the row above.
-        <span className="absolute -top-2 -right-2 flex size-4 items-center justify-center overflow-hidden rounded-full bg-background [clip-path:inset(--spacing(0.5)_0_0)] before:absolute before:inset-0 before:transition-colors before:duration-100 group-hover/task-row:before:bg-muted/50 group-data-[state=open]/task-row:before:bg-muted">
+        <span className="absolute -top-2 -right-2 flex size-4 items-center justify-center overflow-hidden rounded-full bg-(--background-behind-task-rows,var(--background)) [clip-path:inset(--spacing(0.5)_0_0)] before:absolute before:inset-0 before:transition-colors before:duration-100 group-hover/task-row:before:bg-muted/50 group-data-[state=open]/task-row:before:bg-muted">
           <IconBellFilled className="relative size-3 text-foreground" aria-hidden />
         </span>
       )}
