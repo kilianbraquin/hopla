@@ -1,6 +1,7 @@
 import { findLinkActivityIntegrationId } from "@hopla/backend/link-addresses";
 import type { LinkEvent } from "@/lib/api";
 import { useEnabledSynchronizedIntegrationIds } from "@/lib/synchronized-integrations";
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
 export function useFollowableUrls(urls: string[]): string[] {
@@ -13,38 +14,28 @@ export function useFollowableUrls(urls: string[]): string[] {
 
 const authorListFormat = new Intl.ListFormat(getLocale(), { type: "conjunction" });
 
-export type LinkEventSentences = {
-  // Missing when the sentence never tells who did it.
-  withAuthors?: (inputs: { authors: string; count: number }) => string;
-  withoutAuthor: () => string;
-};
+export type LinkEventSentence = (inputs: { authors: string; count: number }) => string;
+
+function listAuthors(events: LinkEvent[]): string[] {
+  const names = [...new Set(events.flatMap(({ author }) => author?.name ?? []))];
+  if (events.every(({ author }) => author !== null)) {
+    return names;
+  }
+  return names.length === 0
+    ? [m.link_event_unknown_author()]
+    : [...names, m.link_event_other_unknown_author()];
+}
 
 // A sentence takes the place of its last event, so that a pull request approved between two requests
 // for changes does not read as approved.
 export function describeLinkEvents(
   events: LinkEvent[],
-  getSentences: (event: LinkEvent) => LinkEventSentences,
+  getSentence: (event: LinkEvent) => LinkEventSentence,
 ): string[] {
-  return [...Map.groupBy(events.toReversed(), getSentences)]
+  return [...Map.groupBy(events.toReversed(), getSentence)]
     .toReversed()
-    .flatMap(([{ withAuthors, withoutAuthor }, eventsToldTogether]) => {
-      if (withAuthors === undefined) {
-        return [withoutAuthor()];
-      }
-      const authorNames = new Set(
-        eventsToldTogether.toReversed().flatMap(({ author }) => author?.name ?? []),
-      );
-      const hasUnknownAuthor = eventsToldTogether.some(({ author }) => author === null);
-      return [
-        ...(authorNames.size > 0
-          ? [
-              withAuthors({
-                authors: authorListFormat.format(authorNames),
-                count: authorNames.size,
-              }),
-            ]
-          : []),
-        ...(hasUnknownAuthor ? [withoutAuthor()] : []),
-      ];
+    .map(([tellSentence, eventsToldTogether]) => {
+      const authors = listAuthors(eventsToldTogether.toReversed());
+      return tellSentence({ authors: authorListFormat.format(authors), count: authors.length });
     });
 }

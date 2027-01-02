@@ -71,6 +71,8 @@
   "link_events_mark_seen": "Marquer comme vu",
   "link_events_marked_seen": "Activité marquée comme vue, la tâche reste en attente",
   "link_events_mark_seen_failed": "Impossible de marquer l'activité comme vue",
+  "link_event_unknown_author": "Quelqu'un",
+  "link_event_other_unknown_author": "quelqu'un d'autre",
   "link_event_comment": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -81,7 +83,6 @@
       }
     }
   ],
-  "link_event_comment_without_author": "Un commentaire a été ajouté",
   "github_link_event_approval": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -92,7 +93,6 @@
       }
     }
   ],
-  "github_link_event_approval_without_author": "La PR a été approuvée",
   "github_link_event_changes_request": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -103,7 +103,6 @@
       }
     }
   ],
-  "github_link_event_changes_request_without_author": "Des modifications ont été demandées",
   "github_link_event_commits": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -114,7 +113,6 @@
       }
     }
   ],
-  "github_link_event_commits_without_author": "Des commits ont été ajoutés",
   "github_link_event_merge": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -125,7 +123,6 @@
       }
     }
   ],
-  "github_link_event_merge_without_author": "La PR a été fusionnée",
   "github_link_event_closing": "La PR a été fermée sans être fusionnée",
   "github_link_event_failed_checks": "La CI a échoué",
   "elapsed_minutes": "{count}min",

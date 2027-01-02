@@ -1,33 +1,18 @@
 import type { LinkEvent } from "@/lib/api";
-import type { LinkEventSentences } from "@/lib/link-events";
+import type { LinkEventSentence } from "@/lib/link-events";
 import { m } from "@/paraglide/messages.js";
 
 const GITHUB_LINK_EVENT_SENTENCES = {
-  comment: {
-    withAuthors: m.link_event_comment,
-    withoutAuthor: m.link_event_comment_without_author,
-  },
-  approved: {
-    withAuthors: m.github_link_event_approval,
-    withoutAuthor: m.github_link_event_approval_without_author,
-  },
-  changesRequested: {
-    withAuthors: m.github_link_event_changes_request,
-    withoutAuthor: m.github_link_event_changes_request_without_author,
-  },
-  commits: {
-    withAuthors: m.github_link_event_commits,
-    withoutAuthor: m.github_link_event_commits_without_author,
-  },
-  merged: {
-    withAuthors: m.github_link_event_merge,
-    withoutAuthor: m.github_link_event_merge_without_author,
-  },
-  closed: { withoutAuthor: m.github_link_event_closing },
-  failedChecks: { withoutAuthor: m.github_link_event_failed_checks },
-} satisfies Record<string, LinkEventSentences>;
+  comment: m.link_event_comment,
+  approved: m.github_link_event_approval,
+  changesRequested: m.github_link_event_changes_request,
+  commits: m.github_link_event_commits,
+  merged: m.github_link_event_merge,
+  closed: m.github_link_event_closing,
+  failedChecks: m.github_link_event_failed_checks,
+} satisfies Record<string, LinkEventSentence>;
 
-export function getGithubLinkEventSentences(event: LinkEvent): LinkEventSentences {
+export function getGithubLinkEventSentence(event: LinkEvent): LinkEventSentence {
   switch (event.kind) {
     case "review":
       return GITHUB_LINK_EVENT_SENTENCES[event.decision];
