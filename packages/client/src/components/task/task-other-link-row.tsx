@@ -6,7 +6,7 @@ import { useLinkPage } from "@/lib/link-pages";
 import { recognizeLink, type RecognizedLink, splitLinkAddress } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
-type OtherLinkRowProps = { url: string; hasNotFollowedLabel: boolean } & ComponentProps<"a">;
+type OtherLinkRowProps = { url: string; isNotFollowedDuringWait: boolean } & ComponentProps<"a">;
 
 // The favicon takes the place of the web icon once it is loaded: a site may have none at the
 // address its page gives.
@@ -27,24 +27,30 @@ function LinkFavicon({ url }: { url: string }) {
 }
 
 function LinkAddressLine({
-  hasNotFollowedLabel,
+  isNotFollowedDuringWait,
   className,
   children,
-}: { hasNotFollowedLabel: boolean } & ComponentProps<"span">) {
+}: { isNotFollowedDuringWait: boolean } & ComponentProps<"span">) {
   return (
     <span
       className={cn("flex items-baseline justify-between gap-3 text-muted-foreground", className)}
     >
       <span className="truncate">{children}</span>
-      {hasNotFollowedLabel && <span className="shrink-0 text-xs">{m.link_not_followed()}</span>}
+      {isNotFollowedDuringWait && <span className="shrink-0 text-xs">{m.link_not_followed()}</span>}
     </span>
   );
 }
 
-function LinkAddress({ url, hasNotFollowedLabel }: { url: string; hasNotFollowedLabel: boolean }) {
+function LinkAddress({
+  url,
+  isNotFollowedDuringWait,
+}: {
+  url: string;
+  isNotFollowedDuringWait: boolean;
+}) {
   const { host, path } = splitLinkAddress(url);
   return (
-    <LinkAddressLine hasNotFollowedLabel={hasNotFollowedLabel} className="text-xs">
+    <LinkAddressLine isNotFollowedDuringWait={isNotFollowedDuringWait} className="text-xs">
       {host}
       {path}
     </LinkAddressLine>
@@ -54,18 +60,18 @@ function LinkAddress({ url, hasNotFollowedLabel }: { url: string; hasNotFollowed
 function RecognizedLinkRow({
   url,
   link,
-  hasNotFollowedLabel,
+  isNotFollowedDuringWait,
   ...rowProps
 }: { link: RecognizedLink } & OtherLinkRowProps) {
   return (
     <LinkRow {...rowProps} url={url} icon={<LinkServiceIcon service={link.service} />}>
       <span className="truncate">{link.label}</span>
-      <LinkAddress url={url} hasNotFollowedLabel={hasNotFollowedLabel} />
+      <LinkAddress url={url} isNotFollowedDuringWait={isNotFollowedDuringWait} />
     </LinkRow>
   );
 }
 
-function UnrecognizedLinkRow({ url, hasNotFollowedLabel, ...anchorProps }: OtherLinkRowProps) {
+function UnrecognizedLinkRow({ url, isNotFollowedDuringWait, ...anchorProps }: OtherLinkRowProps) {
   const { data: page } = useLinkPage(url);
   const faviconUrl = page?.faviconUrl;
   const title = page?.title ?? null;
@@ -79,14 +85,14 @@ function UnrecognizedLinkRow({ url, hasNotFollowedLabel, ...anchorProps }: Other
       }
     >
       {title === null ? (
-        <LinkAddressLine hasNotFollowedLabel={hasNotFollowedLabel}>
+        <LinkAddressLine isNotFollowedDuringWait={isNotFollowedDuringWait}>
           <span className="text-foreground">{host}</span>
           {path}
         </LinkAddressLine>
       ) : (
         <>
           <span className="truncate">{title}</span>
-          <LinkAddress url={url} hasNotFollowedLabel={hasNotFollowedLabel} />
+          <LinkAddress url={url} isNotFollowedDuringWait={isNotFollowedDuringWait} />
         </>
       )}
     </LinkRow>

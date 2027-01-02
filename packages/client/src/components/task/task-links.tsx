@@ -207,7 +207,7 @@ export function TaskLinks({
             url,
             <OtherLinkRow
               url={url}
-              hasNotFollowedLabel={followedUrls !== null && !followedUrls.includes(url)}
+              isNotFollowedDuringWait={followedUrls !== null && !followedUrls.includes(url)}
             />,
           ),
         )}
