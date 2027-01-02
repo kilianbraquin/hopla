@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type GithubReading, requestGithub } from "./requests.ts";
+import { type GithubReading, requestGithub, visibleNodesSchema } from "./requests.ts";
 
 // GitHub returns no more results than this to one page of a search.
 const PULL_REQUEST_COUNT_PER_PAGE = 100;
@@ -18,13 +18,10 @@ const REVIEW_REQUESTED_PULL_REQUESTS_QUERY = `query ($search: String!, $after: S
 
 const reviewRequestedPullRequestAnswerSchema = z.object({ url: z.url(), title: z.string() });
 
-// GitHub answers the pull requests it finds next to the errors of the ones the token is not
-// allowed to see, such as those of an organization that requires single sign-on, each of these
-// with a null in its place.
 const reviewRequestedPullRequestsAnswerSchema = z.object({
   data: z.object({
     search: z.object({
-      nodes: z.array(reviewRequestedPullRequestAnswerSchema.nullable()),
+      nodes: visibleNodesSchema(reviewRequestedPullRequestAnswerSchema),
       pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }),
     }),
   }),
@@ -73,11 +70,7 @@ export async function readReviewRequestedPullRequests(
     }
 
     const { search } = searchReading.answer.data;
-    for (const pullRequest of search.nodes) {
-      if (pullRequest !== null) {
-        pullRequests.push(pullRequest);
-      }
-    }
+    pullRequests.push(...search.nodes);
     cursor = search.pageInfo.hasNextPage ? search.pageInfo.endCursor : null;
   } while (cursor !== null);
   return { status: "found", pullRequests };
