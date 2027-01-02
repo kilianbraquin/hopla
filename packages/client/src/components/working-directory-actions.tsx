@@ -56,11 +56,11 @@ export function WorkingDirectoryActions({
     return null;
   }
 
-  const [mainWorkingDirectory] = workingDirectories;
+  const [defaultWorkingDirectory] = workingDirectories;
   return (
     <ButtonGroup className="rounded-md bg-input/30 ring-1 ring-border ring-inset">
       <DropdownMenu>
-        {mainWorkingDirectory === undefined ? (
+        {defaultWorkingDirectory === undefined ? (
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-1.5">
               <NewSessionIconAndLabel />
@@ -71,13 +71,13 @@ export function WorkingDirectoryActions({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="sm" className="gap-1.5 @max-xl:hidden" asChild>
-                  <a href={newSessionUrl(mainWorkingDirectory, claudePrompt)}>
+                  <a href={newSessionUrl(defaultWorkingDirectory, claudePrompt)}>
                     <NewSessionIconAndLabel />
                   </a>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <WorkingDirectoryName workingDirectory={mainWorkingDirectory} />
+                <WorkingDirectoryName workingDirectory={defaultWorkingDirectory} />
               </TooltipContent>
             </Tooltip>
             <ButtonGroupSeparator className="data-vertical:my-2 @max-xl:hidden" />
@@ -126,8 +126,8 @@ export function WorkingDirectoryContextMenuItems({
   workingDirectories: string[];
   claudePrompt: string | undefined;
 }) {
-  const [mainWorkingDirectory, ...otherWorkingDirectories] = workingDirectories;
-  if (mainWorkingDirectory === undefined) {
+  const [defaultWorkingDirectory, ...otherWorkingDirectories] = workingDirectories;
+  if (defaultWorkingDirectory === undefined) {
     return null;
   }
   const label = (
@@ -139,7 +139,7 @@ export function WorkingDirectoryContextMenuItems({
   if (otherWorkingDirectories.length === 0) {
     return (
       <ContextMenuItem asChild>
-        <a href={newSessionUrl(mainWorkingDirectory, claudePrompt)}>{label}</a>
+        <a href={newSessionUrl(defaultWorkingDirectory, claudePrompt)}>{label}</a>
       </ContextMenuItem>
     );
   }
