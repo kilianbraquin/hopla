@@ -1,4 +1,5 @@
 import type { TaskStatus } from "../../src/database/schema.ts";
+import { JIRA_TICKETS_URL } from "./jira-site.ts";
 
 type SeedCollectedTask = {
   title: string;
@@ -21,8 +22,7 @@ export type SeedRecentSession = {
   registeredTaskTitles?: string[];
 };
 
-const JIRA_TICKETS = "https://hopla-demo.atlassian.net/browse";
-const SLACK_MESSAGES = "https://hopla-demo.slack.com/archives";
+const SLACK_MESSAGES_URL = "https://hopla-demo.slack.com/archives";
 
 export const recentSessions: SeedRecentSession[] = [
   {
@@ -34,7 +34,7 @@ export const recentSessions: SeedRecentSession[] = [
         description:
           "The PO asks on Slack whether the phones that run iOS 16 are part of the first version of the Apple Pay support.",
         projectName: "Mobile app",
-        links: [`${SLACK_MESSAGES}/C06MOBILEAPP/p1794812345000100`],
+        links: [`${SLACK_MESSAGES_URL}/C06MOBILEAPP/p1794812345000100`],
       },
     ],
   },
@@ -43,7 +43,7 @@ export const recentSessions: SeedRecentSession[] = [
     taskChanges: [
       {
         taskTitle: "Prepare the orders without a connection",
-        addedLinks: [`${SLACK_MESSAGES}/C06BACKOFFICE/p1794856789000200`],
+        addedLinks: [`${SLACK_MESSAGES_URL}/C06BACKOFFICE/p1794856789000200`],
       },
       {
         taskTitle: "A/B test the hero of the home page",
@@ -51,7 +51,7 @@ export const recentSessions: SeedRecentSession[] = [
       },
       {
         taskTitle: "Request a test account for each membership plan",
-        addedLinks: [`${JIRA_TICKETS}/IT-482`],
+        addedLinks: [`${JIRA_TICKETS_URL}/IT-482`],
       },
     ],
   },
@@ -78,7 +78,7 @@ export const recentSessions: SeedRecentSession[] = [
         description:
           "The ticket is assigned to me in Jira: the pricing page lists no plan on Safari 17.",
         projectName: "Marketing site",
-        links: [`${JIRA_TICKETS}/MKT-339`],
+        links: [`${JIRA_TICKETS_URL}/MKT-339`],
       },
       {
         title: "Prepare the Friday demo",

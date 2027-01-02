@@ -18,6 +18,7 @@ import { openDatabase, type Database } from "../src/database/client.ts";
 import { toLocalIsoDay } from "../src/local-iso-day.ts";
 import { backOffice } from "./seed-data/back-office.ts";
 import { assignedIssues, reviewRequestedPullRequests } from "./seed-data/inbox.ts";
+import { JIRA_TICKETS_URL } from "./seed-data/jira-site.ts";
 import { marketingSite } from "./seed-data/marketing-site.ts";
 import { mobileApp } from "./seed-data/mobile-app.ts";
 import { tasksWithoutProject } from "./seed-data/no-project.ts";
@@ -31,7 +32,6 @@ import {
 import type { SeedTask } from "./seed-data/seed-project.ts";
 
 const SEED_PROJECTS = [storefront, mobileApp, marketingSite, backOffice];
-const JIRA_TICKETS = "https://hopla-demo.atlassian.net/browse";
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
 const MINUTE_IN_MILLISECONDS = 60 * 1000;
@@ -91,7 +91,7 @@ function toWaitingFor(
 }
 
 function linksOf({ jiraKey, links = [] }: SeedTask): string[] {
-  return jiraKey === undefined ? links : [`${JIRA_TICKETS}/${jiraKey}`, ...links];
+  return jiraKey === undefined ? links : [`${JIRA_TICKETS_URL}/${jiraKey}`, ...links];
 }
 
 function seedLinkEvents(database: Database, task: SeedTask): void {
@@ -255,7 +255,7 @@ function seedInbox(database: Database) {
   replaceTaskSuggestions(database, {
     integrationId: "jira",
     suggestions: assignedIssues.map(({ key, summary }) => ({
-      url: `${JIRA_TICKETS}/${key}`,
+      url: `${JIRA_TICKETS_URL}/${key}`,
       title: summary,
     })),
   });
