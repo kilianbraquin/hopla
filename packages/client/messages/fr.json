@@ -391,7 +391,7 @@
   "inbox_task_suggestions_short": "Suggestions",
   "inbox_task_created": "Tâche créée",
   "inbox_task_open": "Ouvrir",
-  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme lues",
+  "inbox_mark_suggestions_seen_failed": "Impossible de marquer les suggestions comme vues",
   "inbox_ignore": "Ignorer",
   "inbox_ignore_all": "Tout ignorer",
   "inbox_ignore_failed": "Impossible d'ignorer la suggestion",
