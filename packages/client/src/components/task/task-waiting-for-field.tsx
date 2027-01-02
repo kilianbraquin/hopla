@@ -7,7 +7,7 @@ import { enUS } from "react-day-picker/locale/en-US";
 import { fr } from "react-day-picker/locale/fr";
 import { flushSync } from "react-dom";
 import { TaskAwaitedTaskPicker } from "@/components/task/task-awaited-task-picker";
-import { TaskDialogPopover } from "@/components/task/task-dialog-popover";
+import { DialogPopover } from "@/components/dialog-popover";
 import {
   PROPERTY_TRIGGER_CLASS_NAME,
   TaskPropertyActionIcon,
@@ -228,12 +228,7 @@ function describeWaitingFor(waitingFor: WaitingFor | null, today: string): strin
         ? m.no_awaited_task_left()
         : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
     case "linkActivity":
-      if (hasLinkEvents(waitingFor)) {
-        return m.new_link_activity();
-      }
-      return waitingFor.links.length === 0
-        ? m.waiting_for_kind_link_activity_without_followed_link()
-        : m.waiting_for_kind_link_activity();
+      return hasLinkEvents(waitingFor) ? m.new_link_activity() : m.waiting_for_kind_link_activity();
   }
 }
 
@@ -249,7 +244,7 @@ export function TaskWaitingForField({
   const waitingForDescription = describeWaitingFor(waitingFor, today);
 
   return (
-    <TaskDialogPopover open={isOpen} onOpenChange={setIsOpen}>
+    <DialogPopover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
         aria-label={m.waiting_for_edit_current({ waitingFor: waitingForDescription })}
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
@@ -294,6 +289,6 @@ export function TaskWaitingForField({
           onClose={() => setIsOpen(false)}
         />
       </PopoverContent>
-    </TaskDialogPopover>
+    </DialogPopover>
   );
 }

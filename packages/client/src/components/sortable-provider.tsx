@@ -1,7 +1,7 @@
 import { PointerActivationConstraints } from "@dnd-kit/dom";
 import { DragDropProvider, KeyboardSensor, PointerSensor, useDragOperation } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
-import { type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useEffect, useLayoutEffect } from "react";
 
 type SortableItem = { id: number | string };
 
@@ -45,6 +45,27 @@ function DraggedItemParentHeightKeeper() {
   return null;
 }
 
+function preventDefaultOfEscape(event: KeyboardEvent) {
+  if (event.key === "Escape") {
+    event.preventDefault();
+  }
+}
+
+// Escape puts the dragged item back: without this, it also closes the dialog that holds the list.
+// Radix listens on the document, and leaves open what an event with its default prevented would close.
+function DragEscapeKeyGuard() {
+  const { source } = useDragOperation();
+  const isDragging = source !== null;
+  useEffect(() => {
+    if (!isDragging) {
+      return;
+    }
+    window.addEventListener("keydown", preventDefaultOfEscape, { capture: true });
+    return () => window.removeEventListener("keydown", preventDefaultOfEscape, { capture: true });
+  }, [isDragging]);
+  return null;
+}
+
 export function SortableProvider<Item extends SortableItem>({
   items,
   onMove,
@@ -68,6 +89,7 @@ export function SortableProvider<Item extends SortableItem>({
       }}
     >
       <DraggedItemParentHeightKeeper />
+      <DragEscapeKeyGuard />
       {children}
     </DragDropProvider>
   );

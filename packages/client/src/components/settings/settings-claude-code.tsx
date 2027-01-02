@@ -1,17 +1,13 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import type { SettingsIntegration } from "@/components/settings/settings-integration";
-import {
-  SettingsLinkRow,
-  SettingsSection,
-  SettingsSurface,
-} from "@/components/settings/settings-surface";
+import { SettingsSection } from "@/components/settings/settings-surface";
 import { Textarea } from "@/components/ui/textarea";
 import ClaudeIcon from "@/icons/brands/claude.svg?react";
 import { CLAUDE_ORANGE } from "@/lib/brand-colors";
+import { isCommandOrControlEnter } from "@/lib/keyboard";
 import { TASK_PLACEHOLDER } from "@/lib/new-session-prompt";
 import { useSettings, useUpdateSettings } from "@/lib/settings";
-import { SETTINGS_PROJECTS_URL } from "@/lib/settings-page";
 import { m } from "@/paraglide/messages.js";
 
 function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string }) {
@@ -44,7 +40,7 @@ function NewSessionPromptField({ newSessionPrompt }: { newSessionPrompt: string 
       onChange={(event) => setDraft(event.target.value)}
       onBlur={saveDraft}
       onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        if (isCommandOrControlEnter(event)) {
           event.currentTarget.blur();
         }
         if (event.key === "Escape") {
@@ -61,28 +57,16 @@ function ClaudeCodeOptions() {
   const newSessionPrompt = useSettings()?.newSessionPrompt;
 
   return (
-    <>
-      <SettingsSection
-        title={m.integration_claude_code_new_session_prompt()}
-        description={m.integration_claude_code_new_session_prompt_description({
-          placeholder: TASK_PLACEHOLDER,
-        })}
-      >
-        {newSessionPrompt !== undefined && (
-          <NewSessionPromptField newSessionPrompt={newSessionPrompt} />
-        )}
-      </SettingsSection>
-      <SettingsSection
-        title={m.working_directories()}
-        description={m.working_directories_description()}
-      >
-        <SettingsSurface>
-          <SettingsLinkRow to={SETTINGS_PROJECTS_URL}>
-            <span className="min-w-0 flex-1">{m.working_directories_choose_by_project()}</span>
-          </SettingsLinkRow>
-        </SettingsSurface>
-      </SettingsSection>
-    </>
+    <SettingsSection
+      title={m.integration_claude_code_new_session_prompt()}
+      description={m.integration_claude_code_new_session_prompt_description({
+        placeholder: TASK_PLACEHOLDER,
+      })}
+    >
+      {newSessionPrompt !== undefined && (
+        <NewSessionPromptField newSessionPrompt={newSessionPrompt} />
+      )}
+    </SettingsSection>
   );
 }
 

@@ -21,7 +21,7 @@ export const taskDescriptionSchema = nonEmptyText.describe(
 );
 export const projectNameSchema = nonEmptyText;
 // The client cannot read this limit: `DESCRIPTION_MAX_LENGTH_IN_CHARACTERS` repeats it in its
-// `project-descriptions.tsx`.
+// `project-description-dialog.tsx`.
 const PROJECT_DESCRIPTION_MAX_LENGTH_IN_CHARACTERS = 500;
 export const projectDescriptionSchema = nonEmptyText
   .max(PROJECT_DESCRIPTION_MAX_LENGTH_IN_CHARACTERS)
