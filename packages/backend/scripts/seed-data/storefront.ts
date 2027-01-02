@@ -220,6 +220,18 @@ export const storefront: SeedProject = {
       parentTaskTitle: "Make the card payments of the checkout reliable",
       jiraKey: "SHOP-1481",
       status: "WAITING",
+      linkEventsDuringWait: [
+        {
+          event: { kind: "comment" },
+          author: { name: "copilot-pull-request-reviewer", isBot: true },
+          occurredHoursAgo: 20,
+        },
+        {
+          event: { kind: "review", decision: "changesRequested" },
+          author: { name: "Léa Martin", isBot: false },
+          occurredHoursAgo: 3,
+        },
+      ],
       links: [`${PULL_REQUESTS}/2197`],
       createdDaysAgo: 4,
       updatedDaysAgo: 1,

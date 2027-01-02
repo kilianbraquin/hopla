@@ -3,6 +3,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { mock } from "node:test";
 import { createActorId } from "../src/actions/actors.ts";
+import { listFollowedLinks } from "../src/actions/followed-links.ts";
+import { recordLinkEvents } from "../src/actions/link-events.ts";
 import { addLink } from "../src/actions/links.ts";
 import { createProject } from "../src/actions/projects.ts";
 import type { WaitingFor } from "../src/actions/schemas.ts";
@@ -71,8 +73,11 @@ function resolveTaskReferences(description: string): string {
 
 function toWaitingFor(
   database: Database,
-  { waitingForDateInDays, waitingForTaskTitles }: SeedTask,
+  { waitingForDateInDays, waitingForTaskTitles, linkEventsDuringWait }: SeedTask,
 ): WaitingFor | undefined {
+  if (linkEventsDuringWait !== undefined) {
+    return { kind: "linkActivity" };
+  }
   if (waitingForTaskTitles !== undefined) {
     const taskIds = waitingForTaskTitles.map((title) => findSeededTask(database, title).id);
     return { kind: "tasks", taskIds };
@@ -83,6 +88,32 @@ function toWaitingFor(
   const date = new Date(seedTime);
   date.setDate(date.getDate() + waitingForDateInDays);
   return { kind: "date", date: toLocalIsoDay(date) };
+}
+
+function seedLinkEvents(
+  database: Database,
+  { title, links = [], linkEventsDuringWait = [] }: SeedTask,
+): void {
+  if (linkEventsDuringWait.length === 0) {
+    return;
+  }
+  const followedLink = listFollowedLinks(database, { integrationId: "github" }).find(({ url }) =>
+    links.includes(url),
+  );
+  if (followedLink === undefined) {
+    throw new Error(`The task "${title}" has no link to follow`);
+  }
+  const { linkId, followedSince, lastReadPosition } = followedLink;
+  recordLinkEvents(database, {
+    linkId,
+    followedSince,
+    lastReadPosition,
+    events: linkEventsDuringWait.map(({ occurredHoursAgo, ...linkEvent }, index) => ({
+      ...linkEvent,
+      externalId: `seed-${index}`,
+      occurredAt: new Date(seedTime - occurredHoursAgo * HOUR_IN_MILLISECONDS),
+    })),
+  });
 }
 
 function seedTask(
@@ -141,6 +172,7 @@ function seedTask(
     mock.timers.setTime(Math.round(createdAt + progress * (updatedAt - createdAt)));
     followUp();
   });
+  seedLinkEvents(database, task);
 }
 
 function findSeededTask(database: Database, taskTitle: string) {
@@ -217,7 +249,7 @@ function seedRecentSession(
 }
 
 // The integrations are disabled in a seeded database: what they would have suggested is listed once
-// they are enabled.
+// they are enabled, as is what happened on the links that they follow.
 function seedInbox(database: Database) {
   replaceTaskSuggestions(database, {
     integrationId: "jira",

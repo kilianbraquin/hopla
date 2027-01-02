@@ -41,16 +41,23 @@ function describeWaitingForDate(
     : m.waiting_ended_on_day({ day: formatLongDay(date) });
 }
 
+function describeWaitingFor(waitingFor: WaitingFor, today: string): string {
+  switch (waitingFor.kind) {
+    case "date":
+      return describeWaitingForDate(waitingFor, today);
+    case "tasks":
+      return m.no_awaited_task_left();
+    case "linkActivity":
+      return waitingFor.links.length === 0
+        ? m.waiting_for_link_activity_without_followed_link()
+        : m.waiting_for_link_activity();
+  }
+}
+
 export function TaskWaitingForSentence({ waitingFor }: { waitingFor: WaitingFor }) {
   const today = useToday();
-  if (waitingFor.kind === "date" || waitingFor.isFulfilled) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {waitingFor.kind === "date"
-          ? describeWaitingForDate(waitingFor, today)
-          : m.no_awaited_task_left()}
-      </p>
-    );
+  if (waitingFor.kind !== "tasks" || waitingFor.isFulfilled) {
+    return <p className="text-xs text-muted-foreground">{describeWaitingFor(waitingFor, today)}</p>;
   }
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground [--task-reference-pill-width:auto]">

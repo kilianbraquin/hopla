@@ -103,6 +103,23 @@ export const mobileApp: SeedProject = {
       tags: ["payments"],
       jiraKey: "MOB-741",
       status: "WAITING",
+      linkEventsDuringWait: [
+        {
+          event: { kind: "review", decision: "approved" },
+          author: { name: "Hugo Petit", isBot: false },
+          occurredHoursAgo: 26,
+        },
+        {
+          event: { kind: "commits" },
+          author: { name: "Léa Martin", isBot: false },
+          occurredHoursAgo: 5,
+        },
+        {
+          event: { kind: "failedChecks" },
+          author: null,
+          occurredHoursAgo: 4,
+        },
+      ],
       links: [
         `${PULL_REQUESTS}/857`,
         "https://hopla-demo.atlassian.net/wiki/spaces/MOB/pages/71204/Apple+Pay+and+Google+Pay+support+by+phone",

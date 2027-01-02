@@ -23,6 +23,7 @@ import { invalidateDatabaseQueries } from "@/lib/database-queries";
 import { formatLongDay, parseLocalIsoDay } from "@/lib/format";
 import { useToday } from "@/lib/today";
 import { showUndoToast } from "@/lib/undo-toast";
+import { isWaitFulfilled } from "@/lib/waiting-for";
 import { m } from "@/paraglide/messages.js";
 import { getLocale, type Locale } from "@/paraglide/runtime.js";
 
@@ -196,21 +197,34 @@ function isClearingSeveralAwaitedTasks({
   );
 }
 
+function describeWaitingForDate(
+  { date, isFulfilled }: Extract<WaitingFor, { kind: "date" }>,
+  today: string,
+): string {
+  if (!isFulfilled) {
+    return m.waiting_for_until_day({ day: formatLongDay(date) });
+  }
+  return date === today
+    ? m.waiting_for_ended_today()
+    : m.waiting_for_ended_on_day({ day: formatLongDay(date) });
+}
+
 function describeWaitingFor(waitingFor: WaitingFor | null, today: string): string {
   if (waitingFor === null) {
     return m.waiting_for_nothing_set();
   }
-  if (waitingFor.kind === "tasks") {
-    return waitingFor.isFulfilled
-      ? m.no_awaited_task_left()
-      : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
+  switch (waitingFor.kind) {
+    case "date":
+      return describeWaitingForDate(waitingFor, today);
+    case "tasks":
+      return waitingFor.isFulfilled
+        ? m.no_awaited_task_left()
+        : m.waiting_for_task_count({ count: keepActiveTasks(waitingFor.tasks).length });
+    case "linkActivity":
+      return waitingFor.links.length === 0
+        ? m.waiting_for_kind_link_activity_without_followed_link()
+        : m.waiting_for_kind_link_activity();
   }
-  if (!waitingFor.isFulfilled) {
-    return m.waiting_for_until_day({ day: formatLongDay(waitingFor.date) });
-  }
-  return waitingFor.date === today
-    ? m.waiting_for_ended_today()
-    : m.waiting_for_ended_on_day({ day: formatLongDay(waitingFor.date) });
 }
 
 export function TaskWaitingForField({
@@ -250,7 +264,7 @@ export function TaskWaitingForField({
         className={cn(PROPERTY_TRIGGER_CLASS_NAME, "items-start text-left text-sm")}
       >
         <span className={cn("min-w-0", waitingFor === null && "text-muted-foreground")}>
-          {waitingFor?.isFulfilled === true && (
+          {isWaitFulfilled(waitingFor) && (
             <IconBellFilled className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
           )}
           {waitingForDescription}
