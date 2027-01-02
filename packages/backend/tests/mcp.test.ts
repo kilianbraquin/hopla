@@ -313,7 +313,7 @@ test("getTask gives the tasks that a task waits for by their id, title and statu
     tasks: [{ id: 1, title: "Publish the release", status: "BACKLOG" }],
     isFulfilled: false,
   });
-  expect(task).not.toHaveProperty("awaitedTasks");
+  expect(task).not.toHaveProperty("awaitedTaskSummaries");
 });
 
 test("a session reads what others did on the pull requests that a task waits for, without the ids of the events", async () => {

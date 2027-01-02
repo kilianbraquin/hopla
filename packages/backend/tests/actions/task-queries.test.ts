@@ -716,13 +716,13 @@ test("reading a task gives the summaries of the tasks it waits for by status, ar
     waitingFor: { kind: "tasks", taskIds: [doneTaskId, startedTaskId] },
   });
 
-  const { awaitedTasks } = getTask(database, { taskId: waitingTaskId });
+  const { awaitedTaskSummaries } = getTask(database, { taskId: waitingTaskId });
 
-  expect(awaitedTasks).toEqual(
+  expect(awaitedTaskSummaries).toEqual(
     listTasks(database, { anyOfTaskIds: [startedTaskId, doneTaskId], sorting: "status" }),
   );
-  expect(ids(awaitedTasks)).toEqual([startedTaskId, doneTaskId]);
-  expect(getTask(database, { taskId: startedTaskId }).awaitedTasks).toEqual([]);
+  expect(ids(awaitedTaskSummaries)).toEqual([startedTaskId, doneTaskId]);
+  expect(getTask(database, { taskId: startedTaskId }).awaitedTaskSummaries).toEqual([]);
 });
 
 test("tasks are filtered by whether they have subtasks", () => {

@@ -73,9 +73,11 @@ export function getTask(database: Database, input: z.input<typeof getTaskInput>)
     return {
       ...task,
       description,
-      awaitedTasks: selectTaskSummaries(transaction, inJsonArray(tasks.id, awaitedTaskIds), {
-        sorting: "status",
-      }),
+      awaitedTaskSummaries: selectTaskSummaries(
+        transaction,
+        inJsonArray(tasks.id, awaitedTaskIds),
+        { sorting: "status" },
+      ),
       subtasks: selectTaskSummaries(transaction, eq(tasks.parentTaskId, taskId), {
         sorting: "status",
       }),

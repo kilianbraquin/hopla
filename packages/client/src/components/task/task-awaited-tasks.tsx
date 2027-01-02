@@ -34,11 +34,11 @@ function RemoveAwaitedTaskButton({ onRemove }: { onRemove: () => void }) {
 export function TaskAwaitedTasks({
   task,
 }: {
-  task: Pick<TaskDetails, "id" | "waitingFor" | "awaitedTasks">;
+  task: Pick<TaskDetails, "id" | "waitingFor" | "awaitedTaskSummaries">;
 }) {
   const { waitingFor, changeWaitingFor } = useTaskWaitingForControls(task);
   const awaitedTasks = waitingFor?.kind === "tasks" ? waitingFor.tasks : [];
-  const awaitedTaskSummaries = task.awaitedTasks.filter((summary) =>
+  const awaitedTaskSummaries = task.awaitedTaskSummaries.filter((summary) =>
     awaitedTasks.some(({ id }) => id === summary.id),
   );
   const activeTaskSummaries = awaitedTaskSummaries.filter(({ archivedAt }) => archivedAt === null);
