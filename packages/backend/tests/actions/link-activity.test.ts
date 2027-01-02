@@ -104,20 +104,29 @@ test("a task that waits for the activity of its links tells the one of its pull 
   ]);
 });
 
-test("a link that no integration reads yet is followed from the start of the wait too", () => {
-  createTaskWaitingForLinkActivity([DESIGN_URL]);
+test("a link that no integration reads is not followed", () => {
+  const taskId = createTaskWaitingForLinkActivity([DESIGN_URL]);
+  addLink(database, { actorId: "agent-00000001", taskId, url: `${DESIGN_URL}?v=2` });
 
-  expect(listFollowedUrls()).toEqual([]);
-  expect(database.select().from(followedLinks).all()).toMatchObject([
-    { followedSince: WAIT_START },
-  ]);
+  expect(database.select().from(followedLinks).all()).toEqual([]);
 });
 
-test("the links of a task are followed once it starts to wait for their activity", () => {
+test("a link whose address changes during the wait is followed only while an integration reads it", () => {
+  const taskId = createTaskWaitingForLinkActivity([DESIGN_URL]);
+  const actorId = "agent-00000001";
+
+  updateLink(database, { actorId, taskId, url: DESIGN_URL, newUrl: PULL_REQUEST_URL });
+  expect(listFollowedUrls()).toEqual([PULL_REQUEST_URL]);
+
+  updateLink(database, { actorId, taskId, url: PULL_REQUEST_URL, newUrl: DESIGN_URL });
+  expect(database.select().from(followedLinks).all()).toEqual([]);
+});
+
+test("only the links that an integration reads are followed once their task starts to wait for their activity", () => {
   const taskId = createTask(database, {
     actorId: "agent-00000001",
     title: "Ship the feature",
-    links: [PULL_REQUEST_URL],
+    links: [PULL_REQUEST_URL, DESIGN_URL],
   });
   expect(listFollowedUrls()).toEqual([]);
 
@@ -129,6 +138,7 @@ test("the links of a task are followed once it starts to wait for their activity
   });
 
   expect(listFollowedUrls()).toEqual([PULL_REQUEST_URL]);
+  expect(database.select().from(followedLinks).all()).toHaveLength(1);
 });
 
 test("a task without a link that an integration reads can wait for the activity of its links, and tells the one of a pull request it is given later", () => {
@@ -155,14 +165,6 @@ test("a link added, changed or removed during the wait is followed accordingly",
   updateLink(database, { actorId, taskId, url: PULL_REQUEST_URL, newUrl: NEXT_PULL_REQUEST_URL });
   expect(listFollowedUrls()).toEqual([NEXT_PULL_REQUEST_URL]);
   expect(listEventKinds(taskId)).toEqual([]);
-
-  updateLink(database, {
-    actorId,
-    taskId,
-    url: NEXT_PULL_REQUEST_URL,
-    newUrl: `${DESIGN_URL}?v=2`,
-  });
-  expect(listFollowedUrls()).toEqual([]);
 });
 
 test.each([
