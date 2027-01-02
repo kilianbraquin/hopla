@@ -54,9 +54,6 @@ async function synchronizeLinkActivity(
   integrationId: IntegrationId,
   { readLinkActivity }: ConnectedIntegration,
 ): Promise<IntegrationSynchronizationStatus> {
-  if (readLinkActivity === undefined) {
-    return "synchronized";
-  }
   const reading = await readLinkActivity(listFollowedLinks(database, { integrationId }));
   if (reading.status !== "found") {
     return reading.status;

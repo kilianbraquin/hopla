@@ -75,5 +75,8 @@ export function findGithubPullRequest(url: string): GithubPullRequestReference |
 }
 
 export function findLinkActivityIntegrationId(url: string): LinkActivityIntegrationId | null {
+  if (findJiraIssueKey(url) !== null) {
+    return "jira";
+  }
   return findGithubPullRequest(url) === null ? null : "github";
 }

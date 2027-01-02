@@ -59,7 +59,7 @@ export const waitingForSchema = z
       kind: z
         .literal("linkActivity")
         .describe(
-          "What others do on the links of the task, whether they are added before or after. Only the GitHub pull requests are followed, while the GitHub integration is enabled: an empty links in the waitingFor of the task means that nothing is followed",
+          "What others do on the links of the task, whether they are added before or after. Only the GitHub pull requests and the Jira issues are followed, while the integration of each is enabled: an empty links in the waitingFor of the task means that nothing is followed. An issue of another Jira site than the connected one is listed there too, but nothing is ever told of it",
         ),
     }),
   ])
@@ -76,7 +76,12 @@ export const linkEventSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("commits") }),
   z.strictObject({
     kind: z.literal("statusChange"),
-    newStatus: z.enum(["merged", "closed"]),
+    // "merged" or "closed" for a pull request, the name its site gives to the status for a Jira issue.
+    newStatus: z.string().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal("contentChange"),
+    changedField: z.enum(["title", "description"]),
   }),
   z.strictObject({ kind: z.literal("failedChecks") }),
 ]);

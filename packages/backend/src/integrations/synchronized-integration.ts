@@ -11,8 +11,8 @@ type SynchronizationReads<FailureStatus extends string> = {
     | { status: "found"; taskSuggestions: { url: string; title: string }[] }
     | { status: FailureStatus }
   >;
-  // Missing when the integration reads no activity. A followed link that it cannot read is left out.
-  readLinkActivity?: (
+  // A followed link that it cannot read is left out.
+  readLinkActivity: (
     followedLinks: FollowedLink[],
   ) => Promise<{ status: "found"; linkReadings: LinkReading[] } | { status: FailureStatus }>;
 };

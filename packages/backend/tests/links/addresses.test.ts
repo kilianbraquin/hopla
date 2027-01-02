@@ -92,7 +92,8 @@ test.each([
 test.each([
   ["https://github.com/acme/web/pull/12", "github"],
   ["https://github.com/acme/web/issues/12", null],
-  ["https://acme.atlassian.net/browse/APP-7", null],
+  ["https://acme.atlassian.net/browse/APP-7", "jira"],
+  ["https://acme.atlassian.net/wiki/spaces/APP", null],
 ])("findLinkActivityIntegrationId gives the integration that follows %s", (url, integrationId) => {
   expect(findLinkActivityIntegrationId(url)).toBe(integrationId);
 });
